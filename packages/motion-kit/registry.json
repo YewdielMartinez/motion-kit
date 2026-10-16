@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "css": ["css/tokens.css", "css/states.css"],
+  "recipes": {
+    "spring-cards": {
+      "description": "Cards fanned out that spring into place and get pushed by the pointer (spencergabor.com hero).",
+      "files": ["recipes/spring-cards/create-spring-cards.ts", "recipes/spring-cards/spring-cards.css", "recipes/spring-cards/README.md"],
+      "react": "react/use-spring-cards.ts"
+    },
+    "curved-carousel": {
+      "description": "Draggable carousel on an arc with inertia, snap, loop, wheel and keyboard (spencergabor.com).",
+      "files": ["recipes/curved-carousel/create-curved-carousel.ts", "recipes/curved-carousel/curved-carousel.css", "recipes/curved-carousel/README.md"],
+      "react": "react/use-curved-carousel.ts"
+    },
+    "pile": {
+      "description": "Project shown as a pile of rotated layers that scales in when visible (spencergabor.com grid).",
+      "files": ["recipes/pile/create-pile.ts", "recipes/pile/pile.css", "recipes/pile/README.md"],
+      "react": "react/use-pile.ts"
+    },
+    "words": {
+      "description": "Words or letters grow from the baseline with an elastic stagger (spencergabor.com headlines).",
+      "files": ["recipes/words/create-words.ts", "recipes/words/README.md"],
+      "react": "react/use-words.ts"
+    },
+    "flow": {
+      "description": "Children drop in from above, blurred, staggered (Stepbro flowIn).",
+      "files": ["recipes/flow/create-flow.ts", "recipes/flow/README.md"],
+      "react": "react/use-flow.ts"
+    },
+    "pop": {
+      "description": "Single element pops in with an elastic scale.",
+      "files": ["recipes/pop/create-pop.ts", "recipes/pop/README.md"],
+      "react": "react/use-pop.ts"
+    },
+    "fit-text": {
+      "description": "One-line text sized to fill its parent's width.",
+      "files": ["recipes/fit-text/create-fit-text.ts", "recipes/fit-text/fit-text.css", "recipes/fit-text/README.md"],
+      "react": "react/use-fit-text.ts"
+    },
+    "stretch-footer": {
+      "description": "Fixed footer revealed behind the page whose giant title stretches with the scroll (spencergabor.com).",
+      "files": ["recipes/stretch-footer/create-stretch-footer.ts", "recipes/stretch-footer/stretch-footer.css", "recipes/stretch-footer/README.md"],
+      "react": "react/use-stretch-footer.ts"
+    },
+    "radial-menu": {
+      "description": "Round toggle whose options fan out in an arc (spencergabor.com colour picker).",
+      "files": ["recipes/radial-menu/create-radial-menu.ts", "recipes/radial-menu/radial-menu.css", "recipes/radial-menu/README.md"],
+      "react": "react/use-radial-menu.ts"
+    },
+    "pill": {
+      "description": "Pill button and hover stretch with elastic CSS transitions.",
+      "files": ["recipes/pill/pill.css", "recipes/pill/README.md"]
+    }
+  }
+}
