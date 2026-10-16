@@ -1,0 +1,6 @@
+/* fit-text — one line, measured as an inline box */
+[data-mk~="fit-text"],
+.mk-fit {
+  display: inline-block;
+  white-space: nowrap;
+}

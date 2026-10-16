@@ -30,5 +30,5 @@ window.matchMedia = ((query: string) => ({
 
 Object.defineProperty(document, 'fonts', {
   configurable: true,
-  value: { ready: Promise.resolve() },
+  value: { ready: Promise.resolve(), status: 'loaded', addEventListener() {}, removeEventListener() {} },
 });

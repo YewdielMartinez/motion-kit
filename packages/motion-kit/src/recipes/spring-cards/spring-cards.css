@@ -1,0 +1,23 @@
+/* spring-cards — card geometry and tilt from spencergabor.com (Hero) */
+
+[data-mk-card] {
+  display: grid;
+  border-radius: var(--mk-radius-card);
+}
+
+/* Every layer of the card (shadow, image) follows the spring */
+[data-mk-card] > * {
+  grid-area: 1 / 1;
+  border-radius: inherit;
+  translate: calc(var(--mk-x, 0) * 1px) calc(var(--mk-y, 0) * 1px + var(--mk-ty, 0%));
+  rotate: calc(var(--mk-tilt, 0deg) - var(--mk-velocity, 0) * 0.25deg);
+}
+
+[data-mk-card]:nth-child(4n + 1) { --mk-tilt: 2deg; --mk-ty: 5%; }
+[data-mk-card]:nth-child(4n + 2) { --mk-tilt: -3deg; --mk-ty: -6%; }
+[data-mk-card]:nth-child(4n + 3) { --mk-tilt: 6deg; --mk-ty: 5%; }
+[data-mk-card]:nth-child(4n + 4) { --mk-tilt: -2deg; --mk-ty: -4%; }
+
+.mk-card__shadow {
+  box-shadow: var(--mk-shadow);
+}

@@ -1,0 +1,45 @@
+/* radial-menu — spencergabor.com colour picker, generalised */
+
+[data-mk~="radial-menu"],
+.mk-radial {
+  display: grid;
+  place-items: center;
+  --mk-radius: 3.6rem;
+  --mk-start: 1.5708;
+  --mk-spacing: 0.9;
+}
+
+[data-mk~="radial-menu"] > *,
+.mk-radial > * {
+  grid-area: 1 / 1;
+}
+
+[data-mk-toggle] {
+  position: relative;
+  z-index: 1;
+  transition: scale 0.8s var(--mk-ease-elastic);
+}
+
+[data-mk-toggle]:active {
+  scale: 0.9;
+}
+
+[data-mk-item] {
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    translate 0.15s cubic-bezier(0.55, 0.055, 0.675, 0.19),
+    scale 0.15s cubic-bezier(0.55, 0.055, 0.675, 0.19),
+    opacity 0.15s;
+}
+
+[data-mk-open] [data-mk-item] {
+  opacity: 1;
+  scale: 1;
+  translate:
+    calc(sin(var(--mk-i, 0) * var(--mk-spacing) + var(--mk-start)) * var(--mk-radius) * -1)
+    calc(cos(var(--mk-i, 0) * var(--mk-spacing) + var(--mk-start)) * var(--mk-radius));
+  transition-duration: 0.5s;
+  transition-timing-function: var(--mk-ease-elastic);
+  transition-delay: calc(var(--mk-i, 0) * 0.05s);
+}

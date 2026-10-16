@@ -1,0 +1,48 @@
+/* pill — spencergabor.com button: elastic scale and shadow */
+
+.mk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mk-pill-bg, #0a0a0a);
+  color: var(--mk-pill-fg, #fff);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    scale 0.8s var(--mk-ease-elastic),
+    box-shadow 0.8s var(--mk-ease-elastic),
+    opacity 0.2s;
+}
+
+.mk-pill:active {
+  scale: 0.95;
+}
+
+.mk-pill:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+@media (any-hover: hover) {
+  .mk-pill:hover {
+    scale: 1.05;
+    box-shadow: var(--mk-shadow);
+  }
+}
+
+/* Stretch on hover (spencergabor.com footer links) */
+.mk-stretch {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transition: transform 1s var(--mk-ease-elastic-hover);
+}
+
+@media (any-hover: hover) {
+  .mk-stretch:hover {
+    transform: scaleY(1.2);
+  }
+}

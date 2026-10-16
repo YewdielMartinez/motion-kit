@@ -1,0 +1,32 @@
+/*
+ * Initial (hidden) entrance states. They apply only when MK_HEAD_SCRIPT has added
+ * `.mk-js` to <html>, only with motion allowed, and they are dropped again if no
+ * recipe started in time (`.mk-failed`). Without JavaScript everything is visible.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .mk-js:not(.mk-failed) [data-mk~='words']:not([data-mk-ready]) {
+    visibility: hidden;
+  }
+
+  .mk-js:not(.mk-failed) [data-mk~='flow']:not([data-mk-ready]) > *,
+  .mk-js:not(.mk-failed) [data-mk~='pop']:not([data-mk-ready]) {
+    opacity: 0;
+  }
+
+  .mk-js:not(.mk-failed) [data-mk~='spring-cards']:not([data-mk-ready]) [data-mk-card] {
+    transform: scale(0);
+  }
+
+  .mk-js:not(.mk-failed) .mk-pile:not([data-mk-inview]) .mk-pile__media {
+    scale: 0.7;
+  }
+
+  .mk-js:not(.mk-failed) .mk-pile:not([data-mk-inview]) .mk-pile__shadow {
+    opacity: 0;
+  }
+
+  .mk-js:not(.mk-failed) [data-mk-carousel]:not([data-mk-inview]) .mk-carousel__media {
+    scale: 0.8;
+    translate: 0 20%;
+  }
+}

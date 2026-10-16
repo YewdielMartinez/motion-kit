@@ -1,0 +1,28 @@
+/*
+ * stretch-footer — spencergabor.com (Footer). The page content must sit above it:
+ * give <main> `position: relative; z-index: 1; background: <page colour>`.
+ */
+
+[data-mk-phantom] {
+  height: 100dvh;
+  pointer-events: none;
+}
+
+[data-mk~="stretch-footer"],
+.mk-stretch-footer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  translate: 0 calc(var(--mk-footer-offset, 0) * 1px);
+}
+
+[data-mk-footer-title] {
+  align-self: flex-start;
+  line-height: 0.8;
+  transform: scaleY(var(--mk-footer-scale, 1));
+  transform-origin: 50% 100%;
+}

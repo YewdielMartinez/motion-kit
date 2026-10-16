@@ -1,0 +1,50 @@
+/*
+ * curved-carousel — spencergabor.com (Carousel). Layout rules apply only while the
+ * recipe runs (`[data-mk-carousel]`); without JS the root keeps whatever fallback
+ * the page gives it (e.g. a horizontal scroll row).
+ */
+
+[data-mk-carousel] {
+  --mk-slide-w: min(30rem, 78vw);
+  position: relative;
+  display: block;
+  height: var(--mk-carousel-h, calc(var(--mk-slide-w) * 0.625 + 6.5rem));
+  overflow-x: clip;
+  overflow-y: visible;
+  column-gap: var(--mk-gap, 1rem);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-mk-carousel]:active {
+  cursor: grabbing;
+}
+
+[data-mk-carousel] [data-mk-slide] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--mk-slide-w);
+  transform-origin: 50% 70vw;
+  translate: calc(var(--mk-x, -9999) * 1px) calc(cos(var(--mk-t, 0) * 3.14 / 1000) * -3rem + 3rem);
+  rotate: calc(var(--mk-t, 0) * 0.03deg);
+  will-change: translate, rotate;
+}
+
+[data-mk-carousel] .mk-carousel__media {
+  display: block;
+  transition:
+    scale 1.4s var(--mk-ease-elastic),
+    translate 1.4s var(--mk-ease-elastic);
+  transition-delay: calc(sin(var(--mk-k, 0) * 1.5708) * 0.12s);
+}
+
+[data-mk-carousel] .mk-carousel__media img {
+  pointer-events: none;
+}
+
+[data-mk-carousel] .mk-carousel__title {
+  opacity: max(0, cos(var(--mk-t, 0) * 3.14 / 600));
+}
