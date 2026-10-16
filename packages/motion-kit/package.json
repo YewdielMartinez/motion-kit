@@ -1,0 +1,72 @@
+{
+  "name": "@yewdielmartinez/motion-kit",
+  "version": "0.1.0",
+  "description": "Reusable motion recipes (springs, curved inertia carousel, piles, elastic words, stretching footer, radial menu) for vanilla/Astro and React.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YewdielMartinez/motion-kit.git",
+    "directory": "packages/motion-kit"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./auto": {
+      "types": "./dist/auto/index.d.ts",
+      "import": "./dist/auto/index.js"
+    },
+    "./css": "./dist/index.css",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "motion-kit": "./bin/motion-kit.mjs"
+  },
+  "files": [
+    "dist",
+    "src",
+    "registry.json",
+    "bin",
+    "skills",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/build-css.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "gsap": ">=3.13.0",
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "gsap": "3.14.2",
+    "jsdom": "^30.1.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tsup": "^8.5.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  }
+}

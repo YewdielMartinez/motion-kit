@@ -1,0 +1,13 @@
+{
+  "name": "motion-kit-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.2.2",
+  "scripts": {
+    "build": "pnpm --filter @yewdielmartinez/motion-kit build",
+    "test": "pnpm --filter @yewdielmartinez/motion-kit test",
+    "typecheck": "pnpm --filter @yewdielmartinez/motion-kit typecheck",
+    "dev": "pnpm --filter playground dev",
+    "screens": "node scripts/screens.mjs"
+  }
+}
