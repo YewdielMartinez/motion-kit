@@ -1,0 +1,101 @@
+import { ScrollTrigger } from '../core/gsap';
+import { warnOnce, type Instance } from '../core/types';
+import { createSpringCards } from '../recipes/spring-cards/create-spring-cards';
+import { createCurvedCarousel } from '../recipes/curved-carousel/create-curved-carousel';
+import { createPile } from '../recipes/pile/create-pile';
+import { createWords } from '../recipes/words/create-words';
+import { createFlow } from '../recipes/flow/create-flow';
+import { createPop } from '../recipes/pop/create-pop';
+import { createFitText } from '../recipes/fit-text/create-fit-text';
+import { createStretchFooter } from '../recipes/stretch-footer/create-stretch-footer';
+import { createRadialMenu } from '../recipes/radial-menu/create-radial-menu';
+import { parseOptions } from './parse-options';
+
+type Factory = (el: HTMLElement, options: Record<string, unknown>) => Instance;
+
+const factories = {
+  'spring-cards': createSpringCards,
+  'curved-carousel': (el, options) =>
+    createCurvedCarousel(el, {
+      ...options,
+      onSelect: (index, slide) => el.dispatchEvent(new CustomEvent('mk:select', { detail: { index, slide }, bubbles: true })),
+    }),
+  pile: createPile,
+  words: createWords,
+  flow: createFlow,
+  pop: createPop,
+  'fit-text': createFitText,
+  'stretch-footer': createStretchFooter,
+  'radial-menu': createRadialMenu,
+} satisfies Record<string, Factory>;
+
+export type RecipeName = keyof typeof factories;
+export const recipeNames = Object.keys(factories) as RecipeName[];
+
+/** Measured text: wait for web fonts, fit before splitting into words. */
+const AFTER_FONTS: RecipeName[] = ['fit-text', 'words'];
+
+const instances = new WeakMap<HTMLElement, Map<RecipeName, Instance>>();
+
+export interface AutoInitOptions {
+  /** Only start these recipes. */
+  only?: RecipeName[];
+}
+
+/**
+ * Start every `[data-mk]` recipe inside `root` (an element may list several:
+ * `data-mk="fit-text words"`). Options come from `data-mk-*` attributes.
+ * Returns a function that destroys what this call created. Safe to call again:
+ * elements that already run a recipe are skipped.
+ */
+export function autoInit(root: ParentNode = document, { only }: AutoInitOptions = {}): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const created: Array<[HTMLElement, RecipeName, Instance]> = [];
+  let cancelled = false;
+
+  const elements = [...root.querySelectorAll<HTMLElement>('[data-mk]')];
+  if (root instanceof HTMLElement && root.matches('[data-mk]')) elements.unshift(root);
+
+  const start = (el: HTMLElement, name: RecipeName) => {
+    if (cancelled) return;
+    const running = instances.get(el) ?? new Map<RecipeName, Instance>();
+    if (running.has(name)) return;
+    const instance = (factories[name] as Factory)(el, parseOptions(el));
+    running.set(name, instance);
+    instances.set(el, running);
+    created.push([el, name, instance]);
+  };
+
+  const now: Array<[HTMLElement, RecipeName]> = [];
+  const later: Array<[HTMLElement, RecipeName]> = [];
+  for (const el of elements) {
+    for (const raw of (el.dataset.mk ?? '').split(/\s+/).filter(Boolean)) {
+      if (!(raw in factories)) {
+        warnOnce(`autoInit: unknown recipe "${raw}" (known: ${recipeNames.join(', ')})`);
+        continue;
+      }
+      const name = raw as RecipeName;
+      if (only && !only.includes(name)) continue;
+      (AFTER_FONTS.includes(name) ? later : now).push([el, name]);
+    }
+  }
+
+  now.forEach(([el, name]) => start(el, name));
+  if (later.length) {
+    later.sort((a, b) => AFTER_FONTS.indexOf(a[1]) - AFTER_FONTS.indexOf(b[1]));
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    void Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1500))]).then(() => {
+      later.forEach(([el, name]) => start(el, name));
+      if (!cancelled) ScrollTrigger.refresh();
+    });
+  }
+
+  return () => {
+    cancelled = true;
+    for (const [el, name, instance] of created.reverse()) {
+      instance.destroy();
+      instances.get(el)?.delete(name);
+    }
+    created.length = 0;
+  };
+}

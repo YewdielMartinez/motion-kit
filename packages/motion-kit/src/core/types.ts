@@ -6,8 +6,9 @@ export interface Instance {
 export type Cleanup = () => void;
 
 /** Instance returned when a recipe cannot start (missing root or children). */
-export const inert = <T extends object = object>(extra?: T): Instance & T =>
-  ({ destroy() {}, ...(extra ?? ({} as T)) }) as Instance & T;
+export function inert<T extends Instance = Instance>(extra?: Omit<T, 'destroy'>): T {
+  return { destroy() {}, ...extra } as T;
+}
 
 const warned = new Set<string>();
 
