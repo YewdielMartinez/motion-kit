@@ -26,7 +26,8 @@
       "import": "./dist/auto/index.js"
     },
     "./css": "./dist/index.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./registry.json": "./registry.json"
   },
   "bin": {
     "motion-kit": "./bin/motion-kit.mjs"

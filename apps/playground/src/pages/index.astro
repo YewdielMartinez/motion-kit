@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { recipes } from '../lib/recipes';
+---
+
+<Layout title="Recetas">
+  <main class="index">
+    <h1 class="lead" data-mk="words" data-mk-trigger="load">Recetas <span class="muted">de movimiento.</span></h1>
+    <ol>
+      {recipes.map((recipe) => (
+        <li>
+          <a href={`/${recipe.name}`}><span class="mk-stretch">{recipe.name}</span></a>
+          <p>{recipe.description}</p>
+        </li>
+      ))}
+      <li>
+        <a href="/stretch-footer/react"><span class="mk-stretch">stretch-footer · React</span></a>
+        <p>La misma receta montada con el hook.</p>
+      </li>
+    </ol>
+  </main>
+  <script>
+    import { autoInit } from '@yewdielmartinez/motion-kit/auto';
+    autoInit();
+  </script>
+</Layout>
+
+<style>
+  .index { padding: 3rem clamp(1rem, 4vw, 3rem) 6rem; }
+  ol { list-style: none; padding: 0; margin-top: 3rem; border-top: 1px solid #eee; }
+  li { display: grid; gap: 0.25rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid #eee; }
+  @media (min-width: 900px) { li { grid-template-columns: 18rem 1fr; } }
+  a { color: inherit; text-decoration: none; font-size: 1.75rem; letter-spacing: -0.03em; }
+  p { color: #6b6b6b; align-self: end; }
+</style>

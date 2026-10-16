@@ -1,0 +1,97 @@
+---
+import { pileLayers, pileStyle } from '@yewdielmartinez/motion-kit';
+import { placeholder, PROJECTS } from '../lib/placeholder';
+import './demo.css';
+
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+
+{name === 'spring-cards' && (
+  <div class="cards" data-mk="spring-cards">
+    {PROJECTS.slice(0, 4).map((label, i) => (
+      <div class="card" data-mk-card>
+        <div class="mk-card__shadow"></div>
+        <img src={placeholder(label, i)} alt="" />
+      </div>
+    ))}
+  </div>
+)}
+
+{name === 'curved-carousel' && (
+  <div>
+    <div class="carousel" data-mk="curved-carousel" tabindex="0" aria-roledescription="carousel" aria-label="Proyectos">
+      {PROJECTS.map((label, i) => (
+        <button type="button" class="slide" data-mk-slide>
+          <span class="mk-carousel__media"><img src={placeholder(label, i)} alt="" /></span>
+          <span class="mk-carousel__title">{label}</span>
+        </button>
+      ))}
+    </div>
+    <p class="out" data-out>Arrastra, usa ← → o pulsa una slide</p>
+  </div>
+)}
+
+{name === 'pile' && (
+  <div class="piles">
+    {PROJECTS.slice(0, 4).map((label, i) => {
+      const [back] = pileLayers(2, i);
+      return (
+        <button type="button" class="mk-pile" data-mk="pile">
+          <span class="mk-pile__stack">
+            <span class="mk-pile__layer" style={pileStyle(back!)}>
+              <span class="mk-pile__media"><span class="mk-pile__shadow"></span><span class="mk-pile__plate"></span></span>
+            </span>
+            <span class="mk-pile__layer">
+              <span class="mk-pile__media"><span class="mk-pile__shadow"></span><img src={placeholder(label, i)} alt="" /></span>
+            </span>
+          </span>
+          <span class="pile-caption"><span>{label}</span><span class="muted">2026</span></span>
+        </button>
+      );
+    })}
+  </div>
+)}
+
+{name === 'words' && (
+  <div>
+    <h2 class="lead" data-mk="words">Selected <span class="muted">work.</span></h2>
+    <p class="lead" data-mk="words" data-mk-by="chars" style="margin-top:2rem">Portfolio</p>
+  </div>
+)}
+
+{name === 'flow' && (
+  <div class="paragraphs" data-mk="flow">
+    <p>Los hijos caen desde arriba, desenfocados.</p>
+    <p>Cada uno 50 ms después del anterior.</p>
+    <p>Medio segundo con la curva flowSoft de Stepbro.</p>
+    <p>Con movimiento reducido aparecen sin animar.</p>
+  </div>
+)}
+
+{name === 'pop' && <img class="photo" data-mk="pop" src={placeholder('Pop', 2, 600, 600)} alt="Ejemplo" />}
+
+{name === 'fit-text' && (
+  <h1 class="fit-host"><span data-mk="fit-text words" data-mk-by="chars" data-mk-trigger="load">Portfolio</span></h1>
+)}
+
+{name === 'radial-menu' && (
+  <div class="radial-box">
+    <div class="radial mk-radial" data-mk="radial-menu">
+      <button type="button" class="dot" data-mk-item aria-label="Modo oscuro">☾</button>
+      <button type="button" class="dot" data-mk-item aria-label="Idioma">ES</button>
+      <button type="button" class="dot" data-mk-item aria-label="Favorito">★</button>
+      <button type="button" class="dot big" data-mk-toggle aria-label="Ajustes">◐</button>
+    </div>
+  </div>
+)}
+
+{name === 'pill' && (
+  <div class="pills">
+    <button type="button" class="mk-pill">Enviar mensaje</button>
+    <a class="mk-stretch" href="#">GitHub</a>
+    <a class="mk-stretch" href="#">LinkedIn</a>
+  </div>
+)}

@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import VanillaDemo from '../demos/VanillaDemo.astro';
+import ReactDemo from '../demos/ReactDemo';
+import { recipes } from '../lib/recipes';
+import '../demos/demo.css';
+
+export function getStaticPaths() {
+  return recipes.map((recipe) => ({ params: { recipe: recipe.name }, props: { recipe } }));
+}
+
+const { recipe } = Astro.props;
+---
+
+<Layout title={recipe.name}>
+  {recipe.name === 'stretch-footer' ? (
+    <>
+      <main class="page">
+        <h1 class="lead">stretch-footer <span class="muted">· vanilla</span></h1>
+        <p class="demo-label">{recipe.description} — versión React en <a href="/stretch-footer/react">/stretch-footer/react</a></p>
+        {['Uno', 'Dos', 'Tres'].map((label) => (
+          <section><p class="lead">{label}</p></section>
+        ))}
+      </main>
+      <div data-mk-phantom aria-hidden="true"></div>
+      <footer class="footer" data-mk="stretch-footer" id="vanilla">
+        <p data-mk-footer-title data-mk="fit-text">Contacto</p>
+        <ul>
+          <li><a class="mk-stretch" href="#">Email</a></li>
+          <li><a class="mk-stretch" href="#">GitHub</a></li>
+        </ul>
+      </footer>
+    </>
+  ) : (
+    <>
+      <p class="demo-label" style="padding: 0 clamp(1rem, 4vw, 3rem)">{recipe.description}</p>
+      <div class="split">
+        <section class="panel" id="vanilla">
+          <p class="demo-label">Vanilla · data-mk + autoInit()</p>
+          <VanillaDemo name={recipe.name} />
+        </section>
+        <section class="panel">
+          <p class="demo-label">React · hook</p>
+          <ReactDemo client:load name={recipe.name} />
+        </section>
+      </div>
+    </>
+  )}
+  <script>
+    import { autoInit } from '@yewdielmartinez/motion-kit/auto';
+    const vanilla = document.getElementById('vanilla');
+    // Only the vanilla column: the React column is owned by its hooks.
+    if (vanilla?.matches('footer')) autoInit(document.body, { only: ['stretch-footer', 'fit-text'] });
+    else if (vanilla) autoInit(vanilla);
+    vanilla?.addEventListener('mk:select', (event) => {
+      const out = vanilla.querySelector('[data-out]');
+      const detail = (event as CustomEvent<{ index: number; slide: HTMLElement }>).detail;
+      if (out) out.textContent = `Seleccionado: ${detail.slide.textContent?.trim()}`;
+    });
+  </script>
+</Layout>
