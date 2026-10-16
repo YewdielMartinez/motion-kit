@@ -4,3 +4,4 @@ dist/
 screens/
 *.log
 .env
+.tmp-cli-*/

@@ -1,0 +1,10 @@
+motion-kit
+Copyright 2026 Yewdiel Medina. All rights reserved. Private package.
+
+The recipes re-implement motion parameters observed in the public frontends of
+spencergabor.com and of the Stepbro apps (Tasks, Money), recovered with the REA
+reverse-engineering tools for study. No source code, images, fonts or other files
+from those sites are included in this repository or in the published package.
+
+Parts of the Stepbro recipes reuse code written by the same author for Kayro
+(Apache License 2.0).
