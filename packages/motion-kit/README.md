@@ -2,6 +2,8 @@
 
 Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, accessible UI components, 19 Material 3 themes, CSS controls and optional WebGL effects.
 
+[Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
+
 ## Install
 
 ```sh

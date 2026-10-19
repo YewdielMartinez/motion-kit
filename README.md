@@ -2,6 +2,8 @@
 
 Componentes de movimiento, controles y temas para **Astro/HTML** y **React/Next.js**. Paquete público en npm: `@yewdiel21/motion-kit`.
 
+[Abrir playground](https://motion-kit-playground.vercel.app) · Ejemplos vanilla y React de todos los componentes.
+
 | Entrada | Contenido |
 |---|---|
 | `@yewdiel21/motion-kit` | Factories, funciones de movimiento, curvas y tiempos |
@@ -210,7 +212,21 @@ pnpm timings # mide la apertura y el cierre de dialog, menu y toast
 
 Los temas incluidos están en `packages/motion-kit/src/css/themes/`; el generador permite crear paletas adicionales desde un color.
 
+## Playground en Vercel
+
+Producción: [motion-kit-playground.vercel.app](https://motion-kit-playground.vercel.app).
+
+El proyecto se despliega desde la raíz del workspace. `vercel.json` instala pnpm 11.2.2, construye el paquete y el playground, y publica solo `apps/playground/dist`. `.vercelignore` excluye credenciales, archivos de investigación y artefactos locales de la subida.
+
+```sh
+npx --yes vercel@64.5.0 login
+npx --yes vercel@64.5.0 link --project motion-kit-playground
+npx --yes vercel@64.5.0 deploy --prod
+```
+
 ## Publicar
+
+Versión actual: [`@yewdiel21/motion-kit@0.9.1`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público.
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 
@@ -220,7 +236,7 @@ pnpm build
 pnpm test
 pnpm run pack
 npm login --registry=https://registry.npmjs.org/
-npm publish ./release/yewdiel21-motion-kit-0.9.0.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./release/yewdiel21-motion-kit-0.9.1.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 `pnpm run pack` genera el tarball en `release/`; `prepack` construye ESM, tipos y CSS. Usa `run`: `pnpm pack` en la raíz es el comando nativo y empaquetaría el workspace privado. Publica el tarball revisado, usando la versión del nombre de archivo. La cuenta debe controlar el scope `@yewdiel21`. Para futuras versiones, actualiza la versión del paquete antes de generar el siguiente tarball.

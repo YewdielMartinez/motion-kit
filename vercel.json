@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install --global pnpm@11.2.2 && pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build && pnpm --filter playground build",
+  "outputDirectory": "apps/playground/dist",
+  "trailingSlash": true
+}

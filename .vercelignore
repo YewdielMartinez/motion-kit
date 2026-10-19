@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.astro
+**/.tmp-*
+.dist
+.git
+.github
+docs
+release
+screens
+REA - *
+Stepbro - *
+**/.env
+**/.env.*
+*.log
+err.txt

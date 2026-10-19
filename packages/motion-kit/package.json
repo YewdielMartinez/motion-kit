@@ -1,10 +1,10 @@
 {
   "name": "@yewdiel21/motion-kit",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Motion toolkit for vanilla, Astro and React: GSAP recipes, accessible components, 19 themes, CSS controls and optional WebGL effects.",
   "type": "module",
   "license": "UNLICENSED",
-  "homepage": "https://github.com/YewdielMartinez/motion-kit#readme",
+  "homepage": "https://motion-kit-playground.vercel.app",
   "bugs": {
     "url": "https://github.com/YewdielMartinez/motion-kit/issues"
   },

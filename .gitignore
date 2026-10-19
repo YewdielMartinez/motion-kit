@@ -1,6 +1,8 @@
 node_modules/
 dist/
+.dist/
 .astro/
+.vercel/
 screens/
 *.log
 .env
@@ -10,3 +12,5 @@ release/
 Stepbro - Kit de replicacion
 REA - Dousan OFFFICE Siena
 docs
+
+.env*
