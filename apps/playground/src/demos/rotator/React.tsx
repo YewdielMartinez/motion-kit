@@ -5,7 +5,7 @@ export default function Demo() {
   const ref = useRef<HTMLDivElement>(null);
   const rotator = useRotator(ref);
   return <div className="demo-stack collection-stage">
-    <p className="collection-kicker">DOUSAN · PALABRAS QUE SE QUEDAN</p>
+    <p className="collection-kicker">rotator</p>
     <div className="mk-rotator collection-quotes" ref={ref}>
       {['El detalle más pequeño puede cambiarlo todo.', 'Un sistema claro deja espacio para jugar.', 'Se siente tan bien como se ve.'].map((quote, index) =>
         <blockquote key={quote} hidden={index !== 0}><p>“{quote}”</p><footer>0{index + 1} — Equipo de diseño</footer></blockquote>)}

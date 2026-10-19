@@ -7,14 +7,14 @@ import { THEMES } from '../../theme/presets';
 import { THEME_EVENT, getTheme, setTheme } from '../../theme/theme';
 
 /*
- * Stepbro's theme picker: colour balls pop in (scale .5, blur 4, 10 ms apart);
+ * theme picker: colour balls pop in (scale .5, blur 4, 10 ms apart);
  * a ball rounds into a squircle on hover and into a rounded square when chosen
  * (0.5 s, cubic(.38,.49,0,1.5)), with two blurred lights drifting inside.
  * Clicking one applies the theme (setTheme); external changes keep it in sync.
  */
 
 export interface ThemePickerOptions {
-  /** Theme ids to show, in order. Default: every theme Stepbro shows (or all with showHidden). */
+  /** Theme ids to show, in order. Default: visible presets, or all with showHidden. */
   themes?: string[];
   showHidden?: boolean;
   labels?: { group?: string };

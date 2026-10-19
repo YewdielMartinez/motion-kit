@@ -9,7 +9,7 @@
   import { createTextRoll } from '@yewdiel21/motion-kit';
   const target = document.createElement('p');
   target.className = 'lead-type';
-  target.textContent = 'Savoy · Documentary';
+  target.textContent = 'text-roll · Ejemplo manual';
   document.getElementById('roll-play')!.before(target);
   const roll = createTextRoll(target, { trigger: 'manual' });
   document.getElementById('roll-play')!.addEventListener('click', () => roll.play());

@@ -1,21 +1,19 @@
 # dialog
 
-El diálogo de Stepbro sobre `<dialog>` nativo (foco atrapado, Escape, capa superior). El botón que lo abre se convierte en el diálogo y al cerrar vuelve a él.
+El diálogo sobre `<dialog>` nativo (foco atrapado, Escape, capa superior). El botón que lo abre se convierte en el diálogo y al cerrar vuelve a él.
 
 - **Abrir desde el botón (morph):** la superficie viaja recortada desde el rect del botón en 0.7 s con la curva signature y toma su color en 0.3 s; el contenido crece como grupo desde la caja del botón con blur 8 → 0. El botón se oculta en 80 ms mientras está "dentro".
 - **Elementos compartidos:** `data-mk-shared="titulo"` en una pieza del botón y otra del diálogo: el texto vuela de una a otra (0.7 s al abrir, 0.5 s al cerrar).
 - **Sin botón en pantalla:** escala .92 → 1 en 0.35 s (`power2.out`).
 - **Cerrar:** el diálogo se cierra al instante (el foco vuelve y la página responde) mientras una copia inerte se pliega al botón: forma 0.5 s, contenido con blur → 32 px (`.37,.35,0,1`) y fundido (`.56,.27,0,1`), velo `power3.in`; el botón reaparece 0.3 s tras 0.2 s. Sin botón: escala .9 + blur 32.
 - **Líquido** (`variant="liquid"`): dos blobs bajo filtro goo; posición con resorte 144/14 y patada de 2400 px/s, tamaño 0.3 s `cubic(.8,.3,.5,.8)`, radio 0.7 s, contenido `scale 2 → 1` y blur 8 → 0, color 0.4 s tras 0.15 s. Cierre con resorte 130/18.
-- **Backdrop:** tinte 0.5 s con la curva signature (`linear()` de Stepbro).
+- **Backdrop:** tinte 0.5 s con la curva signature (`linear()`).
 - **Auto-resize:** si el contenido crece o se encoge, la altura se ajusta en 0.45 s (signature).
 - **Arrastrar para cerrar:** sigue al puntero a la mitad y encoge (`1 − y/400`); pasados 100 px se cierra donde quedó, si no vuelve con `elastic.out(.5,.5)` 0.5 s. También con la rueda. Ignora controles, áreas con scroll y `[data-mk-no-drag]`.
 - **Ventana flotante** (`float="clave"`, escritorio ≥ 680 px): el asa la levanta (la página sigue usable), se mueve con resorte 1100/38 e inercia, se queda dentro de la pantalla, se redimensiona por las esquinas (mín. 320 × 240) y recuerda su sitio. Un clic en el asa la devuelve.
 - **Móvil (< 680 px):** pantalla completa, radio 0.
 
-Origen: Stepbro ModalHost (`modal-origin`, `modal-close-origin`, `modal-fallback`, `modal-liquid`, `modal-auto-resize`, `modal-drag`, `modal-float` en el kit); motores portados de Kayro. Medidas observadas: 400 px de ancho y radio 40 en escritorio.
-
-- **Sheet** (`variant="sheet"`, de Dousan Miao): la hoja sube desde abajo (`y 100% → 0`, 0.72 s `cubic-bezier(.16,1,.3,1)`) y lo marcado con `[data-mk-underlay]` se hunde a escala .98 y opacidad .4 con un resorte 300/30. Al cerrar, una copia inerte cae por debajo de la pantalla y el foco vuelve al instante. No sale del botón. Mientras está abierta, la página no hace scroll.
+- **Sheet** (`variant="sheet"`): la hoja sube desde abajo (`y 100% → 0`, 0.72 s `cubic-bezier(.16,1,.3,1)`) y lo marcado con `[data-mk-underlay]` se hunde a escala .98 y opacidad .4 con un resorte 300/30. Al cerrar, una copia inerte cae por debajo de la pantalla y el foco vuelve al instante. No sale del botón. Mientras está abierta, la página no hace scroll.
 
 ## HTML / Astro
 
@@ -60,7 +58,7 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 
 | Opción | Atributo | Por defecto | Qué hace |
 |---|---|---|---|
-| `variant` | `variant` | `'morph'` | `'liquid'` para la versión líquida; `'sheet'` para la hoja que sube desde abajo (Dousan) |
+| `variant` | `variant` | `'morph'` | `'liquid'` para la versión líquida; `'sheet'` para la hoja que sube desde abajo |
 | `placement` | `placement` | `'center'` | `'anchor'` junto al botón, `'side'` panel lateral |
 | `backdrop` | `no-backdrop` | `true` | Velo tintado |
 | `closeOnBackdrop` | `persistent` | `true` | Clic fuera cierra |
@@ -88,8 +86,6 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 ```
 
 Ancho hasta `--mk-sheet-max-width` (720px), alto hasta `100dvh − 24px`, radio solo arriba; en el móvil ocupa todo el ancho. Se cierra con Escape, con el fondo, arrastrando hacia abajo o con `[data-mk-close]`. Con movimiento reducido aparece y desaparece sin animar y la página de detrás no cambia. Funciones sueltas: `sheetOpen`, `sheetClose`, `pushUnderlay`, `releaseUnderlay`.
-
-Origen: dousanmiao.com, panel de proyecto a pantalla completa (`modal-project-fullscreen`).
 
 ## Controles y eventos
 

@@ -1,5 +1,5 @@
 /*
- * .mk-field — Stepbro's filled fields: container-high background, radius 16,
+ * .mk-field — filled fields: container-high background, radius 16,
  * no bottom indicator; focus draws a ring in the accent colour.
  * <label class="mk-field"><span class="mk-field__label">…</span><input>…<span class="mk-field__hint">…</span></label>
  */
@@ -77,7 +77,7 @@
   animation: mk-vibrate 0.3s;
 }
 
-/* Stepbro's error vibration: plays each time the field becomes invalid. */
+/* error vibration: plays each time the field becomes invalid. */
 @keyframes mk-vibrate {
   0% {
     transform: translate(0);

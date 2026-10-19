@@ -5,7 +5,7 @@ import { nextFrame } from '../core/frame';
 import { clearStyles } from '../core/styles';
 
 /*
- * Stepbro flowIn / flowOut: items drop in from 20 px above out of a 16 px blur,
+ * flowIn / flowOut: items drop in from 20 px above out of a 16 px blur,
  * 0.5 s, 50 ms apart (`flowSoft`), and leave 20 px down into the same blur.
  * Style 2 grows them from 90 % instead of moving them.
  */
@@ -98,7 +98,7 @@ export function flowOut(targets: gsap.TweenTarget, options: FlowOutOptions = {})
 }
 
 /**
- * Stepbro's step change: the current children flow out, `mutate` swaps the
+ * step change: the current children flow out, `mutate` swaps the
  * content (render the next step there), and after a frame the new children flow in.
  */
 export async function stepChange(

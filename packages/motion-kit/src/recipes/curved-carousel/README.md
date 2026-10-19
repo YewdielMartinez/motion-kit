@@ -2,8 +2,6 @@
 
 Carrusel en arco: se arrastra con inercia (fricción .85), se centra solo en la slide más cercana, da la vuelta infinita y responde a la rueda horizontal, las flechas y el foco.
 
-Origen: spencergabor.com — Carousel.global.vue.
-
 ## Vanilla / Astro
 
 ```html

@@ -10,7 +10,7 @@ export interface IslandPanel {
   label: string;
   /** Button content; the menu's nine dots by default. */
   icon?: ReactNode;
-  /** Light button (iyo's cart). */
+  /** Light button. */
   light?: boolean;
   content: ReactNode;
 }
@@ -27,7 +27,7 @@ export interface IslandProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange
   instanceRef?: { current: IslandInstance | null };
 }
 
-/** The nine static dots of iyo's menu button. */
+/** The nine static dots of the island menu button. */
 export function IslandDots() {
   return (
     <span className="mk-island__dots" aria-hidden="true">
@@ -38,7 +38,7 @@ export function IslandDots() {
   );
 }
 
-/** iyo.ai's floating navbar. */
+/** floating navbar. */
 export function Island({
   brand,
   cta,

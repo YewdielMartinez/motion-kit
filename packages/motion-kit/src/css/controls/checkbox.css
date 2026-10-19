@@ -1,4 +1,4 @@
-/* .mk-checkbox — <input type="checkbox" class="mk-checkbox">: 18 px, radius 6 (Stepbro), check drawn in on-accent. */
+/* .mk-checkbox — <input type="checkbox" class="mk-checkbox">: 18 px, radius 6, check drawn in on-accent. */
 .mk-checkbox {
   position: relative;
   display: inline-grid;

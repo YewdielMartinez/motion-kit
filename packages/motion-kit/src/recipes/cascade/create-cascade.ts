@@ -6,9 +6,9 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 import { shows, thresholds } from '../../core/visible';
 
 /*
- * Siena's reveal group: when the block shows (30 %), its marked children enter
+ * reveal group: when the block shows (30 %), its marked children enter
  * one after another, 30 ms apart, 1.2 s expo.out — rules grow from alternating
- * sides (scaleX 0 → 1), fades appear (OFFFICE's alpha), rises come up from 200 %
+ * sides (scaleX 0 → 1), fades appear, rises come up from 200 %
  * inside their clip. When it leaves, every child goes back to its start state
  * so the block enters again next time (unless once).
  * Children: [data-mk-cascade="rule|fade|rise"].
@@ -26,7 +26,7 @@ export interface CascadeOptions {
 
 export interface CascadeInstance extends Instance {
   play(): void;
-  /** Every child back to its start state (what Siena does when the block leaves). */
+  /** Every child back to its start state. */
   reset(): void;
 }
 

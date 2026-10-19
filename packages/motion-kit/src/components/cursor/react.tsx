@@ -5,7 +5,7 @@ import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
 import { createCursor, type CursorOptions, type CursorVariant } from './engine';
 
 export interface CursorProps {
-  /** 'chip' (Dousan, default) or 'dot' (Siena). */
+  /** 'chip' (default) or 'dot'. */
   variant?: CursorVariant;
   /** dot: the word when nothing under the pointer gives one. */
   text?: string;

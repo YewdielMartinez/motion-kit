@@ -1,4 +1,4 @@
-/* marquee — Siena's strip: every copy of the group slides its own length in a linear loop. */
+/* marquee — strip: every copy of the group slides its own length in a linear loop. */
 .mk-marquee {
   display: flex;
   gap: var(--mk-marquee-gap, 0px);

@@ -1,4 +1,4 @@
-/* Stepbro's animated gradient text: a rainbow (6 s) and one in the theme's colours (8 s). */
+/* animated gradient text: a rainbow (6 s) and one in the theme's colours (8 s). */
 .mk-text-rainbow,
 .mk-text-gradient {
   -webkit-background-clip: text;

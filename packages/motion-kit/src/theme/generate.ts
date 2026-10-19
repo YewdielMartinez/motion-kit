@@ -16,7 +16,7 @@ import { themeCss, type Palette, type ThemePalettes } from './css-format';
 import { registerTheme, setTheme } from './theme';
 
 /*
- * Material 3 palettes from any colour, in the same 37 roles as Stepbro's themes.
+ * Material 3 palettes from any colour, with the 37 theme color roles.
  * Needs the optional peer @material/material-color-utilities ^0.3.0
  * (0.4.0 publishes ESM imports without extensions that Node cannot load).
  */

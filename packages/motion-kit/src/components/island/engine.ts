@@ -5,7 +5,7 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * iyo.ai's floating navbar: a frosted glass pill centred at the top that grows
+ * floating navbar: a frosted glass pill centred at the top that grows
  * into a rounded panel (CSS grid rows 0fr → 1fr, 0.6 s cubic-bezier(.625,.05,0,1),
  * 0.125 s late; radius 3em → 2em) while the page behind darkens to .4 and the
  * panel's rows rise in 0.15 s + 0.025 s apart. Several triggers share the shell:
@@ -21,7 +21,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 export interface IslandOptions {
   /** Drop in from above on load (true), wait for ready() ('manual') or not at all. */
   entrance?: boolean | 'manual';
-  /** Close when the page scrolls after a wheel or touch (iyo). */
+  /** Close when the page scrolls after a wheel or touch. */
   closeOnScroll?: boolean;
   /** Close when a link inside a panel is followed. */
   closeOnNavigate?: boolean;
@@ -169,7 +169,7 @@ export function createIsland(root: HTMLElement | null, options: IslandOptions = 
   }
   scope.add(() => clearTimeout(focusTimer));
 
-  // iyo's entrance gives only a duration, so GSAP's default ease (power1.out) applies.
+  // The entrance uses GSAP's default ease (power1.out).
   const moving = entrance !== false && entrances();
   if (moving) gsap.set(shell, { yPercent: t.offset });
   const ready = () => {

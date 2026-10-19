@@ -6,7 +6,7 @@ import { liquidClose, liquidOpen } from './liquid';
 import { backdropVeil, ghostOf, transparentColor } from './surface';
 
 /*
- * Container transform after Stepbro's ModalHost (ported from Kayro): a surface
+ * Container transform: a surface
  * (dialog, menu, option list) grows out of the control that opened it and folds
  * back into it. The surface itself is never scaled: it starts clipped to the
  * opener's size and corners, moved onto the opener, and widens to its own box
@@ -460,7 +460,7 @@ export function morphClose(surface: HTMLElement, origin: HTMLElement | null, onC
     if (parts.length) {
       timeline
         .to(parts, { ...group, duration, ease: toward }, 0)
-        // Stepbro rounds the content toward a 400 px radius while it fades and blurs.
+        // Rounds the content toward a 400 px radius while it fades and blurs.
         .to(parts, { opacity: 0, borderRadius: '400px', duration, ease: EASE.fadeAway }, 0)
         .to(parts, { filter: 'blur(32px)', duration, ease: EASE.blurAway }, 0);
     }

@@ -10,7 +10,7 @@ import { flowIn, flowOut } from '../../motion/flow';
 import { chatBackgroundOf } from '../chat-background/engine';
 
 /*
- * Stepbro's onboarding: one step at a time. Changing step flows the current
+ * onboarding: one step at a time. Changing step flows the current
  * step's items out (down into a 16 px blur, 0.5 s, 50 ms apart), swaps the step,
  * waits a frame and flows the next one's items in from above. A counter rolls
  * to the step number (0.9 s), focus moves to the new step's title, and while a
@@ -24,7 +24,7 @@ export interface StepsOptions {
   /** First step shown (0-based). Default: the one marked data-mk-current, else 0. */
   index?: number;
   duration?: number;
-  /** Flow the first step in on start (default, as Stepbro). */
+  /** Flow the first step in on start. */
   animateFirst?: boolean;
   /** Items of a step that flow (default [data-mk-flow-item], else the step's children). */
   target?: string;
@@ -35,7 +35,7 @@ export interface StepsInstance extends Instance {
   next(): Promise<void>;
   prev(): Promise<void>;
   goTo(index: number): Promise<void>;
-  /** A step is working: drives the chat background inside (Stepbro's onBusy). */
+  /** A step is working: drives the chat background inside. */
   busy(on: boolean): void;
   readonly index: number;
   readonly count: number;

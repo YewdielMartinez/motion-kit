@@ -1,6 +1,6 @@
 # shader-blur
 
-Desenfoque direccional de siete muestras por shader (Siena).
+Desenfoque direccional de siete muestras por shader.
 
 ```ts
 import { createShaderBlur } from '@yewdiel21/motion-kit/gl';
@@ -18,6 +18,6 @@ Controles: `setProgress(0..1)`, `setAmount(0..100)`, `pause()`, `resume()`, `mod
 
 Pausa fuera de pantalla y con pestaña oculta. Movimiento reducido: frame fijo, con controles manuales. Sin WebGL, error de textura o contexto perdido: canvas oculto, HTML original disponible. Contexto restaurado: recompila y vuelve a cargar texturas. Destroy libera texturas, buffer, shaders y programa, desconecta observers y restaura la clase original.
 
-Siena `siena.webgl.work`: siete muestras, pesos .19648255/.29690696/.09447040/.01038136 y offsets 1.41176471/3.29411765/5.17647059. Amount 5 en píxeles de la imagen; progreso rota la dirección de horizontal a vertical. Amount 0 conserva la imagen.
+Aplica siete muestras con pesos.19648255/.29690696/.09447040/.01038136 y offsets 1.41176471/3.29411765/5.17647059. `amount` vale 5 píxeles de la imagen por defecto; el progreso rota la dirección de horizontal a vertical. `amount` 0 conserva la imagen.
 
-Desde 0.9.0. Fuentes de parámetros: `REA - Dousan OFFFICE Siena/`. Shaders originales, sin redistribuir código ni assets de terceros.
+Desde 0.9.0.

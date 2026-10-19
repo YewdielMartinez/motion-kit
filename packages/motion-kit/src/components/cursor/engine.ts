@@ -9,12 +9,12 @@ import { ICON_PATHS } from '../icons';
 
 /*
  * Two cursors.
- * chip (Dousan): the system cursor stays; over [data-mk-cursor="Label"] a glass
+ * chip: the system cursor stays; over [data-mk-cursor="Label"] a glass
  * chip with the label follows the pointer on a Motion 800/35 spring, popping in
  * from scale .8 (500/30); data-mk-cursor-shape="circle" makes it a 96 px disc;
  * it stays 10 px inside the window; its ink is the accent on light backgrounds
- * and white on dark ones (Dousan's luminance test).
- * dot (Siena): inside its zone a disc replaces the cursor and eases after it
+ * and white on dark ones.
+ * dot: inside its zone a disc replaces the cursor and eases after it
  * (lerp .2 a frame) with a word (data-mk-cursor or `text`); pressing shrinks it
  * to .7, drops the word and slides two arrows in; [data-mk-cursor-hide] hides it.
  * Off on touch screens and with reduced motion.
@@ -44,7 +44,7 @@ export interface CursorInstance extends Instance {
 const svg = (extra = '') =>
   `<svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"${extra}><path d="${ICON_PATHS.send}"/></svg>`;
 
-/** Dousan: the first background with alpha > .1 up the tree; light when (299R + 587G + 114B) / 1000 > 180. */
+/** the first background with alpha > .1 up the tree; light when (299R + 587G + 114B) / 1000 > 180. */
 function backgroundTone(el: Element | null): 'light' | 'dark' {
   if (!el) return 'light';
   if (el.closest('img, video, picture, canvas')) return 'dark';
@@ -199,7 +199,7 @@ export function createCursor(host: HTMLElement | null, options: CursorOptions = 
   const [stiffness, damping] = TIMING.springs.cursorFollow;
   const update = (dt = 1) => {
     if (variant === 'chip') {
-      // Dousan keeps the chip inside the window, 10 px from its edges.
+      // Keeps the chip inside the window, 10 px from its edges.
       const halfW = size.width / 2 + t.gutter;
       const halfH = size.height / 2 + t.gutter;
       const tx = size.width ? Math.min(Math.max(pointer.x, halfW), innerWidth - halfW) : pointer.x;

@@ -1,8 +1,6 @@
 # parallax
 
-La foto se mueve dentro de su marco mientras el marco cruza la pantalla: escalada a 1.2 (1.3 con `amount` distinto de 1, salvo en el móvil), viaja de −10 % a +10 % de su altura × `amount`. Sigue al scroll de la página sin retraso (Siena suavizaba la página entera con Lenis; con scroll nativo un suavizado propio deja la foto arrastrándose detrás del marco — `lerp: .1` si lo quieres). Una foto arriba del todo de la página cuenta desde `top top`, así que empieza en −10 %.
-
-Origen: Siena Film Foundation, fotos de las páginas de película y About (`translateY(-10·a + p·20·a %) scale(1.2)`).
+La foto se mueve dentro de su marco mientras cruza la pantalla: escala 1.2 (1.3 con `amount` distinto de 1 en escritorio), recorrido de −10 % a +10 % de su altura × `amount`. Sigue al scroll sin retraso adicional; `lerp: .1` permite suavizado opcional. Arriba de la página comienza en `top top`.
 
 ## HTML / Astro
 

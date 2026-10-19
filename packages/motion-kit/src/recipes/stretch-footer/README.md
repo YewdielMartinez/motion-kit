@@ -2,8 +2,6 @@
 
 Footer fijo detrás de la página que aparece al final del scroll; su título gigante se estira de 0 a 1 en vertical siguiendo el scroll suavizado.
 
-Origen: spencergabor.com — Footer.vue.
-
 ## Vanilla / Astro
 
 ```html

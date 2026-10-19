@@ -1,5 +1,5 @@
 /*
- * stretch-footer — spencergabor.com (Footer). The page content must sit above it:
+ * stretch-footer — The page content must sit above it:
  * give <main> `position: relative; z-index: 1; background: <page colour>`.
  */
 

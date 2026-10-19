@@ -1,4 +1,4 @@
-/* .mk-float — Dousan's floating tags: a slow bob (ease-in-out, infinite); children of .mk-float-group alternate Dousan's five paths. */
+/* .mk-float — floating tags: a slow bob (ease-in-out, infinite); children of .mk-float-group alternate five paths. */
 .mk-float,
 .mk-float-group > * {
   --mk-float-y: 4px;

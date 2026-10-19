@@ -6,7 +6,7 @@ import { createScope } from '../../core/scope';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * spencergabor.com footer: fixed behind the page and revealed by a 100dvh
+ * stretch-footer: fixed behind the page and revealed by a 100dvh
  * "phantom" at the end of the flow. Smoothed scroll g = damp(g, scrollY, λ)
  * drives the title's scaleY (0 → 1) and lifts the footer from "title on the
  * bottom edge" to its resting place.

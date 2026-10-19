@@ -1,5 +1,5 @@
 /*
- * iyo.ai's product dock. Cards are .mk-card-dock__item children (the last one
+ * product dock. Cards are .mk-card-dock__item children (the last one
  * is the front card); the optional .mk-card-dock__cta shows next to the stack
  * once it has settled. Without JavaScript the stack still opens on hover/focus.
  */

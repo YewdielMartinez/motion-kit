@@ -12,7 +12,7 @@ export interface SlotTextProps extends Omit<SlotTextOptions, 'text' | 'accessibl
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
- * Text whose letters roll when it changes (Stepbro's SlotText). The server
+ * Text whose letters roll when it changes. The server
  * renders the text itself; React never reconciles the letters (they belong to
  * the recipe), and screen readers read the plain copy.
  */

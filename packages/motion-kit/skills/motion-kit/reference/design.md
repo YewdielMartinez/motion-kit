@@ -1,6 +1,6 @@
-# Design line (Stepbro)
+# Design tokens and themes
 
-Values from the Stepbro replication kit (`tasks/source/frontend.css`, `tasks/themes/theme.{light,dark}-*.css`, runtime observations of 2026-10-13). Colour values are reproduced; no Stepbro code is shipped.
+Color roles, typography, shape and controls used by the components.
 
 ## Colour
 
@@ -23,22 +23,22 @@ Semantic layer (declared on `:root` and every `[data-mk-theme]`):
 | `error-soft` / `on-error-soft` | error-container / on-error-container |
 | `scrim` / `shadow-color` | scrim / shadow |
 
-Note: Stepbro's dark palettes often set `primary` to white (neogreen dark: `#ffffff`) and put the colour in `primary-container` (`#00f46b`). That is why the default `.mk-button` uses `accent-soft`.
+Note: dark palettes often set `primary` to white (neogreen dark: `#ffffff`) and put the colour in `primary-container` (`#00f46b`). That is why the default `.mk-button` uses `accent-soft`.
 
 ## Themes
 
-| Id | Name | Shown by Stepbro | Seed (dark surface-tint) |
+| Id | Name | Visible by default | Seed (dark surface-tint) |
 |---|---|---|---|
 | blue | Blue | yes | #b3c5ff |
 | purple | Purple | yes | #d2bcff |
-| neogreen | Neogreen (default; Money's default) | yes | #00e563 |
+| neogreen | Neogreen (default) | yes | #00e563 |
 | red | Red | yes | #ffb4ac |
 | pink | Pink | yes | #f7acff |
 | pastel-pink | Pastel Pink | yes | #ffcee8 |
 | brown | Brown | yes | #ffb783 |
 | super-blue | Super Blue | yes | #bcc2ff |
 | gray | Gray | yes | #c6c6c6 |
-| oled | Oled (Tasks' default; dark only, light uses Black) | yes | #9fb8e4 |
+| oled | Oled (dark theme; dark only, light uses Black) | yes | #9fb8e4 |
 | black, green, orange, cold-blue, modern-1, funny, new, new2, black-green | — | hidden | see `THEMES` |
 
 Selectors: light `[data-mk-theme="id"]`; dark `[data-mk-theme="id"][data-mk-mode="dark"]` or inside `[data-mk-mode="dark"]`; system dark through `prefers-color-scheme` unless `data-mk-mode="light"`. Default palette (neogreen) sits in `:where(:root)` with zero specificity.
@@ -55,15 +55,15 @@ Generator: `generateTheme(seed, { variant, contrast })` (Material Color Utilitie
 | body | 16/24, 400, .5 | 14/20, 400, .25 | 12/16, 400, .4 |
 | label | 14/20, 500, .1 | 12/16, 500, .5 | 11/16, 500, .5 |
 
-Tokens `--md-sys-typescale-<role>-<size>-{font,size,line-height,weight,tracking}`; classes `.mk-type-<role>-<size>`. Stepbro's bundle writes weights as `400px`; here they are plain numbers (adaptation). Fonts: DM Sans (`--mk-font`), Geist Mono (`--mk-font-mono`), Material Symbols Rounded (`.mk-icon`).
+Tokens `--md-sys-typescale-<role>-<size>-{font,size,line-height,weight,tracking}`; classes `.mk-type-<role>-<size>`. Font weights are unitless. Fonts: DM Sans (`--mk-font`), Geist Mono (`--mk-font-mono`), Material Symbols Rounded (`.mk-icon`).
 
 ## Shape, space, motion
 
-- Radii: xs 8, sm 12, md 16, lg 24, xl 32 (bubble), 2xl 40 (dialog, observed 400 × 40 on desktop), 3xl 48 (chat window), 4xl 64 (mobile dock), full 999. Mobile dialogs go full screen with radius 0 under 680 px.
+- Radii: xs 8, sm 12, md 16, lg 24, xl 32 (bubble), 2xl 40 (dialog), 3xl 48 (chat window), 4xl 64 (mobile dock), full 999. Mobile dialogs go full screen with radius 0 under 680 px.
 - Space: `--mk-space-n` = n × 4 px (1…16).
 - CSS curves: `--mk-ease-signature`, `--mk-ease-tint` (same), `--mk-ease-flow` (`cubic-bezier(.25,.1,.25,1)`), `--mk-ease-close`, `--mk-ease-blur-away`, `--mk-ease-nav-radius` (`.38,.49,0,2`), `--mk-ease-nav-move` (`.38,.49,0,1.2`), `--mk-ease-swatch` (`.38,.49,0,1.5`), `--mk-ease-swatch-light` (`.11,1,0,1`), `--mk-ease-slot`. Durations `--mk-dur-fast .25s`, `--mk-dur .45s`, `--mk-dur-slow .7s`.
 
-## Controls (Stepbro's Material Web overrides)
+## Controls
 
 | Control | Values |
 |---|---|
@@ -74,9 +74,9 @@ Tokens `--md-sys-typescale-<role>-<size>-{font,size,line-height,weight,tracking}
 | Menu | radius 16 |
 | Switch | 52 × 32 track, thumb 16 → 24 px |
 
-## Glass (Dousan Miao, v0.5)
+## Glass
 
-`.mk-glass` on any button, link or chip; one element, no JS (`css/controls/glass.css`). Dousan's layers:
+`.mk-glass` on any button, link or chip; one element, no JS (`css/controls/glass.css`). layers:
 
 | Layer | Value |
 |---|---|
@@ -84,9 +84,9 @@ Tokens `--md-sys-typescale-<role>-<size>-{font,size,line-height,weight,tracking}
 | Ring (`::before`) | `conic-gradient(from var(--mk-glass-angle-1), …)` + vertical gradient, masked to a `clamp(1px, .0625em, 4px)` border (`mask-composite: exclude`); angle −75° → −125° on hover, 0.5 s (`@property`) |
 | Shine (`::after`) | band `transparent → 55 % white 40–50 % → transparent` at `--mk-glass-angle-2` (−45°), `200% 200%`, `mix-blend-mode: screen`; position 0 % → 25 % hover → `50% 15%` and −15° pressed, 0.5 s `cubic-bezier(.25,1,.5,1)` |
 | Shadow (`.mk-glass__shadow`, optional) | blurred gradient ring 22 % → 10 % black (dark 85 % → 55 %) under the button; only its lower part shows |
-| Press | `scale(.95)` on Dousan's 400/10 spring (`--mk-ease-press`, `--mk-dur-press`) |
+| Press | `scale(.95)` on 400/10 spring (`--mk-ease-press`, `--mk-dur-press`) |
 
-Light/dark through `light-dark()` (themes set `color-scheme`). Without `backdrop-filter`: an almost opaque background. It is layered CSS, not refraction — like the original.
+Light/dark through `light-dark()` (themes set `color-scheme`). Without `backdrop-filter`: an almost opaque background. It is layered CSS, not refraction.
 
-Related tokens: `--mk-ease-glass`, `--mk-ease-sheet`, `--mk-ease-siena`, `--mk-ease-quint`, `--mk-ease-press` / `--mk-dur-press` (400/10), `--mk-ease-success` / `--mk-dur-success` (260/18). `motionSpring(k, c)` and `springLinear(k, c)` turn any Motion spring into a GSAP ease or a CSS `linear()`.
+Related tokens: `--mk-ease-glass`, `--mk-ease-sheet`, `--mk-ease-quint`, `--mk-ease-press` / `--mk-dur-press` (400/10), `--mk-ease-success` / `--mk-dur-success` (260/18). `motionSpring(k, c)` and `springLinear(k, c)` turn any Motion spring into a GSAP ease or a CSS `linear()`.
 

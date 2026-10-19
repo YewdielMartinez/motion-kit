@@ -12,7 +12,7 @@ export interface ChatBackgroundProps {
   style?: CSSProperties;
 }
 
-/** Stepbro's chat background. Put it first inside a positioned container. */
+/** chat background. Put it first inside a positioned container. */
 export function ChatBackground({ energy = 0, scale = 1, className, style }: ChatBackgroundProps) {
   const ref = useRef<HTMLDivElement>(null);
   const instance = useRef<ChatBackgroundInstance | null>(null);

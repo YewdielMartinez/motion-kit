@@ -5,7 +5,7 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * Stepbro's PrettyBackground: two soft blobs (primary-container and
+ * Chat background: two soft blobs (primary-container and
  * tertiary-container, 800 px radial gradients, saturate 150 %) orbit behind the
  * chat and a grain sits on top. Energy (0…1, e.g. the microphone's) speeds the
  * orbits up (10 − 3.5·e s and 15 − 4.5·e s), brightens the blobs (.5 + .15·e) and

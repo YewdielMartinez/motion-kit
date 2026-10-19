@@ -3,7 +3,7 @@ import { flowIn, type FlowInOptions } from '../../motion/flow';
 import { entrances } from '../../core/reduced';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
-/* Stepbro flowIn on a container: its children drop in from 20 px above, blurred 16 px, 0.5 s, 50 ms apart. */
+/* flowIn on a container: its children drop in from 20 px above, blurred 16 px, 0.5 s, 50 ms apart. */
 
 export interface FlowOptions extends FlowInOptions {
   trigger?: 'scroll' | 'load' | 'manual';

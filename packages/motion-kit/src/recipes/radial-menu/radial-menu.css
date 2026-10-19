@@ -1,4 +1,4 @@
-/* radial-menu — spencergabor.com colour picker, generalised. Scoped to its root:
+/* radial-menu — radial-menu. Scoped to its root:
    [data-mk-item] and [data-mk-open] are also used by other recipes and components. */
 
 [data-mk~="radial-menu"],

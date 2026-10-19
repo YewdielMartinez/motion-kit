@@ -78,5 +78,5 @@ function Separator() {
   return <hr data-mk-separator="" />;
 }
 
-/** Stepbro's options menu: <Menu.Root onSelect><Menu.Trigger/><Menu.Content><Menu.Item value/>…</Menu.Content></Menu.Root>. */
+/** options menu: <Menu.Root onSelect><Menu.Trigger/><Menu.Content><Menu.Item value/>…</Menu.Content></Menu.Root>. */
 export const Menu = { Root, Trigger, Content, Item, Separator };

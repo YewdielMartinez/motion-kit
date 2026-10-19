@@ -7,7 +7,7 @@ export default function Demo() {
   return (
     <div className="demo-stack">
       <h2 className="big-type roll-title" ref={ref}>
-        Siena Film
+        text-roll
       </h2>
       <button type="button" className="mk-button mk-button--primary" onClick={() => roll.current?.play()}>
         play()

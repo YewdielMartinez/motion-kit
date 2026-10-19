@@ -2,8 +2,6 @@
 
 Un número cuenta hasta su valor con la curva `numberSoft` (0.6 s), partiendo del valor que muestra.
 
-Origen: Stepbro — animated number (`numeric-counter` en el kit: 0.6 s, 0.7 s en precios, `M0,0 C0.25,0.1 0.25,1 1,1`).
-
 ## Vanilla / Astro
 
 ```html

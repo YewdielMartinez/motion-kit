@@ -2,8 +2,6 @@
 
 Un botón redondo cuyas opciones salen en arco con rebote; cerrado, las opciones quedan `inert`. Cierra con Escape y al pulsar fuera.
 
-Origen: spencergabor.com — selector de color.
-
 ## Vanilla / Astro
 
 ```html

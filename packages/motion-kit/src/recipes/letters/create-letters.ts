@@ -6,15 +6,15 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * Dousan's hero words. 'scale': on hover every letter springs up (scale 1.3,
+ * hero words. 'scale': on hover every letter springs up (scale 1.3,
  * y −5 px, Motion 300/10), 30 ms after the previous one, and back on leave.
  * 'blink': every letter flashes a pastel and returns (0.6 s, ease-in-out) with
- * Dousan's scattered delays, twice; it plays 0.6 s after start and on hover.
+ * scattered delays, twice; it plays 0.6 s after start and on hover.
  */
 
 export interface LettersOptions {
   effect?: 'scale' | 'blink';
-  /** Blink colours (default Dousan's pastels). */
+  /** Blink colours. */
   colors?: string[];
   /** Blink once 0.6 s after start (default true). */
   autoplay?: boolean;

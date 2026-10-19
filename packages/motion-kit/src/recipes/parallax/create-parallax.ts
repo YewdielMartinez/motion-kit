@@ -5,7 +5,7 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * Siena's photo parallax: the frame clips, the picture inside is scaled up
+ * photo parallax: the frame clips, the picture inside is scaled up
  * (1.2, or 1.3 for a stronger amount on wide screens) and travels from −10 % to
  * +10 % of its height × amount while the frame crosses the screen (a frame at
  * the top of the page counts from "top top", so it starts at −10 %). Target:

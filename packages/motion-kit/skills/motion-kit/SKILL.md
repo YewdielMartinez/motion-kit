@@ -1,11 +1,11 @@
 ---
 name: motion-kit
-description: Apply Yewdiel's motion and design line (@yewdiel21/motion-kit) in any web project — Stepbro's dialogs that grow out of their button (morph, liquid, shared title, drag to dismiss, floating window), options menu, toast deck, chat (glass bubbles, delayed "Pensando…" that morphs into the reply, live background driven by the microphone), navigation (7 styles + phone bar + app shell), onboarding steps, drag to reorder (lists and kanban, tilting floating copy, keyboard), Dousan Miao's glass, progressive frost, floating tags, film grain, success confetti and bottom sheet, Siena's burger icon and rolling button, text and scroll motion (OFFFICE masked type, Siena's slot title, reveal cascade, photo parallax, depth grid, frame zoom, header contrast, marquee, Dousan's playful letters) and two custom cursors (Dousan's glass chip, Siena's dot), iyo.ai's floating glass navbar (island), stacked product card dock, autoplaying snap strip, scroll fill-text and GPU particle hero (optional /gl entry), Stepbro's utility animations (exits, shake, highlight, loading sweeps, gradient text), design line (19 Material 3 themes light/dark, tokens, DM Sans type scale, capsule controls, theme picker, theme generator from a colour) and motion (flowIn/flowOut, step change, reveal wave, details, sliding tab indicator, counters, layout reflow, slot text, chat message entrance) plus spencergabor.com recipes (spring cards, curved inertia carousel, piles, elastic words, stretching footer, radial menu), for Astro/HTML (data-mk + autoInit, custom elements) or React/Next.js (hooks and components). Use when the user asks for "texto que sale de una máscara", "texto por líneas", "título que gira / tragaperras", "parallax", "grid desde el fondo", "marquee / banda infinita", "cursor personalizado", "cursor que sigue al ratón", "navbar flotante", "navbar de cristal / isla", "dock de tarjetas", "cards apiladas", "carrusel con snap", "texto que se rellena con el scroll", "hero de partículas", "partículas WebGL", "cristal", "glassmorphism", "liquid glass", "blur progresivo", "confeti", "animación de salida", "quitar fila animada", "shake", "skeleton / loading", "texto degradado", "sheet / hoja desde abajo", "hamburguesa a X", "diálogo que sale del botón", "chat como Stepbro", "burbujas de chat", "fondo del chat", "navegación de Stepbro", "barra de navegación", "sidebar / dock", "onboarding por pasos", "arrastrar para reordenar", "kanban", "drag and drop", "modal como Stepbro", "ventana flotante", "arrastrar para cerrar", "menú de opciones", "toasts", "la línea de diseño de Stepbro", "temas de Stepbro", "selector de tema", "botones/campos como Stepbro", "tabs con indicador", "contador animado", "slot text", "onda reveal", "flowIn", "las animaciones de Spencer", "carrusel curvo", "cards con resorte", "footer que se estira", "menú radial", "motion-kit", or wants the portfolio's or Kayro's look and motion in another project.
+description: Use motion-kit components and animation recipes in vanilla JavaScript, Astro and React. Includes dialogs, menus, toasts, chat, navigation, onboarding, sortable lists, text and scroll effects, collections, themes, CSS controls and optional WebGL. Use for component installation, configuration, composition and motion-kit API examples.
 ---
 
 # motion-kit
 
-Stepbro (Tasks, Money) and spencergabor.com, rewritten as one framework-agnostic package. Layers, bottom up:
+Motion components for vanilla JavaScript, Astro and React. Entry points:
 
 | Layer | Import | What |
 |---|---|---|
@@ -18,11 +18,11 @@ Stepbro (Tasks, Money) and spencergabor.com, rewritten as one framework-agnostic
 
 ## 1. Install (pick one)
 
-**Package** (public npm registry, no token required):
+**Package** (public npm registry):
 
 ```sh
 npm i @yewdiel21/motion-kit gsap
-npm i -D @material/material-color-utilities@^0.3.0   # only for the theme generator
+npm i -D @material/material-color-utilities@^0.3.0 # only for the theme generator
 ```
 
 **Copy the code** (editable, no runtime dependency on the package):
@@ -39,7 +39,7 @@ npx @yewdiel21/motion-kit theme brand --seed "#ff6a3d" --out src/styles
 
 ## 2. Wire it once
 
-1. CSS: `import '@yewdiel21/motion-kit/css'` (tokens, default theme, controls, recipe and component styles). Add `/css/themes` (all 19) or `/css/themes/<id>` and, for Stepbro's fonts, `/css/fonts`.
+1. CSS: `import '@yewdiel21/motion-kit/css'` (tokens, default theme, controls, recipe and component styles). Add `/css/themes` (all 19) or `/css/themes/<id>` and, for fonts, `/css/fonts`.
 2. Head, inline, in this order:
    - `MK_THEME_HEAD_SCRIPT` (`/theme`): applies the stored theme/mode before the first paint.
    - `MK_HEAD_SCRIPT` (`/auto` or `.`): adds `.mk-js` so entrances start hidden, `.mk-failed` if no recipe ran within 2.5 s.
@@ -51,11 +51,11 @@ npx @yewdiel21/motion-kit theme brand --seed "#ff6a3d" --out src/styles
 ## 3. Design line
 
 - Colour: 37 Material 3 roles `--md-sys-color-*` per theme; components use the semantic layer `--mk-bg`, `--mk-surface`, `--mk-surface-1…5` (container lowest→highest), `--mk-text`, `--mk-muted`, `--mk-accent`, `--mk-on-accent`, `--mk-accent-soft`, `--mk-secondary-soft`, `--mk-outline(-soft)`, `--mk-error(-soft)`, `--mk-scrim`, `--mk-shadow-color`. Never hard-code colours in components: use these.
-- Themes: `<html data-mk-theme="<id>" data-mk-mode="system|light|dark">`. Ids: blue, purple, neogreen (default), red, pink, pastel-pink, brown, super-blue, gray, oled (the 10 Stepbro shows) + black, green, orange, cold-blue, modern-1, funny, new, new2, black-green. `setTheme(id)`, `setMode(mode)`, `getTheme()`, event `mk:theme`. Nested `[data-mk-theme]` sections work.
+- Themes: `<html data-mk-theme="<id>" data-mk-mode="system|light|dark">`. Ids: blue, purple, neogreen (default), red, pink, pastel-pink, brown, super-blue, gray, oled (the 10 visible themes) + black, green, orange, cold-blue, modern-1, funny, new, new2, black-green. `setTheme(id)`, `setMode(mode)`, `getTheme()`, event `mk:theme`. Nested `[data-mk-theme]` sections work.
 - Own brand colour: `applyTheme('#ff6a3d', { id: 'brand' })` at runtime, or `motion-kit theme brand --seed …` for a static file.
 - Type: `--mk-font` (DM Sans), `--mk-font-mono` (Geist Mono), icons `.mk-icon` (Material Symbols Rounded). Scale classes `.mk-type-{display|headline|title|body|label}-{large|medium|small}`.
 - Shape: capsules. `--mk-radius-{xs 8, sm 12, md 16, lg 24, xl 32, 2xl 40, 3xl 48, 4xl 64, full}`; bubble 32, dialog 40, chat 48, dock 64. Spacing `--mk-space-1…16` (4 px). Breakpoint 680 px.
-- Controls (CSS only): `.mk-glass` (Dousan's glass on any button/chip; `<span class="mk-glass__shadow">` inside for its shadow), `.mk-burger` (three lines → X with `aria-expanded`), `.mk-button--roll` (Siena: `<span class="mk-roll" data-text>` + `<span class="mk-roll__arrow"><span class="mk-icon" data-icon>`), `.mk-button` (`--primary`, `--tonal`, `--outlined`, `--text`, `--icon`, `--sm`, `--lg`; squash on pointer focus), `.mk-field` (+ `__label`, `__hint`, `aria-invalid`), `.mk-switch` (`<input type=checkbox role=switch>`), `.mk-checkbox`, `.mk-chip` (`--filter[aria-pressed]`, `--input`), `.mk-segmented` (with the `tabs` recipe), `.mk-icon`.
+- Controls (CSS only): `.mk-glass` (glass on any button/chip; `<span class="mk-glass__shadow">` inside for its shadow), `.mk-burger` (three lines → X with `aria-expanded`), `.mk-button--roll` (`.mk-roll[data-text]` for the label and `.mk-roll__arrow` for the arrow), `.mk-button` (`--primary`, `--tonal`, `--outlined`, `--text`, `--icon`, `--sm`, `--lg`; squash on pointer focus), `.mk-field` (+ `__label`, `__hint`, `aria-invalid`), `.mk-switch` (`<input type=checkbox role=switch>`), `.mk-checkbox`, `.mk-chip` (`--filter[aria-pressed]`, `--input`), `.mk-segmented` (with the `tabs` recipe), `.mk-icon`.
 - Full table: [reference/design.md](reference/design.md).
 
 ## 4. Recipes
@@ -78,9 +78,9 @@ npx @yewdiel21/motion-kit theme brand --seed "#ff6a3d" --out src/styles
 | `stretch-footer` | `footer[data-mk="stretch-footer"]` containing `[data-mk-footer-title]`, plus a `[data-mk-phantom]` spacer after `<main>` | `lambda .9` | — |
 | `radial-menu` | root with `[data-mk-toggle]` and `[data-mk-item]` direct children | `radius '3.6rem'`, `startAngle 1.5708`, `spacing .9` | `open()`, `close()`, `toggle()`, `isOpen` |
 | `pill` | `.mk-pill` button, `.mk-stretch` link | CSS only | — |
-| `mask-text` | any text | `by 'lines'|'words'|'chars'`, `y 100` (Siena titles 120), `duration 1.2`, `delay .1`, `stagger .02`, `trigger 'scroll'|'load'|'manual'`, `once` | `play()`, `hide()`, `split` |
+| `mask-text` | any text | `by 'lines'|'words'|'chars'`, `y 100`, `duration 1.2`, `delay .1`, `stagger .02`, `trigger 'scroll'|'load'|'manual'`, `once` | `play()`, `hide()`, `split` |
 | `cascade` | block with `[data-mk-cascade="rule|fade|rise"]` children (`rise` inside a clip) | `delay` (`data-mk-delay`), `step .03`, `duration 1.2`, `once`, `trigger` | `play()`, `reset()` |
-| `text-roll` | a title | `trigger 'load'|'scroll'|'hover'|'manual'`, `delay`, `interval` (ms, Siena 6000), `duration 2`, `stagger .04` | `play()` |
+| `text-roll` | a title | `trigger 'load'|'scroll'|'hover'|'manual'`, `delay`, `interval`, `duration 2`, `stagger .04` | `play()` |
 | `letters` | a word | `effect 'scale'|'blink'`, `colors`, `autoplay` | `play()` |
 | `parallax` | clipped frame with a picture (`[data-mk-parallax-target]`) | `amount 1`, `lerp 1`, `scroll` | `seek(p)` |
 | `depth-grid` | grid container | `start 'top center'`, `end 'bottom bottom'`, `lerp 1`, `scroll` | `seek(p)` |
@@ -92,7 +92,7 @@ npx @yewdiel21/motion-kit theme brand --seed "#ff6a3d" --out src/styles
 | `fill-text` | any text | `from .2`, `start 'top 90%'`, `end 'center 40%'`, `scroll` | `seek(p)`, `progress` |
 | `sortable` | root with `[data-mk-item][data-mk-id]` (optional `[data-mk-sortable-group="key"]` lists, `data-mk-sortable-locked`, `[data-mk-sort-handle]`) | `mutate true` (`false` in `useSortable`), `handle`, `autoScroll true`, `follow {1100, 38}`, `onReorder(detail)` (event `mk:reorder`, cancelable) | `cancel()`, `dragging` |
 
-React hooks: `useCardDock`, `useSnapStrip`, `useFillText`, `useParticleHero`, `useMaskText`, `useCascade`, `useTextRoll`, `useLetters`, `useParallax`, `useDepthGrid`, `useFrameZoom`, `useContrast`, `useMarquee`, `useSortable`, `useTabs`, `useCounter`, `useDetails`, `useReveal`, `useReflow`, `useSlotText`, `useSpringCards`, `useCurvedCarousel`, `usePile`, `useWords`, `useFlow`, `usePop`, `useFitText`, `useStretchFooter`, `useRadialMenu`. Markup and options: each recipe's `README.md` (`src/recipes/<name>/`). Parameters and origin: [reference/recipes.md](reference/recipes.md).
+React hooks: `useCardDock`, `useSnapStrip`, `useFillText`, `useParticleHero`, `useMaskText`, `useCascade`, `useTextRoll`, `useLetters`, `useParallax`, `useDepthGrid`, `useFrameZoom`, `useContrast`, `useMarquee`, `useSortable`, `useTabs`, `useCounter`, `useDetails`, `useReveal`, `useReflow`, `useSlotText`, `useSpringCards`, `useCurvedCarousel`, `usePile`, `useWords`, `useFlow`, `usePop`, `useFitText`, `useStretchFooter`, `useRadialMenu`. Markup and options: each recipe's `README.md` (`src/recipes/<name>/`). Parameters and options: [reference/recipes.md](reference/recipes.md).
 
 ## 4b. Effects (v0.5)
 
@@ -110,7 +110,7 @@ React hooks: `useCardDock`, `useSnapStrip`, `useFillText`, `useParticleHero`, `u
 
 Use them inside your own components; they all honour reduced motion and return the tween (or `null`).
 
-| Function | Stepbro use |
+| Function | use |
 |---|---|
 | `flowIn(targets, { style, reverse, target })` / `flowOut(targets)` | lists, steps, settings entering / leaving |
 | `stepChange(container, () => render next)` | wizard / onboarding steps (flow out → swap → flow in) |
@@ -125,13 +125,13 @@ Use them inside your own components; they all honour reduced motion and return t
 | `audioEnergy(stream, onEnergy)` | microphone level 0…1 for `chat-background` (never asks for the mic itself) |
 | `channels(start, onChange)` + `spring()` / `eased()` | multi-property spring motion (liquid surfaces) |
 | `trackScroll(el, { start, end, lerp, onUpdate })` | an element's 0→1 progress through the viewport (follows the page; `lerp < 1` smooths it) — build your own scroll effects |
-| `motionSpring(stiffness, damping, mass?)` → `{ ease, duration }`, `springLinear(…)` | Motion/Framer springs (Dousan) as a GSAP ease or a CSS `linear()` |
+| `motionSpring(stiffness, damping, mass?)` → `{ ease, duration }`, `springLinear(…)` | Motion/Framer springs as a GSAP ease or a CSS `linear()` |
 | `sheetOpen`, `sheetClose`, `pushUnderlay`, `releaseUnderlay` | a sheet rising from the bottom while the page behind sinks |
 | `morphOpen(surface, opener)`, `morphClose`, `morphCloseWithGhost`, `liquidOpen/Close` | any surface growing out of / folding into a control |
 | `attachDragDismiss(surface, { onDismiss })`, `attachFloating`, `anchorSurface` | drag to dismiss, floating windows, anchored panels |
 | `fadeBackdrop(dialog, 'in')`, `ghostOf`, `clearStyles` | backdrop tint, inert close copies, cleaning without GSAP measuring hidden nodes |
 
-Curves: `EASE.signature` (the Stepbro line), `EASE.flow`, `EASE.fadeAway`, `EASE.blurAway`, `EASE.layoutReflow`…; CSS: `var(--mk-ease-signature)`, `--mk-ease-flow`, `--mk-ease-close`. Times: `TIMING.*`.
+Curves: `EASE.signature`, `EASE.flow`, `EASE.fadeAway`, `EASE.blurAway`, `EASE.layoutReflow`…; CSS: `var(--mk-ease-signature)`, `--mk-ease-flow`, `--mk-ease-close`. Times: `TIMING.*`.
 
 ## 6. Components
 
@@ -150,9 +150,9 @@ Curves: `EASE.signature` (the Stepbro line), `EASE.flow`, `EASE.fadeAway`, `EASE
 
 Register elements with `defineElements()` (or a list of tag names). Engines for your own markup: `createDialog(dialogEl, opts)`, `createMenu(dialogEl, opts)`, `createToaster(hostEl)`, `createThemePicker(el)`, `createChat(el)`, `createChatBackground(el)`, `createNav(navEl, { style })`, `createSteps(el)`.
 
-Dialog behaviour (Stepbro ModalHost): the opener turns into the dialog (0.7 s signature, colour handover 0.3 s, content from an 8 px blur) and it folds back on close (0.5 s, content blur 32 + radius 400, via an inert ghost so focus returns at once); without an opener it scales from .92. `data-mk-shared="id"` on a piece of the opener and of the dialog flies that text between them. Auto-resize 0.45 s; drag down > 100 px dismisses (also on phones); `float` lifts it into a movable, resizable window on desktop; full screen with radius 0 under 680 px. Events: `mk:open`, `mk:close` (cancelable), `mk:closed`. `[data-mk-close]` inside closes it. `open(null)` opens with no opener (scale-in).
+Dialog behaviour: the opener turns into the dialog (0.7 s signature, colour handover 0.3 s, content from an 8 px blur) and it folds back on close (0.5 s, content blur 32 + radius 400, via an inert ghost so focus returns at once); without an opener it scales from .92. `data-mk-shared="id"` on a piece of the opener and of the dialog flies that text between them. Auto-resize 0.45 s; drag down > 100 px dismisses (also on phones); `float` lifts it into a movable, resizable window on desktop; full screen with radius 0 under 680 px. Events: `mk:open`, `mk:close` (cancelable), `mk:closed`. `[data-mk-close]` inside closes it. `open(null)` opens with no opener (scale-in).
 
-Chat (PrettyChat): bubbles grow from their speaker's side (scale .5, blur 24, 0.7 s) while words rise; "Pensando…" only after 500 ms, then it morphs (Flip 0.7 s) into the reply; Enter sends, Shift+Enter breaks the line; the composer grows from 64 px (0.18 s). Nav styles: `clasica`, `bonita` (Money default), `dock`, `guapa`, `tasks`, `melon`, `tunnel` (`NAV_STYLES`), one glass bar under 680 px; `accent` = Stepbro's variant-1. Steps: flow out → swap → flow in (0.5 s), counter rolls, focus goes to the step's title. Sortable: lift 0.18 s, spring 1100/38, tilt up to 14°, neighbours slide 0.62 s, land 0.42 s; touch drags only from the handle; Space/arrows/Escape on the keyboard.
+Chat: bubbles grow from their speaker's side (scale .5, blur 24, 0.7 s) while words rise; "Pensando…" only after 500 ms, then it morphs (Flip 0.7 s) into the reply; Enter sends, Shift+Enter breaks the line; the composer grows from 64 px (0.18 s). Nav styles: `clasica`, `bonita`, `dock`, `guapa`, `tasks`, `melon`, `tunnel` (`NAV_STYLES`), one glass bar under 680 px; `accent` highlights the active page. Steps: flow out → swap → flow in (0.5 s), counter rolls, focus goes to the step's title. Sortable: lift 0.18 s, spring 1100/38, tilt up to 14°, neighbours slide 0.62 s, land 0.42 s; touch drags only from the handle; Space/arrows/Escape on the keyboard.
 
 **Adding a component** (in the motion-kit repo): `pnpm new component <name>` scaffolds `src/components/<name>/{engine.ts, <name>.css, element.ts, react.tsx, README.md}`, a test, playground demos, the registry entry and the exports. Fill the engine (works on existing markup, defaults from `TIMING`, reduced motion, `destroy()` restores the DOM), then `pnpm test`. See [reference/components.md](reference/components.md).
 
@@ -169,7 +169,7 @@ Chat (PrettyChat): bubbles grow from their speaker's side (scale .5, blur 24, 0.
 
 ## 8. Choosing
 
-- New app with Stepbro's look → `/css` + `/css/themes` + `/css/fonts`, `.mk-app`, controls, `theme-picker` in settings.
+- New app with look → `/css` + `/css/themes` + `/css/fonts`, `.mk-app`, controls, `theme-picker` in settings.
 - Segmented filters / view switch → `.mk-segmented` + `tabs`. Totals → `counter` / `<AnimatedNumber>`.
 - Lists that reorder → `reflow` / `<FlipGroup>`; lists the user reorders by dragging (tasks, kanban) → `sortable`; lists that appear → `flow` (or `flowIn`).
 - Editorial headlines → `mask-text` (lines; `y 120` for film-title feel); credits / spec lists → `cascade`; a hero title that keeps alive → `text-roll` with `interval`; a playful word → `letters`.
@@ -186,4 +186,4 @@ Chat (PrettyChat): bubbles grow from their speaker's side (scale .5, blur 24, 0.
 - Film navigation → `ticket-menu` or `<Menu.Root ticket>` / `<mk-menu ticket>`; preserves menu focus, selection and keyboard handling.
 - Circular archive → `infinite-reel` (wheel, drag, keyboard, axis x/y); interactive card grid → `repel-bento`; testimonials → `rotator` (8 s, pause on focus/hover).
 - Numeric experience/time selector → `drag-ruler` (role slider, 60 px/unit, step .1); a shared active indicator in navigation → `dock-pill` (spring 380/30). Navigation remains the app's responsibility.
-- GPU image transitions → `createLiquidBlend`; metal study → `createMatcap`; film processing → `createShaderGrain` / `createShaderBlur`, all from `/gl`. React hooks `useLiquidBlend`, `useMatcap`, `useShaderGrain`, `useShaderBlur` are in `/react`. Import explicitly: these are not autoInit recipes. Retain accessible HTML images and set dimensions on the host. See [reference/recipes.md](reference/recipes.md) and each recipe README for the source parameters and declared adaptations.
+- GPU image transitions → `createLiquidBlend`; metal study → `createMatcap`; film processing → `createShaderGrain` / `createShaderBlur`, all from `/gl`. React hooks `useLiquidBlend`, `useMatcap`, `useShaderGrain`, `useShaderBlur` are in `/react`. Import explicitly: these are not autoInit recipes. Retain accessible HTML images and set dimensions on the host. See [reference/recipes.md](reference/recipes.md) and each recipe README for the parameters and controls.

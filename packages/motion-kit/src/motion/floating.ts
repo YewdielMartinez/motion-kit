@@ -3,7 +3,7 @@ import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
 
 /*
- * Stepbro's floating modal (ported from Kayro): on desktop (≥ 680 px) a handle
+ * floating modal: on desktop (≥ 680 px) a handle
  * lifts a surface into a window that moves on a spring (1100/38, mass by area),
  * glides when flung (≥ 350 px/s, decays in 0.18 s), stays inside the viewport
  * (8 px margin), resizes from its corners (min 320 × 240) and remembers where it

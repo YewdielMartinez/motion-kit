@@ -6,7 +6,7 @@ import type { PileLayer } from './pile-math';
 export { pileLayers, type PileLayer } from './pile-math';
 
 /*
- * spencergabor.com project grid: a pile of two or three rotated layers that
+ * pile: a pile of two or three rotated layers that
  * scale in (CSS, elastic) once the pile scrolls into view. The rotations are
  * generated once with `pileLayers()` and written into the markup with
  * `pileStyle()`, so server and client render the same pile.

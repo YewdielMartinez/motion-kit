@@ -2,7 +2,7 @@ import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
 
 /*
- * Dousan's success confetti: 45 paper pieces burst from a point (2–8 px a
+ * success confetti: 45 paper pieces burst from a point (2–8 px a
  * frame, a little upward), fall with gravity .15, slow by .98 a frame, spin and
  * fade (.015–.03 a frame). Physics per 60 fps frame, scaled by the real frame
  * time. The canvas is decorative and removes itself when the last piece fades.

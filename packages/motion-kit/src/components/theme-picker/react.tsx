@@ -11,7 +11,7 @@ export interface ThemePickerProps extends ThemePickerOptions {
   unstyled?: boolean;
 }
 
-/** Stepbro's theme picker. Wrap the app in <ThemeProvider> to read the choice. */
+/** theme picker. Wrap the app in <ThemeProvider> to read the choice. */
 export function ThemePicker({ className, style, unstyled, themes, showHidden, labels, onChange }: ThemePickerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const change = useLatest(onChange);

@@ -2,7 +2,7 @@
 
 Un dock de tarjetas de cristal apiladas: las que están detrás de la del frente bajan 90 % / 180 % / 270 % (360 % la quinta) y encogen a .93 / .87 / .8 (.73). Al pasar el puntero o enfocar se despliegan hacia arriba (0.8 s `cubic-bezier(.48,.01,0,1.08)`, con un pequeño rebote), la tarjeta bajo el puntero crece de 4rem a 4.5rem (0.6 s) y su nombre sale hacia la izquierda; al salir se apilan de nuevo (0.64 s). Al cargar se ven desplegadas 1.6 s y luego se apilan y aparece el CTA.
 
-Origen: iyo.ai, dock fijo de productos de la home (`product-cards`, `PM`): cristal `blur(19px)` sobre `#38383899` (`#555555b0` al pasar), borde `#8a8a8a1a`, radio .9rem, nombres a .7rem con tracking .07em. El movimiento es CSS; la receta añade la presentación de carga, el primer toque en tabletas táctiles (768–1024 px sin hover: abre en vez de navegar), Escape y clic fuera.
+Superficie con blur de 19 px, borde sutil y radio .9rem. Incluye presentación de carga, primer toque para desplegar en tabletas sin hover, Escape y cierre al hacer clic fuera.
 
 ## HTML / Astro
 

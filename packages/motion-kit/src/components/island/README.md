@@ -2,7 +2,7 @@
 
 Una isla de cristal esmerilado fija arriba y centrada que crece hasta ser un panel: la fila del contenido pasa de `0fr` a `1fr` (0.6 s `cubic-bezier(.625,.05,0,1)`, 0.125 s después), el radio pasa de 3em a 2em, la página de detrás se oscurece a .4 (0.7 s, 0.1 s después) y las filas del panel suben 3em desde 0.15 s, 25 ms una tras otra. Varios botones comparten la isla: el mismo cierra, otro cambia directamente a su panel. Escape, el fondo, un enlace del panel y hacer scroll después de una rueda o un toque la cierran. Al cargar cae desde −300 % en 1.8 s. En las tarjetas, pasar sobre una baja las demás al 20 % y su imagen crece a 1.04.
 
-Origen: iyo.ai, navbar de la home (`nav`/`d3`): cristal `blur(20px)` sobre `#38383899` con gradiente `141deg #a9c2f214 → #62718c24`, ancho 23.5rem (28rem desde 1920 px; a lo ancho con 1rem / 5vw de margen en móvil), botones de 2.5rem. iyo da solo la duración de la entrada, así que se usa la curva por defecto de GSAP (`power1.out`). El icono de nueve puntos es estático, como en iyo.
+Superficie de cristal con blur de 20 px, ancho adaptable y botones de 2.5rem. La entrada usa `power1.out`; el icono de nueve puntos es estático.
 
 ## HTML / Astro
 
@@ -72,13 +72,13 @@ Con la clase `mk-island` sirve cualquier etiqueta (`<nav class="mk-island">` + `
 
 ## Opciones
 
-| Opción            | Atributo                   | Por defecto | Qué hace                                                   |
+| Opción | Atributo | Por defecto | Qué hace |
 | ----------------- | -------------------------- | ----------- | ---------------------------------------------------------- |
-| `entrance`        | `entrance="false\|manual"` | `true`      | Caer desde −300 % al cargar; `'manual'` espera a `ready()` |
-| `closeOnScroll`   | `close-on-scroll`          | `true`      | Cerrar al moverse la página tras una rueda o un toque      |
-| `closeOnNavigate` | `close-on-navigate`        | `true`      | Cerrar al seguir un enlace del panel                       |
-| `focusOnOpen`     | `focus-on-open`            | `true`      | Enfocar el primer control del panel (150 ms)               |
-| `onChange`        | evento `mk:island`         | —           | Panel abierto o `null`                                     |
+| `entrance` | `entrance="false\|manual"` | `true` | Caer desde −300 % al cargar; `'manual'` espera a `ready()` |
+| `closeOnScroll` | `close-on-scroll` | `true` | Cerrar al moverse la página tras una rueda o un toque |
+| `closeOnNavigate` | `close-on-navigate` | `true` | Cerrar al seguir un enlace del panel |
+| `focusOnOpen` | `focus-on-open` | `true` | Enfocar el primer control del panel (150 ms) |
+| `onChange` | evento `mk:island` | — | Panel abierto o `null` |
 
 API: `createIsland(root, options)` → `{ open(name), close(), toggle(name), ready(), active, destroy }`.
 

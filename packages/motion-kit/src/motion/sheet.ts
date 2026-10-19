@@ -6,7 +6,7 @@ import { TIMING } from '../core/timing';
 import { backdropVeil, ghostOf } from './surface';
 
 /*
- * Dousan's project sheet: the surface rises from below the screen (0.72 s,
+ * project sheet: the surface rises from below the screen (0.72 s,
  * cubic(.16,1,.3,1)) while the page behind ([data-mk-underlay]) sinks to
  * scale .98 / opacity .4 on a 300/30 spring. It closes through an inert copy
  * that drops away, so focus returns at once.

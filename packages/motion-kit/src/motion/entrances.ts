@@ -2,7 +2,7 @@ import { TIMING } from '../core/timing';
 import { flowIn } from './flow';
 
 /*
- * Named entrances from Stepbro (money/replication-catalog.json): the same
+ * Named entrances: the same
  * flowIn with each surface's own scale, blur and rhythm.
  */
 

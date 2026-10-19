@@ -2,8 +2,6 @@
 
 Un elemento entra escalando de .7 a 1 con rebote.
 
-Origen: spencergabor.com — imágenes de proyecto.
-
 ## Vanilla / Astro
 
 ```html

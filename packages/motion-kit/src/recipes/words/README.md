@@ -2,8 +2,6 @@
 
 Cada palabra (o letra) crece desde la base con rebote: `scaleY 0 → 1`, 100 ms entre palabras (60 ms entre letras).
 
-Origen: spencergabor.com — titulares del Hero.
-
 ## Vanilla / Astro
 
 ```html

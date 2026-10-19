@@ -7,7 +7,7 @@ import { flowInMenu } from '../../motion/entrances';
 import { createDialog, type DialogInstance, type DialogOptions } from '../dialog/engine';
 
 /*
- * Stepbro's NavMenu "Opciones": the same ModalHost as a dialog, anchored to its
+ * Options menu: the same surface engine as a dialog, anchored to its
  * button, without a tinted backdrop, on a translucent surface that grows out of
  * the button; its options flow in from 90 % out of a 4 px blur, last first,
  * 40 ms apart, after 0.1 s. Arrow keys, Home and End move between options.

@@ -2,7 +2,7 @@ import { createScope } from '../../core/scope';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * Siena's header contrast: sections say what they are (data-mk-tone="light" or
+ * header contrast: sections say what they are (data-mk-tone="light" or
  * "dark"); the section crossing the top 10 % of the screen gives its tone to
  * the header (data-mk-on), and the page's CSS turns the logo and links dark on
  * light sections and light on dark ones.

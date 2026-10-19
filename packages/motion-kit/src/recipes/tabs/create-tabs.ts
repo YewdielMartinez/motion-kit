@@ -5,7 +5,7 @@ import { TIMING } from '../../core/timing';
 import { slideIndicator } from '../../motion/indicator';
 
 /*
- * Stepbro's PrettyTabs: an indicator slides onto the selected tab in 0.45 s on
+ * Tabs: an indicator slides onto the selected tab in 0.45 s on
  * the signature curve; a scrolling tab list centres the selection. Arrow keys
  * (by orientation), Home and End move the selection.
  */

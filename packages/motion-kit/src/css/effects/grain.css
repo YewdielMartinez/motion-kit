@@ -1,4 +1,4 @@
-/* .mk-grain — film grain (Siena's noise, .07) in CSS: an SVG turbulence tile that jumps between 8 places, like film. */
+/* .mk-grain — film grain  in CSS: an SVG turbulence tile that jumps between 8 places, like film. */
 :where(.mk-grain) {
   position: relative;
   isolation: isolate;

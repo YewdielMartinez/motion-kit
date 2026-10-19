@@ -8,7 +8,7 @@ import { createScope } from '../../core/scope';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * spencergabor.com hero: each card owns a spring that starts at a random offset
+ * spring-cards: each card owns a spring that starts at a random offset
  * and is pulled home shortly after; pointer movement near a card adds velocity
  * with a (1 − distance)^falloff · push weight. CSS turns the variables into
  * translate/rotate (see spring-cards.css).

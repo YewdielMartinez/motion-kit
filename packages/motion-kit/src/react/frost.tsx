@@ -12,7 +12,7 @@ export interface FrostProps {
   style?: CSSProperties;
 }
 
-/** Dousan's progressive frost: five blur layers. Put it inside a positioned container (or use `fixed`). */
+/** progressive frost: five blur layers. Put it inside a positioned container (or use `fixed`). */
 export function Frost({ position = 'bottom', fixed = false, height, strength, className, style }: FrostProps) {
   const vars: Record<string, string> = {};
   if (height !== undefined) vars['--mk-frost-height'] = typeof height === 'number' ? `${height}px` : height;

@@ -6,16 +6,14 @@ import { warnOnce, type Instance } from '../../core/types';
 import { fullscreenVertex, pointsFragment, pointsVertex, simulationFragment } from './shaders';
 
 /*
- * iyo.ai's hero, adapted: a cloud of points simulated on the GPU (two RGBA32F
+ * particle-hero: a cloud of points simulated on the GPU (two RGBA32F
  * textures, position + velocity, ping-pong) that settles on the zero lines of a
  * shifting interference pattern — Chladni modes from [3, 5, 7] every 6–12 s, a
  * frequency of 20–45 every 5–10 s, a distortion tween of 1.2–3 s — while part of
  * the points (40–80 %, eased) leave to draw a word, then return. The pointer
  * pushes them away in proportion to its speed. It fades in over 1 s after 0.3 s.
  *
- * iyo runs 1 638 400 points on Three.js with its own word pictures; this is a
- * smaller own implementation (size² points, 16 384 by default) with words drawn
- * locally. Without WebGL2 float targets it falls back to ~1800 points on a 2D
+ * Simulates size² points (16 384 by default), with words drawn locally. Without WebGL2 float targets it falls back to ~1800 points on a 2D
  * canvas; with no canvas at all it does nothing. Reduced motion draws one still
  * frame. The canvas is decorative (aria-hidden): the hero's text lives in HTML.
  */
@@ -89,7 +87,7 @@ function random(seed: number) {
   };
 }
 
-/** Points sampled from the dark pixels of a word drawn on a 640 × 320 canvas (iyo: red < 120). */
+/** Points sampled from the dark pixels of a word drawn on a 640 × 320 canvas (default: red < 120). */
 function wordMask(word: string, count: number, rng: () => number) {
   const result = new Float32Array(count * 4);
   const canvas = document.createElement('canvas');

@@ -1,4 +1,4 @@
-/* iyo.ai's phone cards: a strip of cards that snaps to each one. */
+/* phone cards: a strip of cards that snaps to each one. */
 .mk-snap-strip {
   --mk-snap-strip-item: 68vw;
   --mk-snap-strip-gap: 0.75rem;

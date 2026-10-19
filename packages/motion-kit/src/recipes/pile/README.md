@@ -2,8 +2,6 @@
 
 Un proyecto como pila de 2–3 capas giradas que escalan con rebote al entrar en pantalla y reaccionan al hover.
 
-Origen: spencergabor.com — Overview / GridEntry.
-
 ## Vanilla / Astro
 
 ```html

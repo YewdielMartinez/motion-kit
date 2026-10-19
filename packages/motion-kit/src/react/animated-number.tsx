@@ -7,13 +7,13 @@ export interface AnimatedNumberProps {
   value: number;
   /** How the shown value is written. Default: whole numbers. */
   format?: (shown: number) => string;
-  /** Seconds. Default 0.6 (Stepbro's numberSoft); prices use 0.7. */
+  /** Seconds. Default 0.6; prices use 0.7. */
   duration?: number;
 }
 
 const whole = (shown: number) => String(Math.round(shown));
 
-/** A number that counts to each new value from the one shown (Stepbro's AnimatedNumber). */
+/** A number that counts to each new value from the one shown. */
 export function AnimatedNumber({ value, format = whole, duration }: AnimatedNumberProps) {
   const [shown, setShown] = useState(value);
   const current = useRef(value);

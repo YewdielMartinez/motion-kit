@@ -1,19 +1,17 @@
 # effects
 
-Efectos sueltos para cualquier elemento: las utilidades de animación de la hoja común de Stepbro y, de Dousan Miao, el blur progresivo, la flotación y el confeti de éxito, más un grano de película en CSS. Se usan con clases; dos funciones (`animate`, `leave`) las reproducen desde código.
+Efectos sueltos para cualquier elemento: las utilidades de animación de la hoja común y,, el blur progresivo, la flotación y el confeti de éxito, más un grano de película en CSS. Se usan con clases; dos funciones (`animate`, `leave`) las reproducen desde código.
 
-| Pieza | Qué hace | Origen |
-|---|---|---|
-| `.mk-anim-*` | Salidas, colapso, resaltado, sacudidas, aparición, barrido, entrada de progreso | Stepbro (hoja común): `item-out*`, `today-appt-item-out`, `animation-highlight-2`, `shake`, `asyncstate-fade`, `entry-animation-1`, `progress-indicator-in`; Dousan: `shake` fuerte |
-| `.mk-loading`, `.mk-loading--soft`, `.mk-shimmer` | Barridos de carga y brillo al pasar | Stepbro `animation-loading-1/2`, `hover-magic-1` |
-| `.mk-text-gradient`, `.mk-text-rainbow` | Texto con degradado en movimiento | Stepbro `text-gradient-pretty-animated`, `text-gradient-rainbow-animated` |
-| `.mk-frost` | Blur que crece hacia un borde | Dousan `bottom-gradient-blur` |
-| `.mk-float`, `.mk-float-group` | Vaivén lento de etiquetas | Dousan, etiquetas de cristal flotantes |
-| `.mk-grain` | Grano de película | Aproximación en CSS del ruido de Siena (allí es un shader) |
-| `.mk-success` + `confetti()` | Marca de éxito y confeti | Dousan, éxito del formulario |
-| `.mk-fade-x`, `.mk-fade-x-soft`, `.mk-fade-y` | Bordes que se desvanecen con máscara | Siena |
-
-Stepbro declara también `card-enter`, `animation-general-in`, `animation-general-in-2` y `search-result-item-in`, pero ninguna regla ni script los usa y no tienen duración: no se portan.
+| Pieza | Qué hace |
+|---|---|
+| `.mk-anim-*` | Salidas, colapso, resaltado, sacudidas, aparición, barrido, entrada de progreso |
+| `.mk-loading`, `.mk-loading--soft`, `.mk-shimmer` | Barridos de carga y brillo al pasar |
+| `.mk-text-gradient`, `.mk-text-rainbow` | Texto con degradado en movimiento |
+| `.mk-frost` | Blur que crece hacia un borde |
+| `.mk-float`, `.mk-float-group` | Vaivén lento de etiquetas |
+| `.mk-grain` | Grano de película |
+| `.mk-success` + `confetti()` | Marca de éxito y confeti |
+| `.mk-fade-x`, `.mk-fade-x-soft`, `.mk-fade-y` | Bordes que se desvanecen con máscara |
 
 ## Animaciones (`.mk-anim-*`)
 
@@ -25,7 +23,7 @@ Stepbro declara también `card-enter`, `animation-general-in`, `animation-genera
 | `collapse` | Se pliega (altura, padding y margen) mientras se desenfoca | 0.25 s |
 | `highlight` | Anillo interior de 4 px en `primary-container` que aparece y se va | 1 s |
 | `shake` | ±4 px | 0.5 s `cubic-bezier(.6,.6,.12,1.26)` |
-| `shake-strong` | ±10 px (Dousan, proyecto no compartible) | 0.4 s `ease-in-out` |
+| `shake-strong` | ±10 px | 0.4 s `ease-in-out` |
 | `fade` | Aparece | 0.3 s `ease` |
 | `wipe` | Un velo del color de la superficie se retira hacia la derecha | 0.7 s `cubic-bezier(.38,.49,0,1)` |
 | `progress-in` | Aparece con una curva que espera y luego llega | 1 s `cubic-bezier(.75,0,.41,-.06)` |
@@ -37,10 +35,10 @@ Stepbro declara también `card-enter`, `animation-general-in`, `animation-genera
 ```js
 import { animate, leave } from '@yewdiel21/motion-kit';
 
-await animate(field, 'shake');            // se puede repetir: vuelve a empezar
+await animate(field, 'shake'); // se puede repetir: vuelve a empezar
 await animate(card, 'highlight');
-await leave(row, 'out-left');             // anima y quita la fila
-await leave(row, 'collapse');             // se pliega y la quita
+await leave(row, 'out-left'); // anima y quita la fila
+await leave(row, 'collapse'); // se pliega y la quita
 await leave(row, 'out', { remove: false }); // anima y la deja con hidden
 ```
 
@@ -77,7 +75,7 @@ await leave(row, 'out', { remove: false }); // anima y la deja con hidden
 </div>
 ```
 
-Cinco capas con `backdrop-filter` de 1, 1, 1.5, 2 y 2.5 px, cada una con una máscara que empieza más abajo (0, 25, 45, 65 y 80 %): el desenfoque crece hacia el borde. `.mk-frost--top` lo pone arriba; `.mk-frost--fixed`, fijo a la ventana como en Dousan. Variables: `--mk-frost-height` (60px), `--mk-frost-strength` (multiplica los blurs).
+Cinco capas con `backdrop-filter` de 1, 1, 1.5, 2 y 2.5 px, cada una con una máscara que empieza más abajo (0, 25, 45, 65 y 80 %): el desenfoque crece hacia el borde. `.mk-frost--top` lo pone arriba; `.mk-frost--fixed`, fijo a la ventana. Variables: `--mk-frost-height` (60px), `--mk-frost-strength` (multiplica los blurs).
 
 Dentro de un contenedor que hace scroll, para que se quede en el borde visible: `.mk-frost { position: sticky; bottom: 0; margin-top: calc(var(--mk-frost-height, 60px) * -1) }` como último hijo.
 
@@ -93,7 +91,7 @@ React: `<Frost position="bottom" fixed={false} height={60} strength={1} />`.
 <span class="mk-float" style="--mk-float-y: 6px">Suelto</span>
 ```
 
-Cada hijo de `.mk-float-group` sigue uno de los cinco recorridos de Dousan (±3.5–5 px en 5–6.2 s). Al pasar crece a 1.05 y al presionar baja a .98 con el resorte de Dousan. Variables: `--mk-float-y`, `--mk-float-duration`.
+Cada hijo de `.mk-float-group` sigue uno de los cinco recorridos (±3.5–5 px en 5–6.2 s). Al pasar crece a 1.05 y al presionar baja a .98 con. Variables: `--mk-float-y`, `--mk-float-duration`.
 
 ## Grano
 
@@ -115,7 +113,7 @@ mark.hidden = false;
 const shot = confetti(button); // { stop(), finished }
 ```
 
-`.mk-success` crece de 0 y se endereza (−45°) con el resorte 260/18 de Dousan tras 0.15 s. `confetti(origen, { count, colors, container })`: 45 papelitos salen del centro del origen (2–8 px por frame, un poco hacia arriba), caen con gravedad .15, frenan .98, giran y se apagan (.015–.03 por frame). Sin `colors`, usa los del tema. El canvas no recibe puntero, está oculto a lectores de pantalla y se retira solo.
+`.mk-success` crece de 0 y se endereza (−45°) con el resorte 260/18 tras 0.15 s. `confetti(origen, { count, colors, container })`: 45 papelitos salen del centro del origen (2–8 px por frame, un poco hacia arriba), caen con gravedad .15, frenan .98, giran y se apagan (.015–.03 por frame). Sin `colors`, usa los del tema. El canvas no recibe puntero, está oculto a lectores de pantalla y se retira solo.
 
 ## Bordes que se desvanecen
 

@@ -4,7 +4,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 import { TIMING } from '../../core/timing';
 import { countTo } from '../../motion/count';
 
-/* Stepbro's animated number: counts to its value with `numberSoft` (0.6 s), from the value shown. */
+/* animated number: counts to its value with `numberSoft` (0.6 s), from the value shown. */
 
 export interface CounterOptions {
   /** Final value. Default: the number written in the element. */

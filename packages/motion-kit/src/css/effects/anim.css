@@ -1,4 +1,4 @@
-/* Stepbro's utility animations (shared stylesheet) and Dousan's strong shake. Replay them with animate(el, name). */
+/* utility animations (shared stylesheet) and strong shake. Replay them with animate(el, name). */
 .mk-anim-out {
   animation: mk-out 0.5s ease forwards;
 }

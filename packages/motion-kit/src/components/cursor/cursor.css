@@ -1,4 +1,4 @@
-/* cursor — Dousan's glass chip and Siena's dot. The layer follows the pointer; the engine writes its transform. */
+/* cursor — glass chip and dot. The layer follows the pointer; the engine writes its transform. */
 .mk-cursor {
   position: fixed;
   top: 0;
@@ -8,7 +8,7 @@
   will-change: transform;
 }
 
-/* chip (Dousan): a .mk-glass label; ink follows the background under it. */
+/* chip: a .mk-glass label; ink follows the background under it. */
 .mk-cursor__chip {
   --mk-glass-fg: #fff;
   display: inline-flex;
@@ -46,7 +46,7 @@
   display: none;
 }
 
-/* dot (Siena): a disc with a word and two arrows that slide in when pressed. */
+/* dot: a disc with a word and two arrows that slide in when pressed. */
 .mk-cursor--dot {
   --mk-cursor-size: 88px;
   transition: opacity 0.15s var(--mk-ease-quint);

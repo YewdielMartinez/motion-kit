@@ -1,4 +1,4 @@
-/* pill — spencergabor.com button: elastic scale and shadow */
+/* pill — pill: elastic scale and shadow */
 
 .mk-pill {
   display: inline-flex;
@@ -34,7 +34,7 @@
   }
 }
 
-/* Stretch on hover (spencergabor.com footer links) */
+/* Stretch on hover (stretch-footer links) */
 .mk-stretch {
   display: inline-block;
   transform-origin: 50% 100%;

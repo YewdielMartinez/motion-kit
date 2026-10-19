@@ -2,8 +2,6 @@
 
 Los `<details>` crecen hasta la altura de su contenido mientras este aparece, y se pliegan de vuelta (0.32 s, curva signature). Un `[data-mk-chevron]` dentro del `<summary>` gira 180° en 0.25 s.
 
-Origen: Stepbro — PrettyDetails (`details` en el kit).
-
 ## Vanilla / Astro
 
 ```html

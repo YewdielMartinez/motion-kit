@@ -1,5 +1,5 @@
 /*
- * curved-carousel — spencergabor.com (Carousel). Layout rules apply only while the
+ * curved-carousel — Layout rules apply only while the
  * recipe runs (`[data-mk-carousel]`); without JS the root keeps whatever fallback
  * the page gives it (e.g. a horizontal scroll row).
  */

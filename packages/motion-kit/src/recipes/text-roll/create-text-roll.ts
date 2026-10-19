@@ -5,7 +5,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 import { shows, thresholds } from '../../core/visible';
 
 /*
- * Siena's slot title: every letter is a little reel — its face and a copy
+ * slot title: every letter is a little reel — its face and a copy
  * under it scroll up one height per turn, 8–14 turns picked at random, in a
  * paused timeline. play() pushes all those timelines from 0 to 1 in 2 s
  * (expo.out, 40 ms apart in random order), so the letters spin fast and settle
@@ -16,12 +16,12 @@ import { shows, thresholds } from '../../core/visible';
 export interface TextRollOptions {
   duration?: number;
   stagger?: number;
-  /** [min, max] repeats of each letter's turn (Siena: 8–14). */
+  /** [min, max] repeats of each letter's turn (default: 8–14). */
   turns?: readonly [number, number];
   /** 'load' (default) after `delay`; 'scroll' when it shows; 'hover'; 'manual'. */
   trigger?: 'load' | 'scroll' | 'hover' | 'manual';
   delay?: number;
-  /** Replay every n ms while visible and not scrolling (Siena: 6000). 0: off. */
+  /** Replay every n ms while visible and not scrolling (default: 6000). 0: off. */
   interval?: number;
 }
 

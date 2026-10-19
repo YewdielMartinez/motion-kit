@@ -1,5 +1,5 @@
 /*
- * Shaders for the particle hero. Own GLSL (not iyo's): state texture XY = position,
+ * Shaders for the particle hero. Own GLSL: state texture XY = position,
  * ZW = velocity; the simulation pulls each point toward the zero lines of a
  * radial / grid / square field mixed with a Chladni plate (four Newton-like
  * projections, step .4) or toward a word, and pushes it away from the pointer.

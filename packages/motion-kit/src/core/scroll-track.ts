@@ -3,10 +3,8 @@ import { whileVisible } from './loop';
 /*
  * How far an element has travelled through the viewport, 0 → 1, between two
  * ScrollTrigger-style positions ("<element edge> <viewport line>"), read from
- * its box every frame while it is near the screen. Siena's trackers read a
- * smooth-scrolled position (Lenis, .1 a frame); on a page that scrolls natively
- * the effects follow it exactly (lerp 1), so a picture never drifts behind its
- * frame — pass lerp .1 to smooth the effect alone. Parallax, depth grid and
+ * its box every frame while it is near the screen. Native scroll is followed
+ * exactly with lerp 1; pass lerp .1 to smooth the effect alone. Parallax, depth grid and
  * frame zoom render from it.
  */
 

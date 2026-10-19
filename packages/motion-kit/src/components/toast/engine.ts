@@ -9,7 +9,7 @@ import { iconSvg, type IconName } from '../icons';
 import { dismissToast, getToasts, removeToast, subscribeToasts, toastTimers, type ToastItem, type ToastTone } from './store';
 
 /*
- * Stepbro's toast deck (ported from Kayro's ToastHost):
+ * toast deck:
  * - toasts stack at the top; older ones peek out 16 px below, 5 % smaller each,
  *   three drawn; hovering opens the deck (spring .55, 60 ms cascade) and pauses
  *   the timers, leaving closes it after 150 ms;
@@ -112,7 +112,7 @@ function revealLetters(element: HTMLElement) {
   );
 }
 
-/** Grow a toast's shell out of `origin` (Stepbro's toast morph). Returns a function that settles it now. */
+/** Grow a toast's shell out of `origin`. Returns a function that settles it now. */
 function morphFrom(card: HTMLElement, shell: HTMLElement, body: HTMLElement, origin: HTMLElement) {
   const T = TIMING.toast;
   const box = shell.getBoundingClientRect();

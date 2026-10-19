@@ -1,14 +1,12 @@
 # chat
 
-El chat de Stepbro (PrettyChat): burbujas de cristal sobre el fondo vivo, desvanecido de 64 px abajo, composer de 64 px que crece con el texto.
+El chat: burbujas de cristal sobre el fondo vivo, desvanecido de 64 px abajo, composer de 64 px que crece con el texto.
 
 - **Mensaje nuevo:** la burbuja crece desde el lado de quien habla (`scale .5 → 1`, blur 24 px, 0.7 s curva firma, 60 ms entre burbujas) y sus palabras suben (16 px, blur 6, 0.25 s, 50 ms, `back.out`). La conversación baja al último (0.35 s).
 - **Pensando:** `pending()` muestra "Pensando…" solo si la respuesta tarda más de 500 ms (con brillo que barre en 1.1 s). La respuesta se transforma desde ese hueco (Flip 0.7 s, sin escalar el texto) mientras sus palabras suben.
 - **Composer:** crece/encoge con el texto (0.18 s, `power2.out`, desde 64 px). Enter envía, Shift+Enter salta de línea.
 - **Confirmación:** una barra entra con flow y sus palabras suben (100 ms entre palabras).
 - **Grabando:** el botón de micrófono pulsa (1.5 s).
-
-Origen: Stepbro `pretty-chat`, `chat-message-enter`, `chat-pending-to-reply`, `chat-composer-resize`, `chat-confirm` (kit Money).
 
 ## HTML / Astro
 

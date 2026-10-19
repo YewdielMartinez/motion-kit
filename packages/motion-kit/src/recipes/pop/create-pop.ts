@@ -2,7 +2,7 @@ import { gsap, ELASTIC, ScrollTrigger, registerMotion } from '../../core/gsap';
 import { entrances } from '../../core/reduced';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
-/* Elastic scale-in for a single element (spencergabor.com project images, scale .7 → 1). */
+/* Elastic scale-in for a single element (scale .7 → 1). */
 
 export interface PopOptions {
   scale?: number;

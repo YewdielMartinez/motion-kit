@@ -15,7 +15,7 @@ function mulberry32(seed: number) {
   };
 }
 
-/** Spencer's stack transforms, seeded so SSR output is stable. Layer 0 is the back. */
+/** stack transforms, seeded so SSR output is stable. Layer 0 is the back. */
 export function pileLayers(count: number, seed: number): PileLayer[] {
   const rand = mulberry32(seed + 1);
   const range = (min: number, max: number) => rand() * (max - min) + min;

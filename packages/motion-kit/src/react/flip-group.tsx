@@ -14,7 +14,7 @@ export interface FlipGroupProps {
 }
 
 /**
- * Plays Stepbro's layout reflow when `signature` changes: the layout is
+ * Plays layout reflow when `signature` changes: the layout is
  * measured just before React commits and the items travel from there. A class
  * component, because only `getSnapshotBeforeUpdate` reads the DOM before the commit.
  */

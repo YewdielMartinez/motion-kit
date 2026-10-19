@@ -160,7 +160,7 @@
 .cursor-zone { position: relative; display: grid; place-items: center; gap: 1rem; width: 100%; min-height: 14rem; border-radius: var(--mk-radius-lg); background: #faf7ef; color: #111; --mk-cursor-fill: #111; --mk-cursor-ink: #faf7ef; }
 .cursor-zone.dark { background: #111; color: #faf7ef; --mk-cursor-fill: #faf7ef; --mk-cursor-ink: #111; }
 
-/* v0.7 (iyo.ai) */
+/* v0.7  */
 .island-stage { position: relative; width: 100%; height: 30rem; overflow: hidden; border-radius: var(--mk-radius-lg); background: radial-gradient(circle at 30% 70%, #3a4f7a, transparent 60%), linear-gradient(160deg, #1d1f26, #0c0d10); }
 .island-stage.light { background: radial-gradient(circle at 70% 70%, #f4c7a1, transparent 60%), linear-gradient(160deg, #dddee3, #b9bcc6); }
 .island-copy { position: absolute; bottom: 1.5rem; left: 1.5rem; margin: 0; color: #f9f9fb; font-size: 1.5rem; font-weight: 600; max-width: 20rem; }

@@ -3,7 +3,7 @@ import { entrances } from '../../core/reduced';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * spencergabor.com headlines: every word (or letter) grows from its baseline,
+ * words: every word (or letter) grows from its baseline,
  * scaleY 0 → 1 and 25 % up → 0, elastic, 100 ms apart (60 ms for letters).
  */
 

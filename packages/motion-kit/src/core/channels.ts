@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 
 /**
- * Stepbro's per-property motion channels (ported from Kayro's spring-channels):
+ * per-property motion channels:
  * each value moves toward its target either on a spring (stiffness, damping, an
  * initial kick) or on an eased duration, all stepped on GSAP's ticker. Used by
  * surfaces that grow out of a control (liquid dialog, toasts) and floating windows.
@@ -25,7 +25,7 @@ export const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 export const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 export const easeInCubic = (t: number) => t * t * t;
 
-/** A cubic-bezier as a function of progress (Stepbro's `cr.bezier`). */
+/** A cubic-bezier as a function of progress. */
 export function bezier(x1: number, y1: number, x2: number, y2: number) {
   const at = (t: number, a: number, b: number) => {
     const u = 1 - t;
@@ -154,7 +154,7 @@ export function channels<K extends string>(start: Record<K, number>, onChange: (
   };
 }
 
-/** A damped spring as an ease function of progress (Stepbro's `Vw`). */
+/** A damped spring as an ease function of progress. */
 export function springEase(ratio: number, velocity = 0) {
   const damping = Math.min(Math.max(ratio, 0.05), 0.999);
   const stiffness = 5.6;

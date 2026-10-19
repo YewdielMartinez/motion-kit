@@ -3,7 +3,7 @@ import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
 
 /*
- * Stepbro's PrettyTabs: the indicator fits the selected option's box in 0.45 s
+ * Tabs: the indicator fits the selected option's box in 0.45 s
  * on the signature curve (Flip.fit in the original; here the same box is
  * tweened directly). The indicator is an absolutely positioned child at 0,0 of
  * the group. A scrolling group centres the selected option.

@@ -28,7 +28,7 @@ export function closeModal(dialog: DialogLike) {
 }
 
 /**
- * Fade a modal <dialog>'s ::backdrop in (Stepbro's tint: 0.5 s on the signature
+ * Fade a modal <dialog>'s ::backdrop in (tint: 0.5 s on the signature
  * curve) or out (linear). Resolves at once without the Web Animations API.
  */
 export function fadeBackdrop(dialog: HTMLElement, direction: 'in' | 'out'): Promise<void> {

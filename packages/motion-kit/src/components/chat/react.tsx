@@ -183,7 +183,7 @@ function Confirm({ children, ...props }: HTMLAttributes<HTMLDivElement>) {
 }
 
 /**
- * Stepbro's chat: <Chat.Root onSend><ChatBackground /><Chat.Messages pending>{messages.map(m =>
+ * chat: <Chat.Root onSend><ChatBackground /><Chat.Messages pending>{messages.map(m =>
  * <Chat.Message role>)}</Chat.Messages><Chat.Composer /></Chat.Root>.
  */
 export const Chat = { Root, Messages, Message, Composer, Confirm };

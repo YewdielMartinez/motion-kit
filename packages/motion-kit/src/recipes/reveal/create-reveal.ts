@@ -3,7 +3,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 import { revealFrom, type RevealHandle, type RevealSpeed } from '../../motion/reveal';
 
 /*
- * Stepbro's reveal on an element: a veil in its own colour opens like a wave
+ * reveal on an element: a veil in its own colour opens like a wave
  * from the origin (an element, else the last pointer position, else the centre).
  */
 

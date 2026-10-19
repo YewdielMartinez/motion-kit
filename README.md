@@ -1,105 +1,104 @@
 # motion-kit
 
-La línea de movimiento y diseño de Stepbro (Tasks, Money) y spencergabor.com en un paquete para **Astro/HTML** y **React/Next.js**. Paquete público en npm: `@yewdiel21/motion-kit`.
+Componentes de movimiento, controles y temas para **Astro/HTML** y **React/Next.js**. Paquete público en npm: `@yewdiel21/motion-kit`.
 
-| Capa | Import | Qué trae |
-|---|---|---|
-| Núcleo y funciones de movimiento | `@yewdiel21/motion-kit` | curvas (`EASE`), tiempos (`TIMING`), `flowIn`/`flowOut`, `stepChange`, `revealFrom`, `slideIndicator`, `countTo`, `captureLayout`/`reflowLayout`, `enterMessages`, canales de resorte… |
-| Recetas | `.` + `/auto` + `/react` | `createX(root, opciones)`, `data-mk="x"` + `autoInit()`, `useX(ref)` |
-| Componentes | motor en `.`, `<mk-x>` en `/elements`, `<X>` en `/react` | markup y estilos propios: `dialog`, `menu`, `toast`, `theme-picker`, `chat`, `chat-background`, `nav`, `steps`, `cursor`, `island` |
-| WebGL opcional | `@yewdiel21/motion-kit/gl` (+ `useParticleHero` en `/react`) | `createParticleHero`: partículas en GPU con fallback Canvas2D |
-| Efectos | `/css/effects` (dentro de `/css`) + `.` / `/react` | utilidades de animación de Stepbro, frost, flotación, grano, confeti; `animate()`, `leave()`, `<Frost />` |
-| Línea de diseño | `/css`, `/css/themes`, `/css/fonts`, `/theme`, `/theme/generate` | tokens, 19 temas claro/oscuro, controles CSS, generador de temas |
+| Entrada | Contenido |
+|---|---|
+| `@yewdiel21/motion-kit` | Factories, funciones de movimiento, curvas y tiempos |
+| `/auto` | Inicialización con `data-mk` y script de cabecera |
+| `/react` | Hooks y componentes React |
+| `/elements` | Custom elements |
+| `/theme`, `/theme/generate` | Temas, modos y generador de paletas |
+| `/gl` | Efectos WebGL opcionales |
+| `/css`, `/css/themes`, `/css/fonts` | Estilos, temas y tipografía |
 
 ## Recetas
 
-| Receta | Qué hace | Desde |
+| Nombre | Función | Desde |
 |---|---|---|
-| `card-dock` | Dock de tarjetas de cristal apiladas que se despliegan al pasar, enfocar o tocar (iyo.ai) | 0.7 |
-| `snap-strip` | Tira de tarjetas con scroll-snap que avanza sola cada 5 s (iyo.ai) | 0.7 |
-| `fill-text` | Las letras se rellenan del 20 % al 100 % con el scroll (iyo.ai) | 0.7 |
-| `particle-hero` | Nube de partículas en GPU sobre patrones de Chladni que dibuja palabras (iyo.ai, `/gl`) | 0.7 |
-| `mask-text` | El texto sube desde su máscara por líneas, palabras o letras al entrar en pantalla (OFFFICE) | 0.6 |
-| `cascade` | Rayas, textos y líneas que entran uno tras otro (Siena) | 0.6 |
-| `text-roll` | Título cuyas letras giran como una tragaperras (Siena) | 0.6 |
-| `letters` | Letras que rebotan al pasar o parpadean en pastel (Dousan) | 0.6 |
-| `parallax` | La foto viaja y escala dentro de su marco (Siena) | 0.6 |
-| `depth-grid` | Las fotos de un grid llegan desde el fondo con el scroll (Siena) | 0.6 |
-| `frame-zoom` | El marco se cierra como una ventana y la imagen crece dentro (Siena) | 0.6 |
-| `contrast` | La cabecera cambia de tono según la sección de debajo (Siena) | 0.6 |
-| `marquee` | Banda infinita sin cortes (Siena) | 0.6 |
-| `sortable` | Arrastrar para reordenar listas y kanban: copia flotante que se inclina, los demás hacen sitio, auto-scroll, teclado | 0.4 |
-| `tabs` | El indicador se desliza a la pestaña elegida (curva signature) | 0.2 |
-| `counter` | Un número cuenta hasta su valor desde el que muestra | 0.2 |
-| `details` | Los `<details>` crecen hasta su contenido y lo funden | 0.2 |
-| `reveal` | Un velo se abre como onda desde el botón que lo abre | 0.2 |
-| `reflow` | Los elementos de una lista viajan con resorte a su nuevo lugar | 0.2 |
-| `slot-text` | Las letras ruedan al cambiar el texto | 0.2 |
-| `spring-cards` | Tarjetas en abanico con resorte que el cursor empuja | 0.1 |
-| `curved-carousel` | Carrusel en arco: arrastre con inercia, snap, bucle, rueda y teclado | 0.1 |
-| `pile` | Proyecto como pila de capas giradas que escala al entrar | 0.1 |
-| `words` | Palabras o letras que crecen desde la base con rebote | 0.1 |
-| `flow` | Hijos que caen desenfocados con escalonado (flowIn) | 0.1 |
-| `pop` | Un elemento entra escalando con rebote | 0.1 |
-| `fit-text` | Una línea de texto que llena el ancho de su contenedor | 0.1 |
-| `stretch-footer` | Footer fijo detrás de la página cuyo título se estira con el scroll | 0.1 |
-| `radial-menu` | Botón redondo con opciones en arco | 0.1 |
-| `pill` | Botón píldora y enlaces que se estiran (solo CSS) | 0.1 |
+| `spring-cards` | Tarjetas que entran con resorte y responden al movimiento del puntero. | 0.1.0 |
+| `curved-carousel` | Carrusel en arco con arrastre, inercia, snap, bucle, rueda y teclado. | 0.1.0 |
+| `pile` | Pila de tarjetas giradas que crece al entrar en pantalla. | 0.1.0 |
+| `words` | Palabras o letras que crecen desde la base con entrada escalonada. | 0.1.0 |
+| `flow` | Entrada escalonada con desplazamiento, desenfoque y opacidad. | 0.1.0 |
+| `pop` | Aparición de un elemento mediante escala y rebote. | 0.1.0 |
+| `fit-text` | Texto de una línea que se ajusta al ancho de su contenedor. | 0.1.0 |
+| `stretch-footer` | Footer que aparece detrás de la página y estira su título con el scroll. | 0.1.0 |
+| `radial-menu` | Menú con opciones que se despliegan en arco alrededor de un botón. | 0.1.0 |
+| `pill` | Botón píldora y enlaces con respuesta de escala al interactuar. | 0.1.0 |
+| `tabs` | Pestañas con indicador deslizante y navegación por teclado. | 0.2.0 |
+| `counter` | Contador que anima los cambios de valor con formato configurable. | 0.2.0 |
+| `details` | Paneles details con apertura y cierre animados. | 0.2.0 |
+| `reveal` | Revelado de una superficie desde un punto o elemento. | 0.2.0 |
+| `reflow` | Transición de posición de elementos cuando cambia su distribución. | 0.2.0 |
+| `slot-text` | Texto cuyas letras ruedan al cambiar su contenido. | 0.2.0 |
+| `sortable` | Listas y kanban con reordenamiento por arrastre o teclado. | 0.4.0 |
+| `mask-text` | Texto que aparece desde una máscara por líneas, palabras o caracteres. | 0.6.0 |
+| `cascade` | Entrada escalonada de líneas, separadores y bloques. | 0.6.0 |
+| `text-roll` | Letras que giran como un rodillo y regresan a su posición. | 0.6.0 |
+| `letters` | Letras que crecen al pasar el puntero o parpadean con una paleta. | 0.6.0 |
+| `parallax` | Imagen que se desplaza y escala dentro de su marco con el scroll. | 0.6.0 |
+| `depth-grid` | Grid de imágenes que se reúne desde la profundidad con el scroll. | 0.6.0 |
+| `frame-zoom` | Marco e imagen que escalan en direcciones opuestas con el scroll. | 0.6.0 |
+| `contrast` | Cabecera que cambia de tono según la sección situada debajo. | 0.6.0 |
+| `marquee` | Banda continua horizontal o vertical con copias decorativas. | 0.6.0 |
+| `card-dock` | Tarjetas apiladas que se despliegan al señalar, enfocar o tocar. | 0.7.0 |
+| `snap-strip` | Tira de tarjetas con scroll-snap, autoplay y pausa al interactuar. | 0.7.0 |
+| `fill-text` | Texto que se rellena progresivamente con el scroll. | 0.7.0 |
+| `particle-hero` | Nube de partículas en GPU que forma palabras, con fallback Canvas2D. | 0.7.0 |
+| `ticket-menu` | Menú boleto con recorte de apertura, filas escalonadas, foco y teclado. | 0.8.0 |
+| `infinite-reel` | Reel infinito horizontal o vertical con rueda, arrastre e inercia. | 0.8.0 |
+| `repel-bento` | Grid bento con entrada de resorte y repulsión entre tarjetas. | 0.8.0 |
+| `rotator` | Rotador de contenido con autoplay, controles y pausa al enfocar o señalar. | 0.8.0 |
+| `drag-ruler` | Regla numérica con arrastre, límites, paso y teclado. | 0.8.0 |
+| `dock-pill` | Indicador con resorte que sigue la opción activa de un dock. | 0.8.0 |
+| `liquid-blend` | Mezcla de dos imágenes con deformación de sus coordenadas UV. | 0.9.0 |
+| `matcap` | Superficie esférica iluminada con un mapa de material y luz hemisférica. | 0.9.0 |
+| `shader-grain` | Grano de película generado y animado mediante shader. | 0.9.0 |
+| `shader-blur` | Desenfoque direccional de siete muestras mediante shader. | 0.9.0 |
 
-Cada una tiene README con markup, opciones y origen en [`packages/motion-kit/src/recipes/`](packages/motion-kit/src/recipes/).
+Cada pieza incluye marcado, opciones, controles y ejemplos en `packages/motion-kit/src/recipes/<nombre>/README.md` o `src/gl/<nombre>/README.md`.
 
 ## Componentes
 
-| Componente | Qué hace | Desde |
+| Nombre | Función | Desde |
 |---|---|---|
-| `dialog` | El botón se convierte en el diálogo y al cerrar vuelve a él (morph o líquido), o sube desde abajo como hoja (`sheet`, de Dousan); título compartido, auto-resize, arrastrar para cerrar, ventana flotante | 0.3 |
-| `menu` | Panel translúcido que crece desde su botón; opciones en cascada, teclado | 0.3 |
-| `toast` | Pila arriba de la pantalla: sale del botón, letras que suben, se abre al pasar el ratón, se desliza para quitar | 0.3 |
-| `theme-picker` | Bolas de color que se vuelven cuadrado redondeado al elegir; aplica el tema | 0.2 |
-| `chat` | Burbujas de cristal que crecen desde su lado con palabras que suben; «Pensando…» a los 500 ms que se transforma en la respuesta; composer que crece | 0.4 |
-| `chat-background` | Dos manchas que orbitan con grano; el micrófono (o el estado ocupado) las acelera y agranda | 0.4 |
-| `nav` | Navegación con 7 estilos de escritorio (Clásica, Bonita, Dock, Guapa, Tasks, Melon, Tunnel), barra de cristal en el móvil y cáscara de app | 0.4 |
-| `cursor` | Chip de cristal que sigue al ratón sobre `data-mk-cursor` (Dousan) o círculo que sustituye al cursor en una zona (Siena) | 0.6 |
-| `steps` | Onboarding: un paso a la vez, sus elementos salen y entran fluyendo, contador que rueda, fondo ocupado | 0.4 |
-| `island` | Navbar flotante de cristal que crece hasta panel (filas de grid), oscurece la página y escalona sus filas; menú y carrito comparten la isla (iyo.ai) | 0.7 |
+| `theme-picker` | Selector de temas con muestras de color y selección animada. | 0.2.0 |
+| `dialog` | Diálogo con apertura desde un botón, variantes morph, liquid y sheet, y gestos. | 0.3.0 |
+| `menu` | Menú de opciones anclado a un botón, con entrada escalonada y teclado. | 0.3.0 |
+| `toast` | Pila de notificaciones con apertura desde un botón y gestos para descartar. | 0.3.0 |
+| `chat-background` | Fondo de manchas animadas cuya energía puede seguir al micrófono. | 0.4.0 |
+| `chat` | Chat con burbujas animadas, estado de espera y campo de entrada adaptable. | 0.4.0 |
+| `nav` | Navegación con siete estilos de escritorio y una barra de cristal en móvil. | 0.4.0 |
+| `steps` | Flujo por pasos con transiciones, contador, foco y estado ocupado. | 0.4.0 |
+| `cursor` | Cursor de cristal con texto o círculo que sigue al puntero en una zona. | 0.6.0 |
+| `island` | Barra flotante de cristal que se expande en paneles de menú y carrito. | 0.7.0 |
 
-```html
-<button class="mk-button" data-mk-open="crear">Crear</button>
-<mk-dialog id="crear" heading="Crear proyecto">…</mk-dialog>
-<mk-toaster></mk-toaster>
-```
+Los componentes incluyen motor, CSS, custom element, componente React y README en `packages/motion-kit/src/components/<nombre>/`.
 
-```tsx
-<Dialog.Root><Dialog.Trigger>Crear</Dialog.Trigger><Dialog.Content>…</Dialog.Content></Dialog.Root>
-<Toaster />  // y en cualquier sitio: toast('Guardado', { origin: boton })
-```
+## Controles y efectos
 
-Cada uno tiene README en [`packages/motion-kit/src/components/`](packages/motion-kit/src/components/).
+| Pieza | Función |
+|---|---|
+| `.mk-button`, `.mk-field`, `.mk-switch`, `.mk-checkbox`, `.mk-chip` | Controles CSS con estados de foco, selección y error |
+| `.mk-segmented`, `.mk-icon` | Grupos segmentados e iconos |
+| `.mk-glass` | Superficie de cristal con borde, brillo y sombra |
+| `.mk-burger`, `.mk-button--roll` | Botón de menú y texto que rueda |
+| `animate()`, `leave()` | Entradas, salidas, colapso, resaltado y sacudidas |
+| `.mk-loading`, `.mk-shimmer` | Estados de carga y brillo |
+| `.mk-text-gradient`, `.mk-text-rainbow` | Texto con degradado |
+| `.mk-frost`, `<Frost />` | Desenfoque progresivo hacia un borde |
+| `.mk-float`, `.mk-grain` | Flotación y grano de película |
+| `.mk-success`, `confetti()` | Confirmación y confeti |
+| `motionSpring()`, `springLinear()` | Resortes para GSAP y CSS |
 
-## Efectos y controles (0.5)
+## Tokens y temas
 
-| Pieza | Qué hace | Origen |
-|---|---|---|
-| `.mk-glass` | Cristal en una clase: blur, aro que gira al pasar, brillo que se inclina al presionar, sombra opcional | Dousan Miao |
-| `.mk-burger` | Tres líneas que se pliegan en una X con `aria-expanded` | Siena |
-| `.mk-button--roll` | Texto y flecha que ruedan; el botón se rellena | Siena |
-| `.mk-anim-*` + `animate()` / `leave()` | Salidas, colapso, resaltado, sacudidas, aparición, barrido | Stepbro (Dousan: sacudida fuerte) |
-| `.mk-loading`, `.mk-shimmer`, `.mk-text-gradient`, `.mk-text-rainbow` | Carga, brillo y texto con degradado | Stepbro |
-| `.mk-frost` / `<Frost />` | Blur progresivo hacia un borde (5 capas) | Dousan |
-| `.mk-float`, `.mk-grain` | Etiquetas que flotan; grano de película | Dousan; Siena (aproximación CSS) |
-| `.mk-success` + `confetti()` | Marca de éxito con resorte y confeti | Dousan |
-| `motionSpring()`, `springLinear()` | Resortes de Motion como ease de GSAP o `linear()` de CSS | Dousan |
-
-## Línea de diseño
-
-- **Color**: los 37 roles Material 3 (`--md-sys-color-*`) por tema y una capa semántica `--mk-*` (`--mk-bg`, `--mk-surface-1…5`, `--mk-text`, `--mk-accent`, `--mk-accent-soft`…) que usan controles y componentes.
-- **Temas**: los 19 de Stepbro (10 visibles + 9 ocultos), claro y oscuro, en `<html data-mk-theme="neogreen" data-mk-mode="system">`. `setTheme`, `setMode`, preferencia guardada y script de `<head>` sin destello.
-- **Generador**: cualquier color → los mismos 37 roles (`applyTheme('#ff6a3d')` o `npx @yewdiel21/motion-kit theme marca --seed "#ff6a3d"`).
-- **Tipografía**: DM Sans, Geist Mono, Material Symbols Rounded; escala M3 con clases `.mk-type-*`.
-- **Forma y espacio**: cápsulas (burbuja 32, diálogo 40, chat 48, dock 64), espaciado de 4 px, breakpoint 680 px.
-- **Controles**: `.mk-button`, `.mk-field`, `.mk-switch`, `.mk-checkbox`, `.mk-chip`, `.mk-segmented`, `.mk-icon`, solo CSS.
-
-Detalle en [`skills/motion-kit/reference/design.md`](packages/motion-kit/skills/motion-kit/reference/design.md) y la página `/design` del playground.
+- 19 temas con 37 roles de color, modos claro, oscuro y sistema.
+- Variables semánticas `--mk-*` para color, tipografía, forma, espacio y movimiento.
+- `setTheme()`, `setMode()` e inicialización sin destello.
+- `applyTheme(seed)` y CLI para generar una paleta desde un color.
+- Referencia en [design.md](packages/motion-kit/skills/motion-kit/reference/design.md) y ejemplos en `/design` del playground.
 
 ## Instalar
 
@@ -191,25 +190,25 @@ Crea el molde completo (motor, CSS, custom element, React, README), su test, las
 ## Skill de Claude
 
 ```sh
-npx @yewdiel21/motion-kit skill            # en .claude/skills/ del proyecto
-npx @yewdiel21/motion-kit skill --global   # en ~/.claude/skills/
+npx @yewdiel21/motion-kit skill # en .claude/skills/ del proyecto
+npx @yewdiel21/motion-kit skill --global # en ~/.claude/skills/
 ```
 
-Después basta con pedir "pon el selector de tema de Stepbro en ajustes" o "tabs con indicador para los filtros": la skill conoce el markup, las opciones y las reglas.
+Después basta con pedir "pon el selector de tema en ajustes" o "tabs con indicador para los filtros": la skill conoce el markup, las opciones y las reglas.
 
 ## Desarrollo
 
 ```sh
 pnpm install
-pnpm build       # dist/ (ESM + tipos) y dist/index.css + dist/css/**
-pnpm test        # vitest: núcleo, movimiento, recetas, temas, generador, elements, React, CLI, registry
+pnpm build # dist/ (ESM + tipos) y dist/index.css + dist/css/**
+pnpm test # vitest: núcleo, movimiento, recetas, temas, generador, elements, React, CLI, registry
 pnpm typecheck
-pnpm dev         # playground: cada entrada en vanilla y React lado a lado, selector de tema y modo, /design
-pnpm screens     # capturas a 1440/390 px, con movimiento reducido y en oscuro
-pnpm timings     # abre y cierra diálogo, menú y toast y compara los tiempos con los medidos en Stepbro
+pnpm dev # playground: cada entrada en vanilla y React lado a lado, selector de tema y modo, /design
+pnpm screens # capturas a 1440/390 px, con movimiento reducido y en oscuro
+pnpm timings # mide la apertura y el cierre de dialog, menu y toast
 ```
 
-Los temas se importan del kit de replicación (fuera del repo) con `node packages/motion-kit/scripts/import-themes.mjs`.
+Los temas incluidos están en `packages/motion-kit/src/css/themes/`; el generador permite crear paletas adicionales desde un color.
 
 ## Publicar
 
@@ -232,14 +231,12 @@ El workflow `release.yml` publica en npm al subir un tag `v*`, comprobando que c
 
 | Versión | Contenido implementado y disponible en el playground | Cierre |
 |---|---|---|
-| v0.7 | iyo.ai: `island`, `card-dock`, `snap-strip`, `fill-text`, `/gl` con `particle-hero`; correcciones de scroll de v0.6 | [Plan](docs/plans/2026-10-18-motion-kit-v0.7.md); commit/tag pendientes del usuario |
-| v0.8 | Siena/Dousan: `ticket-menu`, `infinite-reel`, `repel-bento`, `rotator`, `drag-ruler`, `dock-pill` | [Plan](docs/plans/2026-10-18-motion-kit-v0.8.md); commit/tag pendientes del usuario |
-| v0.9 | OFFFICE/Siena: `/gl` con `liquid-blend`, `matcap`, `shader-grain`, `shader-blur` | [Plan](docs/plans/2026-10-18-motion-kit-v0.9.md); commit/tag pendientes del usuario |
+| v0.7 | `island`, `card-dock`, `snap-strip`, `fill-text`, `/gl` con `particle-hero`; correcciones de scroll de v0.6 | [Plan](docs/plans/2026-10-18-motion-kit-v0.7.md) |
+| v0.8 | `ticket-menu`, `infinite-reel`, `repel-bento`, `rotator`, `drag-ruler`, `dock-pill` | [Plan](docs/plans/2026-10-18-motion-kit-v0.8.md) |
+| v0.9 | `/gl` con `liquid-blend`, `matcap`, `shader-grain`, `shader-blur` | [Plan](docs/plans/2026-10-18-motion-kit-v0.9.md) |
 
-Cada nombre abre su página `/<nombre>` con vanilla y React. Los efectos GPU se importan explícitamente desde `@yewdiel21/motion-kit/gl`; mantienen la imagen original cuando WebGL no está disponible. APIs y adaptaciones respecto a los sitios originales en los READMEs y en la [spec de v0.8–v0.9](docs/specs/2026-10-18-motion-kit-v0.8-v0.9-design.md).
+Cada nombre abre su página `/<nombre>` con vanilla y React. Los efectos GPU se importan explícitamente desde `@yewdiel21/motion-kit/gl`; mantienen la imagen HTML cuando WebGL no está disponible. APIs, opciones y controles en los READMEs y en la [spec de v0.8–v0.9](docs/specs/2026-10-18-motion-kit-v0.8-v0.9-design.md).
 
 `pnpm verify:versions` comprueba las páginas v0.7–v0.9, interacciones y píxeles GPU en Chromium, escritorio y móvil con movimiento reducido; guarda capturas en `screens/versions/`. Requiere `pnpm build` y `pnpm --filter playground build` previos, y Edge/Chrome/Chromium instalado (o `MK_BROWSER`).
 
-- Después — El portfolio y Kayro consumen el paquete.
-
-Diseño completo en [`docs/specs/2026-10-16-motion-kit-stepbro-design.md`](docs/specs/2026-10-16-motion-kit-stepbro-design.md). Créditos y alcance en [NOTICE](NOTICE).
+Diseño completo en [`docs/specs/2026-10-16-motion-kit-components-design.md`](docs/specs/2026-10-16-motion-kit-components-design.md). Avisos de licencia en [NOTICE](NOTICE).

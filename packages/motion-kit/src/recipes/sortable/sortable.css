@@ -1,4 +1,4 @@
-/* sortable — Stepbro's drag reorder (Tasks): the item lifts into a floating copy that tilts; the others make room. */
+/* sortable — drag reorder: the item lifts into a floating copy that tilts; the others make room. */
 [data-mk-sorting] {
   -webkit-user-select: none;
   user-select: none;

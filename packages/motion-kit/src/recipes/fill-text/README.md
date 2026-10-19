@@ -2,7 +2,7 @@
 
 Un texto cuyas letras empiezan al 20 % y se rellenan una tras otra ligadas al scroll: desde que el borde superior del texto llega al 90 % de la pantalla hasta que su centro llega al 40 % (cada letra 0.5 s de una línea de tiempo lineal, 0.1 s entre letras).
 
-Origen: iyo.ai, módulo `fill-text` (`GM`): SplitText `words, chars`, `autoAlpha .2 → 1`, `stagger .1`, `ease: linear`, ScrollTrigger con `scrub` de `top 90%` a `center 40%`. Aquí sigue al scroll con `trackScroll` y lee el texto completo a los lectores de pantalla (iyo usaba `aria: none`).
+Divide el texto en palabras y caracteres: opacidad .2 → 1, stagger .1 y avance de scroll entre `top 90%` y `center 40%`. El texto completo sigue accesible a lectores de pantalla.
 
 ## HTML / Astro
 

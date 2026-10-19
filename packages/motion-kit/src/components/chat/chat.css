@@ -1,4 +1,4 @@
-/* chat — Stepbro's PrettyChat: glass bubbles over the live background, a soft fade at the bottom, a 64 px composer. */
+/* chat — Chat: glass bubbles over the live background, a soft fade at the bottom, a 64 px composer. */
 .mk-chat,
 mk-chat {
   --mk-chat-radius: var(--mk-radius-2xl);

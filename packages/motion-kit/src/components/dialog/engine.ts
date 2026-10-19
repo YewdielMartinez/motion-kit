@@ -20,7 +20,7 @@ import { pushUnderlay, releaseUnderlay, sheetClose, sheetOpen } from '../../moti
 import { closeModal, fadeBackdrop, openModal } from '../../motion/surface';
 
 /*
- * Stepbro's ModalHost on a native <dialog> (focus trap, Escape, top layer): the
+ * Dialog on a native <dialog> (focus trap, Escape, top layer): the
  * control that opened it turns into it and it folds back into that control
  * (morph or liquid) over a backdrop tinted on the signature curve. It eases to
  * new heights (auto-resize), can be dragged away (> 100 px) and, on desktop,
@@ -38,7 +38,7 @@ export interface DialogLabels {
 }
 
 export interface DialogOptions {
-  /** morph (Stepbro, default), liquid (Stepbro), or sheet: rises from the bottom and pushes [data-mk-underlay] back (Dousan). */
+  /** morph (default), liquid, or sheet: rises from the bottom and pushes [data-mk-underlay] back. */
   variant?: DialogVariant;
   placement?: DialogPlacement;
   /** Tinted backdrop; false leaves it transparent (menus). */

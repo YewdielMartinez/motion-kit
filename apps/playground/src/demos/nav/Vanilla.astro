@@ -33,10 +33,10 @@ const PAGES = [
     <div class="mk-shell">
       <main class="mk-shell__view">
         <header class="mk-shell__header"><h2 class="mk-shell__title" id="nav-title">Inicio</h2></header>
-        <p class="out" style="text-align: left">Cambia el estilo: el mismo marcado, siete navegaciones de Stepbro. Por debajo de 680 px de ventana es la barra de cristal del móvil.</p>
+        <p class="out" style="text-align: left">Cambia el estilo: el mismo marcado, siete estilos de navegación. Por debajo de 680 px de ventana es la barra de cristal del móvil.</p>
       </main>
       <mk-nav class="mk-nav mk-nav--bonita" nav-style="bonita" id="nav-vanilla" reveal>
-        <button type="button" class="mk-nav__button mk-nav__button--first"><span class="avatar">S</span><span class="mk-nav__name">Stepbro</span></button>
+        <button type="button" class="mk-nav__button mk-nav__button--first"><span class="avatar">N</span><span class="mk-nav__name">nav</span></button>
         <div class="mk-nav__buttons">
           {PAGES.map(([value, icon, label], i) => (
             <button type="button" class="mk-nav__button" data-mk-value={value} aria-current={i === 0 ? 'page' : undefined}>

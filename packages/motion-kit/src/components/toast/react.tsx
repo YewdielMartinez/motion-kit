@@ -8,7 +8,7 @@ export interface ToasterProps {
   labels?: ToasterLabels;
 }
 
-/** Stepbro's toast deck. Mount once near the root; show toasts with `toast()`. */
+/** toast deck. Mount once near the root; show toasts with `toast()`. */
 export function Toaster({ labels }: ToasterProps) {
   const ref = useRef<HTMLDivElement>(null);
   const dismiss = labels?.dismiss;

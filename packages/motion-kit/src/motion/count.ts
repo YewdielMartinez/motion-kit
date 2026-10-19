@@ -4,7 +4,7 @@ import { TIMING } from '../core/timing';
 import { requestFrame } from '../core/frame';
 
 /*
- * Numbers that count to their new value: Stepbro's animated number (`numberSoft`,
+ * Numbers that count to their new value: animated number (`numberSoft`,
  * 0.6 s; 0.7 s on prices) and the onboarding's revealed balance (rAF, 0.9 s,
  * ease-out cubic). Both continue from the value currently shown.
  */

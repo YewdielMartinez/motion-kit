@@ -1,4 +1,4 @@
-/* .mk-burger — Siena's menu icon: three lines that fold into an X when aria-expanded="true" (1.1 s, Siena's curve). */
+/* .mk-burger — menu icon: three lines that fold into an X when aria-expanded="true". */
 .mk-burger {
   --mk-burger-size: 24px;
   --mk-burger-line: 1.5px;

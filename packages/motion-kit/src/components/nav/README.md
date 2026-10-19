@@ -1,20 +1,18 @@
 # nav
 
-La navegación de Stepbro (Money y Tasks): siete estilos de escritorio y una sola barra de cristal en el móvil (< 680 px), dentro de una cáscara de app (`.mk-shell`).
+Navegación con siete estilos de escritorio y una sola barra de cristal en el móvil (< 680 px), dentro de una cáscara de app (`.mk-shell`).
 
-| Estilo | Stepbro | Cómo se ve |
-|---|---|---|
-| `clasica` | style-1 | Barra lateral con borde; la página actual en una píldora rellena |
-| `bonita` | style-2 (por defecto en Money) | Píldoras de texto centradas que se ensanchan al pasar y al estar activas (padding con resorte, 0.3 s `cubic(.38,.49,0,1.5)`) |
-| `dock` | style-3 | Barra flotante de cristal centrada abajo; el botón activo se ensancha a 80 px |
-| `guapa` | style-4 | La vista es una tarjeta sobre la cáscara tintada; la página actual es un chip blanco |
-| `tasks` | style-5 | Riel de botones redondos de 56 px; el activo se cuadra (radio 0.3 s `cubic(.38,.49,0,2)`) |
-| `melon` | style-6 | Barra lateral suave con un lavado primario en la página actual |
-| `tunnel` | style-7 | Palabras grandes; la que tiene el ratón y sus vecinas crecen como un dock (1.2 / 1.09 / 1.03) |
+| Estilo | Cómo se ve |
+|---|---|
+| `clasica` | Barra lateral con borde; la página actual en una píldora rellena |
+| `bonita` | Píldoras de texto centradas que se ensanchan al pasar y al estar activas (padding con resorte, 0.3 s `cubic(.38,.49,0,1.5)`) |
+| `dock` | Barra flotante de cristal centrada abajo; el botón activo se ensancha a 80 px |
+| `guapa` | La vista es una tarjeta sobre la cáscara tintada; la página actual es un chip blanco |
+| `tasks` | Riel de botones redondos de 56 px; el activo se cuadra (radio 0.3 s `cubic(.38,.49,0,2)`) |
+| `melon` | Barra lateral suave con un lavado primario en la página actual |
+| `tunnel` | Palabras grandes; la que tiene el ratón y sus vecinas crecen como un dock (1.2 / 1.09 / 1.03) |
 
-`accent` (variant-1 de Stepbro) pinta la página actual en primary-container. Al cambiar de página el icono se rellena (`mk-nav-icon`, 125 ms, `FILL 0 → 1`, para fuentes de iconos como Material Symbols). Con `reveal`, al arrancar la cáscara se descubre desde el primer botón (`revealFrom`, como el `Nav` de Stepbro).
-
-Origen: Stepbro `navigation-styles.css`, `navigation.json`, componente `Nav` (Tasks).
+`accent` pinta la página actual en primary-container. Al cambiar de página el icono se rellena (`mk-nav-icon`, 125 ms, `FILL 0 → 1`, para fuentes de iconos como Material Symbols). Con `reveal`, al arrancar la cáscara se descubre desde el primer botón (`revealFrom`).
 
 ## HTML / Astro
 
@@ -73,7 +71,7 @@ const [page, setPage] = useState('home');
 
 - Al hacer clic se emite `mk:navigate` (cancelable; `detail`: `index`, `value`, `item`, `originalEvent`). Para una SPA, llama `event.detail.originalEvent.preventDefault()` y navega con tu router.
 - `select()` solo marca la página actual (sin evento): úsalo para seguir a tu router.
-- `storageKey` guarda el estilo elegido en `localStorage` (Stepbro: `money-nav`).
+- `storageKey` guarda el estilo elegido en `localStorage`.
 - `NAV_STYLES` lista los siete nombres.
 
 ## Variables CSS

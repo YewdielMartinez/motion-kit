@@ -1,12 +1,12 @@
 /* motion-kit tokens — override any of them on :root, on a [data-mk-theme] or on a component. */
 :root {
-  /* spencergabor.com elastic curves */
+  /* Elastic curves */
   --mk-ease-elastic: linear(0, 0.5737 7.6%, 0.8382 11.87%, 0.9463 14.19%, 1.0292 16.54%, 1.0886 18.97%, 1.1258 21.53%, 1.137 22.97%, 1.1424 24.48%, 1.1423 26.1%, 1.1366 27.86%, 1.1165 31.01%, 1.0507 38.62%, 1.0219 42.57%, 0.9995 46.99%, 0.9872 51.63%, 0.9842 58.77%, 1.0011 81.26%, 1);
   --mk-ease-elastic-hover: linear(0, 0.2178 2.1%, 1.1144 8.49%, 1.2959 10.7%, 1.3463 11.81%, 1.3705 12.94%, 1.3726, 1.3643 14.48%, 1.3151 16.2%, 1.0317 21.81%, 0.941 24.01%, 0.8912 25.91%, 0.8694 27.84%, 0.8698 29.21%, 0.8824 30.71%, 1.0122 38.33%, 1.0357, 1.046 42.71%, 1.0416 45.7%, 0.9961 53.26%, 0.9839 57.54%, 0.9853 60.71%, 1.0012 68.14%, 1.0056 72.24%, 0.9981 86.66%, 1);
 
-  /* Stepbro curves. The signature is a multi-point path: CSS gets Stepbro's own linear() sampling of it. */
+  /* Motion curves. The signature is a multi-point path sampled as CSS linear(). */
   --mk-ease-signature: linear(0 0%, .017 2.5%, .037 5%, .061 7.5%, .091 10%, .13 12.5%, .184 15%, .275 17.5%, .562 20%, .733 22.5%, .803 25%, .848 27.5%, .88 30%, .902 32.5%, .942 40%, .97 50%, .985 60%, .993 70%, .998 80%, 1 90%, 1 100%);
-  /* Stepbro's backdrop tint uses the same curve. */
+  /* backdrop tint uses the same curve. */
   --mk-ease-tint: var(--mk-ease-signature);
   --mk-ease-flow: cubic-bezier(0.25, 0.1, 0.25, 1);
   --mk-ease-close: cubic-bezier(0.56, 0.27, 0, 1);
@@ -16,12 +16,12 @@
   --mk-ease-swatch: cubic-bezier(0.38, 0.49, 0, 1.5);
   --mk-ease-swatch-light: cubic-bezier(0.11, 1, 0, 1);
   --mk-ease-slot: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Dousan Miao / Siena Film Foundation curves */
+  /* Glass, sheet and control curves */
   --mk-ease-glass: cubic-bezier(0.25, 1, 0.5, 1);
   --mk-ease-sheet: cubic-bezier(0.16, 1, 0.3, 1);
   --mk-ease-siena: cubic-bezier(0.19, 1, 0.22, 1);
   --mk-ease-quint: cubic-bezier(0.23, 1, 0.32, 1);
-  /* Dousan's springs (Motion 400/10 press, 260/18 success), sampled by springLinear(); a test keeps them in sync. */
+  /* springs (Motion 400/10 press, 260/18 success), sampled by springLinear(); a test keeps them in sync. */
   --mk-ease-press: linear(0, 0.1957, 0.6333, 1.0817, 1.3717, 1.4412, 1.3274, 1.1249, 0.934, 0.8221, 0.808, 0.8691, 0.9612, 1.0413, 1.0833, 1.0824, 1.0513, 1.01, 0.9769, 0.9618, 0.9651, 0.9804, 0.9986, 1.0121, 1.0173, 1.0146, 1.0072, 0.9993, 0.9939, 0.9923, 0.994, 0.9974, 1.0008, 1.003, 1.0034, 1.0024, 1.0008, 0.9994, 0.9986, 0.9985, 1);
   --mk-dur-press: 1.346s;
   --mk-ease-success: linear(0, 0.0437, 0.1533, 0.3004, 0.4617, 0.6197, 0.7624, 0.8825, 0.9767, 1.0451, 1.0895, 1.1133, 1.1208, 1.1161, 1.1032, 1.0856, 1.0662, 1.047, 1.0296, 1.0149, 1.0034, 0.9949, 0.9894, 0.9864, 0.9854, 0.9859, 0.9874, 0.9895, 0.9919, 0.9942, 0.9963, 0.9981, 0.9995, 1.0006, 1.0012, 1.0016, 1.0018, 1.0017, 1.0015, 1.0013, 1);
@@ -34,7 +34,7 @@
   --mk-shadow: 0 9px 21px rgb(0 0 0 / 0.1), 0 38px 38px rgb(0 0 0 / 0.09), 0 85px 51px rgb(0 0 0 / 0.05);
   --mk-shadow-soft: 0 9px 21px rgb(0 0 0 / 0.05), 0 38px 38px rgb(0 0 0 / 0.045), 0 85px 51px rgb(0 0 0 / 0.025);
 
-  /* Shape: Stepbro's large capsules */
+  /* Shape: large capsules */
   --mk-radius-card: 1rem;
   --mk-radius-xs: 8px;
   --mk-radius-sm: 12px;
@@ -50,7 +50,7 @@
   --mk-radius-chat: var(--mk-radius-3xl);
   --mk-radius-dock: var(--mk-radius-4xl);
 
-  /* Spacing, 4 px steps. Stepbro's navigation breakpoint is 680px (media queries use it literally). */
+  /* Spacing, 4 px steps. navigation breakpoint is 680px (media queries use it literally). */
   --mk-space-1: 4px;
   --mk-space-2: 8px;
   --mk-space-3: 12px;
@@ -72,7 +72,7 @@
   /* Type: DM Sans, Geist Mono, Material Symbols Rounded (css/fonts.css loads them). */
   --mk-font: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --mk-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Material 3 type scale with Stepbro's values (its bundle writes weights as "400px"; here they are numbers). */
+  /* Material 3 type scale; font weights are unitless. */
   --md-sys-typescale-display-large-font: var(--mk-font);
   --md-sys-typescale-display-large-size: 57px;
   --md-sys-typescale-display-large-line-height: 64px;

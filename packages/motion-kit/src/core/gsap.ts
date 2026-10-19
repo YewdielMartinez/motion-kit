@@ -5,10 +5,10 @@ import { CustomEase } from 'gsap/CustomEase';
 import { Flip } from 'gsap/Flip';
 import { PATHS, springPath } from './curves';
 
-/** Spencer's elastic overshoot; close to the `--mk-ease-elastic` CSS curve. */
+/** elastic overshoot; close to the `--mk-ease-elastic` CSS curve. */
 export const ELASTIC = 'elastic.out(1, 0.45)';
 
-/** Custom eases registered by `registerMotion()` (Stepbro curves). Use the names as GSAP `ease` values. */
+/** Custom eases registered by `registerMotion()`. Use the names as GSAP `ease` values. */
 export const EASE = {
   signature: 'mk-signature',
   flow: 'mk-flow',

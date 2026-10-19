@@ -4,20 +4,19 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * iyo.ai's phone cards: a native scroll-snap strip that moves on by one card
+ * phone cards: a native scroll-snap strip that moves on by one card
  * every 5 s while it is on screen (starting `delay` ms after it shows), waits
  * 2 s after a touch, drag or wheel before carrying on, and wraps from the last
- * card to the first. iyo drives it with Smooothy; this keeps the browser's own
- * scrolling and snapping instead of a physics slider.
+ * card to the first. Uses the browser's native scrolling and snapping.
  */
 
 export interface SnapStripOptions {
   autoplay?: boolean;
-  /** Milliseconds between cards (iyo: 5000). */
+  /** Milliseconds between cards (default: 5000). */
   interval?: number;
-  /** Milliseconds to wait after the reader touches it (iyo: 2000). */
+  /** Milliseconds to wait after the reader touches it (default: 2000). */
   resume?: number;
-  /** Milliseconds after it shows before autoplay starts (iyo's data-delay: 500). */
+  /** Milliseconds after it shows before autoplay starts. */
   delay?: number;
 }
 

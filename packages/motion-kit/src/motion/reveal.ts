@@ -4,7 +4,7 @@ import { pointer } from '../core/pointer';
 import { TIMING } from '../core/timing';
 
 /*
- * Stepbro's reveal (PrettyCalendarMenu, Nav, SupportModal): a veil in the
+ * reveal: a veil in the
  * surface's own colour covers it and a round opening grows from the origin,
  * uncovering the content like a wave; then the veil fades. Overshoot 2 lets the
  * opening pass the far corner halfway through, so the end is soft.

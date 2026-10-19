@@ -5,7 +5,7 @@ import { shows, thresholds } from '../../core/visible';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * OFFFICE's masked type (and Siena's case titles): the text is split into lines,
+ * masked type: the text is split into lines,
  * words or letters, each inside its own clip, and rises from below it
  * (yPercent 100 → 0, 1.2 s expo.out, 0.1 s delay, 20 ms apart) once 80 % of it
  * is on screen. It hides again when it leaves the screen (unless `once`), so it
@@ -14,7 +14,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 
 export interface MaskTextOptions {
   by?: 'lines' | 'words' | 'chars';
-  /** Start offset in % of each piece (Siena's case titles: 120). */
+  /** Start offset in % of each piece. */
   y?: number;
   duration?: number;
   ease?: string;
@@ -22,13 +22,13 @@ export interface MaskTextOptions {
   stagger?: number;
   /** 'scroll' (default) plays when 80 % is visible; 'load' now; 'manual' waits for play(). */
   trigger?: 'scroll' | 'load' | 'manual';
-  /** Play once and stay (OFFFICE's data-a-mod). */
+  /** Play once and stay. */
   once?: boolean;
 }
 
 export interface MaskTextInstance extends Instance {
   play(): void;
-  /** OFFFICE's exit: back down into the clips, 2 ms apart. */
+  /** exit: back down into the clips, 2 ms apart. */
   hide(): void;
   readonly split: SplitText | null;
 }

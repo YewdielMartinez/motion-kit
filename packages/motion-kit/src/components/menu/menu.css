@@ -1,4 +1,4 @@
-/* menu — Stepbro's translucent options panel that grows out of its button (an anchored .mk-dialog). */
+/* menu — translucent options panel that grows out of its button (an anchored .mk-dialog). */
 .mk-menu {
   --mk-menu-bg: color-mix(in srgb, var(--mk-surface-3) 78%, transparent);
   --mk-menu-radius: 28px;

@@ -3,7 +3,7 @@ import { TIMING } from '../core/timing';
 import { warnOnce } from '../core/types';
 
 /*
- * Play Stepbro's utility animations (css/effects/anim.css) from code: animate()
+ * Play utility animations (css/effects/anim.css) from code: animate()
  * restarts one even when it is already playing and resolves when it ends;
  * leave() plays an exit and then removes (or hides) the element.
  */

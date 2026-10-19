@@ -6,13 +6,12 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * Siena's About grid: the pictures come from far away — pushed out from the
+ * About grid: the pictures come from far away — pushed out from the
  * grid's centre (900 px), deep into the screen (up to −3000 px), tilted (up to
  * 160°), nearly transparent (.05) and small (.4) — and gather into their places
  * as the grid scrolls from its top at the screen's centre to its bottom at the
  * screen's bottom (eased .1 a frame). Centre first, 0.15 s spread to the edges.
- * Siena seeks the timeline in seconds (edges stop at 85 %); this uses its
- * progress, so the grid ends fully assembled.
+ * The timeline follows normalized progress, ending with the grid fully assembled.
  */
 
 export interface DepthGridOptions {
@@ -29,7 +28,7 @@ export interface DepthGridInstance extends Instance {
 
 const STYLES = ['transform', 'translate', 'rotate', 'scale', 'opacity', 'visibility'];
 
-/** Siena's Un(): where a child starts, from its centre relative to the grid's. */
+/** Initial position: where a child starts, from its centre relative to the grid's. */
 function origin(child: Element, box: DOMRect) {
   const t = TIMING.depthGrid;
   const own = child.getBoundingClientRect();

@@ -1,6 +1,6 @@
 # matcap
 
-Superficie esférica iluminada con matcap y hemisferio (OFFFICE, adaptación).
+Superficie esférica iluminada con matcap y hemisferio.
 
 ```ts
 import { createMatcap } from '@yewdiel21/motion-kit/gl';
@@ -18,6 +18,6 @@ Controles: `setProgress(0..1)`, `setAmount(0..100)`, `pause()`, `resume()`, `mod
 
 Pausa fuera de pantalla y con pestaña oculta. Movimiento reducido: frame fijo, con controles manuales. Sin WebGL, error de textura o contexto perdido: canvas oculto, HTML original disponible. Contexto restaurado: recompila y vuelve a cargar texturas. Destroy libera texturas, buffer, shaders y programa, desconecta observers y restaura la clase original.
 
-OFFFICE `matcap`: normales en UV .495+.5, hemisferio y ganancia .15. Adaptación: esfera analítica y luz propia si no hay imagen; una imagen opcional actúa como matcap. Progreso gira el matcap; amount regula el brillo. No es un cargador de modelos ni reflexión de escena.
+Calcula normales de una esfera analítica y coordenadas UV.495+.5, con iluminación hemisférica y ganancia.15. Una imagen opcional actúa como matcap; sin imagen utiliza iluminación calculada. El progreso gira el material y `amount` regula el brillo. No carga modelos ni refleja una escena.
 
-Desde 0.9.0. Fuentes de parámetros: `REA - Dousan OFFFICE Siena/`. Shaders originales, sin redistribuir código ni assets de terceros.
+Desde 0.9.0.

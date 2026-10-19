@@ -13,7 +13,7 @@ export default function Demo() {
       <div className="island-stage light">
         <Island
           contained
-          brand={<a href="#inicio">Marca</a>}
+          brand={<a href="#inicio">island</a>}
           cta={{ href: '#producto', label: 'Comprar' }}
           onChange={setActive}
           panels={[

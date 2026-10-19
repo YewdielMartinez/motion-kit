@@ -4,7 +4,7 @@ import { TIMING } from '../../core/timing';
 import { splitGraphemes } from '../../core/split';
 
 /*
- * Stepbro's SlotText (ported from Kayro): when the text changes, each letter
+ * Slot text: when the text changes, each letter
  * that differs rolls out and the new one rolls in (300 ms, a springy curve),
  * with a slight deterministic tilt (≤ 5°) and a 45 ms cascade; letter boxes ease
  * to their new width. Letters are grouped by word so lines only break between

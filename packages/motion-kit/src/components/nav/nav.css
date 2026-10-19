@@ -1,9 +1,5 @@
 /*
- * nav — Stepbro's navigation (Money and Tasks): seven desktop styles and one
- * mobile bar under 680 px, inside an app shell. Ported from Stepbro's
- * `.app-nav.style-N` rules: .app-container → .mk-shell, .app-view → .mk-shell__view,
- * .nav-button → .mk-nav__button, [active=true] → [aria-current="page"],
- * variant-1 → .mk-nav--accent.
+ * nav — seven desktop styles and one mobile bar under 680 px, inside an app shell.
  */
 
 /* Shell: the view and the nav side by side (the nav first), stacked on phones. */

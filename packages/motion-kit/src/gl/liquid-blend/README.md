@@ -1,6 +1,6 @@
 # liquid-blend
 
-Mezcla de dos texturas con deformación UV (OFFFICE, adaptación).
+Mezcla de dos texturas con deformación UV.
 
 ```ts
 import { createLiquidBlend } from '@yewdiel21/motion-kit/gl';
@@ -18,6 +18,6 @@ Controles: `setProgress(0..1)`, `setAmount(0..100)`, `pause()`, `resume()`, `mod
 
 Pausa fuera de pantalla y con pestaña oculta. Movimiento reducido: frame fijo, con controles manuales. Sin WebGL, error de textura o contexto perdido: canvas oculto, HTML original disponible. Contexto restaurado: recompila y vuelve a cargar texturas. Destroy libera texturas, buffer, shaders y programa, desconecta observers y restaura la clase original.
 
-OFFFICE `liquid-swap`: mezcla de las imágenes renderizadas, UV deformadas en torno al centro. Adaptación: dos texturas de imagen y ondas propias, sin modelos, ruido cnoise ni render targets. Amount .15; progreso 0/1 conserva exactamente la primera/segunda imagen.
+Mezcla dos texturas de imagen con ondas UV centradas. `amount` vale.15 por defecto; los extremos de progreso 0 y 1 conservan exactamente la primera y la segunda imagen.
 
-Desde 0.9.0. Fuentes de parámetros: `REA - Dousan OFFFICE Siena/`. Shaders originales, sin redistribuir código ni assets de terceros.
+Desde 0.9.0.

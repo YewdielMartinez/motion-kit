@@ -4,7 +4,7 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * iyo.ai's product dock: a stack of glass cards where the ones behind the front
+ * product dock: a stack of glass cards where the ones behind the front
  * card drop 90 % / 180 % / 270 % and shrink to .93 / .87 / .8. Hover or focus
  * spreads them out (0.8 s, cubic-bezier(.48,.01,0,1.08)), the card under the
  * pointer grows and its name slides out; leaving stacks them again (0.64 s).
@@ -13,7 +13,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
  */
 
 export interface CardDockOptions {
-  /** Milliseconds the cards stay spread out on load before stacking (iyo: 1600; 0 skips it). */
+  /** Milliseconds the cards stay spread out on load before stacking (default: 1600; 0 skips it). */
   intro?: number;
 }
 

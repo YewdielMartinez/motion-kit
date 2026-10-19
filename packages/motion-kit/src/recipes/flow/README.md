@@ -2,8 +2,6 @@
 
 Los hijos del contenedor caen desde 20 px arriba, desenfocados 16 px, en 0.5 s y con 50 ms entre ellos.
 
-Origen: Stepbro — flowIn (apps Tasks y Money).
-
 ## Vanilla / Astro
 
 ```html

@@ -9,7 +9,7 @@ import { flowIn } from '../../motion/flow';
 import { iconSvg } from '../icons';
 
 /*
- * Stepbro's PrettyChat: new bubbles grow from their speaker's side while their
+ * Chat: new bubbles grow from their speaker's side while their
  * words rise (enterMessages); the conversation scrolls to the newest one
  * (0.35 s). A "Pensando…" placeholder shows only if the answer takes more than
  * 500 ms, and then morphs (Flip, 0.7 s, no scaling of the text) into the reply.

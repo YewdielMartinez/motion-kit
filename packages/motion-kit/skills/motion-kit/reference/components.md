@@ -8,19 +8,19 @@ A component brings its own markup and styles; recipes animate yours. Each one li
 | `<name>.css` | Styles on `--mk-*` tokens; parts as `[data-mk-part="…"]`; own variables `--mk-<name>-*`. |
 | `element.ts` | `<mk-<name>>` custom element on `MkElement` (light DOM). `static options` maps attributes (kebab-case) to engine options: `string`, `number`, `boolean` (presence), `list` (comma separated), `json`. The engine is created on connect, recreated on attribute change, destroyed on disconnect. |
 | `react.tsx` | `'use client'` component that renders the root and creates the engine in a layout effect; callbacks read through refs; `className`, `style`, `unstyled`. |
-| `README.md` | Markup (HTML and React), options/attributes, events, CSS variables, accessibility, origin of every parameter. |
+| `README.md` | Markup (HTML and React), options/attributes, events, CSS variables, accessibility and parameter defaults. |
 
 `registry.json` lists it (`kind: "component"`, `files`, `element`, `react`, `requires`, `since`). The CLI (`list`, `add --elements --react`), the CSS build (`dist/css/components/<name>.css`, included in `/css`), the playground and this skill read from there. `pnpm test` checks that every component has the five files.
 
 ## Add one
 
 ```sh
-pnpm new component demo-card      # from the repo root
+pnpm new component demo-card # from the repo root
 ```
 
 It writes the five files, `test/components/demo-card.test.ts`, `apps/playground/src/demos/demo-card/{Vanilla.astro,React.tsx}`, the registry entry (`since` = next minor) and the exports in `src/index.ts`, `src/react/index.ts` and `src/elements/index.ts`. Then:
 
-1. Write the engine from the kit (`Stepbro - Kit de replicacion/…`): every duration in `TIMING`, curves in `EASE`.
+1. Implement the engine with defaults from `TIMING`, reduced-motion support and complete cleanup in `destroy()`.
 2. Fill the README and the description in `registry.json`.
 3. Extend the test (behaviour + destroy restores markup, with and without reduced motion).
 4. `pnpm test`, `pnpm dev` and check the playground page in light and dark.
@@ -67,7 +67,7 @@ It writes the five files, `test/components/demo-card.test.ts`, `apps/playground/
 ## nav (v0.4)
 
 - `createNav(nav, { style, accent, reveal, storageKey, labels, onSelect })` → `{ select(i | value), setStyle(name), setAccent(on), index, style, items, destroy }`. Items: `.mk-nav__buttons .mk-nav__button` (value = `data-mk-value` or `href`); current = `aria-current="page"`; click → cancelable `mk:navigate` (`detail.originalEvent` for SPA routers). `revealShell(nav)` uncovers `.mk-shell` from the first button.
-- CSS: Stepbro's seven `.app-nav.style-N` as `.mk-nav--{clasica|bonita|dock|guapa|tasks|melon|tunnel}`, `variant-1` → `.mk-nav--accent`, mobile-style-1 under 680 px, shell `.mk-shell` / `__view` / `__header` / `__title` / `__content`. Names hidden by a style stay readable (clip, not display none). Current icon fills (`mk-nav-icon` 125 ms, `--mk-icon-fill` registered with `@property`).
+- CSS: seven `.app-nav.style-N` as `.mk-nav--{clasica|bonita|dock|guapa|tasks|melon|tunnel}`, `variant-1` → `.mk-nav--accent`, mobile-style-1 under 680 px, shell `.mk-shell` / `__view` / `__header` / `__title` / `__content`. Names hidden by a style stay readable (clip, not display none). Current icon fills (`mk-nav-icon` 125 ms, `--mk-icon-fill` registered with `@property`).
 - `<mk-nav nav-style accent reveal storage-key>` (style and accent change in place), `<Nav items active onSelect navStyle accent reveal first actions />`.
 
 ## steps (v0.4)
@@ -83,4 +83,4 @@ Reading a transform (`gsap.getProperty(el, 'y')`, Flip) also writes `translate/r
 
 ## Ticket menu (v0.8)
 
-Use `<mk-menu ticket label="Sections">` or `<Menu.Root ticket>` for Siena's ticket presentation. The existing menu engine still handles roles, roving focus, disabled items, selection, Escape, focus return and the dialog lifecycle. Direct factory: `createTicketMenu(dialog, MenuOptions)`; declarative: `data-mk="ticket-menu"`. It uses a local clip-path opening (.9 s) and rows from 150% (1.1 s, .02 stagger), adapting Siena's grid-row panels. The underlying `createMenu` also accepts `ticket: true`.
+Use `<mk-menu ticket label="Sections">` or `<Menu.Root ticket>` for ticket presentation. The existing menu engine still handles roles, roving focus, disabled items, selection, Escape, focus return and the dialog lifecycle. Direct factory: `createTicketMenu(dialog, MenuOptions)`; declarative: `data-mk="ticket-menu"`. It uses a local clip-path opening (.9 s) and rows from 150% (1.1 s, .02 stagger), adapting grid-row panels. The underlying `createMenu` also accepts `ticket: true`.

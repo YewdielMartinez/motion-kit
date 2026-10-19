@@ -1,4 +1,4 @@
-/* dialog — Stepbro's modal surface: 400 px, radius 40, tonal surface; full screen under 680 px. */
+/* dialog — modal surface: 400 px, radius 40, tonal surface; full screen under 680 px. */
 .mk-dialog {
   --mk-dialog-bg: var(--mk-surface-2);
   --mk-dialog-radius: var(--mk-radius-dialog);
@@ -218,7 +218,7 @@ mk-dialog:not(:defined) {
   display: none;
 }
 
-/* Phones: dialogs take the whole screen with square corners (Stepbro's responsive rules). */
+/* Phones: dialogs take the whole screen with square corners. */
 @media (max-width: 679px) {
   .mk-dialog:not([data-mk-placement='anchor']) {
     width: 100vw;
@@ -238,7 +238,7 @@ mk-dialog:not(:defined) {
   }
 }
 
-/* Sheet (Dousan): pinned to the bottom, up to 720 px wide, rises from below. Also on phones. */
+/* Sheet: pinned to the bottom, up to 720 px wide, rises from below. Also on phones. */
 .mk-dialog[data-mk-variant='sheet'] {
   --mk-dialog-width: var(--mk-sheet-max-width, 720px);
   /* A modal <dialog> is inset: 0 — anchored only to the bottom, it takes its content's height. */

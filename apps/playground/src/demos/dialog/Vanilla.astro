@@ -54,7 +54,7 @@
   <p class="muted">Sin botón del que salir: escala .92 → 1 en 0.35 s.</p>
 </mk-dialog>
 
-<mk-dialog id="demo-hoja" heading="Android Private Space" description="Sheet de Dousan: sube desde abajo y la página se hunde." variant="sheet">
+<mk-dialog id="demo-hoja" heading="Panel de detalles" description="Hoja que sube desde abajo y reduce el fondo." variant="sheet">
   <p class="muted">Protegiendo las apps y datos sensibles de millones de personas. Arrastra hacia abajo, pulsa Escape o el fondo para cerrar.</p>
   <div data-mk-part="footer">
     <button type="button" class="mk-button mk-button--primary" data-mk-close>Listo</button>
@@ -62,7 +62,7 @@
 </mk-dialog>
 
 <script>
-  // The page behind the sheet sinks (Dousan's underlay).
+  // The page behind the sheet sinks (underlay).
   document.querySelector('.split')?.setAttribute('data-mk-underlay', '');
   document.getElementById('demo-sin-origen')!.addEventListener('click', () => {
     (document.getElementById('demo-nada') as HTMLElement & { open(origin?: HTMLElement | null): void }).open(null);

@@ -7,7 +7,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 import { captureLayout, reflowLayout } from '../../motion/layout';
 
 /*
- * Stepbro's drag reorder (Tasks useDragReorder, "transform" mode). Past 6 px
+ * Drag reorder for lists and groups. Past 6 px
  * the item lifts (0.18 s) into a floating copy that follows the pointer on a
  * spring (1100/38, heavier when bigger) and tilts with its speed (spring
  * 170/13, up to 14°); the item it left is a hidden slot. The others never
@@ -36,7 +36,7 @@ export interface SortableOptions {
   /** Drag only from [data-mk-sort-handle] (always so on touch screens). */
   handle?: boolean;
   autoScroll?: boolean;
-  /** The floating copy's spring (Stepbro: 1100 / 38). */
+  /** The floating copy's spring (default: 1100 / 38). */
   follow?: { stiffness?: number; damping?: number };
   labels?: SortableLabels;
   onReorder?: (detail: ReorderDetail) => void;
@@ -50,7 +50,7 @@ export interface ReorderDetail {
   fromIndex: number;
   toIndex: number;
   groupChanged: boolean;
-  /** Neighbours at the destination (Stepbro sends one to its API as the anchor). */
+  /** Neighbours at the destination. */
   afterId: string | null;
   beforeId: string | null;
 }
@@ -537,7 +537,7 @@ export function createSortable(root: HTMLElement | null, options: SortableOption
       draggedEls.add(item);
     }
     const box = item.getBoundingClientRect();
-    // Arriving somewhere else: cross-fade to a copy styled by the new place (Stepbro's "floatingTo").
+    // Arriving somewhere else: cross-fade to a copy styled by the new place.
     if (layers.length === 1 && ownerOf(item) !== layers[0]!.el.parentElement) {
       const origin = layers[0]!.el.style.transformOrigin.split(' ').map(parseFloat);
       layers.push(makeLayer(item, ownerOf(item), origin[0] ?? 0, origin[1] ?? 0));

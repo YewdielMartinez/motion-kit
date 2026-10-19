@@ -1,4 +1,4 @@
-/* chat-background — Stepbro's PrettyBackground: two orbiting blobs and a grain, driven by energy. */
+/* chat-background — Chat background: two orbiting blobs and a grain, driven by energy. */
 .mk-chat-background,
 mk-chat-background {
   --mk-chat-orbit-1: 10s;
@@ -46,7 +46,7 @@ mk-chat-background::after {
   animation: mk-chat-blob-2 var(--mk-chat-orbit-2) linear infinite;
 }
 
-/* Grain on top (Stepbro ships a PNG; this is SVG turbulence at the same 30 %). */
+/* Grain overlay using SVG turbulence at 30 %. */
 .mk-chat-background__noise {
   position: absolute;
   inset: 0;

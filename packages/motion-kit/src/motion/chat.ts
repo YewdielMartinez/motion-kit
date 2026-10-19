@@ -4,7 +4,7 @@ import { TIMING } from '../core/timing';
 import { splitWords } from '../core/split';
 
 /*
- * Stepbro's chat (PrettyChat): new bubbles grow from their speaker's side
+ * chat (PrettyChat): new bubbles grow from their speaker's side
  * (scale .5, 24 px blur, 0.7 s, 60 ms apart) while their words rise into place
  * (16 px, 6 px blur, 0.25 s, 50 ms apart, back.out). Words are split only for
  * the animation; tables and code stay whole; if splitting would reflow the text
@@ -76,7 +76,7 @@ export function fitComposer(field: HTMLTextAreaElement, min = 64) {
   return gsap.to(field, { height: to, duration: TIMING.composer, ease: 'power2.out', overwrite: 'auto' });
 }
 
-/** Scroll a conversation to its newest message (0.35 s, Stepbro's chat scroll curve). */
+/** Scroll a conversation to its newest message. */
 export function scrollToLatest(scroller: HTMLElement) {
   const top = scroller.scrollHeight - scroller.clientHeight;
   if (reduced()) {

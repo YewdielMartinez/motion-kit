@@ -4,11 +4,11 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 import { revealFrom, type RevealHandle } from '../../motion/reveal';
 
 /*
- * Stepbro's navigation: seven desktop styles (Clásica, Bonita, Dock, Guapa,
+ * navigation: seven desktop styles (Clásica, Bonita, Dock, Guapa,
  * Tasks, Melon, Tunnel) and one glass bar on phones, all in CSS (nav.css). The
  * engine marks the current page (aria-current="page"), switches styles (and can
- * remember the choice, like Stepbro's "money-nav"), and on start can reveal the
- * app shell from the first button (Stepbro's Nav runs revealFrom on mount).
+ * remember the choice), and on start can reveal the
+ * app shell from the first button.
  * Parts: .mk-nav__buttons .mk-nav__button (data-mk-value or href), .mk-nav__button--first.
  */
 
@@ -18,7 +18,7 @@ export type NavStyle = (typeof NAV_STYLES)[number];
 export interface NavOptions {
   /** Default: the saved one (storageKey), else the mk-nav--<style> class in the markup, else 'bonita' (Money's default). */
   style?: NavStyle;
-  /** The accent variant (Stepbro's variant-1): the current page in primary-container. */
+  /** The accent variant: the current page in primary-container. */
   accent?: boolean;
   /** Reveal the shell from the first button when the nav starts (off by default). */
   reveal?: boolean;
@@ -65,7 +65,7 @@ const write = (key: string, value: string) => {
   }
 };
 
-/** Stepbro's nav entrance: the app shell is uncovered from the nav's first button. */
+/** nav entrance: the app shell is uncovered from the nav's first button. */
 export function revealShell(nav: HTMLElement): RevealHandle | null {
   if (!entrances()) return null;
   const shell = nav.closest<HTMLElement>('.mk-shell') ?? nav.parentElement;

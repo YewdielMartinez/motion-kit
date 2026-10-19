@@ -1,5 +1,5 @@
 /*
- * iyo.ai's floating navbar: frosted glass pill at the top that grows into a
+ * floating navbar: frosted glass pill at the top that grows into a
  * panel. Fixed over the page by default; .mk-island--contained keeps it (and its
  * backdrop) inside a positioned parent, for previews.
  */

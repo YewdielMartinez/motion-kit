@@ -8,7 +8,7 @@ import { wrap } from '../../core/math';
 import { FRICTION, slideX, snapOffset } from './carousel-math';
 
 /*
- * spencergabor.com carousel: offset with friction .85, drag follows the pointer,
+ * curved-carousel: offset with friction .85, drag follows the pointer,
  * release multiplies the velocity and snaps to the slide nearest the projected
  * rest. Slides loop by wrapping their x; CSS turns the distance from the centre
  * (`--mk-t`) into the arc (see curved-carousel.css).
@@ -130,7 +130,7 @@ export function createCurvedCarousel(root: HTMLElement | null, options: CurvedCa
       dragDelta = 0;
       offset -= v;
     } else if (target !== null) {
-      // Geometric approach to the snap point: the same path as Spencer's computed velocity.
+      // Geometric approach to the snap point: using velocity decay.
       const next = offset + (target - offset) * (1 - Math.pow(o.friction, dt));
       v = offset - next;
       offset = next;

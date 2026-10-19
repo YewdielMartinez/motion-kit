@@ -2,8 +2,8 @@ import { MkElement, defineElement, type OptionType } from '../../elements/base';
 import { createCursor, type CursorInstance, type CursorOptions, type CursorVariant } from './engine';
 
 /**
- * <mk-cursor></mk-cursor>                                   Dousan's glass chip (once per page)
- * <mk-cursor variant="dot" text="Scroll" arrows="y"></mk-cursor>  Siena's dot, inside its parent
+ * <mk-cursor></mk-cursor>                                   glass chip (once per page)
+ * <mk-cursor variant="dot" text="Scroll" arrows="y"></mk-cursor>  dot, inside its parent
  * zone="#hero" picks another zone.
  */
 export class MkCursorElement extends MkElement<CursorInstance> {

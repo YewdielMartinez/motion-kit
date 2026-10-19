@@ -2,8 +2,6 @@
 
 Cuando el texto cambia, cada letra distinta sale rodando y entra la nueva (300 ms, curva con rebote `cubic-bezier(.34,1.56,.64,1)`), con una inclinación determinista de hasta 5° y 45 ms entre letras; el ancho de cada letra se ajusta. Las letras se agrupan por palabra para que el texto parta línea entre palabras.
 
-Origen: Stepbro — SlotText (`slot-text` en el kit), portado desde Kayro.
-
 ## Vanilla / Astro
 
 ```html

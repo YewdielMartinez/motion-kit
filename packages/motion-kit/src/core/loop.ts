@@ -12,7 +12,7 @@ function tick(_time: number, deltaMs: number) {
   subscribers.forEach((fn) => fn(dt));
 }
 
-/** One shared ticker callback for every recipe (spencergabor.com's single rAF loop). */
+/** One shared ticker callback for every recipe. */
 export function subscribe(fn: Tick): () => void {
   if (!subscribers.size) gsap.ticker.add(tick);
   subscribers.add(fn);

@@ -1,5 +1,5 @@
 /*
- * Microphone energy for the chat background (Stepbro's analyser): FFT 256,
+ * Microphone energy for the chat background: FFT 256,
  * smoothing .3, −90…−10 dB; the lowest 40 % of the bins, ×3, clamped to 1, with
  * attack .8 and release .15. The caller passes a MediaStream it already has
  * permission for: this never asks for the microphone.

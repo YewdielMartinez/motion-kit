@@ -1,9 +1,9 @@
 /*
- * .mk-glass — Dousan Miao's glass in one element: a translucent surface with a
+ * .mk-glass — glass in one element: a translucent surface with a
  * 4 px backdrop blur, an optical ring (::before) whose conic highlight turns
  * from −75° to −125° on hover, and a specular band (::after) that slides and
  * tilts when pressed. <span class="mk-glass__shadow" aria-hidden="true"> inside
- * adds Dousan's gradient shadow. Colours follow the theme's scheme (light-dark()).
+ * adds gradient shadow. Colours follow the theme's scheme (light-dark()).
  */
 @property --mk-glass-angle-1 {
   syntax: '<angle>';
@@ -46,7 +46,7 @@
   isolation: isolate;
   border: 0;
   border-radius: 999vw;
-  /* Dousan: dark text on light, white on dark. */
+  /* dark text on light, white on dark. */
   color: var(--mk-glass-fg, light-dark(#121212, #fff));
   background: linear-gradient(-75deg, var(--mk-glass-edge), var(--mk-glass-middle), var(--mk-glass-edge));
   box-shadow: var(--mk-glass-shadow);
@@ -107,7 +107,7 @@
     --mk-glass-angle-2 0.5s var(--mk-ease-glass);
 }
 
-/* Dousan's gradient shadow (optional child). Only its lower part shows: it sits under the button. */
+/* gradient shadow (optional child). Only its lower part shows: it sits under the button. */
 .mk-glass__shadow {
   --mk-glass-cut: 2em;
   position: absolute;

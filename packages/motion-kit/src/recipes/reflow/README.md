@@ -2,8 +2,6 @@
 
 Cuando una lista cambia (ordenar, filtrar, añadir), los elementos viajan a su nuevo lugar con un resorte (0.62 s, razón .52) y los nuevos crecen desde 94 %.
 
-Origen: Stepbro — task-layout (`layoutReflow`, `FA(.52)` en el kit).
-
 ## Vanilla / Astro
 
 ```html
@@ -15,9 +13,9 @@ Origen: Stepbro — task-layout (`layoutReflow`, `FA(.52)` en el kit).
 
 ```js
 const reflow = createReflow(lista);
-reflow.capture();      // antes de cambiar el DOM
-reordenar(lista);      // tu cambio
-reflow.play();         // después
+reflow.capture(); // antes de cambiar el DOM
+reordenar(lista); // tu cambio
+reflow.play(); // después
 ```
 
 `data-flip-id` estable empareja cada elemento con su posición anterior. No pongas los elementos en `position: absolute`.

@@ -1,4 +1,4 @@
-/* steps — Stepbro's onboarding: one step at a time, centred in a column up to 600 px wide. */
+/* steps — onboarding: one step at a time, centred in a column up to 600 px wide. */
 .mk-steps,
 mk-steps {
   position: relative;
@@ -11,7 +11,7 @@ mk-steps {
   font-family: var(--mk-font);
 }
 
-/* Stepbro's onboarding background runs at 20 %. */
+/* onboarding background runs at 20 %. */
 :is(.mk-steps, mk-steps) > :is(.mk-chat-background, mk-chat-background) {
   --mk-chat-background-opacity: 0.2;
 }

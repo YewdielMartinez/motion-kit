@@ -1,4 +1,4 @@
-/* Siena's edge masks: content fades out at the edges of a strip or a column. */
+/* edge masks: content fades out at the edges of a strip or a column. */
 .mk-fade-x {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%);

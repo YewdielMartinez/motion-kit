@@ -1,4 +1,4 @@
-/** Stepbro's curve paths (CustomEase SVG syntax). */
+/** curve paths (CustomEase SVG syntax). */
 export const PATHS = {
   /** The signature: a strong deceleration that is not a plain ease-out. */
   signature: 'M0,0 C0.308,0.19 0.107,0.633 0.288,0.866 0.382,0.987 0.656,1 1,1',
@@ -9,7 +9,7 @@ export const PATHS = {
 } as const;
 
 /**
- * A damped spring sampled as an ease path (Stepbro's `FA`): `ratio` below 1
+ * A damped spring sampled as an ease path: `ratio` below 1
  * overshoots and settles, `velocity` is the starting speed.
  */
 export function springPath(ratio: number, velocity = 0, steps = 72): string {
@@ -28,7 +28,7 @@ export function springPath(ratio: number, velocity = 0, steps = 72): string {
 }
 
 /**
- * Stepbro's own linear() sampling of the signature curve (its backdrop tint),
+ * own linear() sampling of the signature curve (its backdrop tint),
  * for CSS and the Web Animations API.
  */
 export const SIGNATURE_LINEAR =

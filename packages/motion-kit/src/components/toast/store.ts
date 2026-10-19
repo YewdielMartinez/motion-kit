@@ -1,6 +1,5 @@
 /*
- * The toasts on screen and their timers (Stepbro's toast queue, ported from
- * Kayro). Framework-agnostic: any number of toasters (vanilla, element, React)
+ * The toasts on screen and their timers. Framework-agnostic: any number of toasters (vanilla, element, React)
  * render the same list. A timer pauses while the deck is open and resumes with
  * what was left. Never put a secret in a message: toasts confirm an action.
  */

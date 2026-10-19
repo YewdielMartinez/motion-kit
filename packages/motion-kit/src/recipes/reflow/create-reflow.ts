@@ -4,7 +4,7 @@ import { TIMING } from '../../core/timing';
 import { captureLayout, reflowLayout, type CapturedLayout } from '../../motion/layout';
 
 /*
- * Stepbro's layout reflow on a list: call `capture()` before changing the DOM
+ * layout reflow on a list: call `capture()` before changing the DOM
  * and `play()` after it; moved items travel on a spring and new ones grow in.
  * Give items a stable `data-flip-id` so moves pair up.
  */

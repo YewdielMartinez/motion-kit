@@ -2,8 +2,6 @@
 
 Ajusta el tamaño de una línea de texto para que ocupe exactamente el ancho de contenido de su padre; se reajusta al cambiar el ancho.
 
-Origen: portfolio — "Portfolio" y "Contacto" a ancho completo.
-
 ## Vanilla / Astro
 
 ```html

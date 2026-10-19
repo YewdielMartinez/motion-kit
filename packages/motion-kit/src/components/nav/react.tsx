@@ -10,7 +10,7 @@ export interface NavItem {
   icon?: ReactNode;
   /** Render a link instead of a button. */
   href?: string;
-  /** Hidden in the phone bar (Stepbro's hide-on-mobile). */
+  /** Hidden in the phone bar. */
   hideOnMobile?: boolean;
 }
 
@@ -29,7 +29,7 @@ export interface NavProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelect'> 
   actions?: ReactNode;
 }
 
-/** Stepbro's navigation. Put it inside a <div className="mk-shell"> next to <main className="mk-shell__view">. */
+/** navigation. Put it inside a <div className="mk-shell"> next to <main className="mk-shell__view">. */
 export function Nav({
   items,
   active,
@@ -47,7 +47,7 @@ export function Nav({
     if (!reveal || !ref.current) return;
     const handle = revealShell(ref.current);
     return () => handle?.cancel();
-    // Only on mount, like Stepbro.
+    // Only on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const classes = ['mk-nav', `mk-nav--${navStyle}`, accent && 'mk-nav--accent', className].filter(Boolean).join(' ');

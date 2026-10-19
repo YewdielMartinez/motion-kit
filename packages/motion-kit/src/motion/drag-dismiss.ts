@@ -3,7 +3,7 @@ import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
 
 /*
- * Stepbro's modal drag (ported from Kayro): a surface follows a drag (or a pull
+ * modal drag: a surface follows a drag (or a pull
  * with the wheel) at half speed and shrinks as it goes down (1 − y/400); past
  * 100 px it is dismissed, otherwise it springs back (elastic.out(.5,.5), 0.5 s).
  * A drag starts after 6 px, ignores controls, scrollable areas that can still

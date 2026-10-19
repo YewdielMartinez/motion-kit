@@ -2,7 +2,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
 import { installDetailsMotion } from '../../motion/details';
 
 /*
- * Stepbro's PrettyDetails for every <details> under `root` (or `root` itself):
+ * Details for every <details> under `root` (or `root` itself):
  * height and content fade in 0.32 s on the signature curve, chevron 180° in 0.25 s.
  */
 

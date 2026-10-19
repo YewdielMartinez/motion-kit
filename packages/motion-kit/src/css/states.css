@@ -13,7 +13,7 @@
     visibility: hidden;
   }
 
-  /* iyo: the island drops in from above, the fill-text starts dimmed. */
+  /* the island drops in from above, the fill-text starts dimmed. */
   .mk-js:not(.mk-failed) :is(.mk-island, mk-island):not([data-mk-ready]) .mk-island__shell {
     visibility: hidden;
   }

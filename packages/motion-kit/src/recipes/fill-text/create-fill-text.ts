@@ -5,7 +5,7 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * iyo.ai's fill-text: the letters start at 20 % and fill in one after another,
+ * fill-text: the letters start at 20 % and fill in one after another,
  * tied to the scroll, from when the text's top reaches 90 % of the screen until
  * its centre reaches 40 % (each letter 0.5 s of a linear timeline, 0.1 s apart).
  */

@@ -5,11 +5,11 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * Siena's video mask: the frame and the picture inside scale in opposite
+ * video mask: the frame and the picture inside scale in opposite
  * directions. With e = (1 − progress)·(1 − open) + open, the frame is
  * (80 + 20e) % and the picture (130 − 20e) % (phones: 95 + 5e and 105 − 5e):
  * full as it enters at the bottom, it closes like a window while it crosses the
- * screen (Siena's tracker: top bottom → bottom top). open(true) brings it back
+ * screen. open(true) brings it back
  * to full (1 s expo.out).
  */
 

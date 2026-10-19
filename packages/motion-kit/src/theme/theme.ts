@@ -3,8 +3,7 @@ import { warnOnce } from '../core/types';
 
 /*
  * Theme and mode on <html data-mk-theme="neogreen" data-mk-mode="system|light|dark">,
- * remembered in localStorage (Stepbro stores the palette per app and follows the
- * system for light/dark unless told otherwise). Nothing runs at import time.
+ * remembered in localStorage; the mode can follow the system or an explicit choice. Nothing runs at import time.
  */
 
 export type ThemeMode = 'light' | 'dark' | 'system';

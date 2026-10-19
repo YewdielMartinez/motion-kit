@@ -2,8 +2,6 @@
 
 Botón píldora con escala elástica al pasar (1.05 + sombra) y al pulsar (.95), y `.mk-stretch` para enlaces que se estiran al pasar.
 
-Origen: spencergabor.com — Button.vue.
-
 ## Vanilla / Astro
 
 ```html

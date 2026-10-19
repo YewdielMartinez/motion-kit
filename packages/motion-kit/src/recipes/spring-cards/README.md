@@ -2,8 +2,6 @@
 
 Tarjetas en abanico: entran escalando con rebote, cada una tiene un resorte que arranca desplazado al azar y vuelve a su sitio, y el cursor las empuja al pasar cerca.
 
-Origen: spencergabor.com — portada (Hero.vue, `useSpring`).
-
 ## Vanilla / Astro
 
 ```html

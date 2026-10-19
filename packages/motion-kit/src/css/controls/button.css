@@ -1,4 +1,4 @@
-/* .mk-button — Stepbro capsules. Default is the tonal primary container Stepbro uses on filled buttons. */
+/* .mk-button — Capsule buttons. Filled buttons default to the tonal primary container. */
 .mk-button {
   --mk-button-bg: var(--mk-accent-soft);
   --mk-button-fg: var(--mk-on-accent-soft);
@@ -108,7 +108,7 @@
   font-size: 24px;
 }
 
-/* Stepbro's small buttons: 32 px, 16 px sides, radius 12. */
+/* small buttons: 32 px, 16 px sides, radius 12. */
 .mk-button--sm {
   --mk-button-height: 32px;
   --mk-button-padding: 16px;
@@ -131,7 +131,7 @@
   }
 }
 
-/* Stepbro's press squash (buttonClickAnimation), on pointer focus only so tabbing does not bounce. */
+/* press squash (buttonClickAnimation), on pointer focus only so tabbing does not bounce. */
 .mk-button:focus:not(:focus-visible) {
   animation: mk-press 0.5s cubic-bezier(0.37, 1.42, 0.37, 1);
 }
@@ -150,7 +150,7 @@
   }
 }
 
-/* Rolling label (Siena's Explore button): the text and its copy roll up, the arrow slides on, the fill inverts. */
+/* Rolling label: the text and its copy roll up, the arrow slides on, the fill inverts. */
 .mk-button--roll {
   overflow: hidden;
   background: transparent;

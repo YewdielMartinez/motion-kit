@@ -3,7 +3,7 @@ import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
 
 /*
- * Stepbro's PrettyDetails: a disclosure grows to its content's height while the
+ * Details: a disclosure grows to its content's height while the
  * content fades in, and folds back to its summary (0.32 s, signature). A
  * `[data-mk-chevron]` inside the summary turns 180° in 0.25 s.
  */

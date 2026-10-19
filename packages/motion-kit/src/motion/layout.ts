@@ -3,7 +3,7 @@ import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
 
 /*
- * Stepbro's layout reflow: items that changed place travel there on a spring
+ * layout reflow: items that changed place travel there on a spring
  * (0.62 s, ratio .52) and new ones grow in (scale .94, in 60 % of the time).
  * Capture before the DOM change, reflow after it; items pair by `data-flip-id`.
  * Don't make the items `position: absolute` — the list would collapse.

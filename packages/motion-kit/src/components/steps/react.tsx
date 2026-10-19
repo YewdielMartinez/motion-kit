@@ -24,7 +24,7 @@ export interface StepsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChan
   /** Current step (0-based). Changing it flows to that step. */
   index?: number;
   onChange?: (index: number, previous: number) => void;
-  /** A step is working: the chat background inside speeds up (Stepbro's onBusy). */
+  /** A step is working: the chat background inside speeds up. */
   busy?: boolean;
   duration?: number;
   children?: ReactNode;
@@ -85,7 +85,7 @@ function Counter(props: HTMLAttributes<HTMLSpanElement>) {
 }
 
 /**
- * Stepbro's onboarding: <Steps index={i} busy={working}><ChatBackground /><Steps.Counter />
+ * onboarding: <Steps index={i} busy={working}><ChatBackground /><Steps.Counter />
  * <Steps.Step><h2 data-mk-flow-item>…</h2></Steps.Step>…</Steps>. Steps must be direct children.
  */
 export const Steps = Object.assign(Root, { Step, Counter });

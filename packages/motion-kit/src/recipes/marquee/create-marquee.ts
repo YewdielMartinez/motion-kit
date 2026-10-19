@@ -4,14 +4,14 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * Siena's marquee: the first child (the group) is copied until the strip is
+ * marquee: the first child (the group) is copied until the strip is
  * full, plus one; every copy slides its own length in a linear loop, so the
  * strip never shows a seam. Speed: 2 s per item in the group (at most 14).
  * Copies are aria-hidden and inert: readers and keyboards meet the group once.
  */
 
 export interface MarqueeOptions {
-  /** 'x' (default) or 'y' (Siena's vertical strip). */
+  /** 'x' (default) or 'y'. */
   axis?: 'x' | 'y';
   /** Seconds per item. */
   speed?: number;
@@ -47,7 +47,7 @@ export function createMarquee(root: HTMLElement | null, options: MarqueeOptions 
     if (!entrances()) return;
     const size = axis === 'x' ? group.offsetWidth : group.offsetHeight;
     const room = axis === 'x' ? root.clientWidth : root.clientHeight;
-    // Unmeasurable (hidden, not laid out yet): five copies, like Siena.
+    // Unmeasurable (hidden, not laid out yet): five copies.
     const count = size > 0 ? Math.max(1, Math.ceil(room / size)) + 1 : 5;
     for (let i = 0; i < count; i++) {
       const copy = group.cloneNode(true) as HTMLElement;

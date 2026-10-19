@@ -1,8 +1,8 @@
 /*
  * Motion/Framer's physical spring — stiffness, damping and mass, released from
- * rest at 0 toward 1 — the way Dousan declares its motion (400/10, 260/18…).
+ * rest at 0 toward 1, with parameter pairs such as (400/10, 260/18…).
  * motionSpring() gives a GSAP ease plus the time it takes to settle;
- * springLinear() samples it as a CSS linear(). Stepbro's own springs (FA)
+ * springLinear() samples it as a CSS linear(). Ratio-based springs
  * stay in springPath / springEase.
  */
 

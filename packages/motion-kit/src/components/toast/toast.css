@@ -1,4 +1,4 @@
-/* toast — Stepbro's deck at the top of the screen, above dialogs (top layer when popovers exist). */
+/* toast — deck at the top of the screen, above dialogs (top layer when popovers exist). */
 .mk-toaster {
   position: fixed;
   inset: 16px 0 auto;

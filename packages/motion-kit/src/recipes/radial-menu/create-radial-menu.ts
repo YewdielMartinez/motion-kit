@@ -2,7 +2,7 @@ import { createScope } from '../../core/scope';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
 /*
- * spencergabor.com colour picker, generalised: options fan out in an arc from a
+ * radial-menu: options fan out in an arc from a
  * round toggle (CSS trig on --mk-i), elastic, 50 ms apart. Closed options are
  * `inert`, so they are skipped by Tab and screen readers.
  */

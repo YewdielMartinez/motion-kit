@@ -173,7 +173,7 @@ function Handle({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>)
 }
 
 /**
- * Stepbro's dialog for React:
+ * dialog for React:
  * <Dialog.Root><Dialog.Trigger>Crear</Dialog.Trigger><Dialog.Content>
  *   <Dialog.Header><Dialog.Title>…</Dialog.Title><Dialog.Close /></Dialog.Header>
  *   <Dialog.Body>…</Dialog.Body><Dialog.Footer>…</Dialog.Footer>

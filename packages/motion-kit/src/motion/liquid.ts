@@ -4,7 +4,7 @@ import { TIMING } from '../core/timing';
 import { transparentColor } from './surface';
 
 /*
- * Stepbro's liquid modal (ported from Kayro): the opener's colour melts into the
+ * liquid modal: the opener's colour melts into the
  * surface. Two blobs (one on the opener, one with the surface's shape) sit under
  * a "goo" filter (blur 20, alpha threshold 19·a − 9), so while the surface's
  * blob swings out of the opener on a spring (144/14, kick 2400 px/s) they
