@@ -1,0 +1,74 @@
+---
+const STYLES = [
+  ['clasica', 'Clásica'],
+  ['bonita', 'Bonita'],
+  ['dock', 'Dock'],
+  ['guapa', 'Guapa'],
+  ['tasks', 'Tasks'],
+  ['melon', 'Melon'],
+  ['tunnel', 'Tunnel'],
+];
+const PAGES = [
+  ['home', 'home', 'Inicio'],
+  ['movements', 'table_rows', 'Movimientos'],
+  ['categories', 'category', 'Categorías'],
+  ['accounts', 'account_balance', 'Cuentas'],
+];
+---
+
+<div class="demo-stack">
+  <div class="mk-segmented" id="nav-styles">
+    {STYLES.map(([id, label]) => (
+      <button type="button" data-mk-tab data-style={id} aria-selected={id === 'bonita' ? 'true' : 'false'}>
+        {label}
+      </button>
+    ))}
+    <span data-mk-indicator></span>
+  </div>
+  <label class="row">
+    <input type="checkbox" role="switch" class="mk-switch" id="nav-accent" />
+    <span>Acento (variant-1)</span>
+  </label>
+  <div class="shell-box">
+    <div class="mk-shell">
+      <main class="mk-shell__view">
+        <header class="mk-shell__header"><h2 class="mk-shell__title" id="nav-title">Inicio</h2></header>
+        <p class="out" style="text-align: left">Cambia el estilo: el mismo marcado, siete navegaciones de Stepbro. Por debajo de 680 px de ventana es la barra de cristal del móvil.</p>
+      </main>
+      <mk-nav class="mk-nav mk-nav--bonita" nav-style="bonita" id="nav-vanilla" reveal>
+        <button type="button" class="mk-nav__button mk-nav__button--first"><span class="avatar">S</span><span class="mk-nav__name">Stepbro</span></button>
+        <div class="mk-nav__buttons">
+          {PAGES.map(([value, icon, label], i) => (
+            <button type="button" class="mk-nav__button" data-mk-value={value} aria-current={i === 0 ? 'page' : undefined}>
+              <span class="mk-icon mk-nav__icon">{icon}</span><span class="mk-nav__name">{label}</span>
+            </button>
+          ))}
+        </div>
+        <div class="mk-nav__options">
+          <span class="mk-nav__label">Opciones</span>
+        </div>
+        <div class="mk-nav__actions">
+          <button type="button" class="mk-nav__button mk-nav__button--action"><span class="mk-icon mk-nav__icon">apps</span><span class="mk-nav__name">Opciones</span></button>
+        </div>
+      </mk-nav>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { createTabs } from '@yewdiel21/motion-kit';
+  import type { MkNavElement } from '@yewdiel21/motion-kit/elements';
+  const nav = document.getElementById('nav-vanilla') as MkNavElement;
+  const title = document.getElementById('nav-title')!;
+  const styles = [...document.querySelectorAll<HTMLElement>('#nav-styles [data-style]')];
+  createTabs(document.getElementById('nav-styles'), {
+    onSelect: (index) => nav.setAttribute('nav-style', styles[index]!.dataset.style!),
+  });
+  document.getElementById('nav-accent')!.addEventListener('change', (event) => {
+    nav.toggleAttribute('accent', (event.target as HTMLInputElement).checked);
+  });
+  nav.addEventListener('mk:navigate', (event) => {
+    const { item } = (event as CustomEvent<{ item: HTMLElement }>).detail;
+    title.textContent = item.querySelector('.mk-nav__name')?.textContent ?? '';
+  });
+</script>

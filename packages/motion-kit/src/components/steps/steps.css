@@ -1,0 +1,49 @@
+/* steps — Stepbro's onboarding: one step at a time, centred in a column up to 600 px wide. */
+.mk-steps,
+mk-steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  min-height: 0;
+  color: var(--md-sys-color-on-background);
+  font-family: var(--mk-font);
+}
+
+/* Stepbro's onboarding background runs at 20 %. */
+:is(.mk-steps, mk-steps) > :is(.mk-chat-background, mk-chat-background) {
+  --mk-chat-background-opacity: 0.2;
+}
+
+.mk-steps__track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  width: 100%;
+  max-width: 600px;
+}
+
+[data-mk-step] {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: space-around;
+}
+
+/* A step's own display never brings a hidden step back. */
+[data-mk-step][hidden] {
+  display: none !important;
+}
+
+[data-mk-step-title]:focus,
+[data-mk-step] :is(h1, h2, h3, h4, h5, h6)[tabindex='-1']:focus {
+  outline: none;
+}
+
+[data-mk-counter] {
+  font-variant-numeric: tabular-nums;
+}

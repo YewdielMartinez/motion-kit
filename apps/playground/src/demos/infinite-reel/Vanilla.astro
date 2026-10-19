@@ -1,0 +1,11 @@
+<div class="demo-stack">
+  <p class="collection-kicker">SIENA · ARCHIVO EN MOVIMIENTO</p>
+  <div class="mk-infinite-reel collection-reel" data-mk="infinite-reel" aria-label="Reel de películas: arrastra o usa las flechas">
+    <div data-mk-reel-track>
+      {['Luz de octubre', 'Una pausa', 'Al otro lado', 'Todavía aquí'].map((title, index) => (
+        <article class={`collection-poster poster-${index}`}><span>0{index + 1} / FILM</span><h3>{title}</h3><p>2026 · CORTOMETRAJE</p></article>
+      ))}
+    </div>
+  </div>
+  <p class="out">Rueda, arrastra o enfoca y usa ← →. Inercia .95; la página conserva su scroll fuera del reel.</p>
+</div>

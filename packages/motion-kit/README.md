@@ -1,0 +1,81 @@
+# @yewdiel21/motion-kit
+
+Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, accessible UI components, 19 Material 3 themes, CSS controls and optional WebGL effects.
+
+## Install
+
+```sh
+npm install @yewdiel21/motion-kit gsap
+```
+
+For React components, install React 18 or newer. The theme generator additionally requires `@material/material-color-utilities@^0.3.0`.
+
+## Vanilla / Astro
+
+```ts
+import '@yewdiel21/motion-kit/css';
+import { autoInit } from '@yewdiel21/motion-kit/auto';
+
+const destroy = autoInit(document);
+```
+
+```html
+<div class="mk-segmented" data-mk="tabs">
+  <button data-mk-tab aria-selected="true">Today</button>
+  <button data-mk-tab>Week</button>
+  <span data-mk-indicator></span>
+</div>
+```
+
+Call `destroy()` before replacing the DOM. Add `MK_HEAD_SCRIPT` from `/auto` inline to `<head>` when using entrance recipes, and `defineElements()` from `/elements` to register the `mk-*` custom elements.
+
+## React / Next.js
+
+```tsx
+'use client';
+
+import '@yewdiel21/motion-kit/css';
+import { useRef } from 'react';
+import { useTabs } from '@yewdiel21/motion-kit/react';
+
+export function Tabs() {
+  const ref = useRef<HTMLDivElement>(null);
+  useTabs(ref);
+  return (
+    <div ref={ref} className="mk-segmented">
+      <button data-mk-tab aria-selected="true">Today</button>
+      <button data-mk-tab>Week</button>
+      <span data-mk-indicator="" />
+    </div>
+  );
+}
+```
+
+Hooks create the engine after mount and destroy it on unmount. Import themes separately from `/css/themes`, fonts from `/css/fonts`, and theme utilities from `/theme`.
+
+## Copy source with the CLI
+
+```sh
+npx @yewdiel21/motion-kit list
+npx @yewdiel21/motion-kit add tabs island drag-ruler --react --elements --dir src/motion-kit
+npx @yewdiel21/motion-kit skill
+```
+
+The CLI copies the selected components, their dependencies and CSS. Each copied folder includes its README. It does not overwrite files without `--force`.
+
+## Entry points
+
+| Import | Contents |
+|---|---|
+| `@yewdiel21/motion-kit` | Factories, motion functions, easings and timing constants |
+| `/auto` | Declarative `data-mk` initialization and head script |
+| `/react` | Hooks and React components |
+| `/elements` | Custom elements |
+| `/theme` | Theme runtime and head script |
+| `/theme/generate` | Optional Material 3 palette generator |
+| `/gl` | Particle hero, liquid blend, matcap, shader grain and blur |
+| `/css`, `/css/themes`, `/css/fonts` | Styles, theme palettes and font imports |
+
+WebGL is optional. Keep accessible text and images in HTML; effects provide a fallback when graphics support is unavailable. Motion recipes respect reduced-motion preferences and return an idempotent `destroy()`.
+
+Full recipe documentation and the playground source are in the [repository](https://github.com/YewdielMartinez/motion-kit). Parameters and attribution are documented in `NOTICE` and the source READMEs. License: `UNLICENSED`; all rights reserved.

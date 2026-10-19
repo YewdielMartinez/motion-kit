@@ -1,0 +1,70 @@
+<div class="demo-stack">
+  <div class="row">
+    <button type="button" class="mk-button mk-button--primary" data-mk-open="demo-crear"><span class="mk-icon">add</span>Crear proyecto</button>
+    <button type="button" class="mk-button mk-button--tonal" data-mk-open="demo-liquido">Líquido</button>
+    <button type="button" class="mk-button mk-button--outlined" data-mk-open="demo-anclado">Anclado</button>
+    <button type="button" class="mk-button mk-button--text" data-mk-open="demo-lateral">Panel lateral</button>
+    <button type="button" class="mk-button mk-button--tonal" data-mk-open="demo-flotante">Flotante</button>
+    <button type="button" class="mk-button" id="demo-sin-origen">Sin origen</button>
+    <button type="button" class="mk-button mk-button--outlined" data-mk-open="demo-hoja">Sheet</button>
+  </div>
+  <button type="button" class="task-row" data-mk-open="demo-tarea">
+    <span class="mk-checkbox-dot"></span><span data-mk-shared="demo-tarea-titulo">Diseñar el diálogo</span>
+  </button>
+  <p class="out">Arrastra un diálogo hacia abajo para cerrarlo; el flotante se mueve por su asa.</p>
+</div>
+
+<mk-dialog id="demo-crear" heading="Crear proyecto" description="Se guarda en tu espacio de trabajo.">
+  <div class="form-stack">
+    <label class="mk-field"><span class="mk-field__label">Nombre</span><input placeholder="Proyecto nuevo" /></label>
+    <label class="mk-field"><span class="mk-field__label">Descripción</span><textarea placeholder="Opcional"></textarea></label>
+    <details class="more">
+      <summary>Más opciones</summary>
+      <label class="mk-field"><span class="mk-field__label">Color</span><select><option>Verde</option><option>Azul</option></select></label>
+      <p class="muted">El diálogo crece suave al abrir esto (auto-resize 0.45 s).</p>
+    </details>
+  </div>
+  <div data-mk-part="footer">
+    <button type="button" class="mk-button mk-button--text" data-mk-close>Cancelar</button>
+    <button type="button" class="mk-button mk-button--primary" data-mk-close>Crear</button>
+  </div>
+</mk-dialog>
+
+<mk-dialog id="demo-liquido" heading="Líquido" variant="liquid" size="sm">
+  <p class="muted">El color del botón se derrite en la superficie: dos blobs bajo un filtro goo, resorte 144/14.</p>
+</mk-dialog>
+
+<mk-dialog id="demo-anclado" heading="Anclado" placement="anchor" size="sm">
+  <p class="muted">Se coloca junto a su botón y se queda dentro de la pantalla.</p>
+</mk-dialog>
+
+<mk-dialog id="demo-lateral" heading="Panel lateral" placement="side">
+  <p class="muted">Una hoja a la derecha, a 8 px de los bordes.</p>
+</mk-dialog>
+
+<mk-dialog id="demo-flotante" heading="Detalle" float="demo-detalle" size="lg">
+  <p class="muted">Pulsa el asa (arriba a la derecha) para convertirlo en ventana flotante: se mueve con resorte e inercia, se redimensiona por las esquinas y recuerda su sitio.</p>
+</mk-dialog>
+
+<mk-dialog id="demo-tarea" heading="Diseñar el diálogo" shared="demo-tarea-titulo">
+  <p class="muted">El título viajó desde la fila de la tarea (data-mk-shared) y vuelve al cerrar.</p>
+</mk-dialog>
+
+<mk-dialog id="demo-nada" heading="Sin origen" size="sm">
+  <p class="muted">Sin botón del que salir: escala .92 → 1 en 0.35 s.</p>
+</mk-dialog>
+
+<mk-dialog id="demo-hoja" heading="Android Private Space" description="Sheet de Dousan: sube desde abajo y la página se hunde." variant="sheet">
+  <p class="muted">Protegiendo las apps y datos sensibles de millones de personas. Arrastra hacia abajo, pulsa Escape o el fondo para cerrar.</p>
+  <div data-mk-part="footer">
+    <button type="button" class="mk-button mk-button--primary" data-mk-close>Listo</button>
+  </div>
+</mk-dialog>
+
+<script>
+  // The page behind the sheet sinks (Dousan's underlay).
+  document.querySelector('.split')?.setAttribute('data-mk-underlay', '');
+  document.getElementById('demo-sin-origen')!.addEventListener('click', () => {
+    (document.getElementById('demo-nada') as HTMLElement & { open(origin?: HTMLElement | null): void }).open(null);
+  });
+</script>

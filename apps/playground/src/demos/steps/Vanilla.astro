@@ -1,0 +1,44 @@
+<div class="demo-stack">
+  <div class="steps-box">
+    <mk-steps class="mk-steps" id="steps-vanilla">
+      <mk-chat-background></mk-chat-background>
+      <p class="steps-count">Paso <span data-mk-counter>1</span> de 3</p>
+      <div class="mk-steps__track">
+        <section data-mk-step>
+          <h2 data-mk-flow-item>Hola 👋</h2>
+          <p data-mk-flow-item>Vamos a preparar tu cuenta en tres pasos.</p>
+          <button type="button" class="mk-button mk-button--primary" data-mk-flow-item data-mk-step-next>Empezar</button>
+        </section>
+        <section data-mk-step>
+          <h2 data-mk-step-title data-mk-flow-item>¿Cómo te llamas?</h2>
+          <label class="mk-field" data-mk-flow-item>
+            <span class="mk-field__label">Nombre</span>
+            <input placeholder="Ana" />
+          </label>
+          <div class="row" data-mk-flow-item>
+            <button type="button" class="mk-button mk-button--text" data-mk-step-prev>Atrás</button>
+            <button type="button" class="mk-button mk-button--primary" id="steps-save">Guardar</button>
+          </div>
+        </section>
+        <section data-mk-step>
+          <h2 data-mk-flow-item>Todo listo</h2>
+          <p data-mk-flow-item>Tu espacio está preparado.</p>
+          <button type="button" class="mk-button" data-mk-flow-item data-mk-step-goto="1">Volver a empezar</button>
+        </section>
+      </div>
+    </mk-steps>
+  </div>
+  <p class="out">«Guardar» pone el paso ocupado 1.5 s: el fondo acelera y crece, y luego pasa al siguiente.</p>
+</div>
+
+<script>
+  import type { MkStepsElement } from '@yewdiel21/motion-kit/elements';
+  const steps = document.getElementById('steps-vanilla') as MkStepsElement;
+  document.getElementById('steps-save')!.addEventListener('click', () => {
+    steps.busy(true);
+    setTimeout(() => {
+      steps.busy(false);
+      void steps.next();
+    }, 1500);
+  });
+</script>

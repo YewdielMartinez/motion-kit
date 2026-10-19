@@ -1,0 +1,19 @@
+/* tabs: the indicator sits under the tabs at 0,0 of the list; the recipe sizes and moves it. */
+[data-mk~='tabs'] {
+  position: relative;
+}
+
+[data-mk~='tabs'] [data-mk-tab] {
+  position: relative;
+  z-index: 1;
+}
+
+[data-mk~='tabs'] [data-mk-indicator] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--mk-tabs-indicator-radius, var(--mk-radius-full));
+  background: var(--mk-tabs-indicator, var(--mk-accent-soft));
+}

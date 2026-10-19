@@ -1,0 +1,3 @@
+.mk-shader { position: relative; isolation: isolate; overflow: hidden; }
+.mk-shader__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mk-shader__canvas[hidden] { display: none; }

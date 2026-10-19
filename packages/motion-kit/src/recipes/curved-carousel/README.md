@@ -17,7 +17,7 @@ Origen: spencergabor.com — Carousel.global.vue.
 <script>el.addEventListener('mk:select', (e) => open(e.detail.index))</script>
 ```
 
-Con `autoInit()` (de `@yewdielmartinez/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createCurvedCarousel(el, opciones)`.
+Con `autoInit()` (de `@yewdiel21/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createCurvedCarousel(el, opciones)`.
 
 ## React
 

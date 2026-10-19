@@ -1,0 +1,220 @@
+/*
+ * .mk-glass — Dousan Miao's glass in one element: a translucent surface with a
+ * 4 px backdrop blur, an optical ring (::before) whose conic highlight turns
+ * from −75° to −125° on hover, and a specular band (::after) that slides and
+ * tilts when pressed. <span class="mk-glass__shadow" aria-hidden="true"> inside
+ * adds Dousan's gradient shadow. Colours follow the theme's scheme (light-dark()).
+ */
+@property --mk-glass-angle-1 {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: -75deg;
+}
+
+@property --mk-glass-angle-2 {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: -45deg;
+}
+
+.mk-glass {
+  --mk-glass-blur: 4px;
+  --mk-glass-border: clamp(1px, 0.0625em, 4px);
+  --mk-glass-tint: rgb(255 255 255 / 55%);
+  --mk-glass-edge: light-dark(rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  --mk-glass-middle: light-dark(rgb(255 255 255 / 22%), rgb(255 255 255 / 8%));
+  --mk-glass-ring: light-dark(rgb(0 0 0 / 50%), rgb(255 255 255 / 70%));
+  --mk-glass-ring-top: light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 20%));
+  --mk-glass-ring-bottom: light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 10%));
+  --mk-glass-shadow:
+    inset 0 0.125em 0.125em light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 5%)),
+    inset 0 -0.125em 0.125em light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 25%)),
+    0 0.25em 0.125em -0.125em light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 70%)),
+    0 0 0.1em 0.25em inset light-dark(rgb(255 255 255 / 20%), rgb(255 255 255 / 15%)),
+    0 0 0 0 light-dark(rgb(255 255 255), rgb(255 255 255 / 10%));
+  --mk-glass-shadow-hover:
+    inset 0 0.125em 0.125em light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 8%)),
+    inset 0 -0.125em 0.125em light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 35%)),
+    0 0.15em 0.05em -0.1em light-dark(rgb(0 0 0 / 25%), rgb(0 0 0 / 90%)),
+    0 0 0.05em 0.1em inset light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 35%)),
+    0 0 0 0 light-dark(rgb(255 255 255), rgb(255 255 255 / 20%));
+  --mk-glass-shadow-active:
+    inset 0 0.125em 0.125em rgb(0 0 0 / 5%), inset 0 -0.125em 0.125em rgb(255 255 255 / 50%), 0 0.125em 0.125em -0.125em rgb(0 0 0 / 20%),
+    0 0 0.1em 0.25em inset rgb(255 255 255 / 20%), 0 0.225em 0.05em 0 rgb(0 0 0 / 5%), 0 0.25em 0 0 rgb(255 255 255 / 75%),
+    inset 0 0.25em 0.05em 0 rgb(0 0 0 / 15%);
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 999vw;
+  /* Dousan: dark text on light, white on dark. */
+  color: var(--mk-glass-fg, light-dark(#121212, #fff));
+  background: linear-gradient(-75deg, var(--mk-glass-edge), var(--mk-glass-middle), var(--mk-glass-edge));
+  box-shadow: var(--mk-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--mk-glass-blur));
+  backdrop-filter: blur(var(--mk-glass-blur));
+  transition:
+    transform var(--mk-dur-press) var(--mk-ease-press),
+    box-shadow 0.4s var(--mk-ease-glass),
+    -webkit-backdrop-filter 0.4s var(--mk-ease-glass),
+    backdrop-filter 0.4s var(--mk-ease-glass);
+}
+
+/* Optical ring: a conic highlight masked to the border. Also replaces .mk-button's state layer. */
+.mk-glass::before,
+.mk-glass:is(:hover, :focus-visible, :active)::before {
+  position: absolute;
+  inset: calc(var(--mk-glass-border) / -2);
+  z-index: 1;
+  box-sizing: border-box;
+  padding: var(--mk-glass-border);
+  border-radius: inherit;
+  background:
+    conic-gradient(
+      from var(--mk-glass-angle-1) at 50% 50%,
+      var(--mk-glass-ring),
+      transparent 5% 40%,
+      var(--mk-glass-ring) 50%,
+      transparent 60% 95%,
+      var(--mk-glass-ring)
+    ),
+    linear-gradient(180deg, var(--mk-glass-ring-top), var(--mk-glass-ring-bottom));
+  box-shadow: inset 0 0 0 calc(var(--mk-glass-border) / 2) rgb(255 255 255 / 50%);
+  content: '';
+  opacity: 1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: --mk-glass-angle-1 0.5s;
+}
+
+/* Specular band, screened over the content. */
+.mk-glass::after {
+  position: absolute;
+  inset: calc(var(--mk-glass-border) / 2);
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(var(--mk-glass-angle-2), transparent 0%, var(--mk-glass-tint) 40% 50%, transparent 55%) 0% 50% / 200% 200%
+    no-repeat;
+  content: '';
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition:
+    background-position 0.5s var(--mk-ease-glass),
+    --mk-glass-angle-2 0.5s var(--mk-ease-glass);
+}
+
+/* Dousan's gradient shadow (optional child). Only its lower part shows: it sits under the button. */
+.mk-glass__shadow {
+  --mk-glass-cut: 2em;
+  position: absolute;
+  top: calc(var(--mk-glass-cut) / -2);
+  left: calc(var(--mk-glass-cut) / -2);
+  z-index: -1;
+  width: calc(100% + var(--mk-glass-cut));
+  height: calc(100% + var(--mk-glass-cut));
+  overflow: visible;
+  filter: blur(clamp(2px, 0.125em, 12px));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent 55%, #000);
+  mask-image: linear-gradient(transparent 55%, #000);
+  transition: filter 0.4s var(--mk-ease-glass);
+}
+
+.mk-glass__shadow::after {
+  position: absolute;
+  top: calc(var(--mk-glass-cut) - 0.5em);
+  left: calc(var(--mk-glass-cut) - 0.875em);
+  box-sizing: border-box;
+  width: calc(100% - var(--mk-glass-cut) - 0.25em);
+  height: calc(100% - var(--mk-glass-cut) - 0.25em);
+  padding: 0.125em;
+  border-radius: 999vw;
+  background: linear-gradient(180deg, light-dark(rgb(0 0 0 / 22%), rgb(0 0 0 / 85%)), light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 55%)));
+  content: '';
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition:
+    top 0.4s var(--mk-ease-glass),
+    opacity 0.4s var(--mk-ease-glass);
+}
+
+@media (hover: hover) {
+  .mk-glass:hover {
+    box-shadow: var(--mk-glass-shadow-hover);
+    -webkit-backdrop-filter: blur(0.01em);
+    backdrop-filter: blur(0.01em);
+  }
+
+  .mk-glass:hover::before {
+    --mk-glass-angle-1: -125deg;
+  }
+
+  .mk-glass:hover::after {
+    background-position: 25% 50%;
+  }
+
+  .mk-glass:hover .mk-glass__shadow {
+    filter: blur(clamp(2px, 0.0625em, 6px));
+  }
+
+  .mk-glass:hover .mk-glass__shadow::after {
+    top: calc(var(--mk-glass-cut) - 0.875em);
+  }
+}
+
+.mk-glass:active {
+  box-shadow: var(--mk-glass-shadow-active);
+  transform: scale(0.95);
+}
+
+.mk-glass:active::after {
+  --mk-glass-angle-2: -15deg;
+  background-position: 50% 15%;
+}
+
+.mk-glass:active .mk-glass__shadow {
+  filter: blur(clamp(2px, 0.125em, 12px));
+}
+
+.mk-glass:active .mk-glass__shadow::after {
+  top: calc(var(--mk-glass-cut) - 0.5em);
+  opacity: 0.75;
+}
+
+/* The glass presses with its own spring: no squash. */
+.mk-button.mk-glass:focus {
+  animation: none;
+}
+
+.mk-glass:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .mk-glass {
+    background: color-mix(in srgb, var(--mk-bg) 80%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-glass,
+  .mk-glass::before,
+  .mk-glass::after,
+  .mk-glass__shadow,
+  .mk-glass__shadow::after {
+    transition: none;
+  }
+
+  .mk-glass:active {
+    transform: none;
+  }
+}

@@ -8,6 +8,25 @@
     visibility: hidden;
   }
 
+  .mk-js:not(.mk-failed) [data-mk~='counter']:not([data-mk-ready]),
+  .mk-js:not(.mk-failed) [data-mk~='reveal'][data-mk-trigger='load']:not([data-mk-ready]) {
+    visibility: hidden;
+  }
+
+  /* iyo: the island drops in from above, the fill-text starts dimmed. */
+  .mk-js:not(.mk-failed) :is(.mk-island, mk-island):not([data-mk-ready]) .mk-island__shell {
+    visibility: hidden;
+  }
+
+  .mk-js:not(.mk-failed) [data-mk~='fill-text']:not([data-mk-ready]) {
+    opacity: 0.2;
+  }
+
+  .mk-js:not(.mk-failed) [data-mk~='mask-text']:not([data-mk-ready]),
+  .mk-js:not(.mk-failed) [data-mk~='cascade']:not([data-mk-ready]) [data-mk-cascade] {
+    visibility: hidden;
+  }
+
   .mk-js:not(.mk-failed) [data-mk~='flow']:not([data-mk-ready]) > *,
   .mk-js:not(.mk-failed) [data-mk~='pop']:not([data-mk-ready]) {
     opacity: 0;

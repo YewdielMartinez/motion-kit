@@ -1,0 +1,53 @@
+/* .mk-checkbox — <input type="checkbox" class="mk-checkbox">: 18 px, radius 6 (Stepbro), check drawn in on-accent. */
+.mk-checkbox {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--mk-outline);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mk-checkbox::before {
+  width: 12px;
+  height: 12px;
+  background: var(--mk-on-accent);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  content: '';
+  transform: scale(0);
+  transition: transform 0.2s var(--mk-ease-signature);
+}
+
+.mk-checkbox:checked {
+  background: var(--mk-accent);
+  box-shadow: none;
+}
+
+.mk-checkbox:checked::before {
+  transform: scale(1);
+}
+
+.mk-checkbox:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.mk-checkbox:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-checkbox,
+  .mk-checkbox::before {
+    transition: none;
+  }
+}

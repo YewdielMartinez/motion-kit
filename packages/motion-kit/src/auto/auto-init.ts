@@ -9,7 +9,32 @@ import { createPop } from '../recipes/pop/create-pop';
 import { createFitText } from '../recipes/fit-text/create-fit-text';
 import { createStretchFooter } from '../recipes/stretch-footer/create-stretch-footer';
 import { createRadialMenu } from '../recipes/radial-menu/create-radial-menu';
+import { createTabs } from '../recipes/tabs/create-tabs';
+import { createCounter } from '../recipes/counter/create-counter';
+import { createDetails } from '../recipes/details/create-details';
+import { createReveal } from '../recipes/reveal/create-reveal';
+import { createReflow } from '../recipes/reflow/create-reflow';
+import { createSlotText } from '../recipes/slot-text/create-slot-text';
+import { createSortable } from '../recipes/sortable/create-sortable';
+import { createMaskText } from '../recipes/mask-text/create-mask-text';
+import { createCascade } from '../recipes/cascade/create-cascade';
+import { createTextRoll } from '../recipes/text-roll/create-text-roll';
+import { createLetters } from '../recipes/letters/create-letters';
+import { createParallax } from '../recipes/parallax/create-parallax';
+import { createDepthGrid } from '../recipes/depth-grid/create-depth-grid';
+import { createFrameZoom } from '../recipes/frame-zoom/create-frame-zoom';
+import { createContrast } from '../recipes/contrast/create-contrast';
+import { createMarquee } from '../recipes/marquee/create-marquee';
+import { createCardDock } from '../recipes/card-dock/create-card-dock';
+import { createSnapStrip } from '../recipes/snap-strip/create-snap-strip';
+import { createFillText } from '../recipes/fill-text/create-fill-text';
 import { parseOptions } from './parse-options';
+import { createTicketMenu } from '../recipes/ticket-menu/create-ticket-menu';
+import { createInfiniteReel } from '../recipes/infinite-reel/create-infinite-reel';
+import { createRepelBento } from '../recipes/repel-bento/create-repel-bento';
+import { createRotator } from '../recipes/rotator/create-rotator';
+import { createDragRuler } from '../recipes/drag-ruler/create-drag-ruler';
+import { createDockPill } from '../recipes/dock-pill/create-dock-pill';
 
 type Factory = (el: HTMLElement, options: Record<string, unknown>) => Instance;
 
@@ -27,13 +52,38 @@ const factories = {
   'fit-text': createFitText,
   'stretch-footer': createStretchFooter,
   'radial-menu': createRadialMenu,
+  tabs: createTabs,
+  counter: createCounter,
+  details: (el) => createDetails(el),
+  reveal: createReveal,
+  reflow: createReflow,
+  'slot-text': createSlotText,
+  sortable: createSortable,
+  'mask-text': createMaskText,
+  cascade: createCascade,
+  'text-roll': createTextRoll,
+  letters: createLetters,
+  parallax: createParallax,
+  'depth-grid': createDepthGrid,
+  'frame-zoom': createFrameZoom,
+  contrast: createContrast,
+  marquee: createMarquee,
+  'card-dock': createCardDock,
+  'snap-strip': createSnapStrip,
+  'fill-text': createFillText,
+  'ticket-menu': createTicketMenu,
+  'infinite-reel': createInfiniteReel,
+  'repel-bento': createRepelBento,
+  'rotator': createRotator,
+  'drag-ruler': createDragRuler,
+  'dock-pill': createDockPill,
 } satisfies Record<string, Factory>;
 
 export type RecipeName = keyof typeof factories;
 export const recipeNames = Object.keys(factories) as RecipeName[];
 
 /** Measured text: wait for web fonts, fit before splitting into words. */
-const AFTER_FONTS: RecipeName[] = ['fit-text', 'words'];
+const AFTER_FONTS: RecipeName[] = ['fit-text', 'words', 'slot-text'];
 
 const instances = new WeakMap<HTMLElement, Map<RecipeName, Instance>>();
 

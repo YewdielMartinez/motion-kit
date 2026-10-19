@@ -1,0 +1,62 @@
+<div class="demo-stack">
+  <div class="chat-box">
+    <mk-chat id="chat-vanilla" background mic placeholder="Escribe un mensaje...">
+      <div data-mk-message data-mk-role="assistant"><span data-mk-text>Hola, soy el chat de Stepbro. Escríbeme algo.</span></div>
+    </mk-chat>
+  </div>
+  <p class="out">Respuestas simuladas entre 0.2 y 1.6 s: si tardan más de 500 ms aparece «Pensando…» y se transforma en la respuesta. Escribe «borrar» para ver la barra de confirmación.</p>
+</div>
+
+<script>
+  import { audioEnergy, chatBackgroundOf, type AudioEnergy } from '@yewdiel21/motion-kit';
+  import type { MkChatElement } from '@yewdiel21/motion-kit/elements';
+
+  const ANSWERS = [
+    'Hecho. Lo apunto para mañana a primera hora.',
+    'Claro. Tienes tres tareas pendientes esta semana y una vence hoy.',
+    'Listo, lo he movido a «Hecho».',
+    'Puedo ayudarte con eso: ¿lo quieres como tarea o como nota?',
+  ];
+  const chat = document.getElementById('chat-vanilla') as MkChatElement;
+  let turn = 0;
+  chat.addEventListener('mk:send', (event) => {
+    const { text } = (event as CustomEvent<{ text: string }>).detail;
+    chat.add('user', text);
+    chat.pending();
+    const wait = 200 + Math.random() * 1400;
+    setTimeout(() => {
+      const reply = chat.reply(ANSWERS[turn++ % ANSWERS.length]!);
+      if (/borrar/i.test(text) && reply) {
+        const bar = document.createElement('div');
+        bar.dataset.mkPart = 'confirm';
+        bar.innerHTML = '<span>¿Borro la tarea «Pagar la luz»?</span> <button class="mk-button mk-button--primary">Borrar</button> <button class="mk-button mk-button--text">Cancelar</button>';
+        chat.querySelector('[data-mk-part="composer"]')!.before(bar);
+        chat.chat?.confirm(bar);
+        bar.addEventListener('click', (click) => (click.target as Element).closest('button') && bar.remove());
+      }
+    }, wait);
+  });
+
+  // The microphone drives the background (and the recording pulse).
+  let meter: AudioEnergy | null = null;
+  let stream: MediaStream | null = null;
+  chat.addEventListener('click', async (event) => {
+    if (!(event.target as Element).closest('[data-mk-part="mic"]')) return;
+    const background = chatBackgroundOf(chat.querySelector('mk-chat-background'));
+    if (meter) {
+      meter.stop();
+      stream?.getTracks().forEach((track) => track.stop());
+      meter = null;
+      background?.setEnergy(0);
+      chat.setRecording(false);
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      meter = audioEnergy(stream, (energy) => background?.setEnergy(energy));
+      chat.setRecording(true);
+    } catch {
+      chat.add('system', 'No hay micrófono disponible.');
+    }
+  });
+</script>

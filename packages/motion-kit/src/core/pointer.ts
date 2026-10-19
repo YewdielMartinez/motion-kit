@@ -1,4 +1,6 @@
-/** Live pointer position (viewport px) plus movement accumulated since the last `takeMovement()`. */
+import { gsap } from 'gsap';
+
+/** Live pointer position (viewport px) plus movement accumulated since the last frame. */
 export const pointer = { x: 0, y: 0, active: false };
 
 let mx = 0;
@@ -42,8 +44,20 @@ export function bindPointer(): () => void {
   };
 }
 
+let frameMovement = { mx: 0, my: 0 };
+let movementFrame = -1;
+
+/**
+ * Pointer movement since the previous animation frame. Every caller in the same
+ * frame gets the same value (two recipes on a page both feel the pointer); the
+ * next frame starts again from what moved since.
+ */
 export function takeMovement() {
-  const movement = { mx, my };
-  mx = my = 0;
-  return movement;
+  const frame = gsap.ticker.frame;
+  if (frame !== movementFrame) {
+    movementFrame = frame;
+    frameMovement = { mx, my };
+    mx = my = 0;
+  }
+  return frameMovement;
 }

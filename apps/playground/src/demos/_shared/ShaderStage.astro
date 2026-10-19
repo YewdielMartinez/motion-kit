@@ -1,0 +1,45 @@
+---
+interface Props { name: string; amount: number; max: number; label: string; }
+const { name, amount, max, label } = Astro.props;
+---
+<div class="demo-stack" data-shader-effect={name}>
+  <p class="collection-kicker">{name}</p>
+  <div class="shader-stage">
+    <img src={name === 'matcap' ? '/shaders/matcap.svg' : '/shaders/landscape-a.svg'} alt={name === 'matcap' ? 'Mapa de luz metálica, claro y azul' : 'Dunas rosadas bajo un sol de octubre'} width="1000" height="700" />
+    {name === 'liquid-blend' && <img src="/shaders/landscape-b.svg" alt="" hidden width="1000" height="700" />}
+  </div>
+  <label class="shader-control">{label}<input data-shader-amount type="range" min="0" max={max} step={max > 1 ? '.1' : '.005'} value={amount} /></label>
+  {name !== 'shader-grain' && <label class="shader-control">{name === 'liquid-blend' ? 'Mezcla A → B' : name === 'shader-blur' ? 'Dirección horizontal → vertical' : 'Giro del matcap'}<input data-shader-progress type="range" min="0" max="1" step=".01" value={name === 'liquid-blend' ? '.5' : '0'} /></label>}
+  <div class="row"><button class="mk-button" data-shader-pause>Pausar</button><span class="out" data-shader-status>Preparando WebGL…</span></div>
+</div>
+<script>
+  import { createLiquidBlend, createMatcap, createShaderGrain, createShaderBlur } from '@yewdiel21/motion-kit/gl';
+  const factories = { 'liquid-blend': createLiquidBlend, matcap: createMatcap, 'shader-grain': createShaderGrain, 'shader-blur': createShaderBlur };
+  document.querySelectorAll<HTMLElement>('[data-shader-effect]').forEach((host) => {
+    const name = host.dataset.shaderEffect as keyof typeof factories;
+    const stage = host.querySelector<HTMLElement>('.shader-stage');
+    const amount = host.querySelector<HTMLInputElement>('[data-shader-amount]')!;
+    const progress = host.querySelector<HTMLInputElement>('[data-shader-progress]');
+    const effect = factories[name](stage, { amount: Number(amount.value), progress: Number(progress?.value ?? 0) });
+    const status = host.querySelector('[data-shader-status]');
+    if (status) status.textContent = effect.mode === 'webgl' ? 'WebGL · shader propio' : 'Imagen original · WebGL no disponible';
+    const onAmount = () => effect.setAmount(Number(amount.value));
+    const onProgress = () => effect.setProgress(Number(progress?.value ?? 0));
+    let paused = false;
+    const button = host.querySelector('[data-shader-pause]');
+    const onPause = () => {
+      paused = !paused;
+      if (paused) effect.pause(); else effect.resume();
+      if (button) button.textContent = paused ? 'Continuar' : 'Pausar';
+    };
+    amount.addEventListener('input', onAmount);
+    progress?.addEventListener('input', onProgress);
+    button?.addEventListener('click', onPause);
+    document.addEventListener('astro:before-swap', () => {
+      effect.destroy();
+      amount.removeEventListener('input', onAmount);
+      progress?.removeEventListener('input', onProgress);
+      button?.removeEventListener('click', onPause);
+    }, { once: true });
+  });
+</script>

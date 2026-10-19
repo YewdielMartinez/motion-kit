@@ -11,7 +11,7 @@ import {
   useSpringCards,
   useStretchFooter,
   useWords,
-} from '@yewdielmartinez/motion-kit/react';
+} from '@yewdiel21/motion-kit/react';
 import { placeholder, PROJECTS } from '../lib/placeholder';
 import './demo.css';
 

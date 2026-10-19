@@ -1,0 +1,8 @@
+.mk-infinite-reel { position: relative; width: 100%; min-width: 0; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.mk-infinite-reel:active { cursor: grabbing; }
+.mk-infinite-reel [data-mk-reel-track], .mk-infinite-reel [data-mk-reel-copy] { display: flex; width: max-content; gap: 16px; padding-right: 16px; will-change: transform; }
+.mk-infinite-reel [data-mk-reel-copy] { position: absolute; top: 0; left: 0; pointer-events: none; }
+.mk-infinite-reel [data-mk-reel-track] > *, .mk-infinite-reel [data-mk-reel-copy] > * { flex: none; }
+.mk-infinite-reel[data-mk-axis='y'] { height: 400px; touch-action: pan-x; }
+.mk-infinite-reel[data-mk-axis='y'] [data-mk-reel-track], .mk-infinite-reel[data-mk-axis='y'] [data-mk-reel-copy] { flex-direction: column; width: 100%; padding-right: 0; padding-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { .mk-infinite-reel { overflow: auto; cursor: auto; } }

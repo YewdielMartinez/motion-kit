@@ -1,0 +1,5 @@
+.mk-dock-pill { position: relative; isolation: isolate; display: inline-flex; gap: 4px; padding: 8px; border-radius: 64px; background: var(--mk-surface-2); }
+.mk-dock-pill [data-mk-dock-item] { position: relative; display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 10px 16px; border: 0; border-radius: 48px; background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.mk-dock-pill [aria-current='page'] { color: var(--mk-on-accent); }
+.mk-dock-pill [data-mk-dock-item]:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 2px; }
+.mk-dock-pill__indicator { position: absolute; top: 0; left: 0; z-index: -1; border-radius: 48px; background: var(--mk-accent); pointer-events: none; }

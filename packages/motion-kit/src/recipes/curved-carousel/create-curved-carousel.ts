@@ -3,6 +3,7 @@ import { reduced } from '../../core/reduced';
 import { whileVisible } from '../../core/loop';
 import { createScope } from '../../core/scope';
 import { inert, warnOnce, type Instance } from '../../core/types';
+import { shows, thresholds } from '../../core/visible';
 import { wrap } from '../../core/math';
 import { FRICTION, slideX, snapOffset } from './carousel-math';
 
@@ -234,9 +235,9 @@ export function createCurvedCarousel(root: HTMLElement | null, options: CurvedCa
     .observe(
       new IntersectionObserver(
         ([entry]) => {
-          if (entry?.isIntersecting) root.dataset.mkInview = '';
+          if (entry && shows(entry, 0.2)) root.dataset.mkInview = '';
         },
-        { threshold: 0.2 },
+        { threshold: thresholds(0.2) },
       ),
     )
     .observe(root);

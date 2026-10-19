@@ -1,0 +1,67 @@
+---
+const rows = ['Comprar pan', 'Llamar a Ana', 'Pagar la luz', 'Revisar el diseño'];
+---
+
+<div class="demo-stack">
+  <div class="fx-card" id="fx-card">Tarjeta de prueba</div>
+  <div class="row">
+    {['shake', 'shake-strong', 'highlight', 'fade', 'wipe'].map((name) => (
+      <button type="button" class="mk-button mk-button--tonal" data-fx={name}>{name}</button>
+    ))}
+  </div>
+  <ul class="fx-rows" id="fx-rows">
+    {rows.map((row) => (
+      <li>
+        <span>{row}</span>
+        <span class="row">
+          <button type="button" class="mk-button mk-button--text" data-leave="out-left">out-left</button>
+          <button type="button" class="mk-button mk-button--text" data-leave="collapse">collapse</button>
+        </span>
+      </li>
+    ))}
+  </ul>
+  <button type="button" class="mk-button" id="fx-reset">Restaurar filas</button>
+  <div class="row">
+    <div class="fx-tile mk-loading">Cargando</div>
+    <div class="fx-tile mk-loading mk-loading--soft">Cargando suave</div>
+    <div class="fx-tile mk-shimmer">Shimmer</div>
+  </div>
+  <p class="fx-big"><span class="mk-text-gradient">Degradado del tema</span> · <span class="mk-text-rainbow">Arcoíris</span></p>
+  <div class="fx-scroll" id="fx-scroll">
+    {Array.from({ length: 12 }, (_, i) => <p class="fx-line">Línea {i + 1} — el blur crece hacia el borde inferior.</p>)}
+    <div class="mk-frost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="glass-stage">
+    <div class="mk-float-group row">
+      {['Shipped', 'In progress', 'Design', 'Research', 'Motion'].map((tag) => <span class="mk-chip mk-glass">{tag}</span>)}
+    </div>
+  </div>
+  <div class="fx-photo mk-grain">Grano de película</div>
+  <div class="row">
+    <button type="button" class="mk-button mk-button--primary" id="fx-confetti">Enviar</button>
+    <span class="mk-success fx-mark" id="fx-mark" hidden><span class="mk-icon">check</span></span>
+  </div>
+</div>
+
+<script>
+  import { animate, confetti, leave, type AnimationName, type ExitName } from '@yewdiel21/motion-kit';
+  const card = document.getElementById('fx-card')!;
+  for (const button of document.querySelectorAll<HTMLElement>('[data-fx]')) {
+    button.addEventListener('click', () => animate(card, button.dataset.fx as AnimationName));
+  }
+  const list = document.getElementById('fx-rows')!;
+  const original = list.innerHTML;
+  list.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-leave]');
+    if (button) void leave(button.closest('li')!, button.dataset.leave as ExitName);
+  });
+  document.getElementById('fx-reset')!.addEventListener('click', () => (list.innerHTML = original));
+  const mark = document.getElementById('fx-mark')!;
+  document.getElementById('fx-confetti')!.addEventListener('click', (event) => {
+    mark.hidden = false;
+    mark.classList.remove('mk-success');
+    void mark.offsetWidth;
+    mark.classList.add('mk-success');
+    confetti(event.currentTarget as HTMLElement);
+  });
+</script>

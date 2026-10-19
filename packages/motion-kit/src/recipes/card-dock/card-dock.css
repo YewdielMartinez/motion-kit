@@ -1,0 +1,178 @@
+/*
+ * iyo.ai's product dock. Cards are .mk-card-dock__item children (the last one
+ * is the front card); the optional .mk-card-dock__cta shows next to the stack
+ * once it has settled. Without JavaScript the stack still opens on hover/focus.
+ */
+.mk-card-dock {
+  --mk-card-dock-size: 4rem;
+  --mk-card-dock-size-hover: 4.5rem;
+  --mk-card-dock-surface: #38383899;
+  --mk-card-dock-surface-hover: #555555b0;
+  --mk-card-dock-border: #8a8a8a1a;
+  --mk-card-dock-fg: #f1f0ed;
+  --mk-card-dock-height: 7.2vw;
+  --mk-ease-dock: cubic-bezier(0.48, 0.01, 0, 1.08);
+  --mk-ease-dock-size: cubic-bezier(0.77, 0, 0.175, 1);
+  --mk-ease-dock-fade: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: var(--mk-card-dock-size-hover);
+  height: var(--mk-card-dock-height);
+  isolation: isolate;
+  color: var(--mk-card-dock-fg);
+}
+.mk-card-dock--fixed {
+  position: fixed;
+  z-index: 3;
+  right: 3rem;
+  bottom: 2rem;
+}
+.mk-card-dock__item {
+  position: relative;
+  flex: none;
+  padding: 0.18rem;
+  transition: transform 0.64s var(--mk-ease-dock);
+}
+.mk-card-dock__item:nth-last-child(2 of .mk-card-dock__item) {
+  transform: translateY(90%) scale(0.93);
+}
+.mk-card-dock__item:nth-last-child(3 of .mk-card-dock__item) {
+  transform: translateY(180%) scale(0.87);
+}
+.mk-card-dock__item:nth-last-child(4 of .mk-card-dock__item) {
+  transform: translateY(270%) scale(0.8);
+}
+.mk-card-dock__item:nth-last-child(5 of .mk-card-dock__item) {
+  transform: translateY(360%) scale(0.73);
+}
+.mk-card-dock__card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  box-sizing: border-box;
+  width: var(--mk-card-dock-size);
+  height: var(--mk-card-dock-size);
+  padding: 0.25rem 0.25rem 0.23rem;
+  border: 1px solid var(--mk-card-dock-border);
+  border-radius: 0.9rem;
+  background: var(--mk-card-dock-surface);
+  color: inherit;
+  -webkit-backdrop-filter: blur(19px);
+  backdrop-filter: blur(19px);
+  transition:
+    width 0.6s var(--mk-ease-dock-size),
+    height 0.6s var(--mk-ease-dock-size),
+    background-color 0.3s var(--mk-ease-dock-fade);
+}
+.mk-card-dock__card :is(img, video, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mk-card-dock__title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  line-height: 1.1rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-15%);
+  transition:
+    opacity 0.5s var(--mk-ease-dock-fade),
+    transform 0.4s var(--mk-ease-dock-fade);
+}
+.mk-card-dock__cta {
+  position: absolute;
+  right: 0;
+  bottom: 0.18rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 9.3rem;
+  height: var(--mk-card-dock-size);
+  padding-right: calc(var(--mk-card-dock-size) + 1rem);
+  box-sizing: border-box;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--mk-ease-dock-fade);
+}
+.mk-card-dock[data-mk-settled] .mk-card-dock__cta {
+  opacity: 1;
+}
+
+/* Spread: the load presentation, the tap on tablets, keyboard focus. */
+.mk-card-dock:is([data-mk-spread], [data-mk-expanded], :focus-within) {
+  height: auto;
+}
+.mk-card-dock:is([data-mk-spread], [data-mk-expanded], :focus-within) > .mk-card-dock__item {
+  transform: none;
+  transition-duration: 0.8s;
+}
+.mk-card-dock:is([data-mk-expanded], :focus-within) .mk-card-dock__title {
+  opacity: 1;
+  transform: translateX(-120%);
+}
+.mk-card-dock:is([data-mk-spread], [data-mk-expanded], :focus-within) .mk-card-dock__cta {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .mk-card-dock:hover {
+    height: auto;
+  }
+  .mk-card-dock:hover > .mk-card-dock__item {
+    transform: none;
+    transition-duration: 0.8s;
+  }
+  .mk-card-dock:hover .mk-card-dock__cta {
+    opacity: 0;
+  }
+  .mk-card-dock__item:is(:hover, :focus-within) .mk-card-dock__card {
+    width: var(--mk-card-dock-size-hover);
+    height: var(--mk-card-dock-size-hover);
+    background-color: var(--mk-card-dock-surface-hover);
+  }
+  .mk-card-dock__item:is(:hover, :focus-within) .mk-card-dock__title {
+    opacity: 1;
+    transform: translateX(-120%);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mk-card-dock {
+    --mk-card-dock-surface: #383838e6;
+    --mk-card-dock-surface-hover: #555555f0;
+  }
+}
+/* Still: the stack stays open with its names. */
+@media (prefers-reduced-motion: reduce) {
+  .mk-card-dock {
+    height: auto;
+  }
+  /* As specific as the stacked rules (:nth-last-child(n of …)), and later. */
+  .mk-card-dock > .mk-card-dock__item:nth-last-child(n of .mk-card-dock__item) {
+    transform: none;
+  }
+  .mk-card-dock .mk-card-dock__title {
+    opacity: 1;
+    transform: translateX(-120%);
+  }
+  .mk-card-dock .mk-card-dock__cta {
+    display: none;
+  }
+  .mk-card-dock,
+  .mk-card-dock * {
+    transition: none !important;
+  }
+}

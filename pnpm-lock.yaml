@@ -13,7 +13,10 @@ importers:
       '@astrojs/react':
         specifier: ^5.0.5
         version: 5.0.7(@types/node@24.19.2)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(lightningcss@1.33.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      '@yewdielmartinez/motion-kit':
+      '@material/material-color-utilities':
+        specifier: 0.3.0
+        version: 0.3.0
+      '@yewdiel21/motion-kit':
         specifier: workspace:*
         version: link:../../packages/motion-kit
       astro:
@@ -38,6 +41,9 @@ importers:
 
   packages/motion-kit:
     devDependencies:
+      '@material/material-color-utilities':
+        specifier: ^0.3.0
+        version: 0.3.0
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -586,6 +592,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@material/material-color-utilities@0.3.0':
+    resolution: {integrity: sha512-ztmtTd6xwnuh2/xu+Vb01btgV8SQWYCaK56CkRK8gEkWe5TuDyBcYJ0wgkMRn+2VcE9KUmhvkz+N9GHrqw/C0g==}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     resolution: {integrity: sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==}
@@ -2828,6 +2837,8 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@material/material-color-utilities@0.3.0': {}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true

@@ -1,0 +1,47 @@
+---
+const tasks = ['Diseñar el diálogo', 'Portar los toasts', 'Revisar temas', 'Probar en móvil', 'Publicar 0.2'];
+---
+
+<div class="demo-stack">
+  <ul class="flip-list" id="reflow-vanilla">
+    {tasks.map((task, i) => <li data-mk-item data-flip-id={`t${i}`}>{task}</li>)}
+  </ul>
+  <div class="row">
+    <button type="button" class="mk-button" id="reflow-shuffle">Mezclar</button>
+    <button type="button" class="mk-button mk-button--tonal" id="reflow-last">Último arriba</button>
+    <button type="button" class="mk-button mk-button--tonal" id="reflow-add">Añadir</button>
+  </div>
+  <p class="out">Resorte de Stepbro (FA .52, 0.62 s): llega en ~150 ms y el resto es el rebote.</p>
+</div>
+
+<script>
+  import { createReflow } from '@yewdiel21/motion-kit';
+  const list = document.getElementById('reflow-vanilla')!;
+  const reflow = createReflow(list);
+  let next = list.children.length;
+  /** Change the DOM between capture() and play(): that is the whole contract. */
+  const change = (mutate: () => void) => {
+    reflow.capture();
+    mutate();
+    reflow.play();
+  };
+  document.getElementById('reflow-shuffle')!.addEventListener('click', () =>
+    change(() => {
+      const items = [...list.children];
+      let order = items;
+      // A random sort can give the same order back; shuffle until it differs.
+      while (order.every((item, i) => item === items[i])) order = [...items].sort(() => Math.random() - 0.5);
+      list.append(...order);
+    }),
+  );
+  document.getElementById('reflow-last')!.addEventListener('click', () => change(() => list.prepend(list.lastElementChild!)));
+  document.getElementById('reflow-add')!.addEventListener('click', () =>
+    change(() => {
+      const item = document.createElement('li');
+      item.dataset.mkItem = '';
+      item.dataset.flipId = `t${next}`;
+      item.textContent = `Tarea nueva ${next++}`;
+      list.prepend(item);
+    }),
+  );
+</script>

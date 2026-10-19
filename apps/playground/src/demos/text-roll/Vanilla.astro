@@ -1,0 +1,16 @@
+<div class="demo-stack">
+  <h1 class="big-type roll-title" data-mk="text-roll" data-mk-delay="0.4" data-mk-interval="6000" id="roll-main">My Project X</h1>
+  <h2 class="lead-type" data-mk="text-roll" data-mk-trigger="hover">Pasa el ratón: Explorar</h2>
+  <button type="button" class="mk-button mk-button--primary" id="roll-play">Girar</button>
+  <p class="out">Cada letra da 9–15 vueltas y frena en 2 s (expo.out, 40 ms en orden aleatorio). El título de arriba se repite cada 6 s mientras no haces scroll.</p>
+</div>
+
+<script>
+  import { createTextRoll } from '@yewdiel21/motion-kit';
+  const target = document.createElement('p');
+  target.className = 'lead-type';
+  target.textContent = 'Savoy · Documentary';
+  document.getElementById('roll-play')!.before(target);
+  const roll = createTextRoll(target, { trigger: 'manual' });
+  document.getElementById('roll-play')!.addEventListener('click', () => roll.play());
+</script>

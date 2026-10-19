@@ -1,0 +1,82 @@
+'use client';
+
+import { createContext, useContext, useRef, type ButtonHTMLAttributes, type DialogHTMLAttributes, type MutableRefObject, type ReactNode } from 'react';
+import { useLatest } from '../../react/use-recipe';
+import { useSurfaceEngine, useSurfaceRoot, type SurfaceContextValue, type SurfaceRootProps } from '../dialog/react';
+import { createMenu, type MenuInstance } from './engine';
+
+interface MenuContextValue extends SurfaceContextValue<MenuInstance> {
+  ticket: boolean;
+  onSelect: MutableRefObject<((value: string, item: HTMLElement) => void) | undefined>;
+  closeOnSelect: boolean;
+}
+
+const MenuContext = createContext<MenuContextValue | null>(null);
+
+function useMenuContext(part: string) {
+  const value = useContext(MenuContext);
+  if (!value) throw new Error(`<Menu.${part}> must be inside <Menu.Root>`);
+  return value;
+}
+
+export interface MenuRootProps extends Omit<SurfaceRootProps, 'placement' | 'backdrop' | 'drag' | 'autoResize'> {
+  ticket?: boolean;
+  onSelect?: (value: string, item: HTMLElement) => void;
+  closeOnSelect?: boolean;
+  children?: ReactNode;
+}
+
+function Root({ onSelect, closeOnSelect = true, ticket = false, children, ...props }: MenuRootProps) {
+  const surface = useSurfaceRoot<MenuInstance>(props);
+  const select = useLatest(onSelect);
+  return <MenuContext.Provider value={{ ...surface, onSelect: select, closeOnSelect, ticket }}>{children}</MenuContext.Provider>;
+}
+
+function Trigger({ onClick, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  const context = useMenuContext('Trigger');
+  return (
+    <button
+      type="button"
+      aria-haspopup="menu"
+      aria-expanded={context.open}
+      {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
+        context.origin.current = event.currentTarget;
+        context.setOpen(!context.open);
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Content({ className, children, ...props }: Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open'>) {
+  const context = useMenuContext('Content');
+  const closeOnSelect = useRef(context.closeOnSelect);
+  closeOnSelect.current = context.closeOnSelect;
+  const ref = useSurfaceEngine(context, (dialog, options) =>
+    createMenu(dialog, { ...options, ticket: context.ticket, closeOnSelect: closeOnSelect.current, onSelect: (value, item) => context.onSelect.current?.(value, item) }),
+  );
+  return (
+    <dialog ref={ref} className={['mk-dialog mk-menu', className].filter(Boolean).join(' ')} {...props}>
+      {children}
+    </dialog>
+  );
+}
+
+function Item({ value, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { value?: string }) {
+  return (
+    <button type="button" data-mk-item="" data-mk-value={value} {...props}>
+      {children}
+    </button>
+  );
+}
+
+function Separator() {
+  return <hr data-mk-separator="" />;
+}
+
+/** Stepbro's options menu: <Menu.Root onSelect><Menu.Trigger/><Menu.Content><Menu.Item value/>…</Menu.Content></Menu.Root>. */
+export const Menu = { Root, Trigger, Content, Item, Separator };

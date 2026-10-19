@@ -1,0 +1,300 @@
+/*
+ * iyo.ai's floating navbar: frosted glass pill at the top that grows into a
+ * panel. Fixed over the page by default; .mk-island--contained keeps it (and its
+ * backdrop) inside a positioned parent, for previews.
+ */
+:is(.mk-island, mk-island) {
+  --mk-island-width: 23.5rem;
+  --mk-island-top: 2rem;
+  --mk-island-fg: #f9f9fb;
+  --mk-island-glass: #38383899;
+  --mk-island-tint: linear-gradient(141deg, #a9c2f214, #62718c24);
+  --mk-island-blur: 20px;
+  --mk-island-button: #11111180;
+  --mk-island-button-active: #111c;
+  --mk-island-button-light: #d9d9d980;
+  --mk-island-button-light-active: #d9d9d9cc;
+  --mk-island-line: #dddee34d;
+  --mk-ease-island: cubic-bezier(0.625, 0.05, 0, 1);
+  --mk-ease-island-radius: cubic-bezier(0.4, 0, 0.2, 1);
+  --mk-ease-island-veil: cubic-bezier(0.5, 0.5, 0, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: block;
+  pointer-events: none;
+  color: var(--mk-island-fg);
+}
+.mk-island--contained {
+  position: absolute;
+  z-index: 2;
+}
+.mk-island__shell {
+  position: absolute;
+  top: var(--mk-island-top);
+  right: 0;
+  left: 0;
+  width: var(--mk-island-width);
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+  border-radius: 3em;
+  isolation: isolate;
+  transition: border-radius 0.4s var(--mk-ease-island-radius) 0.45s;
+}
+.mk-island__glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--mk-island-glass);
+  background-image: var(--mk-island-tint);
+  -webkit-backdrop-filter: blur(var(--mk-island-blur));
+  backdrop-filter: blur(var(--mk-island-blur));
+  pointer-events: none;
+}
+.mk-island__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.7rem 0.7rem 0.7rem 1.625rem;
+  pointer-events: auto;
+}
+.mk-island__brand {
+  color: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  text-decoration: none;
+}
+.mk-island__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.mk-island__button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mk-island-button);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.mk-island__button--light {
+  background: var(--mk-island-button-light);
+  color: #101010;
+}
+:is(.mk-island, mk-island)[data-mk-active] .mk-island__button[aria-expanded='true'] {
+  background: var(--mk-island-button-active);
+}
+:is(.mk-island, mk-island)[data-mk-active] .mk-island__button--light[aria-expanded='true'] {
+  background: var(--mk-island-button-light-active);
+}
+:is(.mk-island, mk-island) :is(.mk-island__button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.mk-island__dots {
+  display: grid;
+  grid-template-columns: repeat(3, 3.5px);
+  gap: 2.5px;
+}
+.mk-island__dots > i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mk-island__separator {
+  width: 1px;
+  height: 1.2rem;
+  background: var(--mk-island-line);
+}
+.mk-island__cta {
+  color: inherit;
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: opacity 0.3s ease-out;
+}
+:is(.mk-island, mk-island)[data-mk-open] .mk-island__cta {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The panel: grid rows 0fr → 1fr, 0.125 s after the radius starts to change. */
+.mk-island__content {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  transition:
+    grid-template-rows 0.6s var(--mk-ease-island),
+    border-radius 0.4s var(--mk-ease-island-radius) 0.35s;
+}
+.mk-island__content > * {
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+:is(.mk-island, mk-island)[data-mk-open] .mk-island__shell {
+  border-radius: 2em;
+  transition-delay: 0s;
+}
+:is(.mk-island, mk-island)[data-mk-open] .mk-island__content {
+  grid-template-rows: 1fr;
+  border-radius: 2em;
+  transition-delay: 0.125s, 0s;
+}
+.mk-island__panel {
+  max-height: calc(100dvh - 9rem);
+  padding: 1rem 2rem 1.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mk-island__panel:focus {
+  outline: none;
+}
+:is(.mk-island, mk-island) [data-mk-island-panel][hidden] {
+  display: none;
+}
+:is(.mk-island, mk-island) [data-mk-island-item] {
+  opacity: 0;
+  transform: translateY(3em);
+  transition:
+    transform 0.6s var(--mk-ease-island),
+    opacity 0.6s var(--mk-ease-island);
+  transition-delay: var(--mk-island-delay, 0s);
+}
+:is(.mk-island, mk-island)[data-mk-open] [data-mk-island-item] {
+  opacity: 1;
+  transform: none;
+}
+.mk-island__row {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+.mk-island__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* Cards: hovering one dims the others to 20 %; its picture grows to 1.04. */
+.mk-island-card {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 5rem;
+  padding: 1rem 0.8rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(129deg, #fff3e2, #fff);
+  color: #101010;
+  text-decoration: none;
+  overflow: clip;
+  transition: opacity 0.15s ease-out;
+}
+.mk-island-card[aria-current='page'] {
+  opacity: 0.2;
+  pointer-events: none;
+}
+.mk-island-card__visual {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #e0e0ed, #888b96);
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.mk-island__panel:has(.mk-island-card:is(:hover, :focus-visible)) .mk-island-card {
+  opacity: 0.2;
+}
+.mk-island__panel:has(.mk-island-card:is(:hover, :focus-visible)) .mk-island-card:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.mk-island-card:is(:hover, :focus-visible) .mk-island-card__visual {
+  transform: scale(1.04);
+  transition-duration: 0.4s;
+}
+
+/* The page behind darkens to .4. */
+.mk-island__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  transition:
+    opacity 0.7s var(--mk-ease-island-veil),
+    visibility 0.7s;
+}
+:is(.mk-island, mk-island)[data-mk-open] .mk-island__backdrop {
+  opacity: 0.4;
+  visibility: visible;
+  transition-delay: 0.1s;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mk-island__glass {
+    background-color: #35363ded;
+  }
+}
+@media (min-width: 1920px) {
+  :is(.mk-island, mk-island) {
+    --mk-island-width: 28rem;
+  }
+  .mk-island__header {
+    padding: 0.96em 0.96em 0.96em 1.95em;
+  }
+  .mk-island__button {
+    width: 3.12rem;
+    height: 3.12rem;
+  }
+}
+@media (max-width: 767px) {
+  .mk-island__shell {
+    top: 1.5rem;
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+}
+@media (max-width: 479px) {
+  .mk-island__shell {
+    top: 6vw;
+    right: 5vw;
+    left: 5vw;
+  }
+  .mk-island__panel {
+    padding-inline: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-island, mk-island) *,
+  :is(.mk-island, mk-island) *::before,
+  :is(.mk-island, mk-island) *::after {
+    transition: none !important;
+  }
+}

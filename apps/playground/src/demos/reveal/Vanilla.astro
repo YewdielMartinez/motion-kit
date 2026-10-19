@@ -1,0 +1,23 @@
+---
+const speeds = ['fast', 'normal', 'slow', 'slower'];
+---
+
+<div class="demo-stack">
+  <div class="reveal-card" id="reveal-vanilla">
+    <strong>Calendario</strong>
+    <span class="muted">La onda sale del botón que la abre.</span>
+  </div>
+  <div class="row">
+    {speeds.map((speed) => (
+      <button type="button" class="mk-button mk-button--tonal mk-button--sm" data-reveal-speed={speed}>{speed}</button>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { revealFrom, type RevealSpeed } from '@yewdiel21/motion-kit';
+  const card = document.getElementById('reveal-vanilla')!;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-reveal-speed]')) {
+    button.addEventListener('click', () => revealFrom(card, { origin: button, speed: button.dataset.revealSpeed as RevealSpeed }));
+  }
+</script>

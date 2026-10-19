@@ -10,5 +10,71 @@ export * from './use-pop';
 export * from './use-fit-text';
 export * from './use-stretch-footer';
 export * from './use-radial-menu';
+export * from './use-tabs';
+export * from './use-counter';
+export * from './use-details';
+export * from './use-reveal';
+export * from './use-reflow';
+export * from './use-slot-text';
+export * from './use-sortable';
+export * from './use-mask-text';
+export * from './use-cascade';
+export * from './use-text-roll';
+export * from './use-letters';
+export * from './use-parallax';
+export * from './use-depth-grid';
+export * from './use-frame-zoom';
+export * from './use-contrast';
+export * from './use-marquee';
+export * from './use-card-dock';
+export * from './use-snap-strip';
+export * from './use-fill-text';
+export * from './use-ticket-menu';
+export * from './use-infinite-reel';
+export * from './use-repel-bento';
+export * from './use-rotator';
+export * from './use-drag-ruler';
+export * from './use-dock-pill';
+export * from './use-liquid-blend';
+export * from './use-matcap';
+export * from './use-shader-grain';
+export * from './use-shader-blur';
+export * from './use-particle-hero';
+export { moveItem, type ReorderDetail } from '../recipes/sortable/create-sortable';
 export { pileLayers, pileStyle, type PileLayer } from '../recipes/pile/create-pile';
+export { ThemeProvider, useTheme, type ThemeProviderProps, type ThemeContextValue } from './theme-provider';
+export { ThemePicker, type ThemePickerProps } from '../components/theme-picker/react';
+export { SlotText, type SlotTextProps } from './slot-text';
+export { AnimatedNumber, type AnimatedNumberProps } from './animated-number';
+export { FlipGroup, type FlipGroupProps } from './flip-group';
+export { Dialog, useDialog, MkIcon, type DialogContentProps, type SurfaceRootProps } from '../components/dialog/react';
+export { Menu, type MenuRootProps } from '../components/menu/react';
+export {
+  Toaster,
+  toast,
+  dismissToast,
+  clearToasts,
+  type ToasterProps,
+  type ToastOptions,
+  type ToastTone,
+  type ToastAction,
+} from '../components/toast/react';
+export { ChatBackground, type ChatBackgroundProps } from '../components/chat-background/react';
+export {
+  Chat,
+  useChat,
+  type ChatRootProps,
+  type ChatMessagesProps,
+  type ChatMessageProps,
+  type ChatComposerProps,
+} from '../components/chat/react';
+export { Nav, type NavProps, type NavItem } from '../components/nav/react';
+export { NAV_STYLES, type NavStyle } from '../components/nav/engine';
+export { Steps, type StepsProps } from '../components/steps/react';
+export { Cursor, type CursorProps } from '../components/cursor/react';
+export { Frost, type FrostProps } from './frost';
+export { animate, leave, ANIMATIONS, type AnimationName } from '../motion/effects';
+export { confetti, type ConfettiOptions } from '../motion/confetti';
 export { MK_HEAD_SCRIPT } from '../core/reduced';
+export { MK_THEME_HEAD_SCRIPT, themeHeadScript } from '../theme/theme';
+export { Island, IslandDots, type IslandProps, type IslandPanel } from '../components/island/react';

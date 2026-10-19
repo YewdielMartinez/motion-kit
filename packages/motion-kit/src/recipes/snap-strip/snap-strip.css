@@ -1,0 +1,23 @@
+/* iyo.ai's phone cards: a strip of cards that snaps to each one. */
+.mk-snap-strip {
+  --mk-snap-strip-item: 68vw;
+  --mk-snap-strip-gap: 0.75rem;
+  display: flex;
+  gap: var(--mk-snap-strip-gap);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.mk-snap-strip::-webkit-scrollbar {
+  display: none;
+}
+.mk-snap-strip > * {
+  flex: 0 0 var(--mk-snap-strip-item);
+  scroll-snap-align: start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-snap-strip {
+    scroll-behavior: auto;
+  }
+}

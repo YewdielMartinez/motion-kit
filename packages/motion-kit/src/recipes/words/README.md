@@ -11,7 +11,7 @@ Origen: spencergabor.com — titulares del Hero.
 <span data-mk="fit-text words" data-mk-by="chars" data-mk-trigger="load">Portfolio</span>
 ```
 
-Con `autoInit()` (de `@yewdielmartinez/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createWords(el, opciones)`.
+Con `autoInit()` (de `@yewdiel21/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createWords(el, opciones)`.
 
 ## React
 

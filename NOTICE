@@ -1,10 +1,38 @@
 motion-kit
-Copyright 2026 Yewdiel Medina. All rights reserved. Private package.
+Copyright 2026 Yewdiel Medina. All rights reserved.
 
-The recipes re-implement motion parameters observed in the public frontends of
-spencergabor.com and of the Stepbro apps (Tasks, Money), recovered with the REA
-reverse-engineering tools for study. No source code, images, fonts or other files
-from those sites are included in this repository or in the published package.
+The recipes and motion functions re-implement motion parameters observed in the
+public frontends of spencergabor.com and of the Stepbro apps (Tasks, Money),
+recovered with the REA reverse-engineering tools for study. No source code,
+images or fonts from those sites are included in this repository or in the
+published package.
 
-Parts of the Stepbro recipes reuse code written by the same author for Kayro
+The 19 theme palettes (css/themes/*.css, css/default-theme.css) reproduce the
+colour values of Stepbro's themes as data, and the controls reproduce the sizes
+of its Material Web overrides. Fonts (DM Sans, Geist Mono, Material Symbols) are
+loaded from Google Fonts, not bundled.
+
+The glass control, progressive frost, floating tags, success confetti and
+sheet dialog reproduce parameters observed in dousanmiao.com; the burger icon
+and rolling button reproduce timings of siena.film's public CSS. No code from
+their bundles is included; the film grain is an original CSS approximation.
+The text and scroll recipes and the cursors (v0.6) reproduce parameters
+observed in offficestud.io (masked type), siena.film (slot title, reveal group,
+parallax, depth grid, video mask, header contrast, marquee, dot cursor) and
+dousanmiao.com (hero letters, glass chip cursor); they are original code.
+The island navbar, card dock, snap strip, fill text and particle hero (v0.7)
+reproduce parameters observed in iyo.ai (floating navbar, product dock, phone
+cards, fill-text, GPU particle hero); they are original code. The particle hero
+is an own WebGL2 implementation of the observed mechanism, with its own shaders
+and locally drawn words: no iyo.ai code, shaders, images, models or fonts.
+
+The collections (v0.8) re-implement Siena's ticket menu and inertial reels and
+Dousan's bento entry/repulsion, testimonials, years ruler and active dock pill.
+The image effects (v0.9) use original WebGL shaders: OFFFICE's liquid/matcap
+mechanisms adapted to images and an analytic sphere, and Siena's observed
+grain intensity and directional blur weights. No third-party shaders, models,
+images or fonts are redistributed. Playground SVG illustrations are original.
+
+Parts of the Stepbro recipes, the spring channels, slot text, swatches, flip
+group and animated number reuse code written by the same author for Kayro
 (Apache License 2.0).

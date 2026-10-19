@@ -1,6 +1,6 @@
 // Build the package and the playground, serve it, and screenshot every recipe page
 // with a headless Chromium (Edge/Chrome) over CDP: 1440 and 390 px, plus one pass
-// with prefers-reduced-motion. Output: screens/*.png
+// with prefers-reduced-motion and one in dark mode. Output: screens/*.png
 //
 // Browser: MK_BROWSER=<path> or the first Edge/Chrome/Chromium found.
 import { spawn, execSync } from 'node:child_process';
@@ -31,7 +31,7 @@ execSync('pnpm build', { cwd: ROOT, stdio: 'inherit' });
 execSync('pnpm --filter playground build', { cwd: ROOT, stdio: 'inherit' });
 
 const registry = JSON.parse(readFileSync(join(ROOT, 'packages/motion-kit/registry.json'), 'utf8'));
-const pages = ['', ...Object.keys(registry.recipes), 'stretch-footer/react'];
+const pages = ['', 'design', ...Object.keys(registry.entries), 'stretch-footer/react'];
 
 const server = spawn('pnpm', ['--filter', 'playground', 'preview', '--port', String(PORT), '--host', '127.0.0.1'], {
   cwd: ROOT,
@@ -99,10 +99,16 @@ try {
     { width: 1440, height: 900, reduce: false, suffix: '1440' },
     { width: 390, height: 844, reduce: false, suffix: '390' },
     { width: 1440, height: 900, reduce: true, suffix: '1440-reduced' },
+    { width: 1440, height: 900, reduce: false, dark: true, suffix: '1440-dark' },
   ];
   for (const pass of passes) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: pass.width, height: pass.height, deviceScaleFactor: 1, mobile: pass.width < 600 });
-    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: pass.reduce ? 'reduce' : 'no-preference' }] });
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [
+        { name: 'prefers-reduced-motion', value: pass.reduce ? 'reduce' : 'no-preference' },
+        { name: 'prefers-color-scheme', value: pass.dark ? 'dark' : 'light' },
+      ],
+    });
     for (const page of pages) {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/${page}` });
       await sleep(2500);

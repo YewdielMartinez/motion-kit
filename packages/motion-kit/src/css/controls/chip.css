@@ -1,0 +1,85 @@
+/* .mk-chip — capsules on container-high; a pressed filter chip takes the primary container (Stepbro filter chips). */
+.mk-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-surface-4);
+  color: var(--mk-text);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.mk-chip::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
+}
+
+@media (hover: hover) {
+  .mk-chip:hover::before {
+    opacity: 0.08;
+  }
+}
+
+.mk-chip:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.mk-chip .mk-icon {
+  font-size: 18px;
+}
+
+.mk-chip--filter[aria-pressed='true'] {
+  background: var(--mk-accent-soft);
+  color: var(--mk-on-accent-soft);
+}
+
+/* Input chip: the remove button sits at the end. */
+.mk-chip--input {
+  padding-right: 6px;
+}
+
+.mk-chip__remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mk-chip__remove:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-chip,
+  .mk-chip::before {
+    transition: none;
+  }
+}

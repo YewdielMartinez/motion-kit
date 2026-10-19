@@ -1,0 +1,43 @@
+<div class="demo-stack">
+  <div class="island-stage">
+    <mk-island class="mk-island--contained" aria-label="Principal">
+      <button type="button" class="mk-island__backdrop" data-mk-island-close tabindex="-1" aria-label="Cerrar"></button>
+      <div class="mk-island__shell">
+        <div class="mk-island__glass" aria-hidden="true"></div>
+        <div class="mk-island__header">
+          <a href="#inicio" class="mk-island__brand">iYO</a>
+          <div class="mk-island__actions">
+            <a href="#producto" class="mk-island__cta">Explorar</a>
+            <button type="button" class="mk-island__button" data-mk-island-toggle="menu" aria-label="Menú">
+              <span class="mk-island__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </button>
+            <span class="mk-island__separator" aria-hidden="true"></span>
+            <button type="button" class="mk-island__button mk-island__button--light" data-mk-island-toggle="cart" aria-label="Carrito">
+              <span class="mk-icon" aria-hidden="true">shopping_bag</span>
+            </button>
+          </div>
+        </div>
+        <div class="mk-island__content">
+          <div>
+            <section class="mk-island__panel" data-mk-island-panel="menu" aria-label="Productos">
+              <div class="mk-island__row" data-mk-island-item>
+                <a class="mk-island-card" href="#uno"><span>Auriculares</span><span class="mk-island-card__visual" aria-hidden="true">01</span></a>
+                <a class="mk-island-card alt" href="#dos"><span>Estuche</span><span class="mk-island-card__visual" aria-hidden="true">02</span></a>
+              </div>
+              <div class="mk-island__row" data-mk-island-item>
+                <a class="mk-island-card" href="#tres" aria-current="page"><span>Esta página</span><span class="mk-island-card__visual" aria-hidden="true">03</span></a>
+                <a class="mk-island-card alt" href="#cuatro"><span>App</span><span class="mk-island-card__visual" aria-hidden="true">04</span></a>
+              </div>
+              <div class="mk-island__foot" data-mk-island-item><span>Tu estudio</span><span>Diseño en movimiento</span></div>
+            </section>
+            <section class="mk-island__panel" data-mk-island-panel="cart" aria-label="Carrito">
+              <div class="island-empty" data-mk-island-item><p>Carrito vacío</p><p class="muted">Solo demostración</p></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </mk-island>
+    <p class="island-copy">Contenido de la página detrás de la isla.</p>
+  </div>
+  <p class="out">Isla de cristal (blur 20px): filas 0fr → 1fr en 0.6 s, fondo al 40 %, filas desde 0.15 s + 25 ms. Escape, el fondo o un enlace cierran; el otro botón cambia de panel.</p>
+</div>

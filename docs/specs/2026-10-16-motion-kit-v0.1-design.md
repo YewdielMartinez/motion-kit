@@ -5,7 +5,7 @@ Estado: diseño aprobado, pendiente de plan
 
 ## Objetivo
 
-Sacar las animaciones del portfolio a un paquete privado reutilizable, `@yewdielmartinez/motion-kit`, que funcione igual en Astro/HTML y en React/Next.js, que se pueda instalar como dependencia o copiar como código propio, y que Claude pueda aplicar en cualquier proyecto a través de una skill.
+Sacar las animaciones del portfolio a un paquete privado reutilizable, `@yewdiel21/motion-kit`, que funcione igual en Astro/HTML y en React/Next.js, que se pueda instalar como dependencia o copiar como código propio, y que Claude pueda aplicar en cualquier proyecto a través de una skill.
 
 Esta es la fase 1 de 4:
 
@@ -33,7 +33,7 @@ Fuera de alcance en v0.1: morph de diálogo y demás recetas Stepbro (v0.2–v0.
 | Distribución | Paquete npm **y** copia de código (`add`) desde la misma fuente |
 | Frameworks | React/Next.js y Astro/HTML vanilla |
 | Arquitectura | Un solo paquete: núcleo TS independiente + adaptadores finos por subruta |
-| Nombre | `@yewdielmartinez/motion-kit` |
+| Nombre | `@yewdiel21/motion-kit` |
 | Registro | GitHub Packages (privado), publicado por GitHub Actions al crear un tag |
 | Repo | `C:\Users\venta\Desktop\motion-kit`, privado, workspace pnpm |
 | Prefijo | Clases `mk-`, atributos `data-mk`, variables CSS `--mk-` |
@@ -45,7 +45,7 @@ motion-kit/
   package.json                 workspace raíz (scripts: build, test, dev, screens)
   pnpm-workspace.yaml          packages/*, apps/*
   packages/motion-kit/
-    package.json               @yewdielmartinez/motion-kit
+    package.json               @yewdiel21/motion-kit
     tsup.config.ts
     registry.json              recetas → archivos, núcleo que usan, CSS, hook
     bin/motion-kit.mjs         CLI sin dependencias (Node ≥ 18)
@@ -126,7 +126,7 @@ Parámetros físicos y CSS: los del catálogo `Stepbro - Kit de replicacion/spen
 
 - `tokens.css`: `--mk-ease-elastic`, `--mk-ease-elastic-hover` (curvas `linear()` de Spencer), `--mk-shadow`, `--mk-shadow-soft`, `--mk-radius-card`. Variables sobrescribibles por el proyecto.
 - `states.css`: estados iniciales bajo `@media (prefers-reduced-motion: no-preference)` y `.mk-js:not(.mk-failed)` para `[data-mk]:not([data-mk-ready])`. Sin `.mk-js` (sin JS) todo se ve.
-- `index.css` importa tokens, estados y la CSS de cada receta. Se usa como `@yewdielmartinez/motion-kit/css`.
+- `index.css` importa tokens, estados y la CSS de cada receta. Se usa como `@yewdiel21/motion-kit/css`.
 - Snippet exportado `MK_HEAD_SCRIPT` (string) para el `<head>`: añade `mk-js` y, si en 2.5 s nadie añadió `mk-ready` al `<html>`, añade `mk-failed`. `autoInit()` y el primer `create*` marcan `mk-ready`.
 
 ## Adaptador vanilla / Astro (`src/auto`)
@@ -152,7 +152,7 @@ Parámetros físicos y CSS: los del catálogo `Stepbro - Kit de replicacion/spen
 - `motion-kit list`: recetas disponibles con descripción.
 - `motion-kit add <receta…> [--dir src/motion-kit] [--react] [--force]`: lee `registry.json`, copia los archivos de la receta, el núcleo que usa y, con `--react`, su hook, conservando la estructura (`core/`, `recipes/<r>/`, `react/`) para que los imports relativos sigan valiendo. No sobrescribe sin `--force`. Al final imprime qué importar (`gsap`, CSS) y que `gsap` debe estar instalado.
 - `motion-kit skill [--global]`: copia `skills/motion-kit/` a `.claude/skills/motion-kit/` del proyecto (o a `~/.claude/skills/` con `--global`).
-- Copia desde los archivos del propio paquete instalado (`src/`, `skills/`), así que funciona sin red aunque el paquete sea privado. Se ejecuta con `npx motion-kit …` cuando el paquete está instalado, o `pnpm dlx @yewdielmartinez/motion-kit …`.
+- Copia desde los archivos del propio paquete instalado (`src/`, `skills/`), así que funciona sin red aunque el paquete sea privado. Se ejecuta con `npx motion-kit …` cuando el paquete está instalado, o `pnpm dlx @yewdiel21/motion-kit …`.
 
 ## Build y paquete
 
@@ -173,7 +173,7 @@ Parámetros físicos y CSS: los del catálogo `Stepbro - Kit de replicacion/spen
 
 ## Playground (`apps/playground`)
 
-- Astro 6 + `@astrojs/react`, depende de `@yewdielmartinez/motion-kit: workspace:*`.
+- Astro 6 + `@astrojs/react`, depende de `@yewdiel21/motion-kit: workspace:*`.
 - Índice con la lista de recetas; una página por receta con la versión vanilla (`data-mk` + `autoInit`) y la versión React (isla con el hook), lado a lado, y un interruptor de movimiento reducido para probar.
 - Imágenes de ejemplo: SVG generados en el propio playground (bloques de color y tipografía con el nombre de un proyecto ficticio); sin material de terceros.
 
@@ -185,8 +185,8 @@ Parámetros físicos y CSS: los del catálogo `Stepbro - Kit de replicacion/spen
 
 ## Publicación
 
-- `.github/workflows/release.yml`: en `push` de tags `v*`: pnpm install, test, build, `pnpm publish --filter @yewdielmartinez/motion-kit` con `NODE_AUTH_TOKEN = GITHUB_TOKEN` y `permissions: packages: write`.
-- README con la configuración del consumidor: `.npmrc` con `@yewdielmartinez:registry=https://npm.pkg.github.com` y `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}`; en Vercel, variable de entorno `NPM_TOKEN` (token clásico con `read:packages`).
+- `.github/workflows/release.yml`: en `push` de tags `v*`: pnpm install, test, build, `pnpm publish --filter @yewdiel21/motion-kit` con `NODE_AUTH_TOKEN = GITHUB_TOKEN` y `permissions: packages: write`.
+- README con la configuración del consumidor: `.npmrc` con `@yewdiel21:registry=https://npm.pkg.github.com` y `//npm.pkg.github.com/:_authToken=${NPM_TOKEN}`; en Vercel, variable de entorno `NPM_TOKEN` (token clásico con `read:packages`).
 - Crear el repo remoto privado (`gh repo create YewdielMartinez/motion-kit --private`) y el primer push se hacen solo con confirmación explícita.
 
 ## Créditos y licencia

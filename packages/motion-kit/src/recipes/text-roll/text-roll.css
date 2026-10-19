@@ -1,0 +1,21 @@
+/* text-roll — Siena's slot title: each letter is a reel (its face and a copy below), clipped to one line. */
+.mk-roll-word {
+  white-space: nowrap;
+}
+
+.mk-roll-char {
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+}
+
+.mk-roll-face {
+  display: block;
+}
+
+.mk-roll-face + .mk-roll-face {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}

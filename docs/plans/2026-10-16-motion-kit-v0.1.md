@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Publicar `@yewdielmartinez/motion-kit` v0.1 con núcleo, recetas Spencer + words/flow/pop/fit-text, adaptadores React y vanilla, CLI `add`/`skill`, playground y skill de Claude, según `docs/specs/2026-10-16-motion-kit-v0.1-design.md`.
+**Goal:** Publicar `@yewdiel21/motion-kit` v0.1 con núcleo, recetas Spencer + words/flow/pop/fit-text, adaptadores React y vanilla, CLI `add`/`skill`, playground y skill de Claude, según `docs/specs/2026-10-16-motion-kit-v0.1-design.md`.
 
 **Architecture:** Paquete único ESM en `packages/motion-kit` (tsup). Cada receta es `createX(root, opts) → Instance` sobre GSAP con limpieza por `gsap.context()` + un `scope` de listeners/observers. `auto/` y `react/` solo envuelven esas funciones. El CLI copia fuentes siguiendo los imports relativos desde la receta.
 
@@ -110,11 +110,11 @@ Cada una: opciones con valores recuperados, `gsap.context()` + `scope`, `data-mk
 
 ### Task 8: Playground y capturas
 
-- [ ] `apps/playground` (Astro 6 + React, `@yewdielmartinez/motion-kit: workspace:*`), página índice y `[recipe].astro` con demo vanilla y React lado a lado; imágenes SVG generadas.
+- [ ] `apps/playground` (Astro 6 + React, `@yewdiel21/motion-kit: workspace:*`), página índice y `[recipe].astro` con demo vanilla y React lado a lado; imágenes SVG generadas.
 - [ ] `scripts/screens.mjs`: compila y sirve el playground, abre Edge/Chrome headless por CDP y guarda capturas de cada receta a 1440 y 390 px (y una pasada con movimiento reducido) en `screens/`.
 - [ ] Revisar capturas; corregir lo que no coincida con el portfolio.
 
 ### Task 9: CI y publicación
 
-- [ ] `.github/workflows/ci.yml` (push/PR: install, typecheck, test, build) y `release.yml` (tags `v*`: lo mismo + `pnpm --filter @yewdielmartinez/motion-kit publish --no-git-checks` con `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`, `packages: write`).
+- [ ] `.github/workflows/ci.yml` (push/PR: install, typecheck, test, build) y `release.yml` (tags `v*`: lo mismo + `pnpm --filter @yewdiel21/motion-kit publish --no-git-checks` con `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`, `packages: write`).
 - [ ] `gh repo create YewdielMartinez/motion-kit --private --source . --push`; tag `v0.1.0`; verificar que el workflow publica.

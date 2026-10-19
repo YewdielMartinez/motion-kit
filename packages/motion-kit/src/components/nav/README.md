@@ -1,0 +1,85 @@
+# nav
+
+La navegación de Stepbro (Money y Tasks): siete estilos de escritorio y una sola barra de cristal en el móvil (< 680 px), dentro de una cáscara de app (`.mk-shell`).
+
+| Estilo | Stepbro | Cómo se ve |
+|---|---|---|
+| `clasica` | style-1 | Barra lateral con borde; la página actual en una píldora rellena |
+| `bonita` | style-2 (por defecto en Money) | Píldoras de texto centradas que se ensanchan al pasar y al estar activas (padding con resorte, 0.3 s `cubic(.38,.49,0,1.5)`) |
+| `dock` | style-3 | Barra flotante de cristal centrada abajo; el botón activo se ensancha a 80 px |
+| `guapa` | style-4 | La vista es una tarjeta sobre la cáscara tintada; la página actual es un chip blanco |
+| `tasks` | style-5 | Riel de botones redondos de 56 px; el activo se cuadra (radio 0.3 s `cubic(.38,.49,0,2)`) |
+| `melon` | style-6 | Barra lateral suave con un lavado primario en la página actual |
+| `tunnel` | style-7 | Palabras grandes; la que tiene el ratón y sus vecinas crecen como un dock (1.2 / 1.09 / 1.03) |
+
+`accent` (variant-1 de Stepbro) pinta la página actual en primary-container. Al cambiar de página el icono se rellena (`mk-nav-icon`, 125 ms, `FILL 0 → 1`, para fuentes de iconos como Material Symbols). Con `reveal`, al arrancar la cáscara se descubre desde el primer botón (`revealFrom`, como el `Nav` de Stepbro).
+
+Origen: Stepbro `navigation-styles.css`, `navigation.json`, componente `Nav` (Tasks).
+
+## HTML / Astro
+
+```html
+<div class="mk-shell" style="height: 100dvh">
+  <main class="mk-shell__view">
+    <header class="mk-shell__header"><h1 class="mk-shell__title">Inicio</h1></header>
+    …
+  </main>
+  <mk-nav class="mk-nav mk-nav--bonita" nav-style="bonita" storage-key="mi-app-nav">
+    <div class="mk-nav__buttons">
+      <a class="mk-nav__button" href="/" aria-current="page"><svg class="mk-nav__icon">…</svg><span class="mk-nav__name">Inicio</span></a>
+      <a class="mk-nav__button" href="/movimientos"><svg class="mk-nav__icon">…</svg><span class="mk-nav__name">Movimientos</span></a>
+    </div>
+    <div class="mk-nav__actions">
+      <button class="mk-nav__button mk-nav__button--action" type="button"><svg class="mk-nav__icon">…</svg><span class="mk-nav__name">Opciones</span></button>
+    </div>
+  </mk-nav>
+</div>
+
+<script>
+  import { defineElements } from '@yewdiel21/motion-kit/elements';
+  defineElements(['mk-nav']);
+  document.querySelector('mk-nav').setStyle('dock');
+</script>
+```
+
+Escribe la clase `mk-nav--<estilo>` en el marcado para que se vea bien antes de que cargue el JS. Sin custom element: `createNav(document.querySelector('.mk-nav'), opciones)` sobre un `<nav>`.
+
+Partes: `.mk-nav__button--first` (botón de arriba: cuenta, espacio de trabajo), `.mk-nav__buttons`, `.mk-nav__actions` (`.mk-nav__button--action`), `.mk-nav__options` + `.mk-nav__label` (bloque extra que solo muestran clásica, guapa, melon y tunnel), `.mk-nav__icon`, `.mk-nav__name`, `data-mk-hide-mobile` (se esconde en el móvil). Vista: `.mk-shell__view`, `.mk-shell__header`, `.mk-shell__title`, `.mk-shell__content` (cada estilo ajusta su cabecera).
+
+## React
+
+```tsx
+const [page, setPage] = useState('home');
+
+<div className="mk-shell" style={{ height: '100dvh' }}>
+  <main className="mk-shell__view">…</main>
+  <Nav
+    navStyle="tasks"
+    items={[
+      { value: 'home', label: 'Inicio', icon: <HomeIcon /> },
+      { value: 'movements', label: 'Movimientos', icon: <RowsIcon /> },
+    ]}
+    active={page}
+    onSelect={(value) => setPage(value)}
+  />
+</div>
+```
+
+`first` y `actions` aceptan tus botones (`className="mk-nav__button mk-nav__button--first"` / `--action`). Con `href` el item es un enlace.
+
+## API
+
+`createNav(root, { style, accent, reveal, storageKey, labels: { nav }, onSelect })` → `{ select(índice | valor), setStyle(nombre), setAccent(on), index, style, items, destroy }`.
+
+- Al hacer clic se emite `mk:navigate` (cancelable; `detail`: `index`, `value`, `item`, `originalEvent`). Para una SPA, llama `event.detail.originalEvent.preventDefault()` y navega con tu router.
+- `select()` solo marca la página actual (sin evento): úsalo para seguir a tu router.
+- `storageKey` guarda el estilo elegido en `localStorage` (Stepbro: `money-nav`).
+- `NAV_STYLES` lista los siete nombres.
+
+## Variables CSS
+
+`--mk-nav-icon-size` (24px; 16px en guapa y melon con acento). Colores de los roles Material (`surface-container-*`, `primary-container`, `tertiary-container`…).
+
+## Accesibilidad
+
+Un `<nav>` con `aria-label` ("Principal" por defecto); la página actual lleva `aria-current="page"`. Cuando un estilo esconde el texto (dock, tasks, móvil) solo lo oculta a la vista: el botón conserva su nombre para lectores de pantalla. Foco visible en cada botón. Con movimiento reducido no hay transiciones ni revelado.

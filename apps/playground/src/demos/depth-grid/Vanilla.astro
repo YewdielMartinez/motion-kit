@@ -1,0 +1,8 @@
+<div class="demo-stack">
+  <p class="out">Baja: las fotos llegan desde fuera y desde el fondo hasta su sitio, ligadas al scroll (primero las del centro).</p>
+  <div class="scroll-gap"></div>
+  <div class="depth-grid" data-mk="depth-grid" id="depth-vanilla">
+    {Array.from({ length: 12 }, (_, i) => <div class="depth-tile" style={`--hue: ${(i * 29) % 360}`}>{i + 1}</div>)}
+  </div>
+  <div class="scroll-gap"></div>
+</div>

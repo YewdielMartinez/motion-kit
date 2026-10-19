@@ -1,0 +1,25 @@
+<div class="demo-stack">
+  <div class="row">
+    <button type="button" class="mk-button mk-button--primary" id="toast-origin"><span class="mk-icon">link</span>Copiar enlace</button>
+    <button type="button" class="mk-button mk-button--tonal" id="toast-plain">Sin origen</button>
+    <button type="button" class="mk-button mk-button--outlined" id="toast-error">Error</button>
+    <button type="button" class="mk-button mk-button--text" id="toast-action">Con acción</button>
+    <button type="button" class="mk-button" id="toast-many">Cinco seguidos</button>
+  </div>
+  <p class="out">Pasa el ratón por la pila para abrirla; desliza un toast hacia arriba para quitarlo.</p>
+</div>
+
+<mk-toaster></mk-toaster>
+
+<script>
+  import { toast } from '@yewdiel21/motion-kit';
+  const on = (id: string, run: (button: HTMLElement) => void) => {
+    const button = document.getElementById(id)!;
+    button.addEventListener('click', () => run(button));
+  };
+  on('toast-origin', (button) => toast('Enlace copiado', { origin: button }));
+  on('toast-plain', () => toast('Cambios guardados'));
+  on('toast-error', () => toast('No se pudo guardar', { tone: 'error' }));
+  on('toast-action', () => toast('Tarea archivada', { tone: 'info', action: { label: 'Deshacer', onClick: () => toast('Restaurada') } }));
+  on('toast-many', () => ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].forEach((text, i) => setTimeout(() => toast(`Aviso ${text}`), i * 180)));
+</script>

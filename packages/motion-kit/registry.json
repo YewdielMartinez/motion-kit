@@ -1,55 +1,469 @@
 {
-  "version": 1,
-  "css": ["css/tokens.css", "css/states.css"],
-  "recipes": {
+  "version": 2,
+  "css": ["css/tokens.css", "css/default-theme.css", "css/base.css", "css/states.css"],
+  "entries": {
     "spring-cards": {
-      "description": "Cards fanned out that spring into place and get pushed by the pointer (spencergabor.com hero).",
+      "kind": "recipe",
+      "description": "Tarjetas que entran con resorte y responden al movimiento del puntero.",
       "files": ["recipes/spring-cards/create-spring-cards.ts", "recipes/spring-cards/spring-cards.css", "recipes/spring-cards/README.md"],
-      "react": "react/use-spring-cards.ts"
+      "react": "react/use-spring-cards.ts",
+      "since": "0.1.0"
     },
     "curved-carousel": {
-      "description": "Draggable carousel on an arc with inertia, snap, loop, wheel and keyboard (spencergabor.com).",
-      "files": ["recipes/curved-carousel/create-curved-carousel.ts", "recipes/curved-carousel/curved-carousel.css", "recipes/curved-carousel/README.md"],
-      "react": "react/use-curved-carousel.ts"
+      "kind": "recipe",
+      "description": "Carrusel en arco con arrastre, inercia, snap, bucle, rueda y teclado.",
+      "files": [
+        "recipes/curved-carousel/create-curved-carousel.ts",
+        "recipes/curved-carousel/curved-carousel.css",
+        "recipes/curved-carousel/README.md"
+      ],
+      "react": "react/use-curved-carousel.ts",
+      "since": "0.1.0"
     },
     "pile": {
-      "description": "Project shown as a pile of rotated layers that scales in when visible (spencergabor.com grid).",
+      "kind": "recipe",
+      "description": "Pila de tarjetas giradas que crece al entrar en pantalla.",
       "files": ["recipes/pile/create-pile.ts", "recipes/pile/pile.css", "recipes/pile/README.md"],
-      "react": "react/use-pile.ts"
+      "react": "react/use-pile.ts",
+      "since": "0.1.0"
     },
     "words": {
-      "description": "Words or letters grow from the baseline with an elastic stagger (spencergabor.com headlines).",
+      "kind": "recipe",
+      "description": "Palabras o letras que crecen desde la base con entrada escalonada.",
       "files": ["recipes/words/create-words.ts", "recipes/words/README.md"],
-      "react": "react/use-words.ts"
+      "react": "react/use-words.ts",
+      "since": "0.1.0"
     },
     "flow": {
-      "description": "Children drop in from above, blurred, staggered (Stepbro flowIn).",
+      "kind": "recipe",
+      "description": "Entrada escalonada con desplazamiento, desenfoque y opacidad.",
       "files": ["recipes/flow/create-flow.ts", "recipes/flow/README.md"],
-      "react": "react/use-flow.ts"
+      "react": "react/use-flow.ts",
+      "since": "0.1.0"
     },
     "pop": {
-      "description": "Single element pops in with an elastic scale.",
+      "kind": "recipe",
+      "description": "Aparición de un elemento mediante escala y rebote.",
       "files": ["recipes/pop/create-pop.ts", "recipes/pop/README.md"],
-      "react": "react/use-pop.ts"
+      "react": "react/use-pop.ts",
+      "since": "0.1.0"
     },
     "fit-text": {
-      "description": "One-line text sized to fill its parent's width.",
+      "kind": "recipe",
+      "description": "Texto de una línea que se ajusta al ancho de su contenedor.",
       "files": ["recipes/fit-text/create-fit-text.ts", "recipes/fit-text/fit-text.css", "recipes/fit-text/README.md"],
-      "react": "react/use-fit-text.ts"
+      "react": "react/use-fit-text.ts",
+      "since": "0.1.0"
     },
     "stretch-footer": {
-      "description": "Fixed footer revealed behind the page whose giant title stretches with the scroll (spencergabor.com).",
-      "files": ["recipes/stretch-footer/create-stretch-footer.ts", "recipes/stretch-footer/stretch-footer.css", "recipes/stretch-footer/README.md"],
-      "react": "react/use-stretch-footer.ts"
+      "kind": "recipe",
+      "description": "Footer que aparece detrás de la página y estira su título con el scroll.",
+      "files": [
+        "recipes/stretch-footer/create-stretch-footer.ts",
+        "recipes/stretch-footer/stretch-footer.css",
+        "recipes/stretch-footer/README.md"
+      ],
+      "react": "react/use-stretch-footer.ts",
+      "since": "0.1.0"
     },
     "radial-menu": {
-      "description": "Round toggle whose options fan out in an arc (spencergabor.com colour picker).",
+      "kind": "recipe",
+      "description": "Menú con opciones que se despliegan en arco alrededor de un botón.",
       "files": ["recipes/radial-menu/create-radial-menu.ts", "recipes/radial-menu/radial-menu.css", "recipes/radial-menu/README.md"],
-      "react": "react/use-radial-menu.ts"
+      "react": "react/use-radial-menu.ts",
+      "since": "0.1.0"
     },
     "pill": {
-      "description": "Pill button and hover stretch with elastic CSS transitions.",
-      "files": ["recipes/pill/pill.css", "recipes/pill/README.md"]
+      "kind": "recipe",
+      "description": "Botón píldora y enlaces con respuesta de escala al interactuar.",
+      "files": ["recipes/pill/pill.css", "recipes/pill/README.md"],
+      "since": "0.1.0"
+    },
+    "tabs": {
+      "kind": "recipe",
+      "description": "Pestañas con indicador deslizante y navegación por teclado.",
+      "files": ["recipes/tabs/create-tabs.ts", "recipes/tabs/tabs.css", "recipes/tabs/README.md"],
+      "react": "react/use-tabs.ts",
+      "since": "0.2.0"
+    },
+    "counter": {
+      "kind": "recipe",
+      "description": "Contador que anima los cambios de valor con formato configurable.",
+      "files": ["recipes/counter/create-counter.ts", "recipes/counter/README.md"],
+      "react": "react/use-counter.ts",
+      "since": "0.2.0"
+    },
+    "details": {
+      "kind": "recipe",
+      "description": "Paneles details con apertura y cierre animados.",
+      "files": ["recipes/details/create-details.ts", "recipes/details/README.md"],
+      "react": "react/use-details.ts",
+      "since": "0.2.0"
+    },
+    "reveal": {
+      "kind": "recipe",
+      "description": "Revelado de una superficie desde un punto o elemento.",
+      "files": ["recipes/reveal/create-reveal.ts", "recipes/reveal/README.md"],
+      "react": "react/use-reveal.ts",
+      "since": "0.2.0"
+    },
+    "reflow": {
+      "kind": "recipe",
+      "description": "Transición de posición de elementos cuando cambia su distribución.",
+      "files": ["recipes/reflow/create-reflow.ts", "recipes/reflow/README.md"],
+      "react": "react/use-reflow.ts",
+      "since": "0.2.0"
+    },
+    "slot-text": {
+      "kind": "recipe",
+      "description": "Texto cuyas letras ruedan al cambiar su contenido.",
+      "files": ["recipes/slot-text/create-slot-text.ts", "recipes/slot-text/slot-text.css", "recipes/slot-text/README.md"],
+      "react": "react/use-slot-text.ts",
+      "since": "0.2.0"
+    },
+    "sortable": {
+      "kind": "recipe",
+      "description": "Listas y kanban con reordenamiento por arrastre o teclado.",
+      "files": ["recipes/sortable/create-sortable.ts", "recipes/sortable/sortable.css", "recipes/sortable/README.md"],
+      "react": "react/use-sortable.ts",
+      "since": "0.4.0"
+    },
+    "mask-text": {
+      "kind": "recipe",
+      "description": "Texto que aparece desde una máscara por líneas, palabras o caracteres.",
+      "files": ["recipes/mask-text/create-mask-text.ts", "recipes/mask-text/README.md"],
+      "react": "react/use-mask-text.ts",
+      "since": "0.6.0"
+    },
+    "cascade": {
+      "kind": "recipe",
+      "description": "Entrada escalonada de líneas, separadores y bloques.",
+      "files": ["recipes/cascade/create-cascade.ts", "recipes/cascade/README.md"],
+      "react": "react/use-cascade.ts",
+      "since": "0.6.0"
+    },
+    "text-roll": {
+      "kind": "recipe",
+      "description": "Letras que giran como un rodillo y regresan a su posición.",
+      "files": ["recipes/text-roll/create-text-roll.ts", "recipes/text-roll/text-roll.css", "recipes/text-roll/README.md"],
+      "react": "react/use-text-roll.ts",
+      "since": "0.6.0"
+    },
+    "letters": {
+      "kind": "recipe",
+      "description": "Letras que crecen al pasar el puntero o parpadean con una paleta.",
+      "files": ["recipes/letters/create-letters.ts", "recipes/letters/README.md"],
+      "react": "react/use-letters.ts",
+      "since": "0.6.0"
+    },
+    "parallax": {
+      "kind": "recipe",
+      "description": "Imagen que se desplaza y escala dentro de su marco con el scroll.",
+      "files": ["recipes/parallax/create-parallax.ts", "recipes/parallax/README.md"],
+      "react": "react/use-parallax.ts",
+      "since": "0.6.0"
+    },
+    "depth-grid": {
+      "kind": "recipe",
+      "description": "Grid de imágenes que se reúne desde la profundidad con el scroll.",
+      "files": ["recipes/depth-grid/create-depth-grid.ts", "recipes/depth-grid/README.md"],
+      "react": "react/use-depth-grid.ts",
+      "since": "0.6.0"
+    },
+    "frame-zoom": {
+      "kind": "recipe",
+      "description": "Marco e imagen que escalan en direcciones opuestas con el scroll.",
+      "files": ["recipes/frame-zoom/create-frame-zoom.ts", "recipes/frame-zoom/README.md"],
+      "react": "react/use-frame-zoom.ts",
+      "since": "0.6.0"
+    },
+    "contrast": {
+      "kind": "recipe",
+      "description": "Cabecera que cambia de tono según la sección situada debajo.",
+      "files": ["recipes/contrast/create-contrast.ts", "recipes/contrast/README.md"],
+      "react": "react/use-contrast.ts",
+      "since": "0.6.0"
+    },
+    "marquee": {
+      "kind": "recipe",
+      "description": "Banda continua horizontal o vertical con copias decorativas.",
+      "files": ["recipes/marquee/create-marquee.ts", "recipes/marquee/marquee.css", "recipes/marquee/README.md"],
+      "react": "react/use-marquee.ts",
+      "since": "0.6.0"
+    },
+    "card-dock": {
+      "kind": "recipe",
+      "description": "Tarjetas apiladas que se despliegan al señalar, enfocar o tocar.",
+      "files": ["recipes/card-dock/create-card-dock.ts", "recipes/card-dock/card-dock.css", "recipes/card-dock/README.md"],
+      "react": "react/use-card-dock.ts",
+      "since": "0.7.0"
+    },
+    "snap-strip": {
+      "kind": "recipe",
+      "description": "Tira de tarjetas con scroll-snap, autoplay y pausa al interactuar.",
+      "files": ["recipes/snap-strip/create-snap-strip.ts", "recipes/snap-strip/snap-strip.css", "recipes/snap-strip/README.md"],
+      "react": "react/use-snap-strip.ts",
+      "since": "0.7.0"
+    },
+    "fill-text": {
+      "kind": "recipe",
+      "description": "Texto que se rellena progresivamente con el scroll.",
+      "files": ["recipes/fill-text/create-fill-text.ts", "recipes/fill-text/README.md"],
+      "react": "react/use-fill-text.ts",
+      "since": "0.7.0"
+    },
+    "particle-hero": {
+      "kind": "recipe",
+      "description": "Nube de partículas en GPU que forma palabras, con fallback Canvas2D.",
+      "files": [
+        "gl/particle-hero/create-particle-hero.ts",
+        "gl/particle-hero/shaders.ts",
+        "gl/particle-hero/particle-hero.css",
+        "gl/particle-hero/README.md"
+      ],
+      "react": "react/use-particle-hero.ts",
+      "since": "0.7.0"
+    },
+    "ticket-menu": {
+      "kind": "recipe",
+      "description": "Menú boleto con recorte de apertura, filas escalonadas, foco y teclado.",
+      "files": [
+        "recipes/ticket-menu/create-ticket-menu.ts",
+        "recipes/ticket-menu/README.md"
+      ],
+      "react": "react/use-ticket-menu.ts",
+      "requires": [
+        "menu"
+      ],
+      "since": "0.8.0"
+    },
+    "infinite-reel": {
+      "kind": "recipe",
+      "description": "Reel infinito horizontal o vertical con rueda, arrastre e inercia.",
+      "files": [
+        "recipes/infinite-reel/create-infinite-reel.ts",
+        "recipes/infinite-reel/infinite-reel.css",
+        "recipes/infinite-reel/README.md"
+      ],
+      "react": "react/use-infinite-reel.ts",
+      "since": "0.8.0"
+    },
+    "repel-bento": {
+      "kind": "recipe",
+      "description": "Grid bento con entrada de resorte y repulsión entre tarjetas.",
+      "files": [
+        "recipes/repel-bento/create-repel-bento.ts",
+        "recipes/repel-bento/repel-bento.css",
+        "recipes/repel-bento/README.md"
+      ],
+      "react": "react/use-repel-bento.ts",
+      "since": "0.8.0"
+    },
+    "rotator": {
+      "kind": "recipe",
+      "description": "Rotador de contenido con autoplay, controles y pausa al enfocar o señalar.",
+      "files": [
+        "recipes/rotator/create-rotator.ts",
+        "recipes/rotator/rotator.css",
+        "recipes/rotator/README.md"
+      ],
+      "react": "react/use-rotator.ts",
+      "since": "0.8.0"
+    },
+    "drag-ruler": {
+      "kind": "recipe",
+      "description": "Regla numérica con arrastre, límites, paso y teclado.",
+      "files": [
+        "recipes/drag-ruler/create-drag-ruler.ts",
+        "recipes/drag-ruler/drag-ruler.css",
+        "recipes/drag-ruler/README.md"
+      ],
+      "react": "react/use-drag-ruler.ts",
+      "since": "0.8.0"
+    },
+    "dock-pill": {
+      "kind": "recipe",
+      "description": "Indicador con resorte que sigue la opción activa de un dock.",
+      "files": [
+        "recipes/dock-pill/create-dock-pill.ts",
+        "recipes/dock-pill/dock-pill.css",
+        "recipes/dock-pill/README.md"
+      ],
+      "react": "react/use-dock-pill.ts",
+      "since": "0.8.0"
+    },
+    "liquid-blend": {
+      "kind": "recipe",
+      "description": "Mezcla de dos imágenes con deformación de sus coordenadas UV.",
+      "files": [
+        "gl/liquid-blend/create-liquid-blend.ts",
+        "gl/liquid-blend/shader.ts",
+        "gl/shared/shader.css",
+        "gl/liquid-blend/README.md"
+      ],
+      "react": "react/use-liquid-blend.ts",
+      "since": "0.9.0"
+    },
+    "matcap": {
+      "kind": "recipe",
+      "description": "Superficie esférica iluminada con un mapa de material y luz hemisférica.",
+      "files": [
+        "gl/matcap/create-matcap.ts",
+        "gl/matcap/shader.ts",
+        "gl/shared/shader.css",
+        "gl/matcap/README.md"
+      ],
+      "react": "react/use-matcap.ts",
+      "since": "0.9.0"
+    },
+    "shader-grain": {
+      "kind": "recipe",
+      "description": "Grano de película generado y animado mediante shader.",
+      "files": [
+        "gl/shader-grain/create-shader-grain.ts",
+        "gl/shader-grain/shader.ts",
+        "gl/shared/shader.css",
+        "gl/shader-grain/README.md"
+      ],
+      "react": "react/use-shader-grain.ts",
+      "since": "0.9.0"
+    },
+    "shader-blur": {
+      "kind": "recipe",
+      "description": "Desenfoque direccional de siete muestras mediante shader.",
+      "files": [
+        "gl/shader-blur/create-shader-blur.ts",
+        "gl/shader-blur/shader.ts",
+        "gl/shared/shader.css",
+        "gl/shader-blur/README.md"
+      ],
+      "react": "react/use-shader-blur.ts",
+      "since": "0.9.0"
+    },
+    "controls": {
+      "kind": "controls",
+      "description": "Controles CSS: botones, campos, switches, checkboxes, chips, iconos y cristal.",
+      "files": [
+        "css/controls/button.css",
+        "css/controls/field.css",
+        "css/controls/switch.css",
+        "css/controls/checkbox.css",
+        "css/controls/chip.css",
+        "css/controls/segmented.css",
+        "css/controls/icon.css",
+        "css/controls/glass.css",
+        "css/controls/burger.css",
+        "css/controls/README.md"
+      ],
+      "since": "0.2.0"
+    },
+    "effects": {
+      "kind": "effects",
+      "description": "Efectos CSS y funciones para entradas, salidas, carga, blur, flotación y confeti.",
+      "files": [
+        "css/effects/anim.css",
+        "css/effects/loading.css",
+        "css/effects/text.css",
+        "css/effects/frost.css",
+        "css/effects/float.css",
+        "css/effects/grain.css",
+        "css/effects/success.css",
+        "css/effects/fade.css",
+        "motion/effects.ts",
+        "motion/confetti.ts",
+        "css/effects/README.md"
+      ],
+      "react": "react/frost.tsx",
+      "since": "0.5.0"
+    },
+    "theme-picker": {
+      "kind": "component",
+      "description": "Selector de temas con muestras de color y selección animada.",
+      "files": ["components/theme-picker/engine.ts", "components/theme-picker/theme-picker.css", "components/theme-picker/README.md"],
+      "element": "components/theme-picker/element.ts",
+      "react": "components/theme-picker/react.tsx",
+      "since": "0.2.0"
+    },
+    "dialog": {
+      "kind": "component",
+      "description": "Diálogo con apertura desde un botón, variantes morph, liquid y sheet, y gestos.",
+      "files": ["components/dialog/engine.ts", "components/dialog/dialog.css", "components/dialog/README.md"],
+      "element": "components/dialog/element.ts",
+      "react": "components/dialog/react.tsx",
+      "since": "0.3.0"
+    },
+    "menu": {
+      "kind": "component",
+      "description": "Menú de opciones anclado a un botón, con entrada escalonada y teclado.",
+      "files": ["components/menu/engine.ts", "components/menu/menu.css", "components/menu/README.md"],
+      "element": "components/menu/element.ts",
+      "react": "components/menu/react.tsx",
+      "requires": ["dialog"],
+      "since": "0.3.0"
+    },
+    "toast": {
+      "kind": "component",
+      "description": "Pila de notificaciones con apertura desde un botón y gestos para descartar.",
+      "files": ["components/toast/engine.ts", "components/toast/store.ts", "components/toast/toast.css", "components/toast/README.md"],
+      "element": "components/toast/element.ts",
+      "react": "components/toast/react.tsx",
+      "since": "0.3.0"
+    },
+    "chat-background": {
+      "kind": "component",
+      "description": "Fondo de manchas animadas cuya energía puede seguir al micrófono.",
+      "files": [
+        "components/chat-background/engine.ts",
+        "components/chat-background/audio.ts",
+        "components/chat-background/chat-background.css",
+        "components/chat-background/README.md"
+      ],
+      "element": "components/chat-background/element.ts",
+      "react": "components/chat-background/react.tsx",
+      "since": "0.4.0"
+    },
+    "chat": {
+      "kind": "component",
+      "description": "Chat con burbujas animadas, estado de espera y campo de entrada adaptable.",
+      "files": ["components/chat/engine.ts", "components/chat/chat.css", "components/chat/README.md"],
+      "element": "components/chat/element.ts",
+      "react": "components/chat/react.tsx",
+      "requires": ["chat-background"],
+      "since": "0.4.0"
+    },
+    "nav": {
+      "kind": "component",
+      "description": "Navegación con siete estilos de escritorio y una barra de cristal en móvil.",
+      "files": ["components/nav/engine.ts", "components/nav/nav.css", "components/nav/README.md"],
+      "element": "components/nav/element.ts",
+      "react": "components/nav/react.tsx",
+      "since": "0.4.0"
+    },
+    "steps": {
+      "kind": "component",
+      "description": "Flujo por pasos con transiciones, contador, foco y estado ocupado.",
+      "files": ["components/steps/engine.ts", "components/steps/steps.css", "components/steps/README.md"],
+      "element": "components/steps/element.ts",
+      "react": "components/steps/react.tsx",
+      "requires": ["chat-background"],
+      "since": "0.4.0"
+    },
+    "cursor": {
+      "kind": "component",
+      "description": "Cursor de cristal con texto o círculo que sigue al puntero en una zona.",
+      "files": ["components/cursor/engine.ts", "components/cursor/cursor.css", "components/cursor/README.md"],
+      "element": "components/cursor/element.ts",
+      "react": "components/cursor/react.tsx",
+      "requires": ["controls"],
+      "since": "0.6.0"
+    },
+    "island": {
+      "kind": "component",
+      "description": "Barra flotante de cristal que se expande en paneles de menú y carrito.",
+      "files": ["components/island/engine.ts", "components/island/island.css", "components/island/README.md"],
+      "element": "components/island/element.ts",
+      "react": "components/island/react.tsx",
+      "since": "0.7.0"
     }
   }
 }

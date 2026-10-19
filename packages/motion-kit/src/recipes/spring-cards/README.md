@@ -13,7 +13,7 @@ Origen: spencergabor.com — portada (Hero.vue, `useSpring`).
 </div>
 ```
 
-Con `autoInit()` (de `@yewdielmartinez/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createSpringCards(el, opciones)`.
+Con `autoInit()` (de `@yewdiel21/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createSpringCards(el, opciones)`.
 
 ## React
 

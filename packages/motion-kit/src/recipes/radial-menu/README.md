@@ -14,7 +14,7 @@ Origen: spencergabor.com — selector de color.
 </div>
 ```
 
-Con `autoInit()` (de `@yewdielmartinez/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createRadialMenu(el, opciones)`.
+Con `autoInit()` (de `@yewdiel21/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createRadialMenu(el, opciones)`.
 
 ## React
 

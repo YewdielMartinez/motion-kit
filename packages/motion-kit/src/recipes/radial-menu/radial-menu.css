@@ -1,4 +1,5 @@
-/* radial-menu — spencergabor.com colour picker, generalised */
+/* radial-menu — spencergabor.com colour picker, generalised. Scoped to its root:
+   [data-mk-item] and [data-mk-open] are also used by other recipes and components. */
 
 [data-mk~="radial-menu"],
 .mk-radial {
@@ -9,22 +10,21 @@
   --mk-spacing: 0.9;
 }
 
-[data-mk~="radial-menu"] > *,
-.mk-radial > * {
+:is([data-mk~="radial-menu"], .mk-radial) > * {
   grid-area: 1 / 1;
 }
 
-[data-mk-toggle] {
+:is([data-mk~="radial-menu"], .mk-radial) [data-mk-toggle] {
   position: relative;
   z-index: 1;
   transition: scale 0.8s var(--mk-ease-elastic);
 }
 
-[data-mk-toggle]:active {
+:is([data-mk~="radial-menu"], .mk-radial) [data-mk-toggle]:active {
   scale: 0.9;
 }
 
-[data-mk-item] {
+:is([data-mk~="radial-menu"], .mk-radial) [data-mk-item] {
   opacity: 0;
   scale: 0.5;
   transition:
@@ -33,7 +33,7 @@
     opacity 0.15s;
 }
 
-[data-mk-open] [data-mk-item] {
+:is([data-mk~="radial-menu"], .mk-radial)[data-mk-open] [data-mk-item] {
   opacity: 1;
   scale: 1;
   translate:

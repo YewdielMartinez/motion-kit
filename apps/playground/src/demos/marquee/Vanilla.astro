@@ -1,0 +1,13 @@
+<div class="demo-stack">
+  <div class="marquee-band mk-fade-x" data-mk="marquee" id="marquee-x">
+    <ul class="marquee-group">
+      {['Docaviv', 'Sundance', 'IDFA', 'Berlinale', 'Cannes'].map((name) => <li>{name}</li>)}
+    </ul>
+  </div>
+  <div class="marquee-column mk-fade-y" data-mk="marquee" data-mk-axis="y" data-mk-reverse>
+    <ul class="marquee-group vertical">
+      {['Savoy', 'My Project X', 'Mother', 'Tunnel'].map((name) => <li>{name}</li>)}
+    </ul>
+  </div>
+  <p class="out">2 s por elemento; las copias son aria-hidden e inert. Bordes con .mk-fade-x / .mk-fade-y.</p>
+</div>

@@ -1,0 +1,24 @@
+<div class="demo-stack">
+  <h1 class="big-type" data-mk="mask-text" data-mk-trigger="load" data-mk-y="120">Office for future furnishing</h1>
+  <p class="lead-type" id="mask-manual">Esconder y mostrar con hide() / play()</p>
+  <button type="button" class="mk-button" id="mask-toggle">play()</button>
+  <p class="out">Baja: cada bloque sube desde su máscara al 80 % visible y vuelve a esconderse al salir.</p>
+  <div class="scroll-gap"></div>
+  <h2 class="big-type" data-mk="mask-text">Future living design research studio</h2>
+  <p class="lead-type" data-mk="mask-text" data-mk-by="words">Installations, commercial and private spaces, word by word.</p>
+  <p class="lead-type" data-mk="mask-text" data-mk-by="chars" data-mk-once>Letra a letra, una sola vez.</p>
+  <div class="scroll-gap"></div>
+</div>
+
+<script>
+  import { createMaskText } from '@yewdiel21/motion-kit';
+  const manual = createMaskText(document.getElementById('mask-manual'), { trigger: 'manual', by: 'words' });
+  const button = document.getElementById('mask-toggle')!;
+  let shown = false;
+  button.addEventListener('click', () => {
+    shown = !shown;
+    if (shown) manual.play();
+    else manual.hide();
+    button.textContent = shown ? 'hide()' : 'play()';
+  });
+</script>

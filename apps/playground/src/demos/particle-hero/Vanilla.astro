@@ -1,0 +1,32 @@
+<div class="demo-stack">
+  <section class="particle-stage" id="particle-vanilla">
+    <h2 class="particle-title">Objetos que escuchan</h2>
+  </section>
+  <div class="row">
+    <button type="button" class="mk-button" data-word>setWord('MOTION')</button>
+    <button type="button" class="mk-button" data-pattern>setPattern()</button>
+    <button type="button" class="mk-button" data-pause>pause()</button>
+  </div>
+  <p class="out" id="particle-mode">Modo: …</p>
+</div>
+
+<script>
+  import { createParticleHero } from '@yewdiel21/motion-kit/gl';
+
+  const out = document.getElementById('particle-mode')!;
+  const hero = createParticleHero(document.getElementById('particle-vanilla'), {
+    words: ['ESCUCHA', 'CREA', 'IDEAS'],
+    onMode: (mode) => (out.textContent = `Modo: ${mode}. Los puntos se posan en patrones de Chladni y forman palabras; mueve el puntero.`),
+  });
+  let pattern = 0;
+  let paused = false;
+  document.querySelector('[data-word]')!.addEventListener('click', () => hero.setWord('MOTION'));
+  document.querySelector('[data-pattern]')!.addEventListener('click', () => hero.setPattern((pattern = (pattern + 1) % 3)));
+  const pause = document.querySelector<HTMLButtonElement>('[data-pause]')!;
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    if (paused) hero.pause();
+    else hero.resume();
+    pause.textContent = paused ? 'resume()' : 'pause()';
+  });
+</script>

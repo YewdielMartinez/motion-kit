@@ -1,0 +1,22 @@
+---
+const greetings = [
+  ['ES', 'Hola, mundo'],
+  ['EN', 'Hello, world'],
+  ['PT', 'Olá, mundo'],
+];
+---
+
+<div class="demo-stack">
+  <p class="slot-big"><span id="slot-vanilla">Hola, mundo</span></p>
+  <div class="row">
+    {greetings.map(([label, text]) => <button type="button" class="mk-button mk-button--sm" data-slot={text}>{label}</button>)}
+  </div>
+</div>
+
+<script>
+  import { createSlotText } from '@yewdiel21/motion-kit';
+  const slot = createSlotText(document.getElementById('slot-vanilla'));
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-slot]')) {
+    button.addEventListener('click', () => slot.set(button.dataset.slot!));
+  }
+</script>

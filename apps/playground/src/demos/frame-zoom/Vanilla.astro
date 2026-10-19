@@ -1,0 +1,22 @@
+<div class="demo-stack">
+  <p class="out">Baja: el marco entra completo y se cierra mientras cruza la pantalla (90 % a media pantalla, 80 % al irse) con la imagen creciendo dentro. open(true) lo devuelve completo.</p>
+  <div class="scroll-gap"></div>
+  <div class="zoom-frame" id="zoom-vanilla">
+    <div class="photo-fill"><span>Trailer</span></div>
+  </div>
+  <button type="button" class="mk-button mk-button--primary" id="zoom-open">open(true)</button>
+  <div class="scroll-gap"></div>
+  <div class="scroll-gap"></div>
+</div>
+
+<script>
+  import { createFrameZoom } from '@yewdiel21/motion-kit';
+  const zoom = createFrameZoom(document.getElementById('zoom-vanilla'));
+  const button = document.getElementById('zoom-open')!;
+  let open = false;
+  button.addEventListener('click', () => {
+    open = !open;
+    zoom.open(open);
+    button.textContent = open ? 'open(false)' : 'open(true)';
+  });
+</script>

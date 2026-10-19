@@ -11,7 +11,7 @@ Origen: spencergabor.com — Button.vue.
 <a class="mk-stretch" href="#">GitHub</a>
 ```
 
-Solo CSS: importa `@yewdielmartinez/motion-kit/css`.
+Solo CSS: importa `@yewdiel21/motion-kit/css`.
 
 ## React
 

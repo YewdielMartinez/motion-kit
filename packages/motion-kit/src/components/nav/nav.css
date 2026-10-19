@@ -1,0 +1,1053 @@
+/*
+ * nav — Stepbro's navigation (Money and Tasks): seven desktop styles and one
+ * mobile bar under 680 px, inside an app shell. Ported from Stepbro's
+ * `.app-nav.style-N` rules: .app-container → .mk-shell, .app-view → .mk-shell__view,
+ * .nav-button → .mk-nav__button, [active=true] → [aria-current="page"],
+ * variant-1 → .mk-nav--accent.
+ */
+
+/* Shell: the view and the nav side by side (the nav first), stacked on phones. */
+.mk-shell {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
+  font-family: var(--mk-font);
+}
+
+.mk-shell__view {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
+  padding: 16px;
+  padding-top: max(16px, env(safe-area-inset-top));
+  gap: 8px;
+  overflow: auto;
+}
+
+.mk-shell__view:has(> .mk-shell__content) {
+  padding: 0;
+  gap: 0;
+}
+
+.mk-shell__content {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.mk-shell__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+  padding: 16px;
+}
+
+.mk-shell__title {
+  margin: 0;
+  font-family: var(--mk-font);
+  font-weight: 500;
+  font-size: var(--md-sys-typescale-display-medium-size);
+  line-height: 1.1;
+}
+
+/* Nav parts shared by every style. */
+.mk-nav {
+  box-sizing: border-box;
+  font-family: var(--mk-font);
+}
+
+.mk-nav__buttons,
+.mk-nav__actions {
+  margin: 0;
+  padding: 0;
+}
+
+.mk-nav__button {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mk-nav__button:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.mk-nav__icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.mk-nav__icon:is(svg),
+.mk-nav__icon > svg {
+  width: var(--mk-nav-icon-size, 24px);
+  height: var(--mk-nav-icon-size, 24px);
+}
+
+.mk-nav__options {
+  display: none;
+}
+
+/* The current page's icon fills (Material Symbols): the font axis directly, or .mk-icon's --mk-icon-fill. */
+@property --mk-icon-fill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.mk-nav .mk-nav__button[aria-current='page'] {
+  --mk-icon-fill: 1;
+}
+
+@keyframes mk-nav-icon {
+  from {
+    font-variation-settings: 'FILL' 0;
+    --mk-icon-fill: 0;
+  }
+
+  to {
+    font-variation-settings: 'FILL' 1;
+    --mk-icon-fill: 1;
+  }
+}
+
+@media only screen and (min-width: 680px) {
+  .mk-shell > .mk-nav {
+    order: -1;
+  }
+
+  /* 1 · Clásica: a bordered sidebar, a filled pill for the current page. */
+  .mk-shell:has(> .mk-nav--clasica) > .mk-shell__view {
+    border-right: 1px solid var(--md-sys-color-surface-container);
+  }
+
+  .mk-nav--clasica {
+    display: flex;
+    flex-direction: column;
+    min-width: 270px;
+    padding: 16px;
+    border-right: 1px solid var(--md-sys-color-surface-container);
+    z-index: 1;
+  }
+
+  .mk-nav--clasica .mk-nav__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mk-nav--clasica .mk-nav__actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--clasica .mk-nav__options {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 24px;
+  }
+
+  .mk-nav--clasica .mk-nav__label {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    opacity: 0.6;
+    user-select: none;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .mk-nav--clasica .mk-nav__button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--md-sys-color-outline);
+    border-radius: 12px;
+    height: 40px;
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      0.15s color,
+      0.15s background;
+  }
+
+  .mk-nav--clasica .mk-nav__button:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .mk-nav--clasica .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-primary);
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+  }
+
+  .mk-nav--clasica.mk-nav--accent .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    box-shadow: 0 0 32px -10px var(--md-sys-color-primary-container);
+  }
+
+  .mk-nav--clasica .mk-nav__button.mk-nav__button--first {
+    color: var(--md-sys-color-on-background);
+    margin-bottom: 32px;
+  }
+
+  .mk-nav--clasica .mk-nav__button--first .mk-nav__name {
+    display: flex;
+    flex-grow: 1;
+  }
+
+  .mk-nav--clasica .mk-nav__button--first::after {
+    content: '';
+    position: absolute;
+    left: -16px;
+    right: -16px;
+    height: 1px;
+    bottom: -17px;
+    background: var(--md-sys-color-surface-container);
+  }
+
+  /* 2 · Bonita: centred text pills that widen on hover and when current (spring padding). */
+  .mk-nav--bonita {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 200px;
+    padding: 12px 16px;
+    z-index: 1;
+  }
+
+  .mk-nav--bonita .mk-nav__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mk-nav--bonita .mk-nav__actions {
+    position: absolute;
+    bottom: 16px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mk-nav--bonita .mk-nav__button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--md-sys-color-surface-container-low);
+    color: color-mix(in srgb, var(--md-sys-color-outline), var(--md-sys-color-background) 40%);
+    border-radius: 40px;
+    max-width: min-content;
+    height: 48px;
+    padding: 0 24px;
+    font-size: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      0.15s color,
+      0.15s background,
+      0.3s padding var(--mk-ease-swatch);
+  }
+
+  .mk-nav--bonita .mk-nav__icon {
+    display: none;
+  }
+
+  .mk-nav--bonita .mk-nav__button:hover {
+    color: var(--md-sys-color-primary);
+    padding: 0 26px;
+  }
+
+  .mk-nav--bonita .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-background);
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+    padding: 0 32px;
+  }
+
+  .mk-nav--bonita.mk-nav--accent .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    box-shadow: 0 0 32px -10px var(--md-sys-color-primary-container);
+  }
+
+  .mk-nav--bonita .mk-nav__name {
+    display: flex;
+    flex-grow: 1;
+  }
+
+  .mk-nav--bonita .mk-nav__button.mk-nav__button--first {
+    display: none;
+  }
+
+  /* 3 · Dock: a floating glass bar centred at the bottom. */
+  .mk-shell:has(> .mk-nav--dock) {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .mk-shell:has(> .mk-nav--dock) > .mk-nav {
+    order: 1;
+  }
+
+  .mk-shell:has(> .mk-nav--dock) > .mk-shell__view {
+    overflow: visible;
+  }
+
+  .mk-nav--dock {
+    position: sticky;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 16px;
+    bottom: 16px;
+    left: 50%;
+    transform: translate(-50%);
+    z-index: 1;
+    max-width: fit-content;
+    gap: 16px;
+  }
+
+  .mk-nav--dock .mk-nav__actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mk-nav--dock .mk-nav__button.mk-nav__button--first {
+    display: none !important;
+  }
+
+  .mk-nav--dock .mk-nav__buttons {
+    display: flex;
+    flex-direction: row;
+    padding: 8px;
+    border-radius: 64px;
+    background: color-mix(in srgb, var(--mk-bg) 50%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow:
+      1px 1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      -1px -1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      0 0 16px #00000014;
+  }
+
+  .mk-nav--dock .mk-nav__button {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--md-sys-color-outline);
+    border-radius: 32px;
+    min-width: 64px;
+    width: 64px;
+    height: 64px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      transform 0.3s var(--mk-ease-nav-move),
+      background 0.25s,
+      min-width 0.3s cubic-bezier(0.38, 0.49, 0, 1);
+  }
+
+  .mk-nav--dock .mk-nav__button:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .mk-nav--dock .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+    min-width: 80px;
+    box-shadow:
+      1px 1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      -1px -1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      0 0 16px #00000014;
+  }
+
+  .mk-nav--dock .mk-nav__name {
+    /* Hidden from sight, not from screen readers: the button keeps its name. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mk-nav--dock .mk-nav__button.mk-nav__button--action {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  /* 4 · Guapa: the view is a raised card on a tinted shell; the current page is a white chip. */
+  .mk-shell:has(> .mk-nav--guapa) {
+    background: var(--md-sys-color-surface-container-low);
+    padding: 8px 8px 8px 0;
+  }
+
+  .mk-shell:has(> .mk-nav--guapa) > .mk-shell__view {
+    background: var(--md-sys-color-background);
+    border-radius: 24px;
+    box-shadow: 0 0.5px 2.5px #0000001f;
+  }
+
+  .mk-shell:has(> .mk-nav--guapa) > .mk-shell__view:not(:last-of-type) {
+    margin-right: 8px;
+  }
+
+  .mk-nav--guapa {
+    display: flex;
+    flex-direction: column;
+    min-width: 270px;
+    padding: 12px 16px;
+    z-index: 1;
+  }
+
+  .mk-nav--guapa .mk-nav__buttons {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--guapa .mk-nav__actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--guapa .mk-nav__options {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+
+  .mk-nav--guapa .mk-nav__label {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 12px;
+    opacity: 0.6;
+    user-select: none;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .mk-nav--guapa .mk-nav__button {
+    --mk-nav-icon-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--md-sys-color-outline);
+    border-radius: 12px;
+    height: 40px;
+    padding: 8px 12px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      50ms color,
+      0.15s background;
+  }
+
+  .mk-nav--guapa .mk-nav__button:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .mk-nav--guapa .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-background);
+    color: color-mix(in srgb, var(--md-sys-color-primary) 80%, var(--md-sys-color-primary-container) 90%);
+    box-shadow:
+      0 0 0 1px #00000008,
+      0 0.5px 2.5px #00000014;
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+  }
+
+  .mk-nav--guapa.mk-nav--accent .mk-nav__button[aria-current='page'] {
+    background: linear-gradient(
+      color-mix(in srgb, var(--md-sys-color-primary-container) 100%, var(--md-sys-color-background) 40%),
+      var(--md-sys-color-primary-container)
+    );
+    color: var(--md-sys-color-on-primary-container);
+    box-shadow:
+      0 0 32px -10px var(--md-sys-color-primary-container),
+      0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-background) 10%, transparent 100%) inset,
+      inset 0 1.8px #ffffff4d;
+  }
+
+  .mk-nav--guapa .mk-nav__button.mk-nav__button--first {
+    color: var(--md-sys-color-on-background);
+    margin-bottom: 16px;
+  }
+
+  .mk-nav--guapa .mk-nav__button--first .mk-nav__name {
+    display: flex;
+    flex-grow: 1;
+  }
+
+  /* 5 · Tasks: a rail of round 56 px buttons; the current one squares off (springy radius). */
+  .mk-shell:has(> .mk-nav--tasks) {
+    padding: 8px;
+  }
+
+  .mk-shell:has(> .mk-nav--tasks) > .mk-shell__view {
+    background: var(--md-sys-color-background);
+  }
+
+  .mk-shell:has(> .mk-nav--tasks) > .mk-shell__view:not(:last-of-type) .mk-shell__content {
+    padding-right: 0 !important;
+  }
+
+  .mk-nav--tasks {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    padding: 16px 8px 16px 16px;
+    z-index: 1;
+  }
+
+  .mk-nav--tasks .mk-nav__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .mk-nav--tasks .mk-nav__actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--tasks .mk-nav__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-outline);
+    border-radius: 28px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-radius 0.3s var(--mk-ease-nav-radius),
+      transform 0.5s var(--mk-ease-nav-move),
+      background 0.25s;
+  }
+
+  .mk-nav--tasks .mk-nav__name {
+    /* Hidden from sight, not from screen readers: the button keeps its name. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mk-nav--tasks .mk-nav__button:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .mk-nav--tasks .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-primary);
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+    border-radius: 12px;
+  }
+
+  .mk-nav--tasks.mk-nav--accent .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .mk-nav--tasks .mk-nav__button.mk-nav__button--first {
+    color: var(--md-sys-color-on-background);
+    margin-bottom: 8px;
+  }
+
+  .mk-nav--tasks .mk-nav__button--first .mk-nav__icon {
+    display: none;
+  }
+
+  /* 6 · Melon: a soft sidebar with a faint primary wash on the current page. */
+  .mk-shell:has(> .mk-nav--melon) > .mk-shell__view {
+    border-right: 1px solid var(--md-sys-color-surface-container);
+  }
+
+  .mk-nav--melon {
+    display: flex;
+    flex-direction: column;
+    min-width: 270px;
+    padding: 16px 0 16px 16px;
+    z-index: 1;
+  }
+
+  .mk-nav--melon .mk-nav__buttons {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--melon .mk-nav__actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--melon .mk-nav__options {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+
+  .mk-nav--melon .mk-nav__label {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    opacity: 0.6;
+    user-select: none;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .mk-nav--melon .mk-nav__button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--md-sys-color-outline);
+    border-radius: 12px;
+    height: 40px;
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      0.15s color,
+      0.15s background;
+  }
+
+  .mk-nav--melon .mk-nav__button:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .mk-nav--melon .mk-nav__button[aria-current='page'] {
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 10%, var(--md-sys-color-background) 90%);
+    color: var(--md-sys-color-primary);
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+  }
+
+  .mk-nav--melon.mk-nav--accent .mk-nav__button {
+    --mk-nav-icon-size: 16px;
+    padding: 8px 12px;
+    transition:
+      50ms color,
+      0.15s background;
+  }
+
+  .mk-nav--melon.mk-nav--accent .mk-nav__label {
+    padding: 0 12px;
+  }
+
+  .mk-nav--melon.mk-nav--accent .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-background);
+    color: color-mix(in srgb, var(--md-sys-color-primary) 80%, var(--md-sys-color-primary-container) 90%);
+    box-shadow:
+      0 0 0 1px #00000008,
+      0 0.5px 2.5px #00000014;
+  }
+
+  .mk-nav--melon .mk-nav__button.mk-nav__button--first {
+    color: var(--md-sys-color-on-background);
+    margin-bottom: 16px;
+  }
+
+  .mk-nav--melon .mk-nav__button--first .mk-nav__name {
+    display: flex;
+    flex-grow: 1;
+  }
+
+  /* 7 · Tunnel: big words; the hovered one and its neighbours grow like a dock. */
+  .mk-shell:has(> .mk-nav--tunnel) > .mk-shell__view {
+    border-right: 1px solid var(--md-sys-color-surface-container);
+  }
+
+  .mk-nav--tunnel {
+    display: flex;
+    flex-direction: column;
+    min-width: 270px;
+    padding: 16px;
+    border-right: 1px solid var(--md-sys-color-surface-container);
+    z-index: 1;
+  }
+
+  .mk-nav--tunnel .mk-nav__buttons {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--tunnel .mk-nav__actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mk-nav--tunnel .mk-nav__options {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 24px;
+  }
+
+  .mk-nav--tunnel .mk-nav__label {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 8px;
+    user-select: none;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .mk-nav--tunnel .mk-nav__button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--md-sys-color-outline-variant);
+    border-radius: 12px;
+    height: 40px;
+    padding: 8px;
+    font-size: 24px;
+    font-weight: 400;
+    cursor: pointer;
+    transition:
+      font-size 0.3s var(--mk-ease-swatch),
+      color 0.15s,
+      transform 0.3s var(--mk-ease-nav-move),
+      text-shadow 0.3s var(--mk-ease-nav-move);
+    transform-origin: left;
+  }
+
+  .mk-nav--tunnel .mk-nav__icon {
+    display: none;
+  }
+
+  .mk-nav--tunnel .mk-nav__button:hover {
+    color: var(--md-sys-color-primary-container);
+  }
+
+  .mk-nav--tunnel .mk-nav__button:not(.mk-nav__button--first):has(+ * + *:hover) {
+    transform: scale(1.03);
+  }
+
+  .mk-nav--tunnel .mk-nav__button:not(.mk-nav__button--first):has(+ *:hover) {
+    transform: scale(1.09);
+  }
+
+  .mk-nav--tunnel .mk-nav__button:hover {
+    transform: scale(1.2);
+  }
+
+  .mk-nav--tunnel .mk-nav__button:not(.mk-nav__button--first):hover + * {
+    transform: scale(1.09);
+  }
+
+  .mk-nav--tunnel .mk-nav__button:not(.mk-nav__button--first):hover + * + * {
+    transform: scale(1.03);
+  }
+
+  .mk-nav--tunnel .mk-nav__button[aria-current='page'] {
+    color: var(--md-sys-color-primary);
+    font-size: 28px;
+    font-weight: 600;
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+  }
+
+  .mk-nav--tunnel.mk-nav--accent .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    box-shadow: 0 0 32px -10px var(--md-sys-color-primary-container);
+  }
+
+  .mk-nav--tunnel .mk-nav__button.mk-nav__button--first {
+    color: var(--md-sys-color-on-background);
+    width: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 64px;
+    background: var(--md-sys-color-surface-container);
+    margin: 8px;
+  }
+
+  .mk-nav--tunnel .mk-nav__button--first .mk-nav__name {
+    /* Hidden from sight, not from screen readers: the button keeps its name. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mk-nav--tunnel .mk-nav__button--first .mk-nav__icon {
+    display: none;
+  }
+}
+
+/* Phones: every style becomes the same floating glass bar at the bottom. */
+@media only screen and (max-width: 679.98px) {
+  .mk-shell {
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mk-shell > .mk-shell__view {
+    overflow: visible;
+  }
+
+  .mk-nav {
+    position: sticky;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 16px;
+    bottom: 16px;
+    z-index: 1;
+  }
+
+  .mk-nav .mk-nav__buttons {
+    display: flex;
+    flex-direction: row;
+    padding: 8px;
+    border-radius: 64px;
+    background: color-mix(in srgb, var(--mk-bg) 50%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow:
+      1px 1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      -1px -1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      0 0 16px #00000014;
+    overflow: auto !important;
+    scrollbar-width: none;
+  }
+
+  .mk-nav .mk-nav__buttons::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mk-nav .mk-nav__actions {
+    position: relative;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mk-nav .mk-nav__button {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--md-sys-color-outline);
+    border-radius: 32px;
+    min-width: 64px;
+    width: 64px;
+    height: 64px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      transform 0.3s var(--mk-ease-nav-move),
+      background 0.25s,
+      min-width 0.3s cubic-bezier(0.38, 0.49, 0, 1);
+  }
+
+  .mk-nav .mk-nav__button:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .mk-nav .mk-nav__button[aria-current='page'] {
+    background: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    animation: mk-nav-icon 125ms cubic-bezier(0.48, 0, 0, 1);
+    font-variation-settings: 'FILL' 1;
+    min-width: 80px;
+    box-shadow:
+      1px 1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      -1px -1px 1px color-mix(in srgb, var(--mk-bg) 60%, transparent) inset,
+      0 0 16px #00000014;
+  }
+
+  .mk-nav .mk-nav__name {
+    /* Hidden from sight, not from screen readers: the button keeps its name. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mk-nav .mk-nav__button.mk-nav__button--first,
+  .mk-nav [data-mk-hide-mobile] {
+    display: none !important;
+  }
+
+  .mk-nav .mk-nav__button.mk-nav__button--action {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+}
+
+@media only screen and (max-width: 380px) {
+  .mk-nav .mk-nav__button {
+    min-width: 56px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .mk-nav .mk-nav__button[aria-current='page'] {
+    min-width: 72px;
+  }
+}
+
+/* Each style's view header. */
+.mk-shell:has(> .mk-nav--clasica) .mk-shell__title {
+  font-size: var(--md-sys-typescale-headline-small-size);
+}
+
+.mk-shell:has(> .mk-nav--clasica) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--md-sys-color-background) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 0 var(--md-sys-color-surface-container);
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+
+.mk-shell:has(> .mk-nav--bonita) .mk-shell__title,
+.mk-shell:has(> .mk-nav--tasks) .mk-shell__title {
+  font-size: var(--md-sys-typescale-title-small-size);
+}
+
+.mk-shell:has(> .mk-nav--bonita) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header,
+.mk-shell:has(> .mk-nav--tasks) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+  display: flex;
+  align-items: center;
+  margin: 16px 16px -8px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  background: linear-gradient(var(--md-sys-color-background), transparent);
+  height: 56px;
+  max-height: 56px;
+  min-height: 56px;
+  padding: 0;
+}
+
+.mk-shell:has(> .mk-nav--bonita) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.mk-shell:has(> .mk-nav--dock) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+  margin-bottom: -24px;
+}
+
+.mk-shell:has(> .mk-nav--guapa) .mk-shell__title {
+  font-size: var(--md-sys-typescale-title-large-size);
+}
+
+.mk-shell:has(> .mk-nav--guapa) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--md-sys-color-background) 70%, transparent);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  height: 40px;
+  max-height: 40px;
+  padding: 12px 12px 12px 16px;
+  margin-bottom: -16px;
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+.mk-shell:has(> .mk-nav--melon) .mk-shell__title {
+  font-size: var(--md-sys-typescale-headline-small-size);
+}
+
+.mk-shell:has(> .mk-nav--melon) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  margin-bottom: -16px;
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+
+@media only screen and (max-width: 679.98px) {
+  .mk-shell:has(> .mk-nav--tasks) .mk-shell__view:has(> .mk-shell__content) > .mk-shell__header {
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    max-height: unset;
+    height: auto;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-nav .mk-nav__button {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,177 @@
+/* cursor — Dousan's glass chip and Siena's dot. The layer follows the pointer; the engine writes its transform. */
+.mk-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* chip (Dousan): a .mk-glass label; ink follows the background under it. */
+.mk-cursor__chip {
+  --mk-glass-fg: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-family: var(--mk-font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.mk-cursor__chip[data-mk-tone='light'] {
+  --mk-glass-fg: var(--mk-cursor-light-ink, var(--md-sys-color-primary));
+}
+
+.mk-cursor__chip--circle {
+  flex-direction: column;
+  justify-content: center;
+  width: var(--mk-cursor-circle, 96px);
+  height: var(--mk-cursor-circle, 96px);
+  padding: 8px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+
+.mk-cursor__icon {
+  font-size: 0.875rem;
+}
+
+.mk-cursor__icon:empty {
+  display: none;
+}
+
+/* dot (Siena): a disc with a word and two arrows that slide in when pressed. */
+.mk-cursor--dot {
+  --mk-cursor-size: 88px;
+  transition: opacity 0.15s var(--mk-ease-quint);
+}
+
+.mk-cursor__dot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: var(--mk-cursor-size);
+  height: var(--mk-cursor-size);
+  color: var(--mk-cursor-ink, var(--md-sys-color-background));
+}
+
+.mk-cursor--dot[data-mk-arrows='x'] .mk-cursor__dot {
+  flex-direction: row;
+}
+
+.mk-cursor__circle {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--mk-cursor-fill, var(--md-sys-color-on-background));
+  transition: transform 0.5s var(--mk-ease-quint);
+}
+
+.mk-cursor__text {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--mk-font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mk-cursor__word {
+  display: block;
+  transition: transform 0.5s var(--mk-ease-quint);
+}
+
+.mk-cursor__arrow {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+}
+
+.mk-cursor__arrow > svg {
+  transition: transform 0.3s var(--mk-ease-quint);
+}
+
+.mk-cursor__arrow--start > svg {
+  transform: translateY(130%);
+}
+
+.mk-cursor__arrow--end > svg {
+  transform: translateY(-130%) rotate(180deg);
+}
+
+.mk-cursor--dot[data-mk-arrows='x'] .mk-cursor__arrow--start > svg {
+  transform: translateX(130%) rotate(-90deg);
+}
+
+.mk-cursor--dot[data-mk-arrows='x'] .mk-cursor__arrow--end > svg {
+  transform: translateX(-130%) rotate(90deg);
+}
+
+.mk-cursor[data-mk-pressed] .mk-cursor__circle {
+  transform: scale(0.7);
+}
+
+.mk-cursor[data-mk-pressed] .mk-cursor__word {
+  transform: translateY(150%);
+  transition-duration: 0.2s;
+}
+
+.mk-cursor[data-mk-pressed] .mk-cursor__arrow > svg {
+  transition-delay: 0.1s;
+}
+
+.mk-cursor[data-mk-pressed] .mk-cursor__arrow--start > svg {
+  transform: translateY(0);
+}
+
+.mk-cursor[data-mk-pressed] .mk-cursor__arrow--end > svg {
+  transform: translateY(0) rotate(180deg);
+}
+
+.mk-cursor--dot[data-mk-arrows='x'][data-mk-pressed] .mk-cursor__arrow--start > svg {
+  transform: translateX(0) rotate(-90deg);
+}
+
+.mk-cursor--dot[data-mk-arrows='x'][data-mk-pressed] .mk-cursor__arrow--end > svg {
+  transform: translateX(0) rotate(90deg);
+}
+
+.mk-cursor--dot[data-mk-hidden] {
+  opacity: 0;
+}
+
+.mk-cursor--dot[data-mk-hidden] .mk-cursor__circle {
+  transform: scale(0);
+}
+
+/* The dot replaces the system cursor inside its zone. */
+[data-mk-cursor-zone],
+[data-mk-cursor-zone] * {
+  cursor: none;
+}
+
+mk-cursor {
+  display: block;
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .mk-cursor {
+    display: none;
+  }
+
+  [data-mk-cursor-zone],
+  [data-mk-cursor-zone] * {
+    cursor: auto;
+  }
+}

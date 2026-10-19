@@ -1,0 +1,16 @@
+---
+const faq = [
+  ['¿Qué es flowIn?', 'Los elementos caen 20 px desde arriba, desenfocados 16 px, 0.5 s y 50 ms entre ellos.'],
+  ['¿Y la curva signature?', 'Una desaceleración fuerte de varios tramos: M0,0 C0.308,0.19 0.107,0.633 0.288,0.866 0.382,0.987 0.656,1 1,1.'],
+  ['¿Funciona sin JavaScript?', 'Sí: sin JS el details se abre y cierra como siempre.'],
+];
+---
+
+<section class="details-demo" data-mk="details">
+  {faq.map(([q, a]) => (
+    <details>
+      <summary>{q} <span class="mk-icon" data-mk-chevron>expand_more</span></summary>
+      <p>{a}</p>
+    </details>
+  ))}
+</section>

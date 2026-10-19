@@ -1,0 +1,3 @@
+.mk-rotator { min-height: 12rem; }
+.mk-rotator > [hidden] { display: none !important; }
+.mk-rotator > :not([hidden]) { margin: 0; }

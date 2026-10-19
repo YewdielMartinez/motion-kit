@@ -1,15 +1,11 @@
-import { gsap, EASE, ScrollTrigger, registerMotion } from '../../core/gsap';
+import { gsap, ScrollTrigger, registerMotion } from '../../core/gsap';
+import { flowIn, type FlowInOptions } from '../../motion/flow';
 import { entrances } from '../../core/reduced';
 import { inert, warnOnce, type Instance } from '../../core/types';
 
-/* Stepbro flowIn: children drop in from 20 px above, blurred 16 px, 0.5 s, 50 ms apart. */
+/* Stepbro flowIn on a container: its children drop in from 20 px above, blurred 16 px, 0.5 s, 50 ms apart. */
 
-export interface FlowOptions {
-  y?: number;
-  blur?: number;
-  duration?: number;
-  stagger?: number;
-  delay?: number;
+export interface FlowOptions extends FlowInOptions {
   trigger?: 'scroll' | 'load' | 'manual';
   start?: string;
 }
@@ -18,25 +14,7 @@ export interface FlowInstance extends Instance {
   play(): void;
 }
 
-/** One-off flowIn for any targets (no setup, no cleanup). */
-export function flowIn(targets: gsap.TweenTarget, options: Omit<FlowOptions, 'trigger' | 'start'> = {}) {
-  registerMotion();
-  const { y = 20, blur = 16, duration = 0.5, stagger = 0.05, delay = 0 } = options;
-  return gsap.fromTo(
-    targets,
-    { y: -y, autoAlpha: 0, filter: `blur(${blur}px)` },
-    {
-      y: 0,
-      autoAlpha: 1,
-      filter: 'blur(0px)',
-      duration,
-      stagger,
-      delay,
-      ease: EASE.flow,
-      clearProps: 'transform,filter,opacity,visibility',
-    },
-  );
-}
+export { flowIn };
 
 /** Flow the container's children in, on scroll by default. */
 export function createFlow(container: HTMLElement | null, options: FlowOptions = {}): FlowInstance {

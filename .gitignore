@@ -5,3 +5,8 @@ screens/
 *.log
 .env
 .tmp-cli-*/
+.tmp-new-*/
+release/
+Stepbro - Kit de replicacion
+REA - Dousan OFFFICE Siena
+docs

@@ -1,0 +1,21 @@
+<div class="demo-stack">
+  <button type="button" class="mk-button mk-button--icon mk-button--tonal" data-mk-open="demo-opciones" aria-label="Opciones">
+    <span class="mk-icon">more_vert</span>
+  </button>
+  <p class="out" id="demo-menu-out">Elige una opción</p>
+</div>
+
+<mk-menu id="demo-opciones" label="Opciones">
+  <span data-mk-label>Cuenta</span>
+  <button type="button" data-mk-item data-mk-value="apariencia"><span class="mk-icon">palette</span>Apariencia</button>
+  <button type="button" data-mk-item data-mk-value="ajustes"><span class="mk-icon">settings</span>Ajustes</button>
+  <button type="button" data-mk-item data-mk-value="ayuda"><span class="mk-icon">help</span>Ayuda</button>
+  <hr data-mk-separator />
+  <button type="button" data-mk-item data-mk-value="salir"><span class="mk-icon">logout</span>Cerrar sesión</button>
+</mk-menu>
+
+<script>
+  document.getElementById('demo-opciones')!.addEventListener('mk:select', (event) => {
+    document.getElementById('demo-menu-out')!.textContent = `Elegido: ${(event as CustomEvent<{ value: string }>).detail.value}`;
+  });
+</script>

@@ -21,7 +21,7 @@ Origen: spencergabor.com — Overview / GridEntry.
 </button>
 ```
 
-Con `autoInit()` (de `@yewdielmartinez/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createPile(el, opciones)`.
+Con `autoInit()` (de `@yewdiel21/motion-kit/auto`) las opciones van como `data-mk-<opción>` en kebab-case. Sin `autoInit`: `createPile(el, opciones)`.
 
 ## React
 

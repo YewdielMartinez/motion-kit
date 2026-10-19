@@ -1,0 +1,22 @@
+/* .mk-success — Dousan's success mark: grows and untwists on a 260/18 spring after 0.15 s. Pair it with confetti(). */
+.mk-success {
+  display: inline-grid;
+  place-items: center;
+  animation: mk-success-in var(--mk-dur-success) var(--mk-ease-success) 0.15s both;
+}
+
+@keyframes mk-success-in {
+  from {
+    transform: scale(0) rotate(-45deg);
+  }
+
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-success {
+    animation: none;
+  }
+}

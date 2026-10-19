@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import VanillaDemo from '../demos/VanillaDemo.astro';
 import ReactDemo from '../demos/ReactDemo';
+import FolderReactDemo from '../demos/FolderReactDemo';
 import { recipes } from '../lib/recipes';
 import '../demos/demo.css';
 
@@ -10,6 +11,9 @@ export function getStaticPaths() {
 }
 
 const { recipe } = Astro.props;
+// v0.2+ demos live in src/demos/<name>/{Vanilla.astro,React.tsx}; the v0.1 ones in VanillaDemo/ReactDemo.
+const folders = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>('../demos/*/Vanilla.astro', { eager: true });
+const FolderVanilla = folders[`../demos/${recipe.name}/Vanilla.astro`]?.default;
 ---
 
 <Layout title={recipe.name}>
@@ -33,29 +37,31 @@ const { recipe } = Astro.props;
     </>
   ) : (
     <>
-      <p class="demo-label" style="padding: 0 clamp(1rem, 4vw, 3rem)">{recipe.description}</p>
+      <p class="demo-label" style="padding: 0 clamp(1rem, 4vw, 3rem)">{recipe.description} <span class="muted">· desde {recipe.since}</span></p>
       <div class="split">
         <section class="panel" id="vanilla">
-          <p class="demo-label">Vanilla · data-mk + autoInit()</p>
-          <VanillaDemo name={recipe.name} />
+          <p class="demo-label">{recipe.webgl ? 'Vanilla · import explícito desde /gl' : recipe.name === 'rotator' ? 'Vanilla · createRotator()' : 'Vanilla · data-mk + autoInit() · custom elements'}</p>
+          {FolderVanilla ? <FolderVanilla /> : <VanillaDemo name={recipe.name} />}
         </section>
         <section class="panel">
-          <p class="demo-label">React · hook</p>
-          <ReactDemo client:load name={recipe.name} />
+          <p class="demo-label">React</p>
+          {FolderVanilla ? <FolderReactDemo client:load name={recipe.name} /> : <ReactDemo client:load name={recipe.name} />}
         </section>
       </div>
     </>
   )}
   <script>
-    import { autoInit } from '@yewdielmartinez/motion-kit/auto';
+    import { autoInit } from '@yewdiel21/motion-kit/auto';
+    import { defineElements } from '@yewdiel21/motion-kit/elements';
+    defineElements();
     const vanilla = document.getElementById('vanilla');
     // Only the vanilla column: the React column is owned by its hooks.
     if (vanilla?.matches('footer')) autoInit(document.body, { only: ['stretch-footer', 'fit-text'] });
     else if (vanilla) autoInit(vanilla);
     vanilla?.addEventListener('mk:select', (event) => {
       const out = vanilla.querySelector('[data-out]');
-      const detail = (event as CustomEvent<{ index: number; slide: HTMLElement }>).detail;
-      if (out) out.textContent = `Seleccionado: ${detail.slide.textContent?.trim()}`;
+      const detail = (event as CustomEvent<{ index?: number; value?: string; item?: HTMLElement; slide?: HTMLElement }>).detail;
+      if (out) out.textContent = `Seleccionado: ${detail.value ?? (detail.slide ?? detail.item)?.textContent?.trim() ?? detail.index ?? ''}`;
     });
   </script>
 </Layout>

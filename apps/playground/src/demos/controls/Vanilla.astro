@@ -1,0 +1,79 @@
+<div class="controls-demo">
+  <div class="row">
+    <button type="button" class="mk-button">Guardar</button>
+    <button type="button" class="mk-button mk-button--primary">Crear</button>
+    <button type="button" class="mk-button mk-button--tonal">Tonal</button>
+    <button type="button" class="mk-button mk-button--outlined">Cancelar</button>
+    <button type="button" class="mk-button mk-button--text">Ver más</button>
+    <button type="button" class="mk-button mk-button--icon" aria-label="Ajustes"><span class="mk-icon">settings</span></button>
+    <button type="button" class="mk-button mk-button--sm"><span class="mk-icon">add</span>Pequeño</button>
+    <button type="button" class="mk-button" disabled>Desactivado</button>
+  </div>
+
+  <label class="mk-field">
+    <span class="mk-field__label">Nombre del proyecto</span>
+    <input placeholder="Proyecto nuevo" />
+    <span class="mk-field__hint">Máximo 40 caracteres</span>
+  </label>
+  <label class="mk-field">
+    <span class="mk-field__label">Categoría</span>
+    <select><option>Trabajo</option><option>Casa</option><option>Estudio</option></select>
+  </label>
+  <label class="mk-field">
+    <span class="mk-field__label">Monto</span>
+    <input value="-12" aria-invalid="true" />
+    <span class="mk-field__hint">El monto debe ser positivo</span>
+  </label>
+
+  <div class="row">
+    <input type="checkbox" role="switch" class="mk-switch" aria-label="Notificaciones" checked />
+    <input type="checkbox" role="switch" class="mk-switch" aria-label="Modo compacto" />
+    <label class="row"><input type="checkbox" class="mk-checkbox" checked /> Recordarme</label>
+    <label class="row"><input type="checkbox" class="mk-checkbox" /> Copia</label>
+  </div>
+
+  <div class="row">
+    <button type="button" class="mk-chip mk-chip--filter" aria-pressed="true">Hoy</button>
+    <button type="button" class="mk-chip mk-chip--filter" aria-pressed="false">Semana</button>
+    <button type="button" class="mk-chip"><span class="mk-icon">bolt</span>Asistente</button>
+    <span class="mk-chip mk-chip--input">Diseño <button type="button" class="mk-chip__remove" aria-label="Quitar">×</button></span>
+  </div>
+
+  <div class="mk-segmented" data-mk="tabs">
+    <button type="button" data-mk-tab aria-selected="true">Inicio</button>
+    <button type="button" data-mk-tab>Movimientos</button>
+    <button type="button" data-mk-tab>Categorías</button>
+    <span data-mk-indicator></span>
+  </div>
+
+  <div class="glass-stage">
+    <button type="button" class="mk-button mk-glass" id="glass-main"><span class="mk-glass__shadow" aria-hidden="true"></span><span class="mk-icon">mail</span>Copiar email</button>
+    <button type="button" class="mk-button mk-glass">Sin sombra</button>
+    <span class="mk-chip mk-glass">Shipped</span>
+  </div>
+  <div class="row">
+    <button type="button" class="mk-burger" aria-expanded="false" aria-label="Menú" id="burger"><span></span><span></span><span></span></button>
+    <button type="button" class="mk-button mk-button--roll" id="roll"><span class="mk-roll" data-text="Explorar">Explorar</span><span class="mk-roll__arrow"><span class="mk-icon" data-icon="arrow_forward">arrow_forward</span></span></button>
+  </div>
+  <label class="mk-field">
+    <span class="mk-field__label">Email</span>
+    <input id="vibrate-field" placeholder="escribe y pulsa Enter" />
+    <span class="mk-field__hint">Un email sin @ vibra.</span>
+  </label>
+</div>
+
+<script>
+  // Filter chips toggle (the CSS only styles aria-pressed).
+  for (const chip of document.querySelectorAll<HTMLButtonElement>('.mk-chip--filter')) {
+    chip.addEventListener('click', () => chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true')));
+  }
+  const burger = document.getElementById('burger')!;
+  burger.addEventListener('click', () => burger.setAttribute('aria-expanded', String(burger.getAttribute('aria-expanded') !== 'true')));
+  const field = document.getElementById('vibrate-field') as HTMLInputElement;
+  field.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    field.removeAttribute('aria-invalid');
+    void field.offsetWidth;
+    if (!field.value.includes('@')) field.setAttribute('aria-invalid', 'true');
+  });
+</script>

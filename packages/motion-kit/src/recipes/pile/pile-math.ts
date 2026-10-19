@@ -1,4 +1,8 @@
-export interface PileLayer { rotation: number; offsetX: number; offsetY: number }
+export interface PileLayer {
+  rotation: number;
+  offsetX: number;
+  offsetY: number;
+}
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;

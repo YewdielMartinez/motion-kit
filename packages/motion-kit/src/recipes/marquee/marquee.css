@@ -1,0 +1,41 @@
+/* marquee — Siena's strip: every copy of the group slides its own length in a linear loop. */
+.mk-marquee {
+  display: flex;
+  gap: var(--mk-marquee-gap, 0px);
+  overflow: hidden;
+}
+
+.mk-marquee--y {
+  flex-direction: column;
+}
+
+.mk-marquee > * {
+  flex: none;
+  animation: mk-marquee-x var(--mk-marquee-duration, 10s) linear infinite;
+}
+
+.mk-marquee--y > * {
+  animation-name: mk-marquee-y;
+}
+
+.mk-marquee--reverse > * {
+  animation-direction: reverse;
+}
+
+@keyframes mk-marquee-x {
+  to {
+    transform: translateX(calc(-100% - var(--mk-marquee-gap, 0px)));
+  }
+}
+
+@keyframes mk-marquee-y {
+  to {
+    transform: translateY(calc(-100% - var(--mk-marquee-gap, 0px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-marquee > * {
+    animation: none;
+  }
+}

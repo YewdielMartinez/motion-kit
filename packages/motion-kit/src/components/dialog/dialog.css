@@ -1,0 +1,258 @@
+/* dialog — Stepbro's modal surface: 400 px, radius 40, tonal surface; full screen under 680 px. */
+.mk-dialog {
+  --mk-dialog-bg: var(--mk-surface-2);
+  --mk-dialog-radius: var(--mk-radius-dialog);
+  --mk-dialog-width: 400px;
+  --mk-dialog-padding: 24px;
+  --mk-dialog-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.35);
+  width: min(var(--mk-dialog-width), calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88dvh, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--mk-dialog-radius);
+  background: var(--mk-dialog-bg);
+  box-shadow: var(--mk-dialog-shadow);
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+}
+
+.mk-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mk-dialog--sm {
+  --mk-dialog-width: 360px;
+}
+
+.mk-dialog--lg {
+  --mk-dialog-width: 640px;
+}
+
+.mk-dialog--xl {
+  --mk-dialog-width: 960px;
+}
+
+.mk-dialog::backdrop {
+  background: color-mix(in srgb, var(--mk-scrim, #000) 32%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.mk-dialog[data-mk-backdrop='none']::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+/* Parts */
+.mk-dialog [data-mk-part='header'] {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: var(--mk-dialog-padding) var(--mk-dialog-padding) 12px;
+}
+
+.mk-dialog [data-mk-part='header'] > :first-child {
+  min-width: 0;
+}
+
+.mk-dialog [data-mk-part='title'] {
+  margin: 0;
+  font-family: var(--md-sys-typescale-headline-small-font);
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  letter-spacing: -0.01em;
+}
+
+.mk-dialog [data-mk-part='description'] {
+  margin: 4px 0 0;
+  color: var(--mk-muted);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.mk-dialog [data-mk-part='actions'] {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.mk-dialog [data-mk-part='body'] {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px var(--mk-dialog-padding) var(--mk-dialog-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.mk-dialog [data-mk-part='footer'] {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px var(--mk-dialog-padding) var(--mk-dialog-padding);
+}
+
+.mk-dialog :is([data-mk-part='close'], [data-mk-part='handle']) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mk-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.mk-dialog :is([data-mk-part='close'], [data-mk-part='handle']):hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--mk-text);
+}
+
+.mk-dialog :is([data-mk-part='close'], [data-mk-part='handle']):focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+/* Container transform helpers (motion/morph.ts). */
+.mk-morph-face {
+  position: absolute;
+  inset: 0;
+  z-index: 2147483647;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The opener hides as its surface starts (80 ms) and stays out of reach while inside it. */
+[data-mk-morph-origin] {
+  opacity: 0 !important;
+  transition: opacity 80ms ease !important;
+  pointer-events: none;
+}
+
+[data-mk-shared-hidden] {
+  opacity: 0 !important;
+}
+
+/* Placement */
+.mk-dialog[data-mk-placement='anchor'] {
+  max-height: calc(100dvh - 32px);
+}
+
+.mk-dialog[data-mk-placement='side'] {
+  position: fixed;
+  inset: 8px 8px 8px auto;
+  width: min(440px, calc(100vw - 16px));
+  height: calc(100dvh - 16px);
+  max-height: none;
+  margin: 0;
+}
+
+/* Floating window (motion/floating.ts) */
+.mk-dialog:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.mk-dialog.is-floating {
+  z-index: 50;
+  box-shadow: rgb(0 0 0 / 0.24) 0 0 24px -6px;
+}
+
+.mk-float-corner {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+
+.mk-dialog.is-floating .mk-float-corner {
+  display: block;
+}
+
+.mk-float-corner[data-mk-float-corner='tl'] {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.mk-float-corner[data-mk-float-corner='br'] {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.mk-float-corner[data-mk-float-corner='tr'] {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.mk-float-corner[data-mk-float-corner='bl'] {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+/* The custom element only wraps its <dialog>; before it is defined its content stays hidden. */
+mk-dialog {
+  display: contents;
+}
+
+mk-dialog:not(:defined) {
+  display: none;
+}
+
+/* Phones: dialogs take the whole screen with square corners (Stepbro's responsive rules). */
+@media (max-width: 679px) {
+  .mk-dialog:not([data-mk-placement='anchor']) {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+
+  .mk-dialog [data-mk-part='handle'] {
+    display: none;
+  }
+
+  .mk-dialog [data-mk-part='footer'] {
+    padding-bottom: calc(var(--mk-dialog-padding) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Sheet (Dousan): pinned to the bottom, up to 720 px wide, rises from below. Also on phones. */
+.mk-dialog[data-mk-variant='sheet'] {
+  --mk-dialog-width: var(--mk-sheet-max-width, 720px);
+  /* A modal <dialog> is inset: 0 — anchored only to the bottom, it takes its content's height. */
+  inset: auto 0 0;
+  width: min(var(--mk-dialog-width), 100vw);
+  height: auto;
+  max-height: calc(100dvh - 24px);
+  margin: 0 auto;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border-radius: var(--mk-dialog-radius) var(--mk-dialog-radius) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-dialog :is([data-mk-part='close'], [data-mk-part='handle']) {
+    transition: none;
+  }
+}

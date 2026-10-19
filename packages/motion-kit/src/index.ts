@@ -1,5 +1,38 @@
 // Core
-export { registerMotion, gsap, ScrollTrigger, SplitText, ELASTIC, EASE } from './core/gsap';
+export { registerMotion, gsap, ScrollTrigger, SplitText, CustomEase, Flip, ELASTIC, EASE } from './core/gsap';
+export { PATHS, springPath, SIGNATURE_LINEAR } from './core/curves';
+export { TIMING } from './core/timing';
+export {
+  channels,
+  stepChannel,
+  createChannelState,
+  spring,
+  eased,
+  bezier,
+  easeOut,
+  easeOutCubic,
+  easeInCubic,
+  springEase,
+  type Channel,
+  type ChannelState,
+} from './core/channels';
+export { splitWords, splitGraphemes, type Split, type SplitWordsOptions } from './core/split';
+export { requestFrame, nextFrame } from './core/frame';
+export { clearStyles, MORPH_STYLES } from './core/styles';
+export { motionSpring, springDuration, springLinear, type MotionSpring } from './core/physics-spring';
+export { trackScroll, type ScrollTrack, type ScrollTrackOptions } from './core/scroll-track';
+
+// Motion functions (no instance)
+export { flowIn, flowOut, stepChange, type FlowInOptions, type FlowOutOptions } from './motion/flow';
+export { flowInMenu, flowInPalette, flowInForm, flowInLanding, flowInContent } from './motion/entrances';
+export { revealFrom, type RevealOptions, type RevealHandle, type RevealSpeed } from './motion/reveal';
+export { toggleDetails, installDetailsMotion } from './motion/details';
+export { slideIndicator, type IndicatorOptions } from './motion/indicator';
+export { countTo, revealCounter, tweenNumber, type CountOptions, type NumberFormat } from './motion/count';
+export { captureLayout, reflowLayout, type CapturedLayout } from './motion/layout';
+export { enterMessages, fitComposer, scrollToLatest, type EnterMessagesOptions } from './motion/chat';
+export { animate, leave, ANIMATIONS, type AnimationName, type ExitName, type AnimateOptions, type LeaveOptions } from './motion/effects';
+export { confetti, type ConfettiOptions, type ConfettiHandle } from './motion/confetti';
 export { reduced, entrances, MK_HEAD_SCRIPT } from './core/reduced';
 export { subscribe, whileVisible, type Tick } from './core/loop';
 export { createSpring, type Spring, type Vec } from './core/spring';
@@ -10,11 +43,135 @@ export type { Instance, Cleanup } from './core/types';
 
 // Recipes
 export { createSpringCards, type SpringCardsOptions, type SpringCardsInstance } from './recipes/spring-cards/create-spring-cards';
-export { createCurvedCarousel, type CurvedCarouselOptions, type CurvedCarouselInstance } from './recipes/curved-carousel/create-curved-carousel';
+export {
+  createCurvedCarousel,
+  type CurvedCarouselOptions,
+  type CurvedCarouselInstance,
+} from './recipes/curved-carousel/create-curved-carousel';
 export { createPile, pileLayers, pileStyle, type PileOptions, type PileInstance, type PileLayer } from './recipes/pile/create-pile';
 export { createWords, type WordsOptions, type WordsInstance } from './recipes/words/create-words';
-export { createFlow, flowIn, type FlowOptions, type FlowInstance } from './recipes/flow/create-flow';
+export { createFlow, type FlowOptions, type FlowInstance } from './recipes/flow/create-flow';
 export { createPop, type PopOptions, type PopInstance } from './recipes/pop/create-pop';
 export { createFitText, type FitTextOptions, type FitTextInstance } from './recipes/fit-text/create-fit-text';
 export { createStretchFooter, type StretchFooterOptions, type StretchFooterInstance } from './recipes/stretch-footer/create-stretch-footer';
 export { createRadialMenu, type RadialMenuOptions, type RadialMenuInstance } from './recipes/radial-menu/create-radial-menu';
+export { createTabs, type TabsOptions, type TabsInstance } from './recipes/tabs/create-tabs';
+export { createCounter, type CounterOptions, type CounterInstance } from './recipes/counter/create-counter';
+export { createDetails, type DetailsInstance } from './recipes/details/create-details';
+export { createReveal, type RevealRecipeOptions, type RevealInstance } from './recipes/reveal/create-reveal';
+export { createReflow, type ReflowOptions, type ReflowInstance } from './recipes/reflow/create-reflow';
+export { createSlotText, type SlotTextOptions, type SlotTextInstance } from './recipes/slot-text/create-slot-text';
+export {
+  createSortable,
+  moveItem,
+  type SortableOptions,
+  type SortableInstance,
+  type SortableLabels,
+  type ReorderDetail,
+} from './recipes/sortable/create-sortable';
+export { createMaskText, type MaskTextOptions, type MaskTextInstance } from './recipes/mask-text/create-mask-text';
+export { createCascade, type CascadeOptions, type CascadeInstance } from './recipes/cascade/create-cascade';
+export { createTextRoll, type TextRollOptions, type TextRollInstance } from './recipes/text-roll/create-text-roll';
+export { createLetters, type LettersOptions, type LettersInstance } from './recipes/letters/create-letters';
+export { createParallax, type ParallaxOptions, type ParallaxInstance } from './recipes/parallax/create-parallax';
+export { createDepthGrid, type DepthGridOptions, type DepthGridInstance } from './recipes/depth-grid/create-depth-grid';
+export { createFrameZoom, type FrameZoomOptions, type FrameZoomInstance } from './recipes/frame-zoom/create-frame-zoom';
+export { createContrast, type ContrastOptions, type ContrastInstance } from './recipes/contrast/create-contrast';
+export { createMarquee, type MarqueeOptions, type MarqueeInstance } from './recipes/marquee/create-marquee';
+export { createCardDock, type CardDockOptions, type CardDockInstance } from './recipes/card-dock/create-card-dock';
+export { createSnapStrip, type SnapStripOptions, type SnapStripInstance } from './recipes/snap-strip/create-snap-strip';
+export { createFillText, type FillTextOptions, type FillTextInstance } from './recipes/fill-text/create-fill-text';
+export { createTicketMenu, type TicketMenuOptions, type TicketMenuInstance } from './recipes/ticket-menu/create-ticket-menu';
+export { createInfiniteReel, type InfiniteReelOptions, type InfiniteReelInstance } from './recipes/infinite-reel/create-infinite-reel';
+export { createRepelBento, type RepelBentoOptions, type RepelBentoInstance } from './recipes/repel-bento/create-repel-bento';
+export { createRotator, type RotatorOptions, type RotatorInstance } from './recipes/rotator/create-rotator';
+export { createDragRuler, type DragRulerOptions, type DragRulerInstance } from './recipes/drag-ruler/create-drag-ruler';
+export { createDockPill, type DockPillOptions, type DockPillInstance } from './recipes/dock-pill/create-dock-pill';
+
+// Components (engines; custom elements in /elements, React components in /react)
+export { createThemePicker, type ThemePickerOptions, type ThemePickerInstance } from './components/theme-picker/engine';
+
+// Surface engines (dialogs, menus, toasts build on these)
+export { openModal, closeModal, fadeBackdrop, ghostOf, backdropVeil, transparentColor } from './motion/surface';
+export {
+  morphOpen,
+  morphClose,
+  morphCloseWithGhost,
+  showOrigin,
+  releaseShared,
+  shareInto,
+  shareBack,
+  isMorphing,
+  stopMorph,
+  type MorphOpenOptions,
+  type MorphCloseOptions,
+} from './motion/morph';
+export { liquidOpen, liquidClose } from './motion/liquid';
+export { sheetOpen, sheetClose, pushUnderlay, releaseUnderlay } from './motion/sheet';
+export { attachDragDismiss, type DragDismissOptions } from './motion/drag-dismiss';
+export {
+  attachFloating,
+  liftWindow,
+  dockWindow,
+  savedFloat,
+  forgetFloat,
+  floatingAvailable,
+  clampRect,
+  type FloatingOptions,
+  type Rect,
+} from './motion/floating';
+export { anchorSurface, clearAnchor, type Viewport } from './motion/anchor';
+export {
+  createDialog,
+  type DialogOptions,
+  type DialogInstance,
+  type DialogVariant,
+  type DialogPlacement,
+  type DialogLabels,
+} from './components/dialog/engine';
+export { createMenu, type MenuOptions, type MenuInstance } from './components/menu/engine';
+export { createToaster, type ToasterOptions, type ToasterLabels, type ToasterInstance } from './components/toast/engine';
+export {
+  createChatBackground,
+  chatBackgroundOf,
+  type ChatBackgroundOptions,
+  type ChatBackgroundInstance,
+} from './components/chat-background/engine';
+export { audioEnergy, type AudioEnergy } from './components/chat-background/audio';
+export {
+  createChat,
+  chatMessage,
+  capturePending,
+  morphPendingToReply,
+  PENDING_ID,
+  type ChatOptions,
+  type ChatInstance,
+  type ChatLabels,
+  type ChatRole,
+} from './components/chat/engine';
+export {
+  createNav,
+  revealShell,
+  NAV_STYLES,
+  type NavOptions,
+  type NavInstance,
+  type NavStyle,
+  type NavigateDetail,
+} from './components/nav/engine';
+export { createSteps, type StepsOptions, type StepsInstance, type StepDetail } from './components/steps/engine';
+export { createCursor, type CursorOptions, type CursorInstance, type CursorVariant } from './components/cursor/engine';
+export {
+  toast,
+  dismissToast,
+  removeToast,
+  clearToasts,
+  getToasts,
+  subscribeToasts,
+  toastTimers,
+  TOAST_LIMIT,
+  type ToastOptions,
+  type ToastItem,
+  type ToastTone,
+  type ToastAction,
+} from './components/toast/store';
+export { createIsland, type IslandOptions, type IslandInstance } from './components/island/engine';

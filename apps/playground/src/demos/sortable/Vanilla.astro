@@ -1,0 +1,43 @@
+---
+const tasks = ['Comprar pan', 'Llamar a Ana', 'Pagar la luz', 'Revisar el diseño', 'Publicar 0.4'];
+const board = {
+  pendiente: ['Portar el chat', 'Escribir README'],
+  haciendo: ['Arrastre de tareas'],
+  hecho: ['Diálogos', 'Toasts'],
+};
+---
+
+<div class="demo-stack">
+  <ul class="sort-list" data-mk="sortable" id="sort-list">
+    {tasks.map((task, i) => (
+      <li class="sort-row" data-mk-item data-mk-id={`t${i}`}>
+        <span>{task}</span>
+        <button type="button" class="sort-handle" data-mk-sort-handle aria-label={`Mover ${task}`}><span class="mk-icon">drag_indicator</span></button>
+      </li>
+    ))}
+  </ul>
+  <div class="board" data-mk="sortable" id="sort-board">
+    {Object.entries(board).map(([key, cards]) => (
+      <div class="board-column">
+        <p class="board-title">{key}</p>
+        <ul class="board-cards" data-mk-sortable-group={key} aria-label={key} data-mk-sortable-locked={key === 'hecho' ? '' : undefined}>
+          {cards.map((card, i) => (
+            <li class="board-card" data-mk-item data-mk-id={`${key}-${i}`}>{card}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <p class="out" id="sort-out">Arrastra (o Espacio + flechas). «hecho» está bloqueada: no acepta tarjetas.</p>
+</div>
+
+<script>
+  import type { ReorderDetail } from '@yewdiel21/motion-kit';
+  const out = document.getElementById('sort-out')!;
+  for (const id of ['sort-list', 'sort-board']) {
+    document.getElementById(id)!.addEventListener('mk:reorder', (event) => {
+      const { id: item, fromGroup, toGroup, fromIndex, toIndex } = (event as CustomEvent<ReorderDetail>).detail;
+      out.textContent = `mk:reorder · ${item}: ${fromGroup || 'lista'}[${fromIndex}] → ${toGroup || 'lista'}[${toIndex}]`;
+    });
+  }
+</script>

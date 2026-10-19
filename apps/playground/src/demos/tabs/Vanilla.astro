@@ -1,0 +1,15 @@
+---
+const views = ['Día', 'Semana', 'Mes', 'Año'];
+const sections = ['Inicio', 'Tareas', 'Proyectos'];
+---
+
+<div class="demo-stack">
+  <div class="mk-segmented" data-mk="tabs">
+    {views.map((view, i) => <button type="button" data-mk-tab aria-selected={i === 0 ? 'true' : undefined}>{view}</button>)}
+    <span data-mk-indicator></span>
+  </div>
+  <div class="mk-segmented" data-mk="tabs" data-mk-orientation="vertical" style="flex-direction: column; border-radius: 28px">
+    {sections.map((view, i) => <button type="button" data-mk-tab aria-selected={i === 1 ? 'true' : undefined}>{view}</button>)}
+    <span data-mk-indicator style="border-radius: 24px"></span>
+  </div>
+</div>

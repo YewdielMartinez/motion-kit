@@ -1,0 +1,224 @@
+/* Stepbro's utility animations (shared stylesheet) and Dousan's strong shake. Replay them with animate(el, name). */
+.mk-anim-out {
+  animation: mk-out 0.5s ease forwards;
+}
+
+.mk-anim-out-left {
+  animation: mk-out-left 0.5s ease forwards;
+}
+
+.mk-anim-out-bottom {
+  animation: mk-out-bottom 0.5s ease forwards;
+}
+
+.mk-anim-collapse {
+  overflow: hidden;
+  animation: mk-collapse 0.25s forwards;
+}
+
+.mk-anim-highlight {
+  animation: mk-highlight 1s;
+}
+
+.mk-anim-shake {
+  animation: mk-shake 0.5s cubic-bezier(0.6, 0.6, 0.12, 1.26) forwards;
+}
+
+.mk-anim-shake-strong {
+  animation: mk-shake-strong 0.4s ease-in-out;
+}
+
+.mk-anim-fade {
+  animation: mk-fade 0.3s ease both;
+}
+
+.mk-anim-wipe {
+  position: relative;
+  overflow: hidden;
+}
+
+.mk-anim-wipe::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to right, transparent, var(--mk-wipe-color, var(--md-sys-color-surface-container)) 30%);
+  content: '';
+  pointer-events: none;
+  transform: scaleX(1.4) translate(100%);
+  transform-origin: right;
+  animation: mk-wipe 0.7s cubic-bezier(0.38, 0.49, 0, 1);
+}
+
+.mk-anim-progress-in {
+  animation: mk-progress-in 1s cubic-bezier(0.75, 0, 0.41, -0.06);
+}
+
+@keyframes mk-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    filter: blur(16px);
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes mk-out-left {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate(0);
+  }
+
+  to {
+    opacity: 0;
+    filter: blur(16px);
+    transform: translate(-64px);
+  }
+}
+
+@keyframes mk-out-bottom {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    filter: blur(16px);
+    transform: translateY(24px);
+  }
+}
+
+@keyframes mk-collapse {
+  from {
+    max-height: var(--mk-collapse-from, 94px);
+  }
+
+  to {
+    max-height: 0;
+    margin-bottom: -8px;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    filter: blur(16px);
+  }
+}
+
+@keyframes mk-highlight {
+  0% {
+    box-shadow: 0 0 0 0 var(--md-sys-color-primary-container) inset;
+    transform: scale(1);
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px var(--md-sys-color-primary-container) inset;
+  }
+
+  to {
+    box-shadow: 0 0 0 0 var(--md-sys-color-primary-container) inset;
+    transform: scale(1);
+  }
+}
+
+@keyframes mk-shake {
+  0% {
+    transform: translate(0);
+  }
+
+  25% {
+    transform: translate(-4px);
+  }
+
+  50% {
+    transform: translate(4px);
+  }
+
+  75% {
+    transform: translate(-4px);
+  }
+
+  to {
+    transform: translate(0);
+  }
+}
+
+@keyframes mk-shake-strong {
+  0% {
+    transform: translate(0);
+  }
+
+  20% {
+    transform: translate(-10px);
+  }
+
+  40% {
+    transform: translate(10px);
+  }
+
+  60% {
+    transform: translate(-10px);
+  }
+
+  80% {
+    transform: translate(10px);
+  }
+
+  to {
+    transform: translate(0);
+  }
+}
+
+@keyframes mk-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mk-wipe {
+  from {
+    transform: scaleX(1.4) translate(0);
+  }
+
+  to {
+    transform: scaleX(1.4) translate(100%);
+  }
+}
+
+@keyframes mk-progress-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: exits jump to their end; the rest do not play. */
+@media (prefers-reduced-motion: reduce) {
+  .mk-anim-out,
+  .mk-anim-out-left,
+  .mk-anim-out-bottom,
+  .mk-anim-collapse {
+    animation-duration: 1ms;
+  }
+
+  .mk-anim-highlight,
+  .mk-anim-shake,
+  .mk-anim-shake-strong,
+  .mk-anim-fade,
+  .mk-anim-wipe::before,
+  .mk-anim-progress-in {
+    animation: none;
+  }
+}

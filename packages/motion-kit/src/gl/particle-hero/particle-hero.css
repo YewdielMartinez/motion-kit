@@ -1,0 +1,19 @@
+/* The particle hero's canvas fills its host, under the host's own content. The host sets the height. */
+.mk-particle-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.mk-particle-hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mk-particle-hero > :not(.mk-particle-hero__canvas) {
+  position: relative;
+  z-index: 1;
+}

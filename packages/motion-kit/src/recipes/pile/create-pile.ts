@@ -1,5 +1,6 @@
 import { createScope } from '../../core/scope';
 import { inert, warnOnce, type Instance } from '../../core/types';
+import { shows, thresholds } from '../../core/visible';
 import type { PileLayer } from './pile-math';
 
 export { pileLayers, type PileLayer } from './pile-math';
@@ -28,14 +29,15 @@ export function createPile(root: HTMLElement | null, options: PileOptions = {}):
     return inert();
   }
   const scope = createScope();
+  const threshold = Math.min(1, Math.max(0, options.threshold ?? 0.25));
   const io = scope.observe(
     new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
+        if (!entry || !shows(entry, threshold)) return;
         root.dataset.mkInview = '';
         io.disconnect();
       },
-      { threshold: Math.min(1, Math.max(0, options.threshold ?? 0.25)) },
+      { threshold: thresholds(threshold) },
     ),
   );
   io.observe(root);

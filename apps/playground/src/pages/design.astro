@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Controls from '../demos/controls/Vanilla.astro';
+import { ROLES } from '@yewdiel21/motion-kit/theme';
+import '../demos/demo.css';
+
+const semantic = [
+  ['bg', 'background'],
+  ['surface', 'surface'],
+  ['surface-1', 'container-lowest'],
+  ['surface-2', 'container-low'],
+  ['surface-3', 'container'],
+  ['surface-4', 'container-high'],
+  ['surface-5', 'container-highest'],
+  ['text', 'on-surface'],
+  ['muted', 'on-surface-variant'],
+  ['accent', 'primary'],
+  ['on-accent', 'on-primary'],
+  ['accent-soft', 'primary-container'],
+  ['secondary-soft', 'secondary-container'],
+  ['outline', 'outline'],
+  ['outline-soft', 'outline-variant'],
+  ['error', 'error'],
+  ['error-soft', 'error-container'],
+];
+const type = ['display', 'headline', 'title', 'body', 'label'].flatMap((role) => ['large', 'medium', 'small'].map((size) => `${role}-${size}`));
+const radii = [['xs', 8], ['sm', 12], ['md', 16], ['lg', 24], ['xl · burbuja', 32], ['2xl · diálogo', 40], ['3xl · chat', 48], ['4xl · dock', 64]] as const;
+const radiusVar = (label: string) => `var(--mk-radius-${label.split(' ')[0]})`;
+---
+
+<Layout title="Línea de diseño">
+  <main class="design">
+    <h1 class="lead">Diseño <span class="muted">tokens y temas.</span></h1>
+    <p class="muted intro">Cambia tema y modo arriba: todo lo de esta página sale de los tokens.</p>
+
+    <h2>Capa semántica <code>--mk-*</code></h2>
+    <div class="swatches">
+      {semantic.map(([name, role]) => (
+        <div class="swatch" style={`--c: var(--mk-${name})`}>
+          <span class="chip"></span>
+          <code>--mk-{name}</code>
+          <span class="muted">{role}</span>
+        </div>
+      ))}
+    </div>
+
+    <h2>Los 37 roles Material 3</h2>
+    <div class="swatches small">
+      {ROLES.map((role) => (
+        <div class="swatch" style={`--c: var(--md-sys-color-${role})`}>
+          <span class="chip"></span>
+          <code>{role}</code>
+        </div>
+      ))}
+    </div>
+
+    <h2>Tipografía · DM Sans</h2>
+    <div class="type">
+      {type.map((name) => (
+        <p class={`mk-type-${name}`}>{name} <span class="muted">— Tareas de la semana</span></p>
+      ))}
+      <p style="font-family: var(--mk-font-mono)">Geist Mono · 0123456789 · const ease = 'signature';</p>
+    </div>
+
+    <h2>Forma</h2>
+    <div class="radii">
+      {radii.map(([label, px]) => (
+        <div class="radius" style={`border-radius: ${radiusVar(label)}`}>
+          <code>{label}</code>
+          <span class="muted">{px}px</span>
+        </div>
+      ))}
+    </div>
+
+    <h2>Espaciado (4 px)</h2>
+    <div class="spaces">
+      {[1, 2, 3, 4, 6, 8, 10, 12, 16].map((step) => (
+        <div class="space"><span style={`width: var(--mk-space-${step})`}></span><code>--mk-space-{step}</code></div>
+      ))}
+    </div>
+
+    <h2>Controles</h2>
+    <div id="vanilla"><Controls /></div>
+  </main>
+  <script>
+    import { autoInit } from '@yewdiel21/motion-kit/auto';
+    autoInit(document.getElementById('vanilla')!);
+  </script>
+</Layout>
+
+<style>
+  .design { padding: 2rem clamp(1rem, 4vw, 3rem) 6rem; }
+  .intro { margin-top: 1rem; }
+  h2 { margin: 3.5rem 0 1.25rem; font-size: 1.25rem; font-weight: 500; }
+  code { font-family: var(--mk-font-mono); font-size: 0.8125rem; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
+  .swatches.small { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+  .swatch { display: grid; gap: 0.25rem; font-size: 0.8125rem; }
+  .chip { height: 3.5rem; border-radius: var(--mk-radius-md); background: var(--c); box-shadow: inset 0 0 0 1px var(--mk-outline-soft); }
+  .type { display: grid; gap: 0.75rem; }
+  .radii { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .radius { display: grid; place-content: center; gap: 0.25rem; width: 8rem; height: 8rem; background: var(--mk-surface-3); text-align: center; }
+  .spaces { display: grid; gap: 0.5rem; }
+  .space { display: flex; align-items: center; gap: 1rem; }
+  .space span { height: 1rem; border-radius: 4px; background: var(--mk-accent); }
+</style>

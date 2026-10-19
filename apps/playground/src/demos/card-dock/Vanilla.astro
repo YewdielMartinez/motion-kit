@@ -1,0 +1,26 @@
+<div class="demo-stack">
+  <div class="dock-stage">
+    <p class="dock-copy">Pasa el puntero por la pila (o tabula): se despliega hacia arriba, la tarjeta crece y sale su nombre.</p>
+    <div class="mk-card-dock" data-mk="card-dock" role="list" aria-label="Productos">
+      {
+        [
+          ['Varita', 'wand'],
+          ['yO', 'yo'],
+          ['VAD Pro', 'vad'],
+          ['One', 'one'],
+        ].map(([name, shape]) => (
+          <div class="mk-card-dock__item" role="listitem">
+            <a class="mk-card-dock__card" href={`#${shape}`} aria-label={name}>
+              <span class={`dock-figure ${shape}`} />
+            </a>
+            <span class="mk-card-dock__title" aria-hidden="true">
+              {name}
+            </span>
+          </div>
+        ))
+      }
+      <span class="mk-card-dock__cta" aria-hidden="true">Shop now</span>
+    </div>
+  </div>
+  <p class="out">Al cargar se ve desplegada 1.6 s y luego se apila (90 / 180 / 270 %, .93 / .87 / .8). Abrir 0.8 s con rebote (.48,.01,0,1.08), cerrar 0.64 s.</p>
+</div>

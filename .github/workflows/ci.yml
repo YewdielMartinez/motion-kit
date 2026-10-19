@@ -20,6 +20,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm test
+      # Build first: the CLI test runs the built theme generator.
       - run: pnpm build
+      - run: pnpm test
       - run: pnpm --filter playground build

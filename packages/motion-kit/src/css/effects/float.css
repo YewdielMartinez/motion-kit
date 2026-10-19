@@ -1,0 +1,64 @@
+/* .mk-float — Dousan's floating tags: a slow bob (ease-in-out, infinite); children of .mk-float-group alternate Dousan's five paths. */
+.mk-float,
+.mk-float-group > * {
+  --mk-float-y: 4px;
+  --mk-float-duration: 6s;
+  animation: mk-float var(--mk-float-duration) ease-in-out infinite;
+  transition: scale var(--mk-dur-press) var(--mk-ease-press);
+}
+
+.mk-float-group > :nth-child(5n + 1) {
+  --mk-float-y: 4px;
+  --mk-float-duration: 5.5s;
+}
+
+.mk-float-group > :nth-child(5n + 2) {
+  --mk-float-y: -4px;
+  --mk-float-duration: 6.2s;
+}
+
+.mk-float-group > :nth-child(5n + 3) {
+  --mk-float-y: 5px;
+  --mk-float-duration: 5.8s;
+}
+
+.mk-float-group > :nth-child(5n + 4) {
+  --mk-float-y: -5px;
+  --mk-float-duration: 5s;
+}
+
+.mk-float-group > :nth-child(5n + 5) {
+  --mk-float-y: 3.5px;
+  --mk-float-duration: 6s;
+}
+
+@media (hover: hover) {
+  .mk-float:hover,
+  .mk-float-group > :hover {
+    scale: 1.05;
+  }
+}
+
+.mk-float:active,
+.mk-float-group > :active {
+  scale: 0.98;
+}
+
+@keyframes mk-float {
+  0%,
+  100% {
+    transform: translateY(calc(var(--mk-float-y) * -1));
+  }
+
+  50% {
+    transform: translateY(var(--mk-float-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-float,
+  .mk-float-group > * {
+    animation: none;
+    transition: none;
+  }
+}

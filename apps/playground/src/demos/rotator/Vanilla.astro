@@ -1,0 +1,26 @@
+<div class="demo-stack collection-stage" data-demo-rotator>
+  <p class="collection-kicker">DOUSAN · PALABRAS QUE SE QUEDAN</p>
+  <div class="mk-rotator collection-quotes">
+    <blockquote><p>“El detalle más pequeño puede cambiarlo todo.”</p><footer>01 — Dirección creativa</footer></blockquote>
+    <blockquote hidden><p>“Un sistema claro deja espacio para jugar.”</p><footer>02 — Diseño de producto</footer></blockquote>
+    <blockquote hidden><p>“Se siente tan bien como se ve.”</p><footer>03 — Ingeniería</footer></blockquote>
+  </div>
+  <div class="row"><button class="mk-button" data-previous>← Anterior</button><button class="mk-button" data-next>Siguiente →</button></div>
+  <p class="out">Cambia cada 8 s. Se pausa al señalar o enfocar el contenido.</p>
+</div>
+<script>
+  import { createRotator } from '@yewdiel21/motion-kit';
+  const host = document.querySelector<HTMLElement>('[data-demo-rotator]');
+  if (host) {
+    const rotator = createRotator(host.querySelector<HTMLElement>('.mk-rotator'));
+    const previous = () => rotator.previous();
+    const next = () => rotator.next();
+    host.querySelector('[data-previous]')?.addEventListener('click', previous);
+    host.querySelector('[data-next]')?.addEventListener('click', next);
+    document.addEventListener('astro:before-swap', () => {
+      rotator.destroy();
+      host.querySelector('[data-previous]')?.removeEventListener('click', previous);
+      host.querySelector('[data-next]')?.removeEventListener('click', next);
+    }, { once: true });
+  }
+</script>

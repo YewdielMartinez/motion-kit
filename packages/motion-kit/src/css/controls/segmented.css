@@ -1,0 +1,60 @@
+/*
+ * .mk-segmented — a capsule group whose indicator slides (pair it with the `tabs` recipe:
+ * data-mk="tabs", [data-mk-tab] buttons and a [data-mk-indicator]).
+ */
+.mk-segmented {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-surface-3);
+  isolation: isolate;
+  scrollbar-width: none;
+}
+
+.mk-segmented > :is(button, a, [data-mk-tab]) {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--mk-radius-full);
+  background: transparent;
+  color: var(--mk-muted);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.mk-segmented > [aria-selected='true'] {
+  color: var(--mk-on-accent-soft);
+}
+
+.mk-segmented > :is(button, a, [data-mk-tab]):focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: -2px;
+}
+
+.mk-segmented > [data-mk-indicator] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-accent-soft);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-segmented > * {
+    transition: none;
+  }
+}

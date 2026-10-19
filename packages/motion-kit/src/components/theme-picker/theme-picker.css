@@ -1,0 +1,114 @@
+/* theme-picker — Stepbro's colour balls (from Kayro's accent swatches). */
+.mk-theme-picker,
+mk-theme-picker {
+  --mk-swatch-size: 72px;
+  --mk-swatch-gap: 12px;
+  /* Flex, not grid: it must not collapse to one column inside shrink-to-fit parents. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mk-swatch-gap);
+}
+
+.mk-swatch {
+  position: relative;
+  display: block;
+  width: var(--mk-swatch-size, 72px);
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mk-swatch, var(--mk-accent));
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--mk-text) 10%, transparent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.5s ease,
+    border-radius 0.5s var(--mk-ease-swatch),
+    filter 0.3s ease;
+}
+
+@media (hover: hover) {
+  .mk-swatch:hover {
+    border-radius: 32px;
+    box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--mk-text) 20%, transparent);
+    filter: saturate(1.5);
+  }
+}
+
+.mk-swatch:active {
+  transform: scale(0.95);
+}
+
+.mk-swatch[aria-pressed='true'] {
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--mk-text) 30%, transparent);
+  filter: saturate(1.1);
+}
+
+.mk-swatch:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+/* Two blurred lights that drift on hover. */
+.mk-swatch::before,
+.mk-swatch::after {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 32px;
+  content: '';
+  pointer-events: none;
+  transition:
+    left 3.5s var(--mk-ease-swatch-light),
+    top 3.5s var(--mk-ease-swatch-light),
+    bottom 3.5s var(--mk-ease-swatch-light),
+    width 3.5s var(--mk-ease-swatch-light),
+    height 3.5s var(--mk-ease-swatch-light),
+    background 4.5s var(--mk-ease-swatch-light);
+}
+
+.mk-swatch::before {
+  bottom: 50%;
+  left: 50%;
+  width: 50%;
+  height: 50%;
+  background: rgb(255 255 255 / 0.2);
+  filter: blur(8px);
+}
+
+.mk-swatch::after {
+  top: 50%;
+  left: 50%;
+  width: 60%;
+  height: 60%;
+  background: rgb(255 255 255 / 0.4);
+  filter: blur(16px);
+}
+
+@media (hover: hover) {
+  .mk-swatch:hover::before {
+    left: 0%;
+    background: rgb(255 255 255 / 0.4);
+  }
+
+  .mk-swatch:hover::after {
+    top: 25%;
+    left: 25%;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-swatch,
+  .mk-swatch::before,
+  .mk-swatch::after {
+    transition: none;
+  }
+
+  .mk-swatch:active {
+    transform: none;
+  }
+}

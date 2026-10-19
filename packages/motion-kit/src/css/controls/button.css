@@ -1,0 +1,226 @@
+/* .mk-button — Stepbro capsules. Default is the tonal primary container Stepbro uses on filled buttons. */
+.mk-button {
+  --mk-button-bg: var(--mk-accent-soft);
+  --mk-button-fg: var(--mk-on-accent-soft);
+  --mk-button-height: 40px;
+  --mk-button-padding: 24px;
+  --mk-button-radius: var(--mk-radius-full);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--mk-button-height);
+  padding: 0 var(--mk-button-padding);
+  border: 0;
+  border-radius: var(--mk-button-radius);
+  background: var(--mk-button-bg);
+  color: var(--mk-button-fg);
+  font-family: var(--md-sys-typescale-label-large-font);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.2s var(--mk-ease-signature),
+    border-radius 0.3s var(--mk-ease-signature),
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* Material state layer: the label colour at 8 % on hover, 10 % on focus and press. */
+.mk-button::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
+}
+
+@media (hover: hover) {
+  .mk-button:hover::before {
+    opacity: 0.08;
+  }
+}
+
+.mk-button:focus-visible::before,
+.mk-button:active::before {
+  opacity: 0.1;
+}
+
+.mk-button:active {
+  transform: scale(0.97);
+}
+
+.mk-button:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.mk-button:disabled,
+.mk-button[aria-disabled='true'] {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.mk-button .mk-icon {
+  font-size: 18px;
+}
+
+.mk-button--primary {
+  --mk-button-bg: var(--mk-accent);
+  --mk-button-fg: var(--mk-on-accent);
+}
+
+.mk-button--tonal {
+  --mk-button-bg: var(--mk-secondary-soft);
+  --mk-button-fg: var(--mk-on-secondary-soft);
+}
+
+.mk-button--outlined {
+  --mk-button-bg: transparent;
+  --mk-button-fg: var(--mk-accent);
+  box-shadow: inset 0 0 0 1px var(--mk-outline-soft);
+}
+
+.mk-button--text {
+  --mk-button-bg: transparent;
+  --mk-button-fg: var(--mk-accent);
+  --mk-button-padding: 12px;
+}
+
+.mk-button--icon {
+  --mk-button-padding: 0;
+  width: var(--mk-button-height);
+  aspect-ratio: 1;
+}
+
+.mk-button--icon .mk-icon {
+  font-size: 24px;
+}
+
+/* Stepbro's small buttons: 32 px, 16 px sides, radius 12. */
+.mk-button--sm {
+  --mk-button-height: 32px;
+  --mk-button-padding: 16px;
+  --mk-button-radius: var(--mk-radius-sm);
+}
+
+.mk-button--lg {
+  --mk-button-height: 48px;
+  --mk-button-padding: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-button,
+  .mk-button::before {
+    transition: none;
+  }
+
+  .mk-button:active {
+    transform: none;
+  }
+}
+
+/* Stepbro's press squash (buttonClickAnimation), on pointer focus only so tabbing does not bounce. */
+.mk-button:focus:not(:focus-visible) {
+  animation: mk-press 0.5s cubic-bezier(0.37, 1.42, 0.37, 1);
+}
+
+@keyframes mk-press {
+  0% {
+    transform: scaleX(1) scaleY(1);
+  }
+
+  50% {
+    transform: scaleX(0.95) scaleY(0.9);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Rolling label (Siena's Explore button): the text and its copy roll up, the arrow slides on, the fill inverts. */
+.mk-button--roll {
+  overflow: hidden;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: var(--mk-text);
+  transition:
+    background-color 0.8s var(--mk-ease-quint),
+    color 0.8s var(--mk-ease-quint) 0.1s;
+}
+
+.mk-button--roll::before {
+  display: none;
+}
+
+.mk-roll {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.8s var(--mk-ease-quint) 0.1s;
+}
+
+.mk-roll::after {
+  position: absolute;
+  inset: 150% 0 auto;
+  content: attr(data-text);
+}
+
+.mk-roll__arrow {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.mk-roll__arrow > * {
+  position: relative;
+  transition: transform 0.8s var(--mk-ease-quint);
+}
+
+.mk-roll__arrow > *::before {
+  position: absolute;
+  right: 100%;
+  content: attr(data-icon);
+}
+
+@media (hover: hover) {
+  .mk-button--roll:hover {
+    background-color: var(--mk-text);
+    color: var(--mk-bg);
+  }
+
+  .mk-button--roll:hover .mk-roll {
+    transform: translateY(-150%);
+  }
+
+  .mk-button--roll:hover .mk-roll__arrow > * {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-button:focus:not(:focus-visible) {
+    animation: none;
+  }
+
+  .mk-roll,
+  .mk-roll__arrow > * {
+    transition: none;
+  }
+
+  .mk-button--roll:hover .mk-roll,
+  .mk-button--roll:hover .mk-roll__arrow > * {
+    transform: none;
+  }
+}

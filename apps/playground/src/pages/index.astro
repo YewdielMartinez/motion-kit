@@ -1,35 +1,51 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { recipes } from '../lib/recipes';
+import { KIND_TITLES, recipes, type EntryKind } from '../lib/recipes';
+
+const kinds = Object.keys(KIND_TITLES) as EntryKind[];
 ---
 
-<Layout title="Recetas">
+<Layout title="Índice">
   <main class="index">
-    <h1 class="lead" data-mk="words" data-mk-trigger="load">Recetas <span class="muted">de movimiento.</span></h1>
-    <ol>
-      {recipes.map((recipe) => (
-        <li>
-          <a href={`/${recipe.name}`}><span class="mk-stretch">{recipe.name}</span></a>
-          <p>{recipe.description}</p>
-        </li>
-      ))}
-      <li>
-        <a href="/stretch-footer/react"><span class="mk-stretch">stretch-footer · React</span></a>
-        <p>La misma receta montada con el hook.</p>
-      </li>
-    </ol>
+    <h1 class="lead" data-mk="words" data-mk-trigger="load">Componentes <span class="muted">de movimiento.</span></h1>
+    <p class="intro">
+      Explora cada componente en vanilla y React. Cambia el tema y el modo arriba. <a href="/design">Tokens y temas →</a>
+    </p>
+    {kinds.map((kind) => (
+      <section>
+        <h2 class="kind">{KIND_TITLES[kind]}</h2>
+        <ol>
+          {recipes.filter((recipe) => recipe.kind === kind).map((recipe) => (
+            <li>
+              <a href={`/${recipe.name}`}><span class="mk-stretch">{recipe.name}</span></a>
+              <p>{recipe.description} <span class="since">{recipe.since}</span></p>
+            </li>
+          ))}
+          {kind === 'recipe' && (
+            <li>
+              <a href="/stretch-footer/react"><span class="mk-stretch">stretch-footer · React</span></a>
+              <p>La misma receta montada con el hook.</p>
+            </li>
+          )}
+        </ol>
+      </section>
+    ))}
   </main>
   <script>
-    import { autoInit } from '@yewdielmartinez/motion-kit/auto';
+    import { autoInit } from '@yewdiel21/motion-kit/auto';
     autoInit();
   </script>
 </Layout>
 
 <style>
   .index { padding: 3rem clamp(1rem, 4vw, 3rem) 6rem; }
-  ol { list-style: none; padding: 0; margin-top: 3rem; border-top: 1px solid #eee; }
-  li { display: grid; gap: 0.25rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid #eee; }
+  .intro { margin-top: 1.5rem; color: var(--mk-muted); }
+  .intro a { color: var(--mk-accent); font-size: inherit; letter-spacing: normal; text-decoration: underline; }
+  .kind { margin-top: 3rem; font-size: 0.875rem; font-weight: 500; color: var(--mk-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  ol { list-style: none; padding: 0; margin-top: 1rem; border-top: 1px solid var(--mk-outline-soft); }
+  li { display: grid; gap: 0.25rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--mk-outline-soft); }
   @media (min-width: 900px) { li { grid-template-columns: 18rem 1fr; } }
   a { color: inherit; text-decoration: none; font-size: 1.75rem; letter-spacing: -0.03em; }
-  p { color: #6b6b6b; align-self: end; }
+  p { color: var(--mk-muted); align-self: end; }
+  .since { font-size: 0.75rem; opacity: 0.7; }
 </style>

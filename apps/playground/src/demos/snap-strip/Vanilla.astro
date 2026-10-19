@@ -1,0 +1,13 @@
+<div class="demo-stack">
+  <div class="mk-snap-strip strip-demo" data-mk="snap-strip" aria-label="Productos">
+    {
+      ['Varita', 'yO', 'VAD Pro', 'One', 'App'].map((name, i) => (
+        <article class={`strip-card c${i}`}>
+          <span class="strip-n">0{i + 1}</span>
+          <span>{name}</span>
+        </article>
+      ))
+    }
+  </div>
+  <p class="out">Cada 5 s pasa a la siguiente mientras se ve (empieza 0.5 s después). Arrastra o usa la rueda: espera 2 s antes de seguir. Scroll-snap nativo.</p>
+</div>

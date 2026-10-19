@@ -1,0 +1,40 @@
+/* sortable — Stepbro's drag reorder (Tasks): the item lifts into a floating copy that tilts; the others make room. */
+[data-mk-sorting] {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grabbing;
+}
+
+/* The slot the item left (its floating copy is on top). */
+[data-mk-item][data-mk-dragging] {
+  visibility: hidden;
+}
+
+/* The floating copy: its shadow grows with the lift (0 → 1). */
+[data-mk-sortable-clone] {
+  --mk-lift: 0;
+  box-shadow: var(
+    --mk-sortable-shadow,
+    0 calc(12px * var(--mk-lift)) calc(32px * var(--mk-lift)) rgb(0 0 0 / calc(0.22 * var(--mk-lift))),
+    0 0 0 1px var(--md-sys-color-outline-variant) inset
+  );
+  cursor: grabbing;
+}
+
+[data-mk-sort-handle] {
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-mk-sorting] [data-mk-sort-handle] {
+  cursor: grabbing;
+}
+
+/* Lifted with the keyboard. */
+[data-mk-item][data-mk-sort-grabbed] {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.22),
+    0 0 0 2px var(--mk-accent);
+}
