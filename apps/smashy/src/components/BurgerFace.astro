@@ -1,0 +1,67 @@
+---
+/**
+ * Burger recortada con ojos, cejas y (opcional) guantes de dibujo animado, como las de CRAV.
+ * Coordenadas en unidades de la imagen (todas las burgers son 1000×1000).
+ */
+interface Eyes {
+  /** x de cada ojo (esquina izquierda), y común y ancho; el alto es 1.2 × ancho. */
+  left: number;
+  right: number;
+  y: number;
+  w: number;
+}
+interface Gloves {
+  /** Centro vertical de los guantes, tamaño, separación desde el borde de la imagen e inclinación hacia el centro (grados). */
+  y: number;
+  size: number;
+  inset: number;
+  tilt?: number;
+}
+interface Props {
+  src: string;
+  alt: string;
+  eyes: Eyes;
+  gloves?: Gloves;
+  class?: string;
+  priority?: boolean;
+}
+const { src, alt, eyes, gloves, class: cls, priority = false } = Astro.props;
+const eh = eyes.w * 1.2;
+const browH = eyes.w * 0.44;
+---
+
+<div class:list={['face', cls]} data-face>
+  <img class="face__img" src={src} alt={alt} width="1000" height="1000" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />
+  <svg class="face__svg" viewBox="0 0 1000 1000" aria-hidden="true">
+    {gloves && (
+      <g class="face__gloves">
+        <g data-glove="left" transform={`translate(${gloves.inset} ${gloves.y - gloves.size * 0.6}) rotate(${gloves.tilt ?? 0}) scale(-1 1)`}>
+          <use href="#glove" x="0" y="0" width={gloves.size} height={gloves.size * 1.15} />
+        </g>
+        <g data-glove="right" transform={`translate(${1000 - gloves.inset} ${gloves.y - gloves.size * 0.6}) rotate(${-(gloves.tilt ?? 0)})`}>
+          <use href="#glove" x="0" y="0" width={gloves.size} height={gloves.size * 1.15} />
+        </g>
+      </g>
+    )}
+    {[eyes.left, eyes.right].map((x) => (
+      <g data-eye-group>
+        <use data-brow href="#brow" x={x - eyes.w * 0.02} y={eyes.y - browH * 1.1} width={eyes.w * 1.04} height={browH} />
+        <g data-eye>
+          <svg x={x} y={eyes.y} width={eyes.w} height={eh} viewBox="0 0 100 120" overflow="visible">
+            <ellipse cx="50" cy="60" rx="44" ry="54" fill="#fff" />
+            <g data-pupil>
+              <ellipse cx="50" cy="66" rx="17" ry="26" fill="#111" />
+              <circle cx="44" cy="54" r="6" fill="#fff" />
+            </g>
+          </svg>
+        </g>
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .face { position: relative; }
+  .face__img { width: 100%; height: auto; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.22)); }
+  .face__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+</style>

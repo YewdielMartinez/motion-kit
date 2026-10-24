@@ -187,3 +187,23 @@ Chat: bubbles grow from their speaker's side (scale .5, blur 24, 0.7 s) while wo
 - Circular archive → `infinite-reel` (wheel, drag, keyboard, axis x/y); interactive card grid → `repel-bento`; testimonials → `rotator` (8 s, pause on focus/hover).
 - Numeric experience/time selector → `drag-ruler` (role slider, 60 px/unit, step .1); a shared active indicator in navigation → `dock-pill` (spring 380/30). Navigation remains the app's responsibility.
 - GPU image transitions → `createLiquidBlend`; metal study → `createMatcap`; film processing → `createShaderGrain` / `createShaderBlur`, all from `/gl`. React hooks `useLiquidBlend`, `useMatcap`, `useShaderGrain`, `useShaderBlur` are in `/react`. Import explicitly: these are not autoInit recipes. Retain accessible HTML images and set dimensions on the host. See [reference/recipes.md](reference/recipes.md) and each recipe README for the parameters and controls.
+
+## Referencias y básicos (próxima versión)
+
+- Contact CTA en tres piezas: `createJoinedCta`, `useJoinedCta`, `data-mk="joined-cta"`; tres spans dentro de `.mk-joined-cta`.
+- Media contrazoom: `createImageZoom`, `useImageZoom`, `data-mk="image-zoom"`; `[data-mk-zoom-frame]` con imagen dentro.
+- Fuente alternada/rodillo y overlay propio opcional: `createFontCycle`/`useFontCycle` (`font-cycle`); navegación de categorías con miniaturas: `createThumbnailNav`/`useThumbnailNav` (`thumbnail-nav`).
+- Botones de presión y etiqueta film: `createActionButton`/`useActionButton` (`action-button`); hero editorial de cine: `createFilmHero`/`useFilmHero` (`film-hero`).
+- Hero/tarjetas/contacto: `createEditorialReveal`/`useEditorialReveal` (`editorial-reveal`), compone mask-text/cascade/parallax/contrast.
+- Dock bento: `createStudioDock`, `<StudioDock>`, `<mk-studio-dock>`, `useStudioDock`; páginas, contacto y reel.
+- Video modal nativo: `createTrailer`, `<Trailer>`, `<mk-trailer>`, `useTrailer`; video suministrado por la app; fullscreen se aplica a su stage.
+- Básicos: `createQuantity`/`<Quantity>`/`<mk-quantity>`; `createPagination`/`<Pagination>`/`<mk-pagination>`; `createHoverCard`/`<HoverCard>`/`<mk-hover-card>`; `createInputOtp`/`<InputOtp>`/`<mk-input-otp>`.
+- Quantity limita min/max/step; pagination limita total/page y mantiene foco; hover-card soporta hover/foco/tap/Escape; OTP usa un input nativo con slots decorativos para pegado/autofill/ceros iniciales.
+- En React, props value/page opcionales controlan el estado; al omitirlas los controles conservan edición/selección entre cambios de opciones.
+- Calendario de citas: `createCalendar`/`<Calendar>`/`<mk-calendar>` (`calendar`); eventos `{id,title,start,end?,status?,color?}`, `setEvents`, `mk:select`/`mk:event`/`mk:navigate`; requiere `[data-mk-calendar-grid]`.
+- Reservas/citas: `createSlotPicker`/`<SlotPicker>`/`<mk-slot-picker>` (`slot-picker`); `slots` lista, mapa por día o función/promesa; valor `YYYY-MM-DDTHH:mm` en `[data-mk-slot-value]` y `mk:change`.
+- Titular que adelgaza bajo el puntero: `createWeightHover`/`useWeightHover` (`weight-hover`), fuente variable con eje `wght`.
+- Stickers holográficos que se despegan: `createSticker`/`useSticker` (`sticker`), arte `.mk-sticker__pill`/`__badge`/`__art`, `--mk-sticker-rot`, `aria-hidden` si es decoración.
+- Navegación que aparece con el scroll: `createScrollDock`/`useScrollDock` (`scroll-dock`), `hideWhen` para el footer, `.mk-scroll-dock--sticky` dentro de contenedores con scroll.
+- Hora de otra zona: `createLocalClock`/`useLocalClock` (`local-clock`); píldora de disponibilidad `.mk-status` + `.mk-status__dot` (controles).
+- Cada carpeta src/recipes/<name>/README.md o src/components/<name>/README.md define marcado, valores, eventos y controles. No reconstruir estas APIs por intuición.

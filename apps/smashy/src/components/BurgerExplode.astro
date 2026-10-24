@@ -1,0 +1,63 @@
+---
+import { CAPAS } from '../data/capas';
+---
+
+<section class="explode" data-explode aria-labelledby="explode-title">
+  <div class="explode__inner wrap">
+    <div class="explode__copy">
+      <p class="t-label explode__kicker">Pura calidad</p>
+      <h2 id="explode-title" class="t-display explode__title">Cada capa<br />con sabor<br />de la casa</h2>
+      <p class="t-copy explode__lead">Cinco capas, cero congelados. Baja y mira cómo se arma una smashy, de abajo arriba.</p>
+    </div>
+    <div class="explode__stage" data-explode-stage>
+      {CAPAS.map((capa, i) => (
+        <figure class="explode__layer" data-layer style={`--stack:${capa.stack}%;--spread:${capa.spread}%;--z:${CAPAS.length - i}`}>
+          <img src={capa.image} alt="" width="1000" height={capa.height} loading="lazy" />
+          <figcaption class="explode__label">
+            <span class="explode__mask">
+              <span data-label-inner>
+                <b class="explode__name">{capa.name}</b>
+                <span><span data-num={capa.value}>{capa.value}</span> {capa.unit}</span>
+              </span>
+            </span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../lib/page';
+  import { createBurgerExplode } from '../motion/burger-explode';
+  onPage('[data-explode]', (section) => createBurgerExplode(section));
+</script>
+
+<style>
+  .explode { min-height: 100svh; display: grid; align-items: center; padding-block: 64px; color: var(--ink); background: var(--paper); overflow: clip; }
+  .explode__inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 32px; align-items: center; }
+  .explode__kicker { margin-bottom: 0.1em; }
+  .explode__title { font-size: min(10.5vw, 15vh); line-height: 0.8; }
+  .explode__lead { max-width: 30ch; margin-top: 18px; }
+  /* Las capas comparten escala: el escenario conserva la proporción de la foto original (ancho/alto ≈ .57). */
+  .explode__stage { position: relative; height: min(84svh, 800px); aspect-ratio: 0.7; justify-self: start; }
+  /* GSAP anima la y de la figura; el centrado vive en la imagen y la etiqueta, que GSAP no toca. */
+  .explode__layer { position: absolute; left: 6%; width: 80%; top: var(--stack); margin: 0; z-index: var(--z); }
+  .explode__layer img { width: 100%; height: auto; transform: translateY(-50%); filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.22)); }
+  .explode__label { position: absolute; left: 104%; top: 0; transform: translateY(-50%); width: max-content; max-width: 26vw; }
+  .explode__mask { display: block; overflow: hidden; padding: 0.15em 0.2em; }
+  .explode__mask > span { display: block; }
+  .explode__name { display: block; font: 400 clamp(1.5rem, 2.6vw, 2.5rem)/0.95 var(--font-logo); color: var(--red); -webkit-text-stroke: calc(var(--stroke) * 0.7) var(--white); paint-order: stroke fill; text-transform: uppercase; }
+  .explode__label span span { font: 400 clamp(1.1rem, 1.5vw, 1.4rem)/1.1 var(--font-body); color: var(--ink); }
+  :global(.is-static) .explode__layer { top: var(--spread); }
+  @media (max-width: 860px) {
+    .explode__inner { grid-template-columns: 1fr; }
+    .explode { padding-block: 72px 24px; align-items: start; }
+    .explode__inner { gap: 12px; }
+    .explode__title { font-size: 17vw; }
+    .explode__lead { margin: 8px 0 0; }
+    .explode__stage { height: 58svh; width: 100%; aspect-ratio: auto; }
+    .explode__layer { left: 0; width: 56%; }
+    .explode__label { left: 100%; max-width: 40vw; }
+  }
+</style>

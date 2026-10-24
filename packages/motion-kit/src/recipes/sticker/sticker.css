@@ -1,0 +1,112 @@
+/* sticker — die-cut holographic sticker (DOVV Studio). Place it with position/left/top; tilt it with --mk-sticker-rot. */
+.mk-sticker {
+  --mk-sticker-rot: 0deg;
+  --mk-sticker-foil: linear-gradient(115deg, #ed4a1c, #ff6a3d 18%, #ff8f5e 34%, #ff4f7a 52%, #ed4a1c 68%, #ff7a3d 84%, #ed4a1c);
+  --mk-sticker-ink: #fff;
+  display: inline-block;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  scale: var(--mk-sticker-scale, 1);
+  transform: rotate(var(--mk-sticker-rot));
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.16));
+  transition: transform 0.4s var(--mk-ease-slot), filter 0.3s;
+  animation: mk-sticker-pop 0.7s var(--mk-ease-slot) backwards;
+  animation-delay: var(--mk-sticker-delay, 0s);
+}
+@media (hover: hover) {
+  .mk-sticker:hover { transform: rotate(calc(var(--mk-sticker-rot) * -0.6)) scale(1.08); }
+}
+/* The engine freezes the pose it had at the press (inline transform), so there is no snap here. */
+.mk-sticker[data-mk-peeling],
+.mk-sticker[data-mk-peeling]:hover {
+  transition: none;
+  cursor: grabbing;
+}
+.mk-sticker[data-mk-carried] { cursor: grabbing; }
+.mk-sticker[data-mk-away] { visibility: hidden; }
+@keyframes mk-sticker-pop {
+  0% { opacity: 0; scale: 0.4; }
+}
+
+/* Peel layers: the top is clipped at the fold; the back is a reflected copy whose
+   face is clipped (inner) while the shadow lives on the outer layer, outside the clip. */
+.mk-sticker__peel { position: relative; display: inline-block; vertical-align: top; }
+.mk-sticker__top { display: block; }
+.mk-sticker__back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  visibility: hidden;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.3)) drop-shadow(0 0 7px rgb(0 0 0 / 0.22));
+}
+.mk-sticker__back-face { width: 100%; height: 100%; }
+/* Paper backing: brightest along the fold, a little grey towards the lifted tip. */
+.mk-sticker:not([data-mk-sticker-back='silhouette']) .mk-sticker__back-face :is(.mk-sticker__art, .mk-sticker__pill, .mk-sticker__badge) {
+  /* The gradient runs under the die-cut border too, so the back reads as one piece of paper. */
+  background: linear-gradient(var(--mk-sticker-fold, 90deg), #fff 0%, #f6f6f4 40%, #e2e2de 100%) border-box !important;
+  color: transparent !important;
+  border-color: transparent !important;
+}
+.mk-sticker__back-face :is(.mk-sticker__art, .mk-sticker__pill, .mk-sticker__badge) * { visibility: hidden; }
+.mk-sticker__back-face :is(.mk-sticker__art, .mk-sticker__pill, .mk-sticker__badge)::after { display: none; }
+/* Free-form art (an <img> or <svg> shape): a white silhouette of it instead. */
+.mk-sticker[data-mk-sticker-back='silhouette'] .mk-sticker__back-face { filter: brightness(0) invert(0.95); }
+
+/* Art: a pill, a round badge or any element with .mk-sticker__art. The white die-cut border is part of the art. */
+.mk-sticker__art,
+.mk-sticker__pill,
+.mk-sticker__badge {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--mk-sticker-ink);
+  border: 4px solid #fff;
+}
+.mk-sticker__pill {
+  padding: 0.6em 1.1em;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.mk-sticker__badge {
+  display: grid;
+  place-items: center;
+  width: var(--mk-sticker-size, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 800;
+  text-align: center;
+}
+.mk-sticker__art { border-radius: var(--mk-sticker-radius, 24px); }
+.mk-sticker[data-mk-holo] :is(.mk-sticker__art, .mk-sticker__pill, .mk-sticker__badge) {
+  background: var(--mk-sticker-foil);
+  background-size: 220% 220%;
+  background-position: calc(var(--mk-sticker-x, 0.5) * 100%) calc(var(--mk-sticker-y, 0.5) * 100%);
+}
+.mk-sticker[data-mk-holo] :is(.mk-sticker__art, .mk-sticker__pill, .mk-sticker__badge)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at calc(var(--mk-sticker-x, 0.5) * 100%) calc(var(--mk-sticker-y, 0.5) * 100%), rgb(255 255 255 / 0.7), transparent 65%);
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+}
+.mk-sticker--pink { --mk-sticker-foil: linear-gradient(115deg, #ff7ac6, #c084fc 22%, #ffb3e1 44%, #7dd3fc 66%, #ff7ac6 84%, #f0abfc); --mk-sticker-ink: #3d0a26; }
+.mk-sticker--blue { --mk-sticker-foil: linear-gradient(115deg, #2e90fa, #7c5cff 25%, #38bdf8 50%, #2e90fa 75%, #a78bfa); --mk-sticker-ink: #fff; }
+.mk-sticker--lime { --mk-sticker-foil: linear-gradient(115deg, #c6f432, #fef08a 25%, #5eead4 50%, #a3e635 75%, #c6f432); --mk-sticker-ink: #1d2a00; }
+.mk-sticker--gold { --mk-sticker-foil: linear-gradient(115deg, #facc15, #fde68a 25%, #f59e0b 50%, #fef3c7 70%, #eab308); --mk-sticker-ink: #1a1a1a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-sticker { animation: none; transition: none; }
+}

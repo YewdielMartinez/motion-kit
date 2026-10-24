@@ -1,0 +1,61 @@
+---
+import Jelly from './Jelly.astro';
+import { RESENAS } from '../data/resenas';
+---
+
+<section class="reviews" data-reviews aria-labelledby="reviews-title">
+  <Jelly fill="var(--mustard)" />
+  <div class="wrap reviews__grid">
+    <div class="reviews__copy">
+      <p class="t-label t-label--mustard">Lo que dicen</p>
+      <h2 id="reviews-title" class="t-display t-display--cream reviews__title">Fans de<br />la costra</h2>
+      <p class="t-copy reviews__note">Reseñas de ejemplo. Arrastra la tarjeta de arriba o pulsa “Siguiente”.</p>
+      <button class="btn btn--ghost" type="button" data-next>Siguiente →</button>
+    </div>
+    <ol class="reviews__pile" data-pile aria-live="polite">
+      {RESENAS.map((r) => (
+        <li class="reviews__ticket" data-ticket>
+          <p class="reviews__stars" aria-label={`${r.stars} de 5 estrellas`}>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</p>
+          <blockquote>“{r.text}”</blockquote>
+          <p class="reviews__who">— {r.name}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../lib/page';
+  import { createTossPile } from '../motion/toss-pile';
+  onPage('[data-reviews]', (section) => createTossPile(section.querySelector<HTMLElement>('[data-pile]')!, section.querySelector<HTMLElement>('[data-next]')));
+</script>
+
+<style>
+  .reviews { position: relative; padding: clamp(140px, 22vw, 330px) 0 clamp(90px, 11vw, 160px); color: var(--paper); background: var(--red); overflow: clip; }
+  .reviews__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .reviews__copy { display: grid; gap: 14px; justify-items: start; }
+  .reviews__title { font-size: min(11vw, 16vh); line-height: 0.8; }
+  .reviews__note { max-width: 30ch; color: var(--paper); }
+  .reviews__pile { position: relative; height: 380px; margin: 0; padding: 0; list-style: none; }
+  .reviews__ticket {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: min(100%, 460px);
+    min-height: 270px;
+    padding: 28px 30px 34px;
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 2vw;
+    box-shadow: 0 20px 40px rgb(0 0 0 / 0.2);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .reviews__stars { margin: 0; font: 400 1.9rem/1 var(--font-body); letter-spacing: 0.12em; color: var(--red); }
+  .reviews__ticket blockquote { margin: 12px 0; font: 400 clamp(1.9rem, 2.9vw, 2.6rem)/1 var(--font-body); }
+  .reviews__who { margin: 0; font: 400 1.4rem/1 var(--font-logo); color: var(--red); }
+  @media (max-width: 860px) {
+    .reviews__grid { grid-template-columns: 1fr; }
+    .reviews__title { font-size: 17vw; }
+  }
+</style>

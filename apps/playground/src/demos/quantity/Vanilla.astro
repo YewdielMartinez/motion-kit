@@ -1,0 +1,19 @@
+---
+---
+<div class="quantity-demo" style="display:grid;gap:2rem;justify-items:center;padding:3rem 0">
+  <p class="demo-label">Bernice · selector con mordida y giro</p>
+  <h2 style="font-size:2.5rem">Un poco más.</h2>
+  <mk-quantity min="1" max="9" value="1" class="mk-quantity" role="group" aria-label="Cantidad de piezas">
+    <button type="button" data-mk-quantity-decrease aria-label="Disminuir">−</button>
+    <input data-mk-quantity-input type="number" value="1" aria-label="Cantidad" />
+    <button type="button" data-mk-quantity-increase aria-label="Aumentar">+</button>
+  </mk-quantity>
+  <output aria-live="polite">1 pieza · máximo 9</output>
+</div>
+<script>
+  const host=document.querySelector('.quantity-demo');
+  host?.addEventListener('mk:change', (event) => {
+    const n=(event as CustomEvent).detail.value;
+    host.querySelector('output')!.textContent=`${n} ${n===1?'pieza':'piezas'} · máximo 9`;
+  });
+</script>

@@ -1,0 +1,44 @@
+---
+import Jelly from './Jelly.astro';
+interface Props {
+  src: string;
+  alt: string;
+  /** Color de la sección anterior y siguiente (las olas). */
+  above: string;
+  below: string;
+}
+const { src, alt, above, below } = Astro.props;
+---
+
+<section class="bleed" data-bleed>
+  <Jelly fill={above} />
+  <img class="bleed__img" data-bleed-img src={src} alt={alt} width="1920" height="1080" loading="lazy" />
+  <Jelly fill={below} bottom />
+</section>
+
+<script>
+  import { entrances, gsap, registerMotion } from '@yewdiel21/motion-kit';
+  import { onPage } from '../lib/page';
+
+  onPage('[data-bleed]', (section) => {
+    registerMotion();
+    if (!entrances()) return;
+    const img = section.querySelector<HTMLElement>('[data-bleed-img]')!;
+    const tween = gsap.fromTo(img, { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
+    return {
+      destroy() {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(img, { clearProps: 'transform' });
+      },
+    };
+  });
+</script>
+
+<style>
+  .bleed { position: relative; height: clamp(520px, 120vh, 1300px); overflow: clip; background: var(--ink); }
+  .bleed__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 720px) {
+    .bleed { height: 70vh; }
+  }
+</style>

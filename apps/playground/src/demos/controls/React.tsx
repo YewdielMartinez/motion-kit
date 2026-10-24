@@ -39,6 +39,15 @@ export default function Demo() {
           </button>
         ))}
       </div>
+      <div className="row">
+        <button type="button" className="mk-status">
+          <span className="mk-status__dot" />
+          <span>Disponible para proyectos</span>
+          <span className="mk-status__sep" aria-hidden="true" />
+          <span className="mk-status__muted">Agenda una llamada</span>
+          <span className="mk-icon" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
       <div ref={tabs} className="mk-segmented" data-mk="tabs">
         <button type="button" data-mk-tab aria-selected="true">Claro</button>
         <button type="button" data-mk-tab>Oscuro</button>

@@ -1,3 +1,5 @@
+import { MkStudioDockElement } from '../components/studio-dock/element';
+import { MkTrailerElement } from '../components/trailer/element';
 import { defineElement } from './base';
 import { MkThemePickerElement } from '../components/theme-picker/element';
 import { MkDialogElement } from '../components/dialog/element';
@@ -9,6 +11,12 @@ import { MkNavElement } from '../components/nav/element';
 import { MkStepsElement } from '../components/steps/element';
 import { MkCursorElement } from '../components/cursor/element';
 import { MkIslandElement } from '../components/island/element';
+import { MkQuantityElement } from '../components/quantity/element';
+import { MkPaginationElement } from '../components/pagination/element';
+import { MkHoverCardElement } from '../components/hover-card/element';
+import { MkInputOtpElement } from '../components/input-otp/element';
+import { MkCalendarElement } from '../components/calendar/element';
+import { MkSlotPickerElement } from '../components/slot-picker/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -23,6 +31,14 @@ export { MkStepsElement } from '../components/steps/element';
 export { MkCursorElement } from '../components/cursor/element';
 export { toast } from '../components/toast/store';
 export { MkIslandElement } from '../components/island/element';
+export { MkQuantityElement } from '../components/quantity/element';
+export { MkPaginationElement } from '../components/pagination/element';
+export { MkHoverCardElement } from '../components/hover-card/element';
+export { MkInputOtpElement } from '../components/input-otp/element';
+export { MkStudioDockElement, defineStudioDock } from '../components/studio-dock/element';
+export { MkTrailerElement, defineTrailer } from '../components/trailer/element';
+export { MkCalendarElement } from '../components/calendar/element';
+export { MkSlotPickerElement } from '../components/slot-picker/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -37,6 +53,14 @@ export const ELEMENTS = {
   'mk-steps': MkStepsElement,
   'mk-cursor': MkCursorElement,
   'mk-island': MkIslandElement,
+  'mk-quantity': MkQuantityElement,
+  'mk-pagination': MkPaginationElement,
+  'mk-hover-card': MkHoverCardElement,
+  'mk-input-otp': MkInputOtpElement,
+  'mk-studio-dock': MkStudioDockElement,
+'mk-trailer': MkTrailerElement,
+  'mk-calendar': MkCalendarElement,
+  'mk-slot-picker': MkSlotPickerElement,
   // new-component:entries
 } as const;
 

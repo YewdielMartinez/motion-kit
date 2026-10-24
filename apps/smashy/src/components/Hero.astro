@@ -1,0 +1,95 @@
+---
+import BurgerFace from './BurgerFace.astro';
+---
+
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <h1 id="hero-title" class="t-display hero__title" data-hero-title tabindex="-1">Pura smash</h1>
+  <BurgerFace
+    class="hero__burger"
+    src="/img/burgers/clasica.webp"
+    alt="La Clásica, doble carne smash con cheddar"
+    eyes={{ left: 395, right: 575, y: 70, w: 140 }}
+    priority
+  />
+  <p class="t-logo hero__logo" data-hero-logo aria-hidden="true">smashy</p>
+  <span class="sticker hero__s1" data-sticker data-rotate="-12">Aplastada<br />al momento</span>
+  <span class="sticker hero__s2" data-sticker data-rotate="-8">Sabor<br />bestial</span>
+  <p class="t-copy hero__corner hero__corner--left">Aplastada a la plancha hasta que la costra cruje: carne 100% res, jugosa por dentro.</p>
+  <p class="t-copy hero__corner hero__corner--right">Cheddar fundido y salsa de chipotle con miel, hecha en casa todos los días.</p>
+</section>
+
+<script>
+  import { entrances, gsap } from '@yewdiel21/motion-kit';
+  import { onPage } from '../lib/page';
+  import { createFloat } from '../motion/float';
+  import { createHeroTitle } from '../motion/hero-title';
+
+  onPage('[data-hero]', (hero) => {
+    const title = createHeroTitle(hero.querySelector<HTMLElement>('[data-hero-title]')!);
+    const burger = hero.querySelector<HTMLElement>('[data-face]')!;
+    const logo = hero.querySelector<HTMLElement>('[data-hero-logo]')!;
+    let float: { destroy(): void } | null = null;
+    const start = () => {
+      title.play();
+      if (!entrances()) {
+        float = createFloat(burger);
+        return;
+      }
+      gsap.fromTo(burger, { y: 160, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'back.out(1.5)', delay: 0.2, onComplete: () => void (float = createFloat(burger, { amplitude: 12, period: 3.4 })) });
+      gsap.fromTo(logo, { scale: 0.4, rotation: -8, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.8, ease: 'back.out(2.2)', delay: 0.55 });
+    };
+    if (document.documentElement.classList.contains('intro-on')) document.addEventListener('smashy:intro-done', start, { once: true });
+    else start();
+    return {
+      destroy() {
+        document.removeEventListener('smashy:intro-done', start);
+        title.destroy();
+        float?.destroy();
+        gsap.killTweensOf([burger, logo]);
+        gsap.set([burger, logo], { clearProps: 'opacity,transform' });
+      },
+    };
+  });
+</script>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 620px; overflow: clip; }
+  .hero__title {
+    position: absolute;
+    top: clamp(70px, 12vh, 120px);
+    left: 0;
+    right: 0;
+    z-index: 1;
+    font-size: min(30vw, 56vh);
+    text-align: center;
+    white-space: nowrap;
+  }
+  /* Sin `translate`: GSAP anima y/float y absorbería el desplazamiento CSS. La burger es cuadrada (alto = ancho). */
+  .hero :global(.hero__burger) { --size: min(40vw, 70vh); position: absolute; left: calc(50% - var(--size) / 2); top: calc(58% - var(--size) * 0.58); z-index: 2; width: var(--size); }
+  .hero__logo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(36px, 9vh, 96px);
+    z-index: 3;
+    margin: 0;
+    font-size: min(15vw, 28vh);
+    color: var(--mustard-dark);
+    -webkit-text-stroke: var(--stroke) var(--white);
+    text-align: center;
+  }
+  .hero__s1 { top: clamp(90px, 15vh, 140px); left: 5vw; }
+  .hero__s2 { top: clamp(250px, 40vh, 390px); right: 6vw; }
+  .hero__corner { position: absolute; bottom: 2.5vw; z-index: 3; max-width: 25ch; }
+  .hero__corner--left { left: 2.5vw; }
+  .hero__corner--right { right: 2.5vw; text-align: right; }
+  @media (max-width: 720px) {
+    .hero__title { top: 96px; font-size: 26vw; white-space: normal; line-height: 0.82; }
+    .hero :global(.hero__burger) { --size: 82vw; top: calc(60% - var(--size) * 0.6); }
+    .hero__logo { bottom: 64px; font-size: 22vw; }
+    .hero__s1 { top: 84px; left: 4vw; }
+    .hero__s2 { top: auto; bottom: 30%; right: 4vw; }
+    .hero__corner--right { display: none; }
+    .hero__corner--left { left: 0; right: 0; bottom: 18px; max-width: none; padding-inline: 5vw; text-align: center; font-size: 1.1rem; }
+  }
+</style>

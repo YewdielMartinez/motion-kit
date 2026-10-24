@@ -1,3 +1,22 @@
+import { createQuantity } from '../components/quantity/engine';
+import { createPagination } from '../components/pagination/engine';
+import { createHoverCard } from '../components/hover-card/engine';
+import { createInputOtp } from '../components/input-otp/engine';
+import { createJoinedCta } from '../recipes/joined-cta/create-joined-cta';
+import { createImageZoom } from '../recipes/image-zoom/create-image-zoom';
+import { createFontCycle } from '../recipes/font-cycle/create-font-cycle';
+import { createThumbnailNav } from '../recipes/thumbnail-nav/create-thumbnail-nav';
+import { createActionButton } from '../recipes/action-button/create-action-button';
+import { createFilmHero } from '../recipes/film-hero/create-film-hero';
+import { createEditorialReveal } from '../recipes/editorial-reveal/create-editorial-reveal';
+import { createStudioDock } from '../components/studio-dock/engine';
+import { createCalendar } from '../components/calendar/engine';
+import { createSlotPicker } from '../components/slot-picker/engine';
+import { createWeightHover } from '../recipes/weight-hover/create-weight-hover';
+import { createSticker } from '../recipes/sticker/create-sticker';
+import { createScrollDock } from '../recipes/scroll-dock/create-scroll-dock';
+import { createLocalClock } from '../recipes/local-clock/create-local-clock';
+import { createTrailer } from '../components/trailer/engine';
 import { ScrollTrigger } from '../core/gsap';
 import { warnOnce, type Instance } from '../core/types';
 import { createSpringCards } from '../recipes/spring-cards/create-spring-cards';
@@ -39,6 +58,25 @@ import { createDockPill } from '../recipes/dock-pill/create-dock-pill';
 type Factory = (el: HTMLElement, options: Record<string, unknown>) => Instance;
 
 const factories = {
+  'joined-cta': createJoinedCta,
+  'image-zoom': createImageZoom,
+  'font-cycle': createFontCycle,
+  'thumbnail-nav': createThumbnailNav,
+  'action-button': createActionButton,
+  'film-hero': createFilmHero,
+  'editorial-reveal': createEditorialReveal,
+  'studio-dock': createStudioDock,
+  'trailer': createTrailer,
+  'quantity': createQuantity,
+  'pagination': createPagination,
+  'hover-card': createHoverCard,
+  'input-otp': createInputOtp,
+  'calendar': createCalendar,
+  'slot-picker': createSlotPicker,
+  'weight-hover': createWeightHover,
+  'sticker': createSticker,
+  'scroll-dock': createScrollDock,
+  'local-clock': createLocalClock,
   'spring-cards': createSpringCards,
   'curved-carousel': (el, options) =>
     createCurvedCarousel(el, {

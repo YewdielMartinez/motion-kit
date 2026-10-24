@@ -1,0 +1,61 @@
+/* Shared stage for the DOVV Studio demos (sticker, weight-hover, scroll-dock, local-clock). */
+.dovv-stage { display: grid; justify-items: center; gap: 1.5rem; padding: 3.5rem 1rem 3rem; text-align: center; }
+.dovv-headline { position: relative; width: min(100%, 40rem); margin: 1.25rem 0 2.75rem; }
+.dovv-wordmark {
+  margin: 0;
+  font-family: var(--mk-font);
+  font-size: clamp(2.2rem, 6.4vw, 4.6rem);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.dovv-headline .mk-sticker { position: absolute; z-index: 2; }
+/* Corners around the headline: overlapping its edges on desktop, clear of the words on phones. */
+.dovv-sticker-tl { left: -4%; top: -28%; }
+.dovv-sticker-tr { right: -2%; top: -36%; }
+.dovv-sticker-bl { left: -6%; bottom: -34%; }
+.dovv-sticker-br { right: -3%; bottom: -26%; }
+.dovv-hello .dovv-sticker-tl { left: 2%; top: -8%; }
+.dovv-hello .dovv-sticker-tr { right: 3%; top: -14%; }
+.dovv-hello .dovv-sticker-bl { left: 30%; bottom: -22%; }
+@media (max-width: 680px) {
+  .dovv-headline { margin: 3.5rem 0 4.25rem; }
+  .dovv-stage .dovv-sticker-tl { left: -2%; top: -3.6rem; }
+  .dovv-stage .dovv-sticker-tr { right: 0; top: -3.8rem; }
+  .dovv-stage .dovv-sticker-bl { left: 0; bottom: -4rem; }
+  .dovv-stage .dovv-sticker-br { right: 0; bottom: -3.7rem; }
+}
+/* Like the reference: smaller stickers on smaller screens so the headline stays readable. */
+@media (max-width: 1200px) { .dovv-headline { --mk-sticker-scale: 0.8; } }
+@media (max-width: 810px) { .dovv-headline { --mk-sticker-scale: 0.6; } }
+.dovv-lead { max-width: 30rem; margin: 0; color: var(--mk-muted); }
+.dovv-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.dovv-hello { width: 100%; padding-top: 2.5rem; }
+.dovv-hello .dovv-wordmark { font-size: clamp(3rem, 11vw, 8rem); }
+.dovv-footer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  width: 100%;
+  border-top: 1px solid var(--mk-outline-soft);
+  text-align: left;
+}
+.dovv-footer > div { display: grid; align-content: start; gap: 0.6rem; padding: 1.25rem; border-right: 1px solid var(--mk-outline-soft); }
+.dovv-footer > div:last-child { border-right: 0; }
+@media (max-width: 680px) {
+  .dovv-footer { grid-template-columns: 1fr; }
+  .dovv-footer > div { border-right: 0; border-bottom: 1px solid var(--mk-outline-soft); }
+  .dovv-footer > div:last-child { border-bottom: 0; }
+}
+.dovv-kicker { margin: 0; font-family: var(--mk-font-mono); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mk-muted); }
+.dovv-big { margin: 0; font-size: 1.35rem; font-weight: 800; text-transform: uppercase; }
+.dovv-row { display: inline-flex; align-items: center; gap: 0.5rem; }
+.dovv-scroller { position: relative; height: 26rem; overflow: auto; border-radius: var(--mk-radius-lg); background: var(--mk-surface-2); text-align: left; }
+.dovv-scroller h3 { margin: 0; font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; letter-spacing: -0.02em; }
+.dovv-scroller section { display: grid; place-content: center; min-height: 15rem; padding: 2rem; border-bottom: 1px solid var(--mk-outline-soft); }
+.dovv-scroller footer { display: grid; place-content: center; min-height: 12rem; background: var(--mk-surface-4); }
+.dovv-zones { display: grid; gap: 0.75rem; width: min(100%, 24rem); margin: 0; padding: 0; list-style: none; }
+.dovv-zones li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.1rem; border-radius: var(--mk-radius-md); background: var(--mk-surface-3); }
+.dovv-zones time { font-variant-numeric: tabular-nums; font-size: 1.4rem; font-weight: 700; }
+.dovv-range { display: grid; gap: 0.4rem; width: min(100%, 18rem); font-size: 0.9rem; color: var(--mk-muted); }
+.dovv-range input { accent-color: var(--mk-accent); }

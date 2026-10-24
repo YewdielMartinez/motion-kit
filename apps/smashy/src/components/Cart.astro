@@ -1,0 +1,52 @@
+<div class="cart" data-cart transition:persist="cart">
+  <div class="cart__veil" data-cart-veil aria-hidden="true"></div>
+  <div class="cart__dock">
+    <span class="cart__added" data-cart-added aria-hidden="true">Añadido</span>
+    <section class="cart__panel" data-cart-panel id="cart-panel" aria-label="Tu pedido" hidden>
+      <header class="cart__head">
+        <p class="cart__label">Tu pedido · <span data-cart-count-label>0</span></p>
+        <p class="cart__label">Total <span data-cart-total>$0</span></p>
+      </header>
+      <ul class="cart__lines" data-cart-lines></ul>
+      <p class="cart__empty" data-cart-empty>Aún no hay nada. Prueba la Doble Pecado.</p>
+      <button class="btn cart__order" type="button" data-lead data-cart-order>Pedir</button>
+    </section>
+    <button class="cart__btn" type="button" data-cart-open aria-expanded="false" aria-controls="cart-panel" aria-label="Abrir pedido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6.2" /><circle cx="9" cy="19" r="1.4" /><circle cx="17" cy="19" r="1.4" /></svg>
+      <span class="cart__badge" data-cart-badge aria-live="polite">0</span>
+    </button>
+  </div>
+  <template data-cart-line>
+    <li class="cart__line">
+      <span data-name></span>
+      <span class="cart__qty"><button type="button" data-dec aria-label="Quitar uno">−</button><span data-qty></span><button type="button" data-inc aria-label="Añadir uno">+</button></span>
+      <span class="t-price cart__sum" data-sum></span>
+    </li>
+  </template>
+</div>
+
+<script>
+  import { onPersist } from '../lib/page';
+  import { createCartUi } from '../motion/cart-ui';
+  onPersist('[data-cart]', (root) => createCartUi(root));
+</script>
+
+<style>
+  .cart__veil { position: fixed; inset: 0; z-index: 997; background: rgb(249 24 20 / 0.3); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; }
+  .cart__dock { position: fixed; right: clamp(16px, 1.6vw, 28px); bottom: clamp(16px, 1.6vw, 28px); z-index: 998; display: flex; align-items: center; }
+  .cart__btn { position: relative; display: grid; place-items: center; width: 64px; height: 64px; background: var(--red); border: 0; border-radius: 50%; box-shadow: 0 10px 24px rgb(249 24 20 / 0.35); cursor: pointer; }
+  .cart__btn svg { width: 30px; fill: none; stroke: var(--cream); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .cart__badge { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding-inline: 6px; font: 400 1.1rem/22px var(--font-price); color: var(--ink); text-align: center; background: var(--mustard); border: 2px solid var(--white); border-radius: 999px; }
+  .cart__added { position: absolute; right: calc(100% + 14px); padding: 8px 16px; font: 400 1.2rem/1 var(--font-price); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: var(--cream); background: var(--red); border: 0; border-radius: 999px; opacity: 0; translate: 12px 0; scale: 0.9; pointer-events: none; transition: opacity 0.5s ease-out, translate 0.5s ease-out, scale 0.5s ease-out; }
+  .cart__added:global(.is-on) { opacity: 1; translate: 0 0; scale: 1; }
+  .cart__panel { position: absolute; right: 0; bottom: calc(100% + 16px); width: min(92vw, 360px); padding: 20px; color: var(--paper); background: var(--red); border: 0; border-radius: 22px; box-shadow: 0 24px 50px rgb(0 0 0 / 0.25); transform-origin: bottom right; }
+  .cart__head { display: flex; justify-content: space-between; }
+  .cart__label { margin: 0; font: 400 1.35rem/1 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
+  .cart__lines { display: grid; gap: 10px; max-height: 40vh; margin: 14px 0; padding: 0; overflow: auto; list-style: none; }
+  .cart__line { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; font: 400 1.3rem/1.1 var(--font-price); }
+  .cart__qty { display: flex; align-items: center; gap: 8px; }
+  .cart__qty button { width: 28px; height: 28px; color: var(--ink); background: var(--cream); border: 0; border-radius: 50%; cursor: pointer; }
+  .cart__sum { color: var(--mustard); }
+  .cart__empty { margin: 14px 0; }
+  .cart__order { width: 100%; justify-content: center; color: var(--ink); background: var(--mustard); }
+</style>

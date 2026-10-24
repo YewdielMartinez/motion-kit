@@ -1,0 +1,58 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { MK_HEAD_SCRIPT } from '@yewdiel21/motion-kit/auto';
+import '@yewdiel21/motion-kit/css';
+import '@fontsource/mouse-memoirs/400.css';
+import '@fontsource/barlow-condensed/500.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/800.css';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import PageTransition from '../components/PageTransition.astro';
+import LeadModal from '../components/LeadModal.astro';
+import Header from '../components/Header.astro';
+import Cart from '../components/Cart.astro';
+import Sprites from '../components/Sprites.astro';
+
+interface Props {
+  title: string;
+  page: 'Inicio' | 'Carta';
+  description?: string;
+}
+const { title, page, description = 'smashy: smash burgers en CDMX. Marca ficticia creada como demostración.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-MX" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/super-bugly.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <script is:inline set:html={MK_HEAD_SCRIPT} />
+    <script is:inline>
+      try {
+        if (location.pathname === '/' && !sessionStorage.getItem('smashy:intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          document.documentElement.classList.add('intro-on');
+      } catch (e) {}
+    </script>
+    <ClientRouter />
+  </head>
+  <body data-page={page}>
+    <Sprites />
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <slot name="footer" />
+    <slot name="overlay" />
+    <Cart />
+    <LeadModal />
+    <PageTransition />
+    <script>
+      import '../scripts/global';
+    </script>
+  </body>
+</html>

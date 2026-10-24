@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import CartaHero from '../components/CartaHero.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { CATEGORIES, PRODUCTS } from '../data/menu';
+const groups = CATEGORIES.map((c) => ({ ...c, items: PRODUCTS.filter((p) => p.category === c.id) }));
+---
+
+<Base title="La carta · smashy" page="Carta">
+  <CartaHero />
+  <section class="carta wrap" data-carta aria-labelledby="carta-list">
+    <div class="carta__head">
+      <div>
+        <p class="t-logo carta__kicker">Lo mejor</p>
+        <h2 id="carta-list" class="t-display carta__title">Nuestras<br />favoritas</h2>
+      </div>
+      <p class="carta__count t-price"><span data-count>{groups[0]!.items.length}</span> productos</p>
+    </div>
+    <div class="mk-segmented carta__tabs" data-tabs>
+      {groups.map((g, i) => <button type="button" data-mk-tab aria-selected={i === 0 ? 'true' : 'false'}>{g.label}</button>)}
+      <span data-mk-indicator></span>
+    </div>
+    {groups.map((g, i) => (
+      <ul class="carta__grid" data-group={g.id} hidden={i !== 0}>
+        {g.items.map((p) => <li><ProductCard product={p} /></li>)}
+      </ul>
+    ))}
+  </section>
+  <Footer slot="footer" />
+</Base>
+
+<script>
+  import { createTabs } from '@yewdiel21/motion-kit';
+  import { onPage } from '../lib/page';
+  import { createCardEntrance, showGroup } from '../motion/card-entrance';
+
+  onPage('[data-carta]', (section) => {
+    const groups = [...section.querySelectorAll<HTMLElement>('[data-group]')];
+    const count = section.querySelector<HTMLElement>('[data-count]')!;
+    const entrance = createCardEntrance(groups[0]!);
+    const tabs = createTabs(section.querySelector<HTMLElement>('[data-tabs]'), {
+      onSelect: (index) => {
+        groups.forEach((g, i) => (g.hidden = i !== index));
+        count.textContent = String(groups[index]!.children.length);
+        showGroup(groups[index]!);
+      },
+    });
+    return {
+      destroy() {
+        tabs.destroy();
+        entrance.destroy();
+      },
+    };
+  });
+</script>
+
+<style>
+  .carta { padding-block: 40px 120px; }
+  .carta__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
+  .carta__kicker { width: max-content; margin: 0 0 -0.15em 0.4em; font-size: clamp(1.8rem, 3.2vw, 2.8rem); rotate: -7deg; }
+  .carta__title { font-size: clamp(3.4rem, 11vw, 10rem); }
+  .carta__count { margin: 0; font-size: 1.9rem; }
+  .carta__tabs { margin-bottom: 28px; background: var(--cream); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+  .carta__tabs > button { height: 48px; padding: 0 22px; font: 400 1.5rem/1 var(--font-price); letter-spacing: 0; color: var(--ink); }
+  .carta__tabs > [aria-selected='true'] { color: var(--cream); }
+  .carta__tabs > [data-mk-indicator] { background: var(--red); }
+  .carta__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
+  .carta__grid[hidden] { display: none; }
+  @media (max-width: 1023px) {
+    .carta__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .carta__grid { grid-template-columns: 1fr; }
+  }
+</style>

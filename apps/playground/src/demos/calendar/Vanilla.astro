@@ -1,0 +1,32 @@
+---
+---
+<div style="display:grid;gap:1rem">
+  <mk-calendar class="mk-calendar" locale="es" first-day="0" id="demo-calendar">
+    <div class="mk-calendar__header">
+      <h3 class="mk-calendar__title" data-mk-calendar-title>Calendario</h3>
+      <div class="mk-calendar__views" role="group" aria-label="Vista">
+        <button type="button" data-mk-calendar-view="month">Mes</button>
+        <button type="button" data-mk-calendar-view="week">Semana</button>
+      </div>
+      <button type="button" class="mk-calendar__nav" data-mk-calendar-prev aria-label="Anterior">←</button>
+      <button type="button" class="mk-calendar__nav" data-mk-calendar-today>Hoy</button>
+      <button type="button" class="mk-calendar__nav" data-mk-calendar-next aria-label="Siguiente">→</button>
+    </div>
+    <div data-mk-calendar-grid></div>
+  </mk-calendar>
+  <p class="demo-label" data-calendar-out aria-live="polite">Elige un día o una cita (flechas, RePág y AvPág también funcionan).</p>
+</div>
+<script>
+  import { demoEvents } from './events';
+  const calendar = document.getElementById('demo-calendar');
+  const out = document.querySelector('[data-calendar-out]');
+  calendar?.setAttribute('events', JSON.stringify(demoEvents()));
+  calendar?.addEventListener('mk:select', (event) => {
+    const { date } = (event as CustomEvent<{ date: Date }>).detail;
+    if (out) out.textContent = `Día: ${date.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  });
+  calendar?.addEventListener('mk:event', (event) => {
+    const { event: appt } = (event as CustomEvent<{ event: { title: string; start: string } }>).detail;
+    if (out) out.textContent = `Cita: ${appt.title} · ${appt.start.replace('T', ' ')}`;
+  });
+</script>

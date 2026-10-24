@@ -1,0 +1,45 @@
+---
+import { CAPAS } from '../data/capas';
+---
+
+<div class="intro" data-intro aria-hidden="true">
+  <div class="intro__stack">
+    {CAPAS.map((c, i) => (
+      <img class="intro__layer" data-intro-layer src={c.image} alt="" width="1000" height={c.height} style={`--stack:${c.stack}%;--z:${CAPAS.length - i}`} />
+    ))}
+  </div>
+  <p class="intro__logo t-logo" data-intro-logo>smashy</p>
+</div>
+
+<script>
+  import { onPage } from '../lib/page';
+  import { wave } from '../lib/wave';
+  import { playIntro } from '../motion/intro-smash';
+
+  onPage('[data-intro]', (root) => {
+    const html = document.documentElement;
+    if (!html.classList.contains('intro-on')) return;
+    let cancelled = false;
+    void playIntro(root).then(() => {
+      if (cancelled) return;
+      try {
+        sessionStorage.setItem('smashy:intro', '1');
+      } catch {
+        /* sin storage la intro vuelve a salir en la siguiente visita */
+      }
+      wave().cover();
+      html.classList.remove('intro-on');
+      void wave().enter({ label: false });
+      setTimeout(() => document.dispatchEvent(new Event('smashy:intro-done')), 350);
+    });
+    return { destroy: () => void (cancelled = true) };
+  });
+</script>
+
+<style>
+  .intro { position: fixed; inset: 0; z-index: 9998; display: none; place-items: center; align-content: center; gap: 10px; background: var(--paper); }
+  :global(.intro-on) .intro { display: grid; }
+  .intro__stack { position: relative; width: min(46vw, 260px); aspect-ratio: 0.8; }
+  .intro__layer { position: absolute; left: 0; width: 100%; top: var(--stack); z-index: var(--z); filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.2)); }
+  .intro__logo { margin: 0; font-size: clamp(3rem, 12vw, 6.5rem); opacity: 0; }
+</style>

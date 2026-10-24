@@ -1,0 +1,3 @@
+import { useState } from 'react';
+import { InputOtp } from '@yewdiel21/motion-kit/react';
+export default function Demo(){const [status,setStatus]=useState('Esperando 6 dígitos');return <div style={{display:'grid',gap:'2rem',justifyItems:'center',padding:'4rem 0'}}><p className="demo-label">OTP · paste y autocompletado nativos</p><h2>Escribe tu código</h2><p className="demo-label">Prueba pegar 012345. Esta demo no envía datos.</p><InputOtp length={6} onChange={value=>setStatus(value.length===6?'Código completo':`${value.length} de 6 dígitos`)}/><output aria-live="polite">{status}</output></div>;}

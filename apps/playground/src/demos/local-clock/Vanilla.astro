@@ -1,0 +1,20 @@
+---
+import '../_shared/dovv-demo.css';
+const zones = [
+  ['Ciudad de México', 'America/Mexico_City'],
+  ['Buenos Aires', 'America/Argentina/Buenos_Aires'],
+  ['Madrid', 'Europe/Madrid'],
+  ['Tokio', 'Asia/Tokyo'],
+];
+---
+<div class="dovv-stage">
+  <ul class="dovv-zones">
+    {zones.map(([city, zone]) => (
+      <li>
+        <span class="dovv-row"><span class="mk-status__dot"></span>{city}</span>
+        <time data-mk="local-clock" data-mk-time-zone={zone}>--:--</time>
+      </li>
+    ))}
+  </ul>
+  <p class="demo-label">Se actualiza al cambiar el minuto; sin JavaScript se ve «--:--».</p>
+</div>

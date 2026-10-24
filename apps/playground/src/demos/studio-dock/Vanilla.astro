@@ -1,0 +1,33 @@
+<div class="demo-stack">
+  <div class="studio-demo-stage">
+    <p class="studio-demo-copy">Un estudio.<br />Todo a mano.</p>
+    <div class="mk-studio-dock" data-mk="studio-dock">
+      <div class="mk-studio-dock__bar"><a class="mk-studio-dock__brand" href="#studio-demo">ST</a><span class="mk-studio-dock__label">Explorar el estudio</span><button type="button" class="mk-studio-dock__toggle" data-mk-studio-toggle aria-label="Abrir navegación del estudio"><span aria-hidden="true">+</span></button></div>
+      <section class="mk-studio-dock__panel" data-mk-studio-panel hidden>
+        <div data-mk-studio-view="menu">
+          <div class="mk-studio-dock__grid"><a class="mk-studio-dock__tile" href="#studio-work">Work<small>Proyectos seleccionados</small></a><a class="mk-studio-dock__tile" href="#studio-about">Studio<small>Personas e ideas</small></a></div>
+          <div class="mk-studio-dock__reel"><span>Ideas en movimiento</span><button type="button" data-mk-studio-to="reel" aria-label="Ver secuencia visual">▶</button></div>
+          <div class="mk-studio-dock__slide-track"><span>Desliza o pulsa para contactar</span><button type="button" data-mk-studio-slide aria-label="Abrir contacto">✉</button></div>
+          <div class="mk-studio-dock__pages" data-mk-studio-pages>
+            <div class="mk-studio-dock__page" data-mk-studio-page><a class="mk-studio-dock__tile" href="#studio-updates">Updates<small>Noticias del estudio</small></a><div class="mk-studio-dock__clock"><span>México</span><small><time data-mk-studio-timezone="America/Mazatlan">Ahora</time></small></div></div>
+            <div class="mk-studio-dock__page" data-mk-studio-page hidden><div class="mk-studio-dock__clock"><span>España</span><small><time data-mk-studio-timezone="Europe/Madrid">Ahora</time></small></div><a class="mk-studio-dock__tile" href="#studio-archive">Archive<small>Ideas que perduran</small></a></div>
+            <div class="mk-studio-dock__pagination"><button type="button" data-mk-studio-page-to="0" aria-label="Página 1">1</button><button type="button" data-mk-studio-page-to="1" aria-label="Página 2">2</button></div>
+          </div>
+        </div>
+        <div class="mk-studio-dock__view" data-mk-studio-view="contact" hidden><h3>Hagamos algo juntos.</h3><p>Una idea puede empezar con una conversación.</p><a href="mailto:hello@example.com">hello@example.com ↗</a><button type="button" class="mk-button" data-mk-studio-to="menu">Volver al estudio</button></div>
+        <div class="mk-studio-dock__view" data-mk-studio-view="reel" hidden><div class="studio-demo-reel" role="img" aria-label="Composición abstracta de círculos en movimiento"><i></i><strong>Ideas<br />en movimiento.</strong></div><button type="button" class="mk-button" data-mk-studio-to="menu">Volver al estudio</button></div>
+      </section>
+    </div>
+    <div class="studio-demo-notes"><p id="studio-work">Work — Proyectos que conectan.</p><p id="studio-about">Studio — Un equipo abierto a nuevas ideas.</p><p id="studio-updates">Updates — Lo próximo está en marcha.</p><p id="studio-archive">Archive — Una colección en evolución.</p></div>
+  </div>
+  <p class="out">Píldora → panel bento · contacto con arrastre o teclado · páginas con flechas · Escape cierra.</p>
+</div>
+<style>
+  .studio-demo-stage { width: 100%; min-height: 850px; position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 24px; padding: 32px 16px; overflow: clip; background: var(--mk-surface); border-radius: 24px; }
+  .studio-demo-copy { position: absolute; inset: 32px 24px auto; margin: 0; font-size: clamp(32px, 5vw, 64px); letter-spacing: -.06em; line-height: 1; }
+  .studio-demo-notes { font-size: 11px; opacity: .6; text-align: center; } .studio-demo-notes p { margin: 4px; }
+  .studio-demo-reel { min-height: 260px; position: relative; display: grid; place-items: center; overflow: clip; background: var(--mk-accent); color: var(--mk-on-accent); border-radius: 12px; font-size: 40px; line-height: .95; letter-spacing: -.06em; }
+  .studio-demo-reel strong { position: relative; } .studio-demo-reel i { position: absolute; width: 150px; height: 150px; border: 36px solid currentColor; opacity: .2; border-radius: 50%; animation: studio-demo-orbit 4s ease-in-out infinite alternate; }
+  @keyframes studio-demo-orbit { to { transform: translate(70px, -60px) scale(1.6); } }
+  @media (prefers-reduced-motion: reduce) { .studio-demo-reel i { animation: none; } }
+</style>

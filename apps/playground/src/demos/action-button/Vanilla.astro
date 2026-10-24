@@ -1,0 +1,39 @@
+---
+import './demo.css';
+---
+<div class="action-demo" data-action-demo>
+  <p class="action-demo__eyebrow">01 / Press, sink, repeat</p>
+  <h2>A little<br />weight to it.</h2>
+  <div class="action-demo__row">
+    <button class="mk-action-button" type="button" data-action="primary">Start something ↗</button>
+    <button class="mk-action-button" type="button" data-action="secondary">Take a look</button>
+    <button class="mk-action-button" type="button" data-action="icon" aria-label="Guardar favorito" aria-pressed="false">✳</button>
+  </div>
+  <div class="action-demo__divider"></div>
+  <div class="action-demo__row">
+    <div class="action-demo__counter" aria-label="Cantidad">
+      <button class="mk-action-button" data-action="stepper" data-step="-1" type="button" aria-label="Restar" disabled>−</button>
+      <output aria-live="polite">1</output>
+      <button class="mk-action-button" data-action="stepper" data-step="1" type="button" aria-label="Sumar">+</button>
+    </div>
+    <button class="mk-action-button" data-action="film" type="button"><span data-mk-action-label>Watch the story ↗</span></button>
+  </div>
+  <p class="action-demo__status" role="status">Una sombra firme. Un gesto pequeño.</p>
+</div>
+<script>
+  import { createActionButton } from '@yewdiel21/motion-kit';
+  document.querySelectorAll<HTMLElement>('[data-action-demo]').forEach(root => {
+    const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-action]')];
+    buttons.forEach(button => createActionButton(button, { variant: button.dataset.action as 'primary' | 'secondary' | 'icon' | 'stepper' | 'film', toggle: button.dataset.action === 'icon', onPressedChange: pressed => { status.textContent = pressed ? 'Guardado en favoritos.' : 'Favorito eliminado.'; } }));
+    let count = 1;
+    buttons.forEach(button => button.addEventListener('click', () => {
+      if (button.dataset.step) {
+        count = Math.max(1, Math.min(9, count + Number(button.dataset.step)));
+        root.querySelector('output')!.textContent = String(count);
+        root.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = count === 1;
+        root.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = count === 9;
+      } else if (button.dataset.action !== 'icon') status.textContent = button.dataset.action === 'film' ? 'La etiqueta rueda; el nombre accesible se conserva.' : 'Listo. El botón vuelve a su sitio.';
+    }));
+  });
+</script>

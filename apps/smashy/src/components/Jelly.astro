@@ -1,0 +1,19 @@
+---
+import { JELLY_REST, jellyPath } from '../motion/jelly';
+interface Props {
+  /** Color de la sección de arriba: la ola "gotea" sobre la sección actual. */
+  fill: string;
+  /** true: ola invertida en el borde inferior (gotea hacia arriba). */
+  bottom?: boolean;
+}
+const { fill, bottom = false } = Astro.props;
+---
+
+<svg class:list={['jelly', { 'jelly--bottom': bottom }]} viewBox="0 0 1536 300" preserveAspectRatio="none" aria-hidden="true">
+  <path data-jelly d={jellyPath(JELLY_REST)} fill={fill} />
+</svg>
+
+<style>
+  .jelly { position: absolute; left: 0; top: -1px; z-index: 5; display: block; width: 100%; height: clamp(90px, 20vw, 300px); pointer-events: none; }
+  .jelly--bottom { top: auto; bottom: -1px; rotate: 180deg; }
+</style>

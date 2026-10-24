@@ -1,0 +1,7 @@
+/* weight-hover — each letter carries its own axis value; the font must be variable. */
+.mk-weight-hover {
+  font-kerning: none;
+}
+.mk-weight-hover__visual [data-mk-weight-char] {
+  will-change: font-variation-settings;
+}

@@ -13,6 +13,7 @@
     "test": "pnpm --filter @yewdiel21/motion-kit test",
     "typecheck": "pnpm --filter @yewdiel21/motion-kit typecheck",
     "dev": "pnpm --filter playground dev",
+    "dev:smashy": "pnpm --filter smashy dev",
     "screens": "node scripts/screens.mjs",
     "pack": "node scripts/pack.mjs",
     "new": "node packages/motion-kit/scripts/new-component.mjs",

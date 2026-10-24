@@ -175,3 +175,28 @@ export {
   type ToastAction,
 } from './components/toast/store';
 export { createIsland, type IslandOptions, type IslandInstance } from './components/island/engine';
+export { createQuantity, type QuantityOptions, type QuantityInstance } from './components/quantity/engine';
+export { createPagination, type PaginationOptions, type PaginationInstance } from './components/pagination/engine';
+export { createHoverCard, type HoverCardOptions, type HoverCardInstance } from './components/hover-card/engine';
+export { createInputOtp, type InputOtpOptions, type InputOtpInstance } from './components/input-otp/engine';
+export { createJoinedCta, type JoinedCtaOptions, type JoinedCtaInstance } from './recipes/joined-cta/create-joined-cta';
+export { createImageZoom, type ImageZoomOptions, type ImageZoomInstance } from './recipes/image-zoom/create-image-zoom';
+export { createFontCycle, type FontCycleOptions, type FontCycleInstance } from './recipes/font-cycle/create-font-cycle';
+export { createThumbnailNav, type ThumbnailNavOptions, type ThumbnailNavInstance } from './recipes/thumbnail-nav/create-thumbnail-nav';
+export { createActionButton, type ActionButtonOptions, type ActionButtonInstance } from './recipes/action-button/create-action-button';
+export { createFilmHero, type FilmHeroOptions, type FilmHeroInstance } from './recipes/film-hero/create-film-hero';
+export { createEditorialReveal, type EditorialRevealOptions, type EditorialRevealInstance } from './recipes/editorial-reveal/create-editorial-reveal';
+export { createStudioDock, type StudioDockOptions, type StudioDockInstance } from './components/studio-dock/engine';
+export { createTrailer, type TrailerOptions, type TrailerInstance } from './components/trailer/engine';
+export type { FontCycleFace } from './recipes/font-cycle/create-font-cycle';
+export type { ActionButtonVariant } from './recipes/action-button/create-action-button';
+export type { StudioDockState, StudioDockView } from './components/studio-dock/engine';
+export { createCalendar, type CalendarOptions, type CalendarInstance } from './components/calendar/engine';
+export { createSlotPicker, type SlotPickerOptions, type SlotPickerInstance } from './components/slot-picker/engine';
+export type { CalendarEvent, CalendarEventStatus, CalendarRange, CalendarView, CalendarLabels } from './components/calendar/engine';
+export type { SlotSource, SlotValue, SlotPickerLabels } from './components/slot-picker/engine';
+export { dayKey, toDate, type DateInput } from './core/dates';
+export { createWeightHover, type WeightHoverOptions, type WeightHoverInstance } from './recipes/weight-hover/create-weight-hover';
+export { createSticker, type StickerOptions, type StickerInstance, type StickerState } from './recipes/sticker/create-sticker';
+export { createScrollDock, type ScrollDockOptions, type ScrollDockInstance } from './recipes/scroll-dock/create-scroll-dock';
+export { createLocalClock, type LocalClockOptions, type LocalClockInstance } from './recipes/local-clock/create-local-clock';

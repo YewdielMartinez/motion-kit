@@ -1,0 +1,55 @@
+<header class="hdr" data-header transition:persist="header">
+  <a class="hdr__logo t-logo" href="/" aria-label="smashy, inicio">smashy</a>
+  <nav class="hdr__nav" aria-label="Principal">
+    <a class="btn hdr__pill" href="/carta">Carta</a>
+    <button class="btn btn--ghost hdr__pill" type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu">
+      Menú <span class="hdr__burger" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </nav>
+</header>
+
+<dialog id="menu" class="mk-dialog mk-menu" data-menu aria-label="Menú" transition:persist="menu">
+  <p data-mk-label>Desde 2026 · CDMX</p>
+  <button data-mk-item data-mk-value="/">Inicio</button>
+  <button data-mk-item data-mk-value="/carta">La carta</button>
+  <button data-mk-item data-mk-value="/#locales">Locales</button>
+  <button data-mk-item data-mk-value="lead">¿Una web así?</button>
+</dialog>
+
+<script>
+  import { createTicketMenu } from '@yewdiel21/motion-kit';
+  import { navigate } from 'astro:transitions/client';
+  import { onPersist } from '../lib/page';
+  import { openLead } from '../lib/lead';
+  import { createHeaderHide } from '../motion/header-hide';
+
+  onPersist('[data-header]', (header) => {
+    const dialog = document.querySelector<HTMLElement>('[data-menu]')!;
+    const opener = header.querySelector<HTMLElement>('[data-menu-open]')!;
+    const menu = createTicketMenu(dialog, {
+      triggers: false,
+      onSelect: (value) => (value === 'lead' ? openLead() : void navigate(value)),
+    });
+    opener.addEventListener('click', () => menu.open(opener));
+    createHeaderHide(header, () => menu.isOpen);
+  });
+</script>
+
+<style>
+  .hdr {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(10px, 1.4vw, 20px) 2.5vw;
+    pointer-events: none;
+  }
+  .hdr > * { pointer-events: auto; }
+  .hdr__logo { font-size: clamp(2.2rem, 3.9vw, 3.6rem); text-decoration: none; }
+  .hdr__nav { display: flex; align-items: center; gap: 10px; }
+  .hdr__pill { font-size: clamp(1.05rem, 1.27vw, 1.25rem); padding: 0.3em 1em; }
+  .hdr__burger { display: inline-grid; gap: 3px; width: 14px; }
+  .hdr__burger i { display: block; height: 2px; background: currentColor; border-radius: 2px; }
+</style>

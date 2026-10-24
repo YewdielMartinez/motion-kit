@@ -226,7 +226,7 @@ npx --yes vercel@64.5.0 deploy --prod
 
 ## Publicar
 
-Versión actual: [`@yewdiel21/motion-kit@0.9.1`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público.
+Versión actual: [`@yewdiel21/motion-kit@0.10.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público.
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 
@@ -236,7 +236,7 @@ pnpm build
 pnpm test
 pnpm run pack
 npm login --registry=https://registry.npmjs.org/
-npm publish ./release/yewdiel21-motion-kit-0.9.1.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./release/yewdiel21-motion-kit-0.10.0.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 `pnpm run pack` genera el tarball en `release/`; `prepack` construye ESM, tipos y CSS. Usa `run`: `pnpm pack` en la raíz es el comando nativo y empaquetaría el workspace privado. Publica el tarball revisado, usando la versión del nombre de archivo. La cuenta debe controlar el scope `@yewdiel21`. Para futuras versiones, actualiza la versión del paquete antes de generar el siguiente tarball.
@@ -250,9 +250,33 @@ El workflow `release.yml` publica en npm al subir un tag `v*`, comprobando que c
 | v0.7 | `island`, `card-dock`, `snap-strip`, `fill-text`, `/gl` con `particle-hero`; correcciones de scroll de v0.6 | [Plan](docs/plans/2026-10-18-motion-kit-v0.7.md) |
 | v0.8 | `ticket-menu`, `infinite-reel`, `repel-bento`, `rotator`, `drag-ruler`, `dock-pill` | [Plan](docs/plans/2026-10-18-motion-kit-v0.8.md) |
 | v0.9 | `/gl` con `liquid-blend`, `matcap`, `shader-grain`, `shader-blur` | [Plan](docs/plans/2026-10-18-motion-kit-v0.9.md) |
+| v0.10 | 19 entradas de referencias: `quantity`, `pagination`, `hover-card`, `input-otp`, `studio-dock`, `trailer`, `calendar`, `slot-picker`, `joined-cta`, `image-zoom`, `font-cycle`, `thumbnail-nav`, `action-button`, `film-hero`, `editorial-reveal`, `weight-hover`, `sticker`, `scroll-dock`, `local-clock`; control `.mk-status` | Secciones de abajo |
 
 Cada nombre abre su página `/<nombre>` con vanilla y React. Los efectos GPU se importan explícitamente desde `@yewdiel21/motion-kit/gl`; mantienen la imagen HTML cuando WebGL no está disponible. APIs, opciones y controles en los READMEs y en la [spec de v0.8–v0.9](docs/specs/2026-10-18-motion-kit-v0.8-v0.9-design.md).
 
 `pnpm verify:versions` comprueba las páginas v0.7–v0.9, interacciones y píxeles GPU en Chromium, escritorio y móvil con movimiento reducido; guarda capturas en `screens/versions/`. Requiere `pnpm build` y `pnpm --filter playground build` previos, y Edge/Chrome/Chromium instalado (o `MK_BROWSER`).
 
 Diseño completo en [`docs/specs/2026-10-16-motion-kit-components-design.md`](docs/specs/2026-10-16-motion-kit-components-design.md). Avisos de licencia en [NOTICE](NOTICE).
+
+## Referencias y controles · 0.10.0
+
+Se añadieron 13 piezas con demos vanilla/React: `joined-cta`, `quantity`, `image-zoom`, `font-cycle`, `thumbnail-nav`, `action-button`, `film-hero`, `trailer`, `studio-dock`, `editorial-reveal`, `pagination`, `hover-card` e `input-otp`.
+
+Los patrones provienen de la investigación de Silvia Sguotti, Bernice, Mat Voyce, Ottografie, A24, Don't Look Up, Mubien y CoMinVi. La investigación distingue lo observado, las adaptaciones y los límites. No se incluyen recursos originales de esos sitios.
+
+Los nuevos componentes `quantity`, `pagination`, `hover-card`, `input-otp`, `studio-dock` y `trailer` tienen factory, React y custom element. Las demás entradas tienen factory, hook y `autoInit()`. Todos incluyen `destroy()`, soporte de teclado y movimiento reducido.
+
+## Melon Mind y DOVV Studio · 0.10.0
+
+Seis entradas más, con demos vanilla y React:
+
+- **`calendar`** (componente, Melon Mind): vista de mes y semana con eventos. Los días entran escalonados cada 5 ms y los eventos cada 20 ms; al cambiar de mes la rejilla se desliza ±30 px en 0.25 s. Rejilla ARIA con teclado.
+- **`slot-picker`** (componente, Melon Mind): día y horario para citas o reservas. Los horarios se deslizan al cambiar de día, aceptan listas, mapas o promesas, y un input oculto los lleva a un `<form>`.
+- **`weight-hover`** (receta, DOVV): el peso de cada letra baja al acercarse el puntero (900 → 200 en 400 px). Requiere una fuente variable.
+- **`sticker`** (receta, DOVV): sticker holográfico con entrada pop. Se despega arrastrando, se lleva, cae con gravedad y vuelve a su sitio.
+- **`scroll-dock`** (receta, DOVV): cápsula de navegación que sube con el scroll y se esconde en el footer.
+- **`local-clock`** (receta, DOVV): hora en vivo de una zona horaria.
+- **`.mk-status`** (controles): píldora de disponibilidad con un punto que late.
+
+Las tablas de Melon Mind ya están cubiertas por `animate(el, 'highlight')` y `leave(el, 'collapse')` de efectos.
+

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Intro from '../components/Intro.astro';
+import Hero from '../components/Hero.astro';
+import Classic from '../components/Classic.astro';
+import Experience from '../components/Experience.astro';
+import FullBleed from '../components/FullBleed.astro';
+import BurgerExplode from '../components/BurgerExplode.astro';
+import Delivery from '../components/Delivery.astro';
+import Reviews from '../components/Reviews.astro';
+import FeelChange from '../components/FeelChange.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base title="smashy · Pura smash" page="Inicio">
+  <Intro slot="overlay" />
+  <Hero />
+  <Classic />
+  <Experience />
+  <FullBleed src="/img/vida/manos.webp" alt="Primer plano de unas manos sujetando una hamburguesa doble" above="var(--red)" below="var(--paper)" />
+  <BurgerExplode />
+  <Delivery />
+  <Reviews />
+  <FeelChange />
+  <Footer slot="footer" />
+</Base>

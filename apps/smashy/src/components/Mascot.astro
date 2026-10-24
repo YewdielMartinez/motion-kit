@@ -1,0 +1,49 @@
+---
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+/** Mascota de línea roja como sticker con despegue. Si el archivo aún no existe, no se pinta nada. */
+interface Props {
+  name: 'chef' | 'papas' | 'malteada' | 'chica' | 'moto';
+  alt: string;
+  rotate?: number;
+  class?: string;
+}
+const { name, alt, rotate = 0, class: cls } = Astro.props;
+const src = `/img/mascotas/${name}.webp`;
+const exists = existsSync(fileURLToPath(new URL(`../../public${src}`, import.meta.url)));
+---
+
+{exists && (
+  <div class:list={['mascot', cls]} data-mascot style={`--rot:${rotate}deg`}>
+    <div class="mascot__main"><img src={src} alt={alt} loading="lazy" /></div>
+    <div class="mascot__flap" aria-hidden="true"><img src={src} alt="" loading="lazy" /></div>
+  </div>
+)}
+
+<style>
+  /* Despegue de CRAV: --peel 1 = despegado (invisible), 0 = pegado. */
+  .mascot {
+    --peel: 0;
+    --start: -20%;
+    --end: 120%;
+    --peel-y: calc(var(--start) + var(--peel) * (var(--end) - var(--start)));
+    position: absolute;
+    z-index: 6;
+    rotate: var(--rot);
+    pointer-events: auto;
+  }
+  .mascot img { display: block; width: 100%; height: auto; }
+  .mascot__main {
+    clip-path: polygon(var(--start) var(--peel-y), var(--end) var(--peel-y), var(--end) var(--end), var(--start) var(--end));
+    filter: drop-shadow(2px 6px 8px rgb(0 0 0 / 0.25));
+  }
+  .mascot__flap {
+    position: absolute;
+    inset: 0;
+    top: calc(-100% + 2 * var(--peel-y) - 1px);
+    clip-path: polygon(var(--start) var(--start), var(--end) var(--start), var(--end) var(--peel-y), var(--start) var(--peel-y));
+    transform: scaleY(-1);
+  }
+  /* Reverso del sticker: blanco con algo de sombra. */
+  .mascot__flap img { filter: brightness(0) invert(0.96) drop-shadow(0 -4px 6px rgb(0 0 0 / 0.2)); }
+</style>

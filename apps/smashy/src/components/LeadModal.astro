@@ -1,0 +1,37 @@
+---
+import { waLink } from '../data/contacto';
+---
+
+<dialog id="lead" class="mk-dialog lead" data-lead-dialog aria-labelledby="lead-title" transition:persist="lead">
+  <div data-mk-part="body" class="lead__body">
+    <p class="t-label lead__kicker">Esto es una demo</p>
+    <h2 id="lead-title" class="t-display lead__title">¿Quieres una web así para tu restaurante?</h2>
+    <p class="lead__text">smashy es una marca ficticia. Diseño y desarrollo webs con este nivel de detalle, color y movimiento para restaurantes reales.</p>
+    <div class="lead__actions">
+      <a class="btn" href={waLink()} target="_blank" rel="noopener">Escríbeme por WhatsApp</a>
+      <button class="btn btn--ghost" type="button" data-mk-close>Seguir viendo</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import '../lib/lead';
+</script>
+
+<style>
+  .lead {
+    --mk-dialog-bg: var(--paper);
+    --mk-dialog-width: 620px;
+    --mk-dialog-padding: 0px;
+    --mk-text: var(--ink);
+    color: var(--ink);
+    font-family: var(--font-body);
+    border: 0;
+    box-shadow: 0 30px 70px rgb(0 0 0 / 0.3);
+  }
+  .lead__body { display: grid; gap: 14px; padding: clamp(20px, 4vw, 36px); }
+  .lead__kicker { justify-self: start; margin-bottom: 6px; color: var(--red); }
+  .lead__title { font-size: clamp(2.2rem, 5.4vw, 3.8rem); }
+  .lead__text { margin: 0; font-size: 1.45rem; line-height: 1.1; max-width: 40ch; }
+  .lead__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+</style>

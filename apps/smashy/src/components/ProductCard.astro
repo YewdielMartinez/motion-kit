@@ -1,0 +1,56 @@
+---
+import { formatMXN, type Product } from '../data/menu';
+interface Props {
+  product: Product;
+}
+const { product: p } = Astro.props;
+---
+
+<article class="card" data-card>
+  <div class="card__check" aria-hidden="true"><span></span><span></span></div>
+  <button class="card__add" type="button" data-add={p.id} aria-label={`Añadir ${p.name} al pedido`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+  </button>
+  <div class="card__media"><img src={p.image} alt={p.name} width="1000" height="1000" loading="lazy" /></div>
+  <div class="card__info">
+    <h3 class="card__name t-price">{p.name}</h3>
+    <p class="card__price t-price">{formatMXN(p.price)}</p>
+  </div>
+  <p class="card__detail">{p.detail}</p>
+  <div class="card__quick">
+    <div class="card__quick-head"><span>Detalles rápidos</span><span>{p.time}</span></div>
+    <dl class="card__facts">{p.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
+    <p class="card__chips"><span>{p.nutrition.calories} kcal</span><span>Proteína {p.nutrition.protein}</span></p>
+  </div>
+</article>
+
+<style>
+  .card { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(440px, 35vw, 540px); padding: clamp(18px, 2vw, 28px); overflow: hidden; background: #fff; border-radius: clamp(20px, 2vw, 28px); }
+  .card__check { position: absolute; inset-inline: 0; top: 44%; translate: 0 -50%; z-index: 0; display: grid; grid-template-rows: 1fr 1fr; height: clamp(44px, 6vw, 84px); }
+  .card__check span:first-child { background: repeating-linear-gradient(90deg, var(--red) 0 8.333%, #fff 8.333% 16.666%); }
+  .card__check span:last-child { background: repeating-linear-gradient(90deg, #fff 0 8.333%, var(--red) 8.333% 16.666%); }
+  .card__media { position: absolute; inset: 6% 10% 28%; z-index: 1; display: grid; place-items: center; transition: scale 0.7s cubic-bezier(0.5, 1.45, 0.2, 1); }
+  .card__media img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 16px 16px rgb(0 0 0 / 0.2)); }
+  .card:hover .card__media { scale: 1.054; }
+  .card__add { position: absolute; top: clamp(16px, 2vw, 26px); right: clamp(16px, 2vw, 26px); z-index: 3; display: grid; place-items: center; width: 52px; height: 52px; padding: 10px; background: var(--mustard); border: 0; border-radius: 50%; cursor: pointer; transition: transform 0.4s; }
+  .card__add:hover { transform: rotate(115deg) scale(1.1); }
+  .card__add svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+  .card__info { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; font-size: clamp(1.7rem, 2.4vw, 2.4rem); }
+  .card__name, .card__price { margin: 0; line-height: 1; }
+  .card__name { color: var(--red); }
+  .card__detail { position: relative; z-index: 2; margin: 6px 0 0; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+  .card__quick { position: absolute; left: clamp(16px, 2vw, 26px); right: clamp(16px, 2vw, 26px); bottom: clamp(16px, 2vw, 26px); z-index: 4; display: grid; gap: 10px; padding: 14px 16px; background: rgb(255 255 255 / 0.85); backdrop-filter: blur(12px); border: 1px solid rgb(0 0 0 / 0.1); border-radius: 16px; opacity: 0; translate: 0 12px; pointer-events: none; transition: opacity 0.4s var(--ease-pop), translate 0.4s var(--ease-pop); }
+  .card__quick-head { display: flex; justify-content: space-between; font: 600 0.95rem var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: rgb(0 0 0 / 0.6); }
+  .card__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+  .card__facts div { padding: 8px 10px; background: rgb(0 0 0 / 0.05); border: 1px solid rgb(0 0 0 / 0.1); border-radius: 12px; }
+  .card__facts dt { font-size: 0.8rem; text-transform: uppercase; color: rgb(0 0 0 / 0.6); }
+  .card__facts dd { margin: 0; font: 400 1.2rem/1.1 var(--font-price); }
+  .card__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .card__chips span { padding: 4px 10px; font-size: 0.85rem; text-transform: uppercase; background: var(--paper); border: 1px solid rgb(0 0 0 / 0.1); border-radius: 999px; }
+  @media (hover: hover) and (min-width: 768px) {
+    .card:hover .card__quick, .card:focus-within .card__quick { opacity: 1; translate: 0 0; }
+  }
+  @media (max-width: 767px) {
+    .card__quick { display: none; }
+  }
+</style>

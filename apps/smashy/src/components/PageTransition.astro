@@ -1,0 +1,53 @@
+---
+import { FLAT_BOTTOM } from '../motion/wave-path';
+const fills = ['#f91814', '#ef6f2e', '#f4a804'];
+---
+
+<div class="wave" data-wave aria-hidden="true" transition:persist="wave">
+  {fills.map((fill) => (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill={fill} d={FLAT_BOTTOM} /></svg>
+  ))}
+  <p class="wave__label" data-wave-label>¡Aplastando…!</p>
+</div>
+
+<script>
+  import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
+  import { wave } from '../lib/wave';
+  import { createTitleCycle } from '../motion/title-cycle';
+
+  const title = createTitleCycle(() => document.body.dataset.page ?? 'smashy');
+
+  document.addEventListener('astro:before-preparation', (event) => {
+    const ev = event as TransitionBeforePreparationEvent;
+    const load = ev.loader;
+    ev.loader = async () => {
+      title.hold('Aplastando…');
+      await Promise.all([wave().leave(), load()]);
+    };
+  });
+
+  document.addEventListener('astro:after-swap', () => {
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+    void wave().enter().then(() => title.start());
+  });
+
+  document.addEventListener('astro:page-load', () => title.start(), { once: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? title.stop() : title.start()));
+</script>
+
+<style>
+  .wave { position: fixed; inset: 0; height: 100dvh; z-index: 9999; pointer-events: none; overflow: hidden; }
+  .wave svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wave__label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    opacity: 0;
+    font: 400 clamp(3rem, 12vw, 11rem)/1 var(--font-logo);
+    color: var(--wine);
+    text-transform: uppercase;
+  }
+</style>

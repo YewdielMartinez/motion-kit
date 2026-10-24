@@ -1,0 +1,44 @@
+---
+import TrailerContent from './TrailerContent.astro';
+import './cinematic.css';
+const { name = 'film' } = Astro.props;
+const prefix = `cinematic-${name}`;
+---
+<div class="cinema-demo" data-cinema-demo data-mk-scroll-root>
+  <nav class="cinema-demo__nav" aria-label="Secciones de la película"><strong>MK</strong><a href={`#${prefix}-story`}>The story</a><a href={`#${prefix}-next`}>Up next</a></nav>
+  <section class="mk-film-hero" data-film-hero>
+    <div class="mk-film-hero__credits">
+      <p class="mk-film-hero__eyebrow">An original motion study / No. 01</p>
+      <h2 class="mk-film-hero__title"><span class="mk-film-hero__mask"><span data-mk-film-line>Something</span></span><span class="mk-film-hero__mask"><span data-mk-film-line>in the air</span></span></h2>
+      <span data-mk-film-rule></span>
+      <p class="cinema-demo__people"><span>Directed by</span> The curious ones &nbsp; <span>Written by</span> A wandering mind<br /><span>Starring</span> A quiet valley, an open road, and a little courage</p>
+      <dl class="mk-film-hero__metadata"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Genre</dt><dd>A short story about going somewhere</dd></div><div><dt>Runtime</dt><dd>00:06</dd></div></dl>
+    </div>
+    <div class="mk-film-hero__visual">
+      <img class="mk-film-hero__media" src="/cinematic/landscape.svg" alt="Ilustración original de un camino entre montañas verdes" width="1400" height="850" />
+      <div class="mk-film-hero__caption"><blockquote>Take the<br />long way home.</blockquote><button type="button" class="mk-action-button" data-film-button data-mk-action-variant="film" data-mk-open={`${prefix}-trailer`}><span data-mk-action-label>Watch trailer ↗</span></button></div>
+    </div>
+  </section>
+  <section class="cinema-demo__synopsis" id={`${prefix}-story`}>
+    <p>A road, a feeling, a place you almost remember. Sometimes the longest way is the one that brings you back.</p>
+    <details class="cinema-demo__awards"><summary>Selected moments · 3 awards</summary><div data-mk-details-content><ul><li>Best quiet moment<br />Imaginary Film Club</li><li>Most scenic route<br />Weekend Festival</li><li>A little courage<br />The audience</li></ul></div></details>
+  </section>
+  <section class="cinema-demo__next" id={`${prefix}-next`}><p>Up next / A new point of view</p><h3 data-next-title>The long<br />way home.</h3><div class="cinema-demo__disc" aria-hidden="true"><span>Motion<br />Pictures</span></div><label class="sr-only" for={`${prefix}-select`}>Siguiente producción</label><select id={`${prefix}-select`} data-next-select><option>The long way home</option>After the last light</option>Somewhere, slowly</option></select><br /><button class="mk-action-button" data-next-button type="button">Next production ↗</button><p class="cinema-demo__status" data-next-status role="status">01 / 03</p></section>
+</div>
+<dialog class="mk-trailer" id={`${prefix}-trailer`} data-cinema-trailer><TrailerContent /></dialog>
+<script>
+  import { createActionButton, createDetails, createFilmHero, createTrailer } from '@yewdiel21/motion-kit';
+  document.querySelectorAll<HTMLElement>('[data-cinema-demo]').forEach(root => {
+    const instances = [createFilmHero(root.querySelector('[data-film-hero]'), { scroller: root }), createDetails(root.querySelector('details'))];
+    root.querySelectorAll<HTMLElement>('[data-film-button]').forEach(button => instances.push(createActionButton(button, { variant: 'film' })));
+    const nextButton = root.querySelector<HTMLButtonElement>('[data-next-button]')!;
+    instances.push(createActionButton(nextButton));
+    const trailer = root.nextElementSibling;
+    if (trailer instanceof HTMLDialogElement) instances.push(createTrailer(trailer));
+    const select = root.querySelector<HTMLSelectElement>('[data-next-select]')!;
+    const update = () => { root.querySelector('[data-next-title]')!.textContent = select.value; root.querySelector('[data-next-status]')!.textContent = `0${select.selectedIndex + 1} / 03`; };
+    select.addEventListener('change', update);
+    nextButton.addEventListener('click', () => { select.selectedIndex = (select.selectedIndex + 1) % select.options.length; update(); });
+    document.addEventListener('astro:before-swap', () => instances.forEach(instance => instance.destroy()), { once: true });
+  });
+</script>

@@ -1,0 +1,63 @@
+/* status — "Available for new projects" pill and a live dot whose halo pulses (DOVV Studio: 1.6 s ease-out, scale 1 → 2.6). */
+.mk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px 0 14px;
+  border-radius: 100px;
+  background: var(--mk-surface);
+  color: var(--mk-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--mk-outline-soft), 0 6px 20px -8px rgb(0 0 0 / 0.18);
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+/* One line always: on phones the secondary half goes. */
+@media (max-width: 480px) {
+  .mk-status > :is(.mk-status__sep, .mk-status__muted) { display: none; }
+}
+a.mk-status:hover,
+button.mk-status:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px var(--mk-outline), 0 10px 24px -8px rgb(0 0 0 / 0.22);
+}
+.mk-status__sep { width: 1px; height: 14px; background: var(--mk-outline-soft); }
+.mk-status__muted { color: var(--mk-muted); }
+.mk-status > svg,
+.mk-status > .mk-icon { color: var(--mk-muted); transition: transform 0.3s; }
+.mk-status:hover > svg,
+.mk-status:hover > .mk-icon { transform: translateX(2px); }
+.mk-status__dot {
+  --mk-status-color: #16c847;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mk-status-color);
+}
+.mk-status__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: mk-status-pulse 1.6s ease-out infinite;
+}
+.mk-status__dot--busy { --mk-status-color: #f59e0b; }
+.mk-status__dot--off { --mk-status-color: var(--mk-muted); }
+.mk-status__dot--off::after { animation: none; }
+@keyframes mk-status-pulse {
+  0% { opacity: 0.6; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-status { transition: none; }
+  .mk-status__dot::after { animation: none; }
+}

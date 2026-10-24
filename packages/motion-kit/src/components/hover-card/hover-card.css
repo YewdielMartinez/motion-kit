@@ -1,0 +1,13 @@
+.mk-hover-card, mk-hover-card { position: relative; display: inline-flex; }
+.mk-hover-card [data-mk-hover-panel], mk-hover-card [data-mk-hover-panel] {
+  position: absolute; z-index: 10; bottom: calc(100% + .75rem); left: 0;
+  width: min(19rem, calc(100vw - 3rem)); padding: 1.25rem; border-radius: var(--mk-radius-lg);
+  color: var(--mk-text); background: var(--mk-surface-3); border: 1px solid var(--mk-outline-soft);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--mk-shadow-color) 20%, transparent);
+  animation: mk-hover-card-in .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.mk-hover-card [data-mk-hover-panel]::after, mk-hover-card [data-mk-hover-panel]::after { content: ''; position: absolute; inset: -1rem 0; z-index: -1; }
+.mk-hover-card[data-mk-placement=bottom] [data-mk-hover-panel], mk-hover-card[data-mk-placement=bottom] [data-mk-hover-panel] { top: calc(100% + .75rem); bottom: auto; }
+.mk-hover-card [hidden], mk-hover-card [hidden] { display: none !important; }
+@keyframes mk-hover-card-in { from { opacity: 0; transform: translateY(7px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mk-hover-card [data-mk-hover-panel], mk-hover-card [data-mk-hover-panel] { animation: none; } }

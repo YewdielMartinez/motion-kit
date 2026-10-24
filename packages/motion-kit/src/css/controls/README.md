@@ -104,6 +104,20 @@ Tres líneas que se pliegan en una X cuando `aria-expanded="true"`: las de fuera
 
 Al pasar el ratón, el texto sube (−150 %) y entra su copia (`data-text`), la flecha sale por la derecha y entra su copia (`data-icon`), y el botón se rellena con el color del texto (0.8 s, `--mk-ease-quint`, el texto 0.1 s después). En pantallas táctiles no cambia. Con movimiento reducido solo cambia el color.
 
+## Estado
+
+```html
+<a class="mk-status" href="#contacto">
+  <span class="mk-status__dot"></span>
+  <span>Disponible para proyectos</span>
+  <span class="mk-status__sep" aria-hidden="true"></span>
+  <span class="mk-status__muted">Agenda una llamada</span>
+  <span class="mk-icon" aria-hidden="true">arrow_forward</span>
+</a>
+```
+
+La píldora de DOVV Studio: superficie, borde suave y sombra. Si es enlace o botón, al pasar el ratón sube 1 px, crece su sombra y la flecha avanza 2 px (0.3 s). El punto verde tiene un halo que late (opacidad .6 → 0 y escala 1 → 2.6, 1.6 s `ease-out`, sin fin). Variantes `.mk-status__dot--busy` (ámbar) y `--off` (sin pulso); color propio con `--mk-status-color`. El punto funciona solo, fuera de la píldora. La píldora no parte líneas; en pantallas de 480 px o menos oculta `__sep` y `__muted`, así que pon lo esencial fuera de `__muted`.
+
 ## Squash y vibración
 
 - `.mk-button` se aplasta un instante al recibir el foco por puntero (`scaleX(.95) scaleY(.9)`, 0.5 s `cubic-bezier(.37,1.42,.37,1)`). El foco de teclado no produce rebote.

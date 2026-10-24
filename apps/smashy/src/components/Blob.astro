@@ -1,0 +1,28 @@
+---
+import { BLOB_BASE } from '../data/blobs';
+/** CTA con forma de mancha que se deforma (MorphSVG) y sigue al puntero, como el "ORDER NOW" de CRAV. */
+interface Props {
+  label: string;
+  href?: string;
+  /** Abre el modal de captación en lugar de navegar. */
+  lead?: boolean;
+  variant?: 'red' | 'mustard';
+  class?: string;
+}
+const { label, href, lead = false, variant = 'red', class: cls } = Astro.props;
+const Tag = href && !lead ? 'a' : 'button';
+---
+
+<Tag class:list={['blob', `blob--${variant}`, cls]} href={Tag === 'a' ? href : undefined} type={Tag === 'button' ? 'button' : undefined} data-blob data-lead={lead ? '' : undefined}>
+  <svg viewBox="0 0 200 120" aria-hidden="true"><path d={BLOB_BASE} /></svg>
+  <span class="blob__text">{label}</span>
+</Tag>
+
+<style>
+  .blob { position: relative; display: inline-grid; place-items: center; width: clamp(150px, 13.5vw, 200px); aspect-ratio: 200 / 120; padding: 0; background: none; border: 0; text-decoration: none; cursor: pointer; }
+  .blob svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .blob--red path { fill: var(--red); }
+  .blob--mustard path { fill: var(--mustard); }
+  .blob__text { position: relative; font: 400 clamp(1.3rem, 1.76vw, 1.7rem)/1 var(--font-body); letter-spacing: 0.02em; text-transform: uppercase; color: var(--white); }
+  .blob--mustard .blob__text { color: var(--ink); }
+</style>

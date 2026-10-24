@@ -1,0 +1,29 @@
+.mk-film-hero {
+  --mk-film-ink: var(--mk-text, #191b18);
+  --mk-film-paper: var(--mk-surface, #f4f1e8);
+  --mk-film-font: Georgia, 'Times New Roman', serif;
+  position: relative;
+  isolation: isolate;
+  color: var(--mk-film-ink);
+  background: var(--mk-film-paper);
+  overflow: clip;
+}
+.mk-film-hero__credits { padding: clamp(20px, 5cqw, 64px); text-align: center; }
+.mk-film-hero__eyebrow { font: 500 .65rem/1.5 var(--mk-font-mono, monospace); text-transform: uppercase; letter-spacing: .18em; }
+.mk-film-hero__title { margin: .2em 0 .35em; font: 400 clamp(3.5rem, 10cqw, 8rem)/.82 var(--mk-film-font); letter-spacing: -.065em; text-transform: uppercase; }
+.mk-film-hero__mask { display: block; overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
+[data-mk-film-line] { display: block; }
+[data-mk-film-rule] { display: block; height: 1px; border: 0; background: currentColor; margin: 16px 0; }
+.mk-film-hero__metadata { display: grid; gap: 0; margin: 24px 0 0; font: .8rem/1.5 var(--mk-font, sans-serif); }
+.mk-film-hero__metadata > div { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 8px 0; border-top: 1px solid currentColor; }
+.mk-film-hero__metadata dt { font: .6rem/1.5 var(--mk-font-mono, monospace); text-transform: uppercase; letter-spacing: .14em; }
+.mk-film-hero__metadata dd { margin: 0; text-align: right; }
+.mk-film-hero__visual { position: relative; min-height: clamp(260px, 45cqw, 540px); display: grid; place-items: center; overflow: clip; color: #fffdf1; background: #243c36; }
+.mk-film-hero__media { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; transform: translateY(var(--mk-film-shift, 0px)) scale(var(--mk-film-scale, 1)); transform-origin: center; }
+.mk-film-hero__visual::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent, #00120c66); }
+.mk-film-hero__caption { position: relative; z-index: 1; padding: 48px 24px; text-align: center; }
+.mk-film-hero__caption blockquote { font: 400 clamp(2.25rem, 6cqw, 5.5rem)/.95 var(--mk-film-font); letter-spacing: -.04em; margin: 0 0 24px; text-transform: uppercase; }
+.mk-film-hero[data-mk-film-edge="organic"] .mk-film-hero__visual {
+  clip-path: polygon(0 7%, 9% 8%, 20% 5%, 32% 2%, 43% 0, 54% 2%, 68% 6%, 82% 8%, 93% 6%, 100% 4%, 100% 100%, 0 100%);
+}
+@media (prefers-reduced-motion: reduce) { .mk-film-hero__media { transform: none; } }

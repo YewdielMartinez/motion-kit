@@ -1,0 +1,11 @@
+---
+---
+<div class="otp-demo" style="display:grid;gap:2rem;justify-items:center;padding:4rem 0">
+  <p class="demo-label">Un input real · seis posiciones</p><h2>Escribe tu código</h2><p class="demo-label">Prueba pegar 012345. Esta demo no envía datos.</p>
+  <mk-input-otp class="mk-input-otp" length="6"><span data-mk-otp-slots aria-hidden="true"></span><input data-mk-otp-input type="text" name="code" aria-label="Código de verificación" /></mk-input-otp>
+  <output aria-live="polite">Esperando 6 dígitos</output>
+</div>
+<script>
+  const root=document.querySelector('.otp-demo');
+  root?.addEventListener('mk:change',(e)=>{const {value,complete}=(e as CustomEvent).detail;root.querySelector('output')!.textContent=complete?'Código completo':`${value.length} de 6 dígitos`;});
+</script>

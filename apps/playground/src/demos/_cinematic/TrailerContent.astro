@@ -1,0 +1,20 @@
+<header class="mk-trailer__header">
+  <h2 class="mk-trailer__title" data-mk-part="title">Something in the air — Motion study</h2>
+  <button type="button" data-mk-part="close" aria-label="Cerrar trailer">✕</button>
+</header>
+<div data-mk-trailer-stage>
+<video controls playsinline preload="metadata" poster="/cinematic/landscape.svg">
+  <source src="/cinematic/motion-study.webm" type="video/webm" />
+  <track kind="captions" src="/cinematic/captions.vtt" srclang="es" label="Español" default />
+</video>
+<div class="mk-trailer__controls">
+  <button type="button" data-mk-trailer-play aria-label="Reproducir"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mk-trailer__play-icon" d="M7 4v16l13-8z"/><path class="mk-trailer__pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+  <output data-mk-trailer-time>00:00 / 00:00</output>
+  <input type="range" data-mk-trailer-seek aria-label="Posición del video" />
+  <button type="button" data-mk-trailer-mute aria-label="Silenciar">♪</button>
+  <input type="range" data-mk-trailer-volume aria-label="Volumen" />
+  <button type="button" data-mk-trailer-captions aria-label="Subtítulos">CC</button>
+  <button type="button" data-mk-trailer-fullscreen aria-label="Pantalla completa">⛶</button>
+</div>
+</div>
+<p data-mk-trailer-status role="status"></p>

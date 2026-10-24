@@ -1,0 +1,33 @@
+---
+---
+<form style="display:grid;gap:1rem;max-width:880px;margin:0 auto" onsubmit="return false">
+  <mk-slot-picker class="mk-slot-picker" locale="es" first-day="0" closed-days="[0]" id="demo-slots"
+    slots='["09:00","09:30","10:30","12:00","13:30","16:00","17:00","18:30"]'>
+    <div class="mk-slot-picker__calendar">
+      <div class="mk-slot-picker__month">
+        <h3 class="mk-slot-picker__title" data-mk-slot-title>Mes</h3>
+        <button type="button" class="mk-slot-picker__nav" data-mk-slot-prev aria-label="Mes anterior">←</button>
+        <button type="button" class="mk-slot-picker__nav" data-mk-slot-next aria-label="Mes siguiente">→</button>
+      </div>
+      <div data-mk-slot-days></div>
+    </div>
+    <div class="mk-slot-picker__panel">
+      <p class="mk-slot-picker__heading" data-mk-slot-heading></p>
+      <div data-mk-slot-times></div>
+      <input type="hidden" name="cita" data-mk-slot-value>
+      <div class="mk-slot-picker__actions"><button type="submit" class="mk-button">Agendar</button></div>
+    </div>
+  </mk-slot-picker>
+  <p class="demo-label" data-slot-out aria-live="polite">Domingos cerrados · días pasados deshabilitados.</p>
+</form>
+<script>
+  const picker = document.getElementById('demo-slots');
+  const out = document.querySelector('[data-slot-out]');
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  picker?.setAttribute('min', `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+  picker?.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    if (out) out.textContent = `Valor del formulario: cita=${value}`;
+  });
+</script>

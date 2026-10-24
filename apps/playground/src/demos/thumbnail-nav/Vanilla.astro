@@ -1,0 +1,21 @@
+---
+const categories = [
+  { label: 'Campaigns', color: '#eb9f79', shape: '#8c3934' },
+  { label: 'Editorial', color: '#afc1b5', shape: '#3f6263' },
+  { label: 'Portraits', color: '#bdabce', shape: '#614d76' },
+  { label: 'Objects', color: '#d9c781', shape: '#80713a' },
+];
+const artwork = (color: string, shape: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="${color}"/><ellipse cx="44" cy="54" rx="22" ry="34" fill="${shape}"/><circle cx="38" cy="26" r="14" fill="#fff3"/></svg>`)}`;
+---
+<div class="demo-stack collection-stage" style="min-height:25rem;justify-content:space-between;gap:1rem">
+  <div>
+    <p class="collection-kicker">thumbnail-nav</p>
+    <h2 class="collection-title">Otra forma<br />de explorar.</h2>
+  </div>
+  <nav data-mk="thumbnail-nav" aria-label="Categorías de ejemplo" style="margin-top:10rem">
+    {categories.map(({ label, color, shape }, index) => <button type="button" data-mk-thumbnail-item data-mk-label={label} aria-current={index === 0 ? 'page' : undefined}>
+      <img src={artwork(color, shape)} alt="" width="32" height="32" />{label}
+    </button>)}
+  </nav>
+  <p class="out">Abre la cápsula · elige una categoría · Escape para volver</p>
+</div>

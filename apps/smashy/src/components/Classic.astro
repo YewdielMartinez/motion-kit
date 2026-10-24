@@ -1,0 +1,72 @@
+---
+import Blob from './Blob.astro';
+import Mascot from './Mascot.astro';
+const photos = [
+  { src: '/img/vida/bandana.webp', alt: 'Mujer sonriente con pañuelo rojo comiendo una hamburguesa', rot: -7 },
+  { src: '/img/vida/grito.webp', alt: 'Hombre gritando de emoción con su hamburguesa', rot: 2 },
+  { src: '/img/vida/sillon.webp', alt: 'Chica mordiendo una hamburguesa en un sillón rojo', rot: 8 },
+];
+---
+
+<section class="classic" data-classic aria-labelledby="classic-title">
+  <div class="classic__head">
+    <p class="t-label classic__label">Top clásica</p>
+    <h2 id="classic-title" class="t-display classic__title">Jugosa, quesosa,<br />bien cargada</h2>
+    <p class="t-copy classic__copy">smashy vuelve con más fuerza que nunca. Respetamos la receta de siempre y te damos la experiencia smash completa: bien cargada, caliente y hecha al momento.</p>
+    <Blob label="Pide ya" lead />
+  </div>
+  <div class="classic__photos">
+    {photos.map((p) => (
+      <figure class="classic__photo" data-classic-photo style={`--r:${p.rot}deg`}>
+        <img src={p.src} alt={p.alt} width="900" height="1125" loading="lazy" />
+      </figure>
+    ))}
+    <Mascot name="chef" alt="Mascota de smashy: burger chef aplastando con la espátula" rotate={-8} class="classic__mascot" />
+  </div>
+</section>
+
+<script>
+  import { ScrollTrigger, entrances, gsap, registerMotion } from '@yewdiel21/motion-kit';
+  import { onPage } from '../lib/page';
+
+  onPage('[data-classic]', (section) => {
+    registerMotion();
+    if (!entrances()) return;
+    const photos = [...section.querySelectorAll<HTMLElement>('[data-classic-photo]')];
+    const ctx = gsap.context(() => {
+      gsap.set(photos, { y: 120, rotation: 0, opacity: 0 });
+      ScrollTrigger.create({
+        trigger: section.querySelector('.classic__photos'),
+        start: 'top 85%',
+        once: true,
+        onEnter: () =>
+          void gsap.to(photos, {
+            y: 0,
+            opacity: 1,
+            rotation: (i: number) => parseFloat(photos[i]!.style.getPropertyValue('--r')),
+            duration: 0.9,
+            stagger: 0.12,
+            ease: 'back.out(1.6)',
+          }),
+      });
+    }, section);
+    return { destroy: () => ctx.revert() };
+  });
+</script>
+
+<style>
+  .classic { position: relative; padding: clamp(60px, 8vw, 120px) 2.5vw clamp(40px, 6vw, 90px); text-align: center; }
+  .classic__head { display: grid; justify-items: center; gap: clamp(12px, 1.4vw, 20px); }
+  .classic__label { position: relative; z-index: 2; margin-bottom: -0.4em; }
+  .classic__title { width: min(100%, 72vw); font-size: 14.6vw; line-height: 0.75; }
+  .classic__copy { max-width: 32ch; }
+  .classic__photos { position: relative; display: grid; grid-template-columns: repeat(3, min(20vw, 300px)); justify-content: center; gap: 1vw; margin-top: clamp(40px, 6vw, 90px); }
+  .classic__photo { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4%; transform: rotate(var(--r)); box-shadow: 0 18px 40px rgb(0 0 0 / 0.18); }
+  .classic__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .classic :global(.classic__mascot) { left: 2vw; top: -10vw; width: clamp(140px, 16vw, 260px); }
+  @media (max-width: 720px) {
+    .classic__title { width: 100%; font-size: 17vw; }
+    .classic__photos { grid-template-columns: repeat(3, 30vw); gap: 2vw; }
+    .classic :global(.classic__mascot) { top: -26vw; width: 30vw; }
+  }
+</style>

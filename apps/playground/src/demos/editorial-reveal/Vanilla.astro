@@ -1,0 +1,41 @@
+<div class="demo-stack">
+  <div class="mk-editorial-reveal editorial-demo" data-mk="editorial-reveal">
+    <header data-mk-editorial-header class="editorial-demo-nav">STUDIO / 026</header>
+    <section class="editorial-demo-hero" data-mk-tone="light">
+      <span class="editorial-demo-eyebrow">Historias que se mueven</span>
+      <h2 data-mk-editorial-title>Una idea.<br />Otro horizonte.</h2>
+      <div data-mk-editorial-image class="editorial-demo-landscape"><div data-mk-parallax-target><span>01 / PERSPECTIVA</span><i></i></div></div>
+      <a href="#editorial-demo-contact" data-mk-editorial-button><span data-mk-editorial-button-content>Empezar una conversación</span></a>
+    </section>
+    <div class="editorial-demo-cards">
+      <a href="#editorial-demo-contact" data-mk-editorial-card><div data-mk-editorial-card-image class="editorial-demo-art editorial-demo-art--one"><i></i></div><span class="editorial-demo-eyebrow">Explorar / 01</span><h3>El espacio entre las cosas.</h3></a>
+      <a href="#editorial-demo-contact" data-mk-editorial-card><div data-mk-editorial-card-image class="editorial-demo-art editorial-demo-art--two"><i></i></div><span class="editorial-demo-eyebrow">Explorar / 02</span><h3>Diseñar para lo que sigue.</h3></a>
+    </div>
+    <section id="editorial-demo-contact" data-mk-editorial-group class="editorial-demo-contact" data-mk-tone="light">
+      <h3 data-mk-cascade="rise">Lo próximo empieza aquí.</h3>
+      <p data-mk-cascade="fade">Cuéntanos lo que tienes en mente.</p>
+      <label data-mk-cascade="fade">Tu nombre<input autocomplete="name" placeholder="Nombre" /></label>
+      <label data-mk-cascade="fade">Tu correo<input type="email" autocomplete="email" placeholder="hola@estudio.com" /></label>
+      <a data-mk-cascade="fade" href="mailto:hello@example.com" data-mk-editorial-button><span data-mk-editorial-button-content>Escribir al estudio</span></a>
+    </section>
+    <span data-mk-editorial-cursor hidden>Explorar ↗</span>
+  </div>
+  <p class="out">mask-text + cascade + parallax + contrast · foco y hover comparten estados · curva (.6,0,0,1).</p>
+</div>
+<style>
+  .editorial-demo { width: 100%; background: var(--mk-surface); border-radius: 20px; overflow: clip; }
+  .editorial-demo-nav { padding: 24px; font-size: 12px; letter-spacing: .05em; border-bottom: 1px solid var(--mk-outline-soft); }
+  .editorial-demo-hero { display: grid; justify-items: start; gap: 24px; padding: 48px 24px; }
+  .editorial-demo-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; opacity: .65; }
+  .editorial-demo h2 { margin: 0; max-width: 15ch; font-size: clamp(36px, 7vw, 76px); line-height: .95; letter-spacing: -.065em; }
+  .editorial-demo-landscape { height: 260px; width: 100%; background: var(--mk-accent); }
+  .editorial-demo-landscape > div { height: 100%; display: grid; place-items: center; position: relative; color: var(--mk-on-accent); }
+  .editorial-demo-landscape span { position: relative; z-index: 1; font-size: 12px; letter-spacing: .1em; } .editorial-demo-landscape i { position: absolute; width: 200px; height: 200px; border: 35px solid currentColor; opacity: .3; border-radius: 50%; }
+  .editorial-demo-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 0 24px; }
+  .editorial-demo h3 { margin: 0; font-size: 24px; line-height: 1.1; letter-spacing: -.04em; }
+  .editorial-demo-art { display: grid; place-items: center; background: var(--mk-surface); color: var(--mk-accent); }
+  .editorial-demo-art i { width: 90px; height: 90px; border: 18px solid currentColor; border-radius: 50%; } .editorial-demo-art--two i { border-radius: 12px; transform: rotate(30deg); }
+  .editorial-demo-contact { display: grid; gap: 20px; padding: 64px 24px; max-width: 480px; }
+  .editorial-demo-contact label { display: grid; gap: 8px; font-size: 12px; } .editorial-demo-contact input { width: 100%; padding: 14px; border: 1px solid var(--mk-outline-soft); border-radius: 8px; background: var(--mk-surface-2); color: inherit; font: inherit; }
+  @media (max-width: 540px) { .editorial-demo-cards { grid-template-columns: 1fr; } }
+</style>

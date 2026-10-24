@@ -1,0 +1,16 @@
+---
+import '../_shared/dovv-demo.css';
+---
+<div class="dovv-scroller" id="dock-scroller">
+  <section><h3>Baja con la rueda o el trackpad ↓</h3><p class="demo-label">La cápsula aparece a 0.6 alturas del panel.</p></section>
+  <section id="dock-projects"><h3>Proyectos</h3></section>
+  <section id="dock-process"><h3>Cómo trabajamos</h3></section>
+  <section id="dock-pricing"><h3>Precios</h3></section>
+  <footer id="dock-footer"><h3>Contacto · aquí se esconde</h3></footer>
+  <nav class="mk-scroll-dock mk-scroll-dock--sticky" data-mk="scroll-dock" data-mk-scroller="#dock-scroller" data-mk-hide-when="#dock-footer" aria-label="Navegación rápida">
+    <a href="#dock-projects"><span class="mk-icon" aria-hidden="true">grid_view</span>Proyectos</a>
+    <a href="#dock-process"><span class="mk-icon" aria-hidden="true">route</span>Proceso</a>
+    <a href="#dock-pricing"><span class="mk-icon" aria-hidden="true">sell</span>Precios</a>
+    <a href="#dock-footer"><span class="mk-icon" aria-hidden="true">chat_bubble</span>Contacto</a>
+  </nav>
+</div>

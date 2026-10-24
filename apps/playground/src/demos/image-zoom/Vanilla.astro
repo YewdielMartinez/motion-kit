@@ -1,0 +1,12 @@
+---
+import { ART } from './art';
+---
+<div style="display:grid;gap:1.25rem">
+  <p class="demo-label">Bernice · marco e imagen en direcciones opuestas</p>
+  {ART.map(([name, src], i) => (
+    <button type="button" class="mk-image-zoom" data-mk="image-zoom" style={`display:grid;justify-items:center;gap:1rem;border:0;border-radius:2rem;padding:2.5rem;background:${i ? 'var(--mk-accent-soft)' : 'var(--mk-secondary-soft)'};color:${i ? 'var(--mk-on-accent-soft)' : 'var(--mk-on-secondary-soft)'};cursor:pointer`}>
+      <span data-mk-zoom-frame style="width:10rem;height:10rem;border-radius:50%"><img src={src} width="400" height="400" alt={`Ilustración ${name}`} /></span>
+      <strong style="font-size:1.5rem;text-transform:uppercase">{name}</strong>
+    </button>
+  ))}
+</div>
