@@ -1,7 +1,8 @@
 :root {
-  /* Paleta de CRAV: crema, rojo y mostaza; la tinta solo para texto pequeño. */
+  /* Paleta smashy: crema, rojo y mostaza; la tinta solo para texto pequeño. */
   --paper: #f5e3cd;
   --red: #f91814;
+  --red-dark: #b80d0a;
   --mustard: #ffd750;
   --mustard-dark: #f4a804;
   --orange: #ef6f2e;
@@ -16,19 +17,33 @@
   --font-body: 'Mouse Memoirs', 'Barlow Condensed', sans-serif;
   --font-ui: 'Barlow Condensed', system-ui, sans-serif;
 
-  /* Contorno blanco de CRAV: 1vw (14 px a 1440 px). */
+  /* Contorno blanco de los titulares: 1vw (14 px a 1440 px). */
   --stroke: clamp(4px, 1vw, 16px);
 
   --ease-pop: cubic-bezier(0.45, 0.85, 0.34, 1.12);
 
-  /* Superficies de motion-kit (dialog, menu, tabs) */
+  /* Tokens de tema de motion-kit con la marca: los componentes del kit (slot-picker, pagination, quantity, menús…) los heredan. */
+  --mk-font: var(--font-ui);
+  --mk-bg: var(--paper);
   --mk-text: var(--ink);
-  --mk-muted: color-mix(in srgb, var(--ink) 65%, transparent);
+  --mk-muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --mk-surface: var(--cream);
+  --mk-surface-1: #fbefe0;
+  --mk-surface-2: #f8e9d6;
+  --mk-surface-3: #f2dcc2;
+  --mk-surface-4: #ecd2b4;
+  --mk-surface-5: #e6c8a6;
   --mk-accent: var(--red);
+  --mk-on-accent: var(--white);
+  --mk-accent-soft: #ffd9d3;
+  --mk-on-accent-soft: var(--red-dark);
+  --mk-secondary-soft: #ffeeb3;
+  --mk-on-secondary-soft: var(--ink);
+  --mk-outline: color-mix(in srgb, var(--ink) 30%, transparent);
+  --mk-outline-soft: color-mix(in srgb, var(--ink) 14%, transparent);
   --mk-dialog-bg: var(--paper);
   --mk-dialog-radius: 22px;
   --mk-menu-bg: var(--red);
-  --mk-outline-soft: color-mix(in srgb, var(--cream) 35%, transparent);
 
   color-scheme: light;
 }

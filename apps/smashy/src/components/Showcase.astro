@@ -1,0 +1,144 @@
+---
+import BurgerFace from './BurgerFace.astro';
+import Jelly from './Jelly.astro';
+import Mascot from './Mascot.astro';
+import { STARS, byId, formatMXN } from '../data/menu';
+
+const FACES: Record<string, { eyes: { left: number; right: number; y: number; w: number }; gloves?: { y: number; size: number; inset: number; tilt?: number } }> = {
+  clasica: { eyes: { left: 395, right: 575, y: 70, w: 140 } },
+  'doble-pecado': { eyes: { left: 365, right: 515, y: 195, w: 125 }, gloves: { y: 430, size: 230, inset: 230, tilt: 22 } },
+  'la-acida': { eyes: { left: 380, right: 525, y: 230, w: 115 } },
+  'bbq-ranchera': { eyes: { left: 400, right: 550, y: 110, w: 115 } },
+};
+const stars = STARS.map((s) => ({ ...s, p: byId(s.id)!, face: FACES[s.id]! }));
+const first = stars[0]!;
+---
+
+<section class="show" id="elige" data-show style={`--flavor:${first.flavor};--flavor-ink:${first.ink}`} aria-labelledby="show-title">
+  <Jelly fill="var(--red)" />
+  <div class="show__grid">
+    <div class="show__stage" data-show-stage>
+      {stars.map((s, i) => (
+        <div class="show__burger" data-show-burger aria-hidden={i === 0 ? undefined : 'true'} style={i === 0 ? undefined : 'opacity:0;visibility:hidden'}>
+          <BurgerFace src={s.p.image} alt={s.p.name} eyes={s.face.eyes} gloves={s.face.gloves} />
+        </div>
+      ))}
+      <Mascot name="chef" alt="Mascota de smashy: burger chef aplastando con la espátula" rotate={-8} class="show__mascot" />
+    </div>
+
+    <div class="show__info">
+      <p class="t-label show__label" id="show-title">Elige tu smash</p>
+      <p class="show__count" aria-hidden="true"><span data-show-n>01</span> / {String(stars.length).padStart(2, '0')}</p>
+      <div class="show__items" aria-live="polite">
+        {stars.map((s, i) => (
+          <article class="show__item" data-show-item hidden={i !== 0}>
+            <h2 class="t-display show__name">{s.p.name}</h2>
+            <p class="t-copy show__detail">{s.p.detail}</p>
+            <ul class="show__facts">
+              {s.p.facts.map((f) => <li><span>{f.label}</span>{f.value}</li>)}
+              <li><span>Listo en</span>{s.p.time}</li>
+            </ul>
+            <p class="show__price t-price">{formatMXN(s.p.price)}</p>
+          </article>
+        ))}
+      </div>
+      <div class="show__buy">
+        <div class="mk-quantity show__qty" data-show-qty role="group" aria-label="Cantidad">
+          <button type="button" data-mk-quantity-decrease aria-label="Quitar una">−</button>
+          <input data-mk-quantity-input type="number" value="1" min="1" max="9" aria-label="Cantidad" />
+          <button type="button" data-mk-quantity-increase aria-label="Añadir una">+</button>
+        </div>
+        <button class="mk-action-button show__add" type="button" data-show-add data-add={first.id} data-qty="1">Agregar al pedido</button>
+      </div>
+      <nav class="show__nav" data-show-nav aria-label="Burgers firma">
+        {stars.map((s, i) => (
+          <button type="button" data-mk-thumbnail-item aria-current={i === 0 ? 'page' : undefined}>
+            <img src={s.p.image} alt="" width="48" height="48" />{s.p.name}
+          </button>
+        ))}
+      </nav>
+    </div>
+  </div>
+  <Jelly fill="var(--paper)" bottom />
+</section>
+
+<script>
+  import { createActionButton, createQuantity, createThumbnailNav, gsap, reduced } from '@yewdiel21/motion-kit';
+  import { onPage } from '../lib/page';
+  import { STARS } from '../data/menu';
+
+  onPage('[data-show]', (section) => {
+    const burgers = [...section.querySelectorAll<HTMLElement>('[data-show-burger]')];
+    const items = [...section.querySelectorAll<HTMLElement>('[data-show-item]')];
+    const addBtn = section.querySelector<HTMLElement>('[data-show-add]')!;
+    const counter = section.querySelector<HTMLElement>('[data-show-n]')!;
+    const quantity = createQuantity(section.querySelector<HTMLElement>('[data-show-qty]'), {
+      min: 1,
+      max: 9,
+      value: 1,
+      onChange: (v) => void (addBtn.dataset.qty = String(v)),
+    });
+    const action = createActionButton(addBtn, { variant: 'primary' });
+    let current = 0;
+
+    const show = (next: number) => {
+      if (next === current || !burgers[next]) return;
+      const dir = next > current ? 1 : -1;
+      const prev = burgers[current]!;
+      const incoming = burgers[next]!;
+      const star = STARS[next]!;
+      const fast = reduced();
+      gsap.to(section, { '--flavor': star.flavor, '--flavor-ink': star.ink, duration: fast ? 0 : 0.6, ease: 'power2.out' });
+      gsap.to(prev, { xPercent: -40 * dir, rotation: -12 * dir, scale: 0.8, opacity: 0, duration: fast ? 0 : 0.45, ease: 'power3.in', onComplete: () => void gsap.set(prev, { visibility: 'hidden' }) });
+      prev.setAttribute('aria-hidden', 'true');
+      incoming.removeAttribute('aria-hidden');
+      gsap.fromTo(incoming, { visibility: 'visible', xPercent: 40 * dir, rotation: 12 * dir, scale: 0.8, opacity: 0 }, { xPercent: 0, rotation: 0, scale: 1, opacity: 1, duration: fast ? 0 : 0.8, ease: 'back.out(1.5)', delay: fast ? 0 : 0.25 });
+      items.forEach((it, i) => (it.hidden = i !== next));
+      if (!fast) gsap.fromTo(items[next]!.children, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', stagger: 0.06 });
+      counter.textContent = String(next + 1).padStart(2, '0');
+      addBtn.dataset.add = star.id;
+      quantity.setValue(1);
+      current = next;
+    };
+
+    const nav = createThumbnailNav(section.querySelector<HTMLElement>('[data-show-nav]'), { label: 'Burger', onSelect: (i) => show(i) });
+    return {
+      destroy() {
+        nav.destroy();
+        action.destroy();
+        quantity.destroy();
+        gsap.killTweensOf([section, ...burgers]);
+      },
+    };
+  });
+</script>
+
+<style>
+  .show { position: relative; padding: clamp(100px, 14vw, 220px) 2.5vw clamp(100px, 14vw, 220px); color: var(--flavor-ink); background: var(--flavor); overflow: clip; }
+  .show__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3vw; align-items: center; }
+  .show__stage { position: relative; aspect-ratio: 1; }
+  .show__burger { position: absolute; inset: 0; }
+  .show :global(.show__mascot) { right: -2%; bottom: -4%; width: clamp(120px, 14vw, 220px); }
+  .show__info { position: relative; z-index: 3; display: grid; justify-items: start; gap: 14px; }
+  .show__label { margin-bottom: 0.2em; }
+  .show__count { margin: 0; font: 400 clamp(1.3rem, 1.8vw, 1.7rem)/1 var(--font-body); letter-spacing: 0.08em; }
+  .show__items { display: grid; }
+  .show__item { display: grid; gap: 12px; justify-items: start; }
+  .show__item[hidden] { display: none; }
+  .show__name { font-size: min(8.4vw, 15vh); line-height: 0.82; color: var(--red); }
+  .show__detail { max-width: 30ch; color: var(--flavor-ink); }
+  .show__facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .show__facts li { display: grid; padding: 8px 14px; font: 400 1.3rem/1 var(--font-body); background: color-mix(in srgb, var(--white) 55%, transparent); border-radius: 14px; }
+  .show__facts span { font: 600 0.75rem/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+  .show__price { margin: 0; font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1; }
+  .show__buy { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .show__qty { --mk-quantity-size: 3.2rem; font: 400 1.6rem var(--font-body); }
+  .show__qty input { width: 2.4ch; text-align: center; font: inherit; color: inherit; background: none; border: 0; }
+  .show__add { --mk-action-ink: var(--ink); --mk-action-paper: var(--white); font: 400 1.5rem/1 var(--font-body); letter-spacing: 0.04em; padding: 0.55em 1.4em; }
+  .show__nav { --mk-thumbnail-nav-surface: color-mix(in srgb, var(--ink) 88%, transparent); margin: 10px 0 0; font-family: var(--font-ui); }
+  @media (max-width: 860px) {
+    .show__grid { grid-template-columns: 1fr; }
+    .show__stage { width: min(100%, 520px); justify-self: center; }
+    .show__name { font-size: 17vw; }
+  }
+</style>

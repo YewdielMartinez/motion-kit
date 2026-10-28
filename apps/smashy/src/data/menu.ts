@@ -47,8 +47,8 @@ export const PRODUCTS: Product[] = [
 export const STARS: { id: string; flavor: string; ink: string }[] = [
   { id: 'clasica', flavor: '#ffd750', ink: '#1b1b1b' },
   { id: 'doble-pecado', flavor: '#f91814', ink: '#fffaf2' },
-  { id: 'la-acida', flavor: '#b6fe00', ink: '#013900' },
-  { id: 'bbq-ranchera', flavor: '#ef6f2e', ink: '#1b1b1b' },
+  { id: 'la-acida', flavor: '#ef6f2e', ink: '#1b1b1b' },
+  { id: 'bbq-ranchera', flavor: '#f5e3cd', ink: '#1b1b1b' },
 ];
 
 export const byId = (id: string) => PRODUCTS.find((p) => p.id === id);

@@ -1,0 +1,183 @@
+---
+import Jelly from './Jelly.astro';
+import Mascot from './Mascot.astro';
+import { LOCALES } from '../data/locales';
+const PHOTOS: Record<string, string> = { roma: '/img/locales/roma.webp', condesa: '/img/locales/condesa.webp', centro: '/img/locales/centro.webp' };
+---
+
+<section class="res" id="reserva" data-res aria-labelledby="res-title">
+  <Jelly fill="var(--mustard)" />
+  <div class="res__grid">
+    <div class="res__intro">
+      <p class="t-label res__label">Reserva tu mesa</p>
+      <h2 id="res-title" class="t-display res__title">Te guardamos<br />la mesa</h2>
+      <p class="t-copy res__text">Elige local, día y hora. Son las <time data-res-clock>--:--</time> en la CDMX.</p>
+      <div class="res__places" role="radiogroup" aria-label="Local">
+        {LOCALES.map((l, i) => (
+          <button type="button" class="res__place mk-image-zoom" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-res-place={l.id} data-zoom>
+            <span class="res__photo" data-mk-zoom-frame><img src={PHOTOS[l.id]} alt="" width="900" height="1125" loading="lazy" /></span>
+            <span class="res__meta">
+              <b>{l.name}</b>
+              <span class="res__addr">{l.address}</span>
+              <span class="res__status" data-res-status={l.id}>…</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <Mascot name="moto" alt="Mascota de smashy: burger repartidora en scooter" rotate={-4} class="res__mascot" />
+    </div>
+
+    <form class="res__card" data-res-form onsubmit="return false">
+      <div class="mk-slot-picker res__picker" data-res-picker>
+        <div class="mk-slot-picker__calendar">
+          <div class="mk-slot-picker__month">
+            <h3 class="mk-slot-picker__title" data-mk-slot-title>Mes</h3>
+            <button type="button" class="mk-slot-picker__nav" data-mk-slot-prev aria-label="Mes anterior">←</button>
+            <button type="button" class="mk-slot-picker__nav" data-mk-slot-next aria-label="Mes siguiente">→</button>
+          </div>
+          <div data-mk-slot-days></div>
+        </div>
+        <div class="mk-slot-picker__panel">
+          <p class="mk-slot-picker__heading" data-mk-slot-heading></p>
+          <div data-mk-slot-times></div>
+          <input type="hidden" name="reserva" data-mk-slot-value />
+        </div>
+      </div>
+      <div class="res__foot">
+        <div class="res__people">
+          <span>Personas</span>
+          <div class="mk-quantity" data-res-people role="group" aria-label="Personas">
+            <button type="button" data-mk-quantity-decrease aria-label="Una persona menos">−</button>
+            <input data-mk-quantity-input type="number" value="2" min="1" max="12" aria-label="Personas" />
+            <button type="button" data-mk-quantity-increase aria-label="Una persona más">+</button>
+          </div>
+        </div>
+        <output class="res__summary" data-res-summary aria-live="polite">Elige día y hora</output>
+        <button type="button" class="mk-action-button res__go" data-res-go data-lead>Reservar</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { createActionButton, createImageZoom, createLocalClock, createQuantity, createSlotPicker } from '@yewdiel21/motion-kit';
+  import { onPage } from '../lib/page';
+  import { LOCALES, TIMEZONE } from '../data/locales';
+  import { seatingSlots } from '../lib/slots';
+  import { nowIn, statusAt } from '../motion/open-status';
+
+  const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  onPage('[data-res]', (section) => {
+    const places = [...section.querySelectorAll<HTMLElement>('[data-res-place]')];
+    const summary = section.querySelector<HTMLElement>('[data-res-summary]')!;
+    let local = LOCALES[0]!;
+    let people = 2;
+    let picked: string | null = null;
+
+    // Estado abierto/cerrado de cada local con la hora de la CDMX.
+    const renderStatus = () => {
+      const now = nowIn(TIMEZONE);
+      for (const el of section.querySelectorAll<HTMLElement>('[data-res-status]')) {
+        const l = LOCALES.find((x) => x.id === el.dataset.resStatus)!;
+        const s = statusAt(now.day, now.minutes, l.week);
+        el.textContent = s.label;
+        el.classList.toggle('is-open', s.open);
+      }
+    };
+    renderStatus();
+    const statusTimer = setInterval(renderStatus, 60_000);
+
+    const slotsFor = (date: Date) => {
+      const now = nowIn(TIMEZONE);
+      const today = ymd(new Date()) === ymd(date);
+      return seatingSlots(local.week[date.getDay()] ?? null, today ? { after: now.minutes } : {});
+    };
+    const describe = () => {
+      if (!picked) return void (summary.textContent = `Elige día y hora · ${local.name}`);
+      const [d, t] = picked.split('T');
+      const label = new Date(`${d}T12:00`).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+      summary.textContent = `Mesa para ${people} · ${local.name} · ${label}, ${t}`;
+    };
+
+    const picker = createSlotPicker(section.querySelector<HTMLElement>('[data-res-picker]'), {
+      locale: 'es',
+      firstDay: 1,
+      min: ymd(new Date()),
+      slots: slotsFor,
+      isDisabled: (date) => !local.week[date.getDay()],
+      onChange: (v) => {
+        picked = v?.value ?? null;
+        describe();
+      },
+    });
+    const qty = createQuantity(section.querySelector<HTMLElement>('[data-res-people]'), {
+      min: 1,
+      max: 12,
+      value: 2,
+      onChange: (v) => {
+        people = v;
+        describe();
+      },
+    });
+    const go = createActionButton(section.querySelector<HTMLElement>('[data-res-go]'), { variant: 'primary' });
+    const zooms = places.map((p) => createImageZoom(p));
+    const clock = createLocalClock(section.querySelector<HTMLElement>('[data-res-clock]'), { timeZone: TIMEZONE });
+
+    places.forEach((p) =>
+      p.addEventListener('click', () => {
+        local = LOCALES.find((l) => l.id === p.dataset.resPlace)!;
+        places.forEach((x) => x.setAttribute('aria-checked', String(x === p)));
+        picked = null;
+        picker.setSlots(slotsFor);
+        describe();
+      }),
+    );
+    describe();
+
+    return {
+      destroy() {
+        clearInterval(statusTimer);
+        picker.destroy();
+        qty.destroy();
+        go.destroy();
+        zooms.forEach((z) => z.destroy());
+        clock.destroy();
+      },
+    };
+  });
+</script>
+
+<style>
+  .res { position: relative; padding: clamp(100px, 14vw, 220px) 2.5vw clamp(90px, 10vw, 150px); background: var(--paper); overflow: clip; }
+  .res__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3vw; align-items: start; }
+  .res__intro { position: relative; display: grid; gap: 14px; justify-items: start; }
+  .res__label { margin-bottom: -0.2em; }
+  .res__title { font-size: min(8.6vw, 16vh); line-height: 0.82; }
+  .res__text { max-width: 32ch; }
+  .res__text time { color: var(--red); }
+  .res__places { display: grid; gap: 10px; width: 100%; margin-top: 8px; }
+  .res__place { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; padding: 10px 18px 10px 10px; text-align: left; color: var(--ink); background: var(--cream); border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1.5px transparent; cursor: pointer; transition: box-shadow 0.3s, background-color 0.3s; }
+  .res__place[aria-checked='true'] { background: var(--white); box-shadow: inset 0 0 0 2.5px var(--red); }
+  .res__photo { display: block; width: 72px; height: 72px; overflow: hidden; border-radius: 50%; }
+  .res__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .res__meta { display: grid; gap: 3px; }
+  .res__meta b { font: 400 1.9rem/1 var(--font-body); text-transform: uppercase; }
+  .res__addr { font: 500 0.9rem/1.2 var(--font-ui); opacity: 0.65; }
+  .res__status { justify-self: start; padding: 2px 9px; font: 600 0.72rem/1.4 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper); background: var(--ink); border-radius: 999px; }
+  .res__status::before { content: '● '; }
+  .res__status:global(.is-open) { color: var(--white); background: #16a34a; }
+  .res :global(.res__mascot) { right: 0; top: 0; width: clamp(130px, 13vw, 210px); }
+  .res__card { display: grid; gap: 18px; padding: clamp(18px, 2vw, 28px); background: var(--white); border-radius: 2vw; box-shadow: 0 24px 60px rgb(120 40 10 / 0.14); }
+  .res__picker { font-family: var(--font-ui); }
+  .res__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 14px; border-top: 1.5px dashed var(--mk-outline-soft); }
+  .res__people { display: flex; align-items: center; gap: 12px; font: 400 1.4rem/1 var(--font-body); text-transform: uppercase; }
+  .res__people input { width: 2.4ch; text-align: center; font: 400 1.6rem var(--font-body); color: inherit; background: none; border: 0; }
+  .res__summary { flex: 1 1 220px; font: 400 1.35rem/1.1 var(--font-body); color: var(--red); }
+  .res__go { --mk-action-ink: var(--red); --mk-action-paper: var(--white); font: 400 1.5rem/1 var(--font-body); letter-spacing: 0.04em; padding: 0.55em 1.6em; }
+  @media (max-width: 860px) {
+    .res__grid { grid-template-columns: 1fr; }
+    .res__title { font-size: 15vw; }
+    .res :global(.res__mascot) { display: none; }
+  }
+</style>

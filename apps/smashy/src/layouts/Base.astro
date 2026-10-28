@@ -14,6 +14,7 @@ import LeadModal from '../components/LeadModal.astro';
 import Header from '../components/Header.astro';
 import Cart from '../components/Cart.astro';
 import Sprites from '../components/Sprites.astro';
+import Dock from '../components/Dock.astro';
 
 interface Props {
   title: string;
@@ -48,6 +49,7 @@ const { title, page, description = 'smashy: smash burgers en CDMX. Marca fictici
     <main id="main"><slot /></main>
     <slot name="footer" />
     <slot name="overlay" />
+    <Dock />
     <Cart />
     <LeadModal />
     <PageTransition />

@@ -2,94 +2,111 @@
 import BurgerFace from './BurgerFace.astro';
 ---
 
-<section class="hero" data-hero aria-labelledby="hero-title">
-  <h1 id="hero-title" class="t-display hero__title" data-hero-title tabindex="-1">Pura smash</h1>
-  <BurgerFace
-    class="hero__burger"
-    src="/img/burgers/clasica.webp"
-    alt="La Clásica, doble carne smash con cheddar"
-    eyes={{ left: 395, right: 575, y: 70, w: 140 }}
-    priority
-  />
-  <p class="t-logo hero__logo" data-hero-logo aria-hidden="true">smashy</p>
-  <span class="sticker hero__s1" data-sticker data-rotate="-12">Aplastada<br />al momento</span>
-  <span class="sticker hero__s2" data-sticker data-rotate="-8">Sabor<br />bestial</span>
-  <p class="t-copy hero__corner hero__corner--left">Aplastada a la plancha hasta que la costra cruje: carne 100% res, jugosa por dentro.</p>
-  <p class="t-copy hero__corner hero__corner--right">Cheddar fundido y salsa de chipotle con miel, hecha en casa todos los días.</p>
+<section class="hero" data-hero data-on-color aria-labelledby="hero-title">
+  <div class="hero__copy">
+    <p class="t-label hero__label">Desde 2026 · CDMX</p>
+    <h1 id="hero-title" class="t-display hero__title" tabindex="-1">
+      <span class="hero__line" data-hero-cycle>Aplasta</span>
+      <span class="hero__line" data-hero-cycle>el hambre</span>
+    </h1>
+    <p class="t-copy hero__text">Tres locales, una plancha a 230 °C y una pandilla de burgers con mucha cara. Carne 100% res aplastada al momento.</p>
+    <div class="hero__actions">
+      <a class="mk-joined-cta hero__cta" data-hero-cta href="/carta" aria-label="Pide tu smash"><span>Pide</span><span>tu</span><span>smash</span></a>
+      <a class="hero__link" href="#reserva">o reserva mesa ↓</a>
+    </div>
+  </div>
+
+  <div class="hero__gang" data-hero-gang>
+    <div class="hero__member hero__member--left" data-member>
+      <BurgerFace src="/img/burgers/clasica.webp" alt="La Clásica" eyes={{ left: 395, right: 575, y: 70, w: 140 }} priority />
+      <p class="hero__name">La Clásica</p>
+    </div>
+    <div class="hero__member hero__member--center" data-member>
+      <BurgerFace src="/img/burgers/doble-pecado.webp" alt="Doble Pecado" eyes={{ left: 365, right: 515, y: 195, w: 125 }} gloves={{ y: 430, size: 260, inset: 190, tilt: 22 }} priority />
+      <p class="hero__name">Doble Pecado</p>
+    </div>
+    <div class="hero__member hero__member--right" data-member>
+      <BurgerFace src="/img/burgers/la-acida.webp" alt="La Ácida" eyes={{ left: 380, right: 525, y: 230, w: 115 }} priority />
+      <p class="hero__name">La Ácida</p>
+    </div>
+    <div class="mk-sticker mk-sticker--gold hero__st1" data-mk="sticker" aria-hidden="true" style="--mk-sticker-rot: -10deg; --mk-sticker-delay: .9s"><span class="mk-sticker__pill">¡Doble queso!</span></div>
+    <div class="mk-sticker smashy-foil--cream hero__st2" data-mk="sticker" aria-hidden="true" style="--mk-sticker-rot: 8deg; --mk-sticker-delay: 1.05s; --mk-sticker-size: 92px"><span class="mk-sticker__badge">4.9 ★</span></div>
+    <div class="mk-sticker smashy-foil--mustard hero__st3" data-mk="sticker" aria-hidden="true" style="--mk-sticker-rot: -4deg; --mk-sticker-delay: 1.2s"><span class="mk-sticker__pill">100% res</span></div>
+  </div>
 </section>
 
 <script>
-  import { entrances, gsap } from '@yewdiel21/motion-kit';
+  import { createFontCycle, createJoinedCta, createSticker, entrances, gsap } from '@yewdiel21/motion-kit';
   import { onPage } from '../lib/page';
   import { createFloat } from '../motion/float';
-  import { createHeroTitle } from '../motion/hero-title';
 
   onPage('[data-hero]', (hero) => {
-    const title = createHeroTitle(hero.querySelector<HTMLElement>('[data-hero-title]')!);
-    const burger = hero.querySelector<HTMLElement>('[data-face]')!;
-    const logo = hero.querySelector<HTMLElement>('[data-hero-logo]')!;
-    let float: { destroy(): void } | null = null;
+    const cycles = [...hero.querySelectorAll<HTMLElement>('[data-hero-cycle]')].map((el) =>
+      createFontCycle(el, { faces: [{ family: 'Mouse Memoirs' }, { family: 'Super Bugly' }], duration: 0.55, stagger: 0.03 }),
+    );
+    const cta = createJoinedCta(hero.querySelector<HTMLElement>('[data-hero-cta]'));
+    const members = [...hero.querySelectorAll<HTMLElement>('[data-member]')];
+    const stickers: { destroy(): void }[] = [];
+    const floats: { destroy(): void }[] = [];
+
     const start = () => {
-      title.play();
-      if (!entrances()) {
-        float = createFloat(burger);
-        return;
-      }
-      gsap.fromTo(burger, { y: 160, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'back.out(1.5)', delay: 0.2, onComplete: () => void (float = createFloat(burger, { amplitude: 12, period: 3.4 })) });
-      gsap.fromTo(logo, { scale: 0.4, rotation: -8, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.8, ease: 'back.out(2.2)', delay: 0.55 });
+      // Los stickers entran después de la pandilla (su delay CSS los escalona).
+      for (const el of hero.querySelectorAll<HTMLElement>('[data-mk="sticker"]')) stickers.push(createSticker(el, { returnDelay: 2500 }));
+      const startFloats = () => members.forEach((m, i) => floats.push(createFloat(m, { amplitude: 8 + i * 2, period: 3 + i * 0.4 })));
+      if (!entrances()) return startFloats();
+      gsap.fromTo(
+        members,
+        { y: 180, opacity: 0, rotation: (i: number) => [-14, 0, 14][i] },
+        { y: 0, opacity: 1, rotation: 0, duration: 1, ease: 'back.out(1.6)', stagger: 0.12, delay: 0.15, onComplete: startFloats },
+      );
+      gsap.fromTo(hero.querySelectorAll('.hero__line'), { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.1 });
     };
     if (document.documentElement.classList.contains('intro-on')) document.addEventListener('smashy:intro-done', start, { once: true });
     else start();
+
     return {
       destroy() {
         document.removeEventListener('smashy:intro-done', start);
-        title.destroy();
-        float?.destroy();
-        gsap.killTweensOf([burger, logo]);
-        gsap.set([burger, logo], { clearProps: 'opacity,transform' });
+        cycles.forEach((c) => c.destroy());
+        cta.destroy();
+        stickers.forEach((s) => s.destroy());
+        floats.forEach((f) => f.destroy());
+        gsap.killTweensOf(members);
+        gsap.set(members, { clearProps: 'opacity,transform' });
       },
     };
   });
 </script>
 
 <style>
-  .hero { position: relative; height: 100svh; min-height: 620px; overflow: clip; }
-  .hero__title {
-    position: absolute;
-    top: clamp(70px, 12vh, 120px);
-    left: 0;
-    right: 0;
-    z-index: 1;
-    font-size: min(30vw, 56vh);
-    text-align: center;
-    white-space: nowrap;
-  }
-  /* Sin `translate`: GSAP anima y/float y absorbería el desplazamiento CSS. La burger es cuadrada (alto = ancho). */
-  .hero :global(.hero__burger) { --size: min(40vw, 70vh); position: absolute; left: calc(50% - var(--size) / 2); top: calc(58% - var(--size) * 0.58); z-index: 2; width: var(--size); }
-  .hero__logo {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: clamp(36px, 9vh, 96px);
-    z-index: 3;
-    margin: 0;
-    font-size: min(15vw, 28vh);
-    color: var(--mustard-dark);
-    -webkit-text-stroke: var(--stroke) var(--white);
-    text-align: center;
-  }
-  .hero__s1 { top: clamp(90px, 15vh, 140px); left: 5vw; }
-  .hero__s2 { top: clamp(250px, 40vh, 390px); right: 6vw; }
-  .hero__corner { position: absolute; bottom: 2.5vw; z-index: 3; max-width: 25ch; }
-  .hero__corner--left { left: 2.5vw; }
-  .hero__corner--right { right: 2.5vw; text-align: right; }
-  @media (max-width: 720px) {
-    .hero__title { top: 96px; font-size: 26vw; white-space: normal; line-height: 0.82; }
-    .hero :global(.hero__burger) { --size: 82vw; top: calc(60% - var(--size) * 0.6); }
-    .hero__logo { bottom: 64px; font-size: 22vw; }
-    .hero__s1 { top: 84px; left: 4vw; }
-    .hero__s2 { top: auto; bottom: 30%; right: 4vw; }
-    .hero__corner--right { display: none; }
-    .hero__corner--left { left: 0; right: 0; bottom: 18px; max-width: none; padding-inline: 5vw; text-align: center; font-size: 1.1rem; }
+  /* Rojo total: titular mostaza con contorno blanco, texto crema y CTA mostaza. */
+  .hero { position: relative; display: grid; color: var(--cream); background: var(--red); grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); align-items: center; gap: 2vw; min-height: 100svh; padding: clamp(96px, 12vh, 130px) 2.5vw clamp(40px, 6vh, 70px); overflow: clip; }
+  .hero__copy { position: relative; z-index: 3; display: grid; justify-items: start; gap: clamp(12px, 1.6vw, 22px); }
+  .hero__label { margin-bottom: -0.2em; color: var(--mustard); }
+  .hero__title { font-size: min(10.4vw, 21vh); line-height: 0.82; color: var(--mustard); }
+  /* Cada línea en su máscara para la entrada; font-cycle alterna Mouse Memoirs / Super Bugly por letra. */
+  .hero__line { display: block; overflow: clip; padding: 0.06em 0.05em 0; margin: -0.06em -0.05em 0; }
+  .hero__line :global(.mk-font-cycle__visual) { display: inline-block; }
+  .hero .hero__text { max-width: 31ch; color: var(--cream); }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .hero__cta { --mk-joined-bg: var(--mustard); --mk-joined-color: var(--ink); font: 400 clamp(1.4rem, 1.9vw, 1.9rem)/1 var(--font-body); text-decoration: none; text-transform: uppercase; }
+  .hero__link { font: 400 clamp(1.25rem, 1.6vw, 1.5rem)/1 var(--font-body); color: var(--mustard); text-transform: uppercase; text-decoration: none; }
+  .hero__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .hero__gang { position: relative; height: min(80vh, 52vw); }
+  .hero__member { position: absolute; bottom: 4%; }
+  .hero__member--left { left: -6%; width: 50%; z-index: 1; }
+  .hero__member--center { left: 20%; width: 64%; z-index: 2; bottom: 14%; }
+  .hero__member--right { right: -6%; width: 48%; z-index: 1; }
+  .hero__name { margin: -0.4em 0 0; text-align: center; font: 400 clamp(1.1rem, 1.6vw, 1.6rem)/1 var(--font-logo); color: var(--mustard); -webkit-text-stroke: calc(var(--stroke) * 0.45) var(--white); paint-order: stroke fill; text-transform: uppercase; }
+  .hero__st1 { position: absolute; z-index: 4; left: 2%; top: 4%; }
+  .hero__st2 { position: absolute; z-index: 4; right: 4%; top: 0; }
+  .hero__st3 { position: absolute; z-index: 4; right: 34%; bottom: -2%; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 92px; gap: 18px; }
+    .hero__title { font-size: 20vw; }
+    .hero__gang { height: 78vw; }
+    .hero__st2 { --mk-sticker-scale: 0.7; }
   }
 </style>

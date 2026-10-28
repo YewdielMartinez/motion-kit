@@ -1,6 +1,6 @@
 # action-button
 
-Botones con sombra firme inspirados en Don't Look Up y etiquetas en máscara inspiradas en la ficha A24. La investigación está en `research/2026-10-23-references/cinematic-buttons.md`.
+Botones con sombra firme inspirados en Don't Look Up y etiquetas en máscara inspiradas en la ficha A24.
 
 ## HTML / Astro
 

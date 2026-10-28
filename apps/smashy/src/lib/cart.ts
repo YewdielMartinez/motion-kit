@@ -31,9 +31,10 @@ export function createCart(storage: Store | null, key = 'smashy:cart') {
     get lines(): readonly Line[] {
       return lines;
     },
-    add(id: string) {
+    add(id: string, qty = 1) {
+      const n = Math.max(1, Math.floor(qty));
       const hit = lines.some((l) => l.id === id);
-      commit(hit ? lines.map((l) => (l.id === id ? { ...l, qty: l.qty + 1 } : l)) : [...lines, { id, qty: 1 }]);
+      commit(hit ? lines.map((l) => (l.id === id ? { ...l, qty: l.qty + n } : l)) : [...lines, { id, qty: n }]);
     },
     setQty(id: string, qty: number) {
       commit(qty <= 0 ? lines.filter((l) => l.id !== id) : lines.map((l) => (l.id === id ? { ...l, qty } : l)));

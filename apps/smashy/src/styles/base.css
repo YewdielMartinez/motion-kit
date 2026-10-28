@@ -9,6 +9,7 @@ body {
 }
 main { position: relative; z-index: 1; background: var(--paper); }
 img { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
@@ -100,6 +101,12 @@ h1:focus, h2:focus { outline: none; }
 .sticker:active { cursor: grabbing; }
 .sticker--red { color: var(--red); }
 
+/* Stickers holográficos del kit con foil de la marca. */
+.smashy-foil { --mk-sticker-foil: linear-gradient(115deg, #f91814, #ff5a3d 22%, #ffd750 44%, #ff3d5a 66%, #f91814 84%, #ff7a3d); --mk-sticker-ink: #fff; }
+.smashy-foil--cream { --mk-sticker-foil: linear-gradient(115deg, #fffaf2, #ffe6c2 22%, #ffffff 44%, #ffd2a8 66%, #fffaf2 84%, #ffe9cf); --mk-sticker-ink: #f91814; }
+.smashy-foil--mustard { --mk-sticker-foil: linear-gradient(115deg, #ffd750, #fff1b8 22%, #f4a804 44%, #ffe27a 66%, #ffd750 84%, #ef6f2e); --mk-sticker-ink: #1b1b1b; }
+.mk-sticker__pill, .mk-sticker__badge { font-family: var(--font-logo); letter-spacing: 0.02em; text-transform: uppercase; }
+
 /* Menú de motion-kit con la marca: panel rojo, filas crema (las variables del kit viven en el propio .mk-dialog). */
 .mk-menu[data-mk-ticket] {
   --mk-menu-bg: var(--red);
@@ -120,6 +127,5 @@ h1:focus, h2:focus { outline: none; }
 
 /* Antes de que JS tome el control, lo que entra animado empieza oculto. */
 @media (prefers-reduced-motion: no-preference) {
-  .mk-js:not(.mk-failed) .hero__burger { opacity: 0; }
-  .mk-js:not(.mk-failed) .hero__title { visibility: hidden; }
+  .mk-js:not(.mk-failed) .hero [data-member] { opacity: 0; }
 }

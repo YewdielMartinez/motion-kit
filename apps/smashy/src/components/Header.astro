@@ -1,37 +1,54 @@
 <header class="hdr" data-header transition:persist="header">
   <a class="hdr__logo t-logo" href="/" aria-label="smashy, inicio">smashy</a>
-  <nav class="hdr__nav" aria-label="Principal">
-    <a class="btn hdr__pill" href="/carta">Carta</a>
-    <button class="btn btn--ghost hdr__pill" type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu">
-      Menú <span class="hdr__burger" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>
-  </nav>
+  <a class="mk-status hdr__status" href="/#reserva">
+    <span class="mk-status__dot"></span>
+    <span data-hdr-open>Abierto hoy</span>
+    <span class="mk-status__sep"></span>
+    <span class="mk-status__muted"><time data-hdr-clock>--:--</time> en CDMX</span>
+  </a>
 </header>
 
-<dialog id="menu" class="mk-dialog mk-menu" data-menu aria-label="Menú" transition:persist="menu">
-  <p data-mk-label>Desde 2026 · CDMX</p>
-  <button data-mk-item data-mk-value="/">Inicio</button>
-  <button data-mk-item data-mk-value="/carta">La carta</button>
-  <button data-mk-item data-mk-value="/#locales">Locales</button>
-  <button data-mk-item data-mk-value="lead">¿Una web así?</button>
-</dialog>
-
 <script>
-  import { createTicketMenu } from '@yewdiel21/motion-kit';
-  import { navigate } from 'astro:transitions/client';
+  import { createLocalClock } from '@yewdiel21/motion-kit';
+  import { LOCALES, TIMEZONE } from '../data/locales';
   import { onPersist } from '../lib/page';
-  import { openLead } from '../lib/lead';
   import { createHeaderHide } from '../motion/header-hide';
+  import { nowIn, statusAt } from '../motion/open-status';
 
   onPersist('[data-header]', (header) => {
-    const dialog = document.querySelector<HTMLElement>('[data-menu]')!;
-    const opener = header.querySelector<HTMLElement>('[data-menu-open]')!;
-    const menu = createTicketMenu(dialog, {
-      triggers: false,
-      onSelect: (value) => (value === 'lead' ? openLead() : void navigate(value)),
-    });
-    opener.addEventListener('click', () => menu.open(opener));
-    createHeaderHide(header, () => menu.isOpen);
+    createHeaderHide(header);
+    createLocalClock(header.querySelector<HTMLElement>('[data-hdr-clock]'), { timeZone: TIMEZONE });
+    // La píldora dice si al menos un local está abierto ahora mismo.
+    const label = header.querySelector<HTMLElement>('[data-hdr-open]')!;
+    const dot = header.querySelector<HTMLElement>('.mk-status__dot')!;
+    const render = () => {
+      const now = nowIn(TIMEZONE);
+      const open = LOCALES.some((l) => statusAt(now.day, now.minutes, l.week).open);
+      label.textContent = open ? 'Abierto ahora' : 'Cerrado ahora';
+      dot.style.setProperty('--mk-status-color', open ? '#16c847' : 'var(--red)');
+    };
+    render();
+    setInterval(render, 60_000);
+
+    // Logo mostaza mientras la cabecera está sobre una sección de color ([data-on-color]); rojo sobre el crema.
+    let io: IntersectionObserver | null = null;
+    const watch = () => {
+      io?.disconnect();
+      header.classList.remove('is-on-color');
+      const zones = document.querySelectorAll('[data-on-color]');
+      if (!zones.length) return;
+      const visible = new Set<Element>();
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+          header.classList.toggle('is-on-color', visible.size > 0);
+        },
+        { rootMargin: '0px 0px -92% 0px' },
+      );
+      zones.forEach((z) => io!.observe(z));
+    };
+    watch();
+    document.addEventListener('astro:page-load', watch);
   });
 </script>
 
@@ -43,13 +60,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: clamp(10px, 1.4vw, 20px) 2.5vw;
     pointer-events: none;
   }
   .hdr > * { pointer-events: auto; }
   .hdr__logo { font-size: clamp(2.2rem, 3.9vw, 3.6rem); text-decoration: none; }
-  .hdr__nav { display: flex; align-items: center; gap: 10px; }
-  .hdr__pill { font-size: clamp(1.05rem, 1.27vw, 1.25rem); padding: 0.3em 1em; }
-  .hdr__burger { display: inline-grid; gap: 3px; width: 14px; }
-  .hdr__burger i { display: block; height: 2px; background: currentColor; border-radius: 2px; }
+  .hdr__logo { transition: color 0.3s; }
+  .hdr:global(.is-on-color) .hdr__logo { color: var(--mustard); }
+  .hdr__status { font-family: var(--font-ui); font-size: 15px; font-weight: 600; }
 </style>

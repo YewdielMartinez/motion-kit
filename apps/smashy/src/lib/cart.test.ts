@@ -17,6 +17,13 @@ describe('createCart', () => {
     expect(cart.total((id) => (id === 'a' ? 100 : 50))).toBe(250);
   });
 
+  it('añade varias unidades de una vez', () => {
+    const cart = createCart(memory());
+    cart.add('a', 3);
+    cart.add('a', 2);
+    expect(cart.lines).toEqual([{ id: 'a', qty: 5 }]);
+  });
+
   it('quita la línea al poner cantidad 0', () => {
     const cart = createCart(memory());
     cart.add('a');

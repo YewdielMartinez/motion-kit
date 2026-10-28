@@ -1,9 +1,8 @@
 ---
-const drops = [
-  { src: '/img/capas/lechuga-base.webp', x: 4, w: 13, r: -14 },
-  { src: '/img/capas/tomate.webp', x: 30, w: 11, r: 10 },
-  { src: '/img/capas/carne-queso.webp', x: 55, w: 12, r: -6 },
-  { src: '/img/capas/pan-arriba.webp', x: 80, w: 12, r: 12 },
+const stickers = [
+  { src: '/img/burgers/clasica.webp', x: 6, y: -8, r: -12, cls: 'mk-sticker--gold', d: 0 },
+  { src: '/img/burgers/doble-pecado.webp', x: 44, y: -14, r: 6, cls: 'smashy-foil', d: 0.15 },
+  { src: '/img/burgers/la-acida.webp', x: 80, y: -6, r: 14, cls: 'smashy-foil--mustard', d: 0.3 },
 ];
 ---
 
@@ -12,60 +11,54 @@ const drops = [
     <nav class="ft__nav" aria-label="Pie">
       <a href="/">Inicio</a>
       <a href="/carta">Carta</a>
-      <a href="/#locales">Locales</a>
+      <a href="/#reserva">Reservar</a>
       <button type="button" data-lead>¿Una web así?</button>
     </nav>
     <p class="ft__copy">© 2026 smashy — marca ficticia de demostración</p>
   </div>
   <hr class="ft__line" />
   <p class="ft__tag">Carne aplastada · Pan tostado · Desde 2026 · CDMX</p>
-  <div class="ft__stage" data-ft-stage>
-    {drops.map((d) => <img class="ft__drop" data-drop src={d.src} alt="" style={`--x:${d.x}%;--w:${d.w}vw;--r:${d.r}deg`} loading="lazy" />)}
-    <p class="t-logo ft__logo" aria-hidden="true">smashy</p>
+  <div class="ft__stage">
+    {stickers.map((s) => (
+      <div class={`mk-sticker ${s.cls} ft__sticker`} data-mk="sticker" aria-hidden="true" style={`left:${s.x}%;top:${s.y}%;--mk-sticker-rot:${s.r}deg;--mk-sticker-delay:${s.d}s`}>
+        <img class="mk-sticker__art" src={s.src} alt="" width="1000" height="1000" loading="lazy" />
+      </div>
+    ))}
+    <p class="t-logo ft__logo" data-ft-word aria-label="smashy">smashy</p>
   </div>
+  <p class="ft__hint">Despega un sticker y llévatelo · vuelven solos</p>
   <p class="ft__credits">Fotos de Unsplash (<a href="/img/CREDITS.md">créditos</a>) · <a href="/fonts/LICENSES.md">fuentes</a></p>
 </footer>
 
 <script>
-  import { ScrollTrigger, entrances, gsap, registerMotion } from '@yewdiel21/motion-kit';
+  import { createFontCycle, createSticker } from '@yewdiel21/motion-kit';
   import { onPage } from '../lib/page';
 
-  // Los ingredientes caen y rebotan sobre el logo, como en el footer de CRAV.
   onPage('[data-ft]', (footer) => {
-    registerMotion();
-    if (!entrances()) return;
-    const drops = [...footer.querySelectorAll<HTMLElement>('[data-drop]')];
-    const ctx = gsap.context(() => {
-      gsap.set(drops, { y: () => -innerHeight, rotation: 0, opacity: 0 });
-      ScrollTrigger.create({
-        trigger: footer.querySelector('[data-ft-stage]'),
-        start: 'top 80%',
-        once: true,
-        onEnter: () =>
-          void gsap.to(drops, {
-            y: 0,
-            opacity: 1,
-            rotation: (i: number) => parseFloat(drops[i]!.style.getPropertyValue('--r')),
-            duration: 1.3,
-            ease: 'bounce.out',
-            stagger: 0.15,
-          }),
-      });
-    }, footer);
-    return { destroy: () => ctx.revert() };
+    const word = createFontCycle(footer.querySelector<HTMLElement>('[data-ft-word]'), { faces: [{ family: 'Super Bugly' }, { family: 'Mouse Memoirs' }], duration: 0.6, stagger: 0.04 });
+    const stickers = [...footer.querySelectorAll<HTMLElement>('[data-mk="sticker"]')].map((el) => createSticker(el, { returnDelay: 2500 }));
+    return {
+      destroy() {
+        word.destroy();
+        stickers.forEach((s) => s.destroy());
+      },
+    };
   });
 </script>
 
 <style>
-  .ft { position: relative; padding: clamp(40px, 5vw, 80px) 2.5vw 20px; background: var(--paper); overflow: clip; }
+  .ft { position: relative; padding: clamp(40px, 5vw, 80px) 2.5vw 24px; background: var(--paper); overflow: clip; }
   .ft__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
   .ft__nav { display: flex; flex-wrap: wrap; gap: clamp(14px, 2vw, 28px); font: 400 clamp(1.3rem, 1.76vw, 1.6rem)/1 var(--font-body); text-transform: uppercase; }
   .ft__nav a, .ft__nav button { color: var(--ink); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; text-transform: uppercase; }
   .ft__nav a:hover, .ft__nav button:hover { color: var(--red); }
   .ft__copy, .ft__tag { margin: 0; font: 400 clamp(1.05rem, 1.4vw, 1.3rem)/1.1 var(--font-body); text-transform: uppercase; }
   .ft__line { margin: 16px 0 10px; border: 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
-  .ft__stage { position: relative; margin-top: clamp(30px, 6vw, 90px); }
-  .ft__drop { position: absolute; left: var(--x); top: -2vw; z-index: 2; width: var(--w); height: auto; transform: rotate(var(--r)); filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.2)); }
-  .ft__logo { margin: 0; font-size: 26vw; line-height: 0.85; text-align: center; -webkit-text-stroke: var(--stroke) var(--white); }
+  .ft__stage { position: relative; margin-top: clamp(40px, 7vw, 110px); }
+  /* Insignias redondas: la burger recortada sobre el foil holográfico. */
+  .ft__sticker { position: absolute; z-index: 2; width: clamp(96px, 12vw, 190px); --mk-sticker-radius: 50%; }
+  .ft__sticker .mk-sticker__art { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 12%; }
+  .ft__logo { margin: 0; font-size: 25vw; line-height: 0.9; text-align: center; -webkit-text-stroke: var(--stroke) var(--white); cursor: default; }
+  .ft__hint { margin: 6px 0 0; text-align: center; font: 400 1.25rem/1 var(--font-body); color: var(--red); text-transform: uppercase; }
   .ft__credits { margin: 10px 0 0; text-align: center; font: 500 0.85rem/1.2 var(--font-ui); color: color-mix(in srgb, var(--ink) 65%, transparent); }
 </style>

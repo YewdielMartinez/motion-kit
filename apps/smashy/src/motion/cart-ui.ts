@@ -83,7 +83,7 @@ export function createCartUi(root: HTMLElement) {
   document.addEventListener('click', (e) => {
     const btn = (e.target as Element | null)?.closest<HTMLElement>('[data-add]');
     if (!btn?.dataset.add) return;
-    cart.add(btn.dataset.add);
+    cart.add(btn.dataset.add, Number(btn.dataset.qty ?? 1));
     if (!reduced()) gsap.fromTo(badge, { scale: 1.25 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' });
     added.classList.add('is-on');
     clearTimeout(pill);

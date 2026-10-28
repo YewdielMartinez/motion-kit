@@ -6,7 +6,7 @@ El calendario de Melon Mind. Tiene vista de mes y de semana, día de hoy marcado
 - **Cambiar de mes o semana:** la rejilla vieja sale 30 px hacia un lado (0.12 s) y, cuando ya casi no se ve, la nueva entra 30 px desde el otro (0.25 s `ease-out`), como los horarios de su selector de citas. Van en secuencia, sin fundido cruzado, para que no se mezclen dos meses llenos de eventos. Luego vuelven a entrar los eventos.
 - **Hover:** el fondo del día cambia en 0.3 s y el número tiene resorte de radio y escala (`cubic-bezier(.38,.49,0,2)`).
 
-Origen: REA de la app de Melon Mind (`REA - Melonmind/informe-app.md`, `calendar.css`, `CalendarComponent.js`).
+Origen: patrón observado en la app de Melon Mind.
 
 ## HTML / Astro
 

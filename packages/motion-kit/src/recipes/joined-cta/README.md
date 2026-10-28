@@ -1,6 +1,6 @@
 # joined-cta
 
-CTA inspirado en [Silvia Sguotti](https://silviasguotti.design/): tres cápsulas que se desplazan, giran y se unen. El CSS público declara .5 s ease-in-out; consulta la evidencia en research/2026-10-23-references.
+CTA inspirado en [Silvia Sguotti](https://silviasguotti.design/): tres cápsulas que se desplazan, giran y se unen. El CSS público declara .5 s ease-in-out.
 
 ```html
 <button type="button" class="mk-joined-cta" data-mk="joined-cta" aria-label="Keep in touch">
