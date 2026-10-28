@@ -17,6 +17,16 @@ import { createSticker } from '../recipes/sticker/create-sticker';
 import { createScrollDock } from '../recipes/scroll-dock/create-scroll-dock';
 import { createLocalClock } from '../recipes/local-clock/create-local-clock';
 import { createTrailer } from '../components/trailer/engine';
+import { createAttachment } from '../components/attachment/engine';
+import { createSkeleton } from '../components/skeleton/engine';
+import { createQuestionnaire } from '../components/questionnaire/engine';
+import { createCodeBlock } from '../components/code-block/engine';
+import { createContextMenu } from '../components/context-menu/engine';
+import { createDrawer } from '../components/drawer/engine';
+import { createLinkPreview } from '../components/link-preview/engine';
+import { createProgress } from '../components/progress/engine';
+import { createRangeSlider } from '../components/range-slider/engine';
+import { createChart } from '../components/chart/engine';
 import { ScrollTrigger } from '../core/gsap';
 import { warnOnce, type Instance } from '../core/types';
 import { createSpringCards } from '../recipes/spring-cards/create-spring-cards';
@@ -73,6 +83,16 @@ const factories = {
   'input-otp': createInputOtp,
   'calendar': createCalendar,
   'slot-picker': createSlotPicker,
+  'attachment': createAttachment,
+  'skeleton': createSkeleton,
+  'questionnaire': createQuestionnaire,
+  'code-block': createCodeBlock,
+  'context-menu': createContextMenu,
+  'drawer': createDrawer,
+  'link-preview': createLinkPreview,
+  'progress': createProgress,
+  'range-slider': createRangeSlider,
+  'chart': createChart,
   'weight-hover': createWeightHover,
   'sticker': createSticker,
   'scroll-dock': createScrollDock,

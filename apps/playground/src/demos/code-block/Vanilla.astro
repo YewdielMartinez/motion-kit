@@ -1,0 +1,37 @@
+---
+import '../_shared/ui-demo.css';
+
+const css = `.mk-chart {
+  --mk-chart-mono: var(--mk-text);
+  --mk-chart-radius: 32px; /* Melonmind */
+}`;
+---
+<div class="ui-demo" data-code-demo>
+  <mk-code-block class="mk-code-block" title="Instalar" language="bash">
+    <pre><code>npm install @yewdiel21/motion-kit gsap</code></pre>
+  </mk-code-block>
+  <mk-code-block class="mk-code-block" title="dialog.html" language="html" line-numbers data-html></mk-code-block>
+  <mk-code-block class="mk-code-block" title="theme.css" language="css">
+    <pre><code set:text={css} /></pre>
+  </mk-code-block>
+  <p class="ui-out" aria-live="polite" data-out>Copia un bloque: el marcado se muestra como texto, nunca se ejecuta.</p>
+</div>
+
+<script>
+  import type { MkCodeBlockElement } from '@yewdiel21/motion-kit/elements';
+  const root = document.querySelector<HTMLElement>('[data-code-demo]')!;
+  const html = root.querySelector<MkCodeBlockElement>('[data-html]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const sample = `<button data-mk-open="crear">Crear proyecto</button>
+<mk-dialog id="crear" heading="Crear proyecto">
+\t<input class="mk-field" placeholder="Nombre" />
+\t<img src="x" onerror="alert('no se ejecuta')" />
+</mk-dialog>
+`;
+  void customElements.whenDefined('mk-code-block').then(() => html.setCode(sample));
+  root.addEventListener('mk:copy', (event) => {
+    const { ok, code } = (event as CustomEvent<{ ok: boolean; code: string }>).detail;
+    const lines = code.split('\n').filter(Boolean).length;
+    out.textContent = ok ? `Copiado: ${lines} ${lines === 1 ? 'línea exacta' : 'líneas exactas'}.` : 'El portapapeles no está disponible: el código quedó seleccionado.';
+  });
+</script>

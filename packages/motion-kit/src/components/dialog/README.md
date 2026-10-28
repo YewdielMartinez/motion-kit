@@ -58,8 +58,9 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 
 | Opción | Atributo | Por defecto | Qué hace |
 |---|---|---|---|
-| `variant` | `variant` | `'morph'` | `'liquid'` para la versión líquida; `'sheet'` para la hoja que sube desde abajo |
+| `variant` | `variant` | `'morph'` | `'liquid'` para la versión líquida; `'sheet'` para la hoja que sube desde abajo; `'drawer'` desliza desde su lado (`data-mk-drawer`, ver [drawer](../drawer/README.md)) |
 | `placement` | `placement` | `'center'` | `'anchor'` junto al botón, `'side'` panel lateral |
+| `anchor` | — | caja del origen | Con `placement: 'anchor'`, función que devuelve la caja (`DOMRect`) junto a la que se coloca; se lee al abrir y al redimensionar ([context-menu](../context-menu/README.md) la usa para el puntero) |
 | `backdrop` | `no-backdrop` | `true` | Velo tintado |
 | `closeOnBackdrop` | `persistent` | `true` | Clic fuera cierra |
 | `drag` | `no-drag` | `true` | Arrastrar para cerrar |

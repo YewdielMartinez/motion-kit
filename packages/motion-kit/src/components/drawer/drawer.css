@@ -1,0 +1,57 @@
+/* drawer — a full-height side panel (8 px from the edges, 400 px) or the bottom sheet; built on .mk-dialog. */
+.mk-dialog[data-mk-drawer] {
+  --mk-drawer-width: 400px;
+}
+
+.mk-dialog:is([data-mk-drawer='left'], [data-mk-drawer='right']):not([data-mk-placement='anchor']) {
+  position: fixed;
+  width: min(var(--mk-drawer-width), calc(100vw - 16px));
+  height: calc(100dvh - 16px);
+  max-height: none;
+  margin: 0;
+  border-radius: var(--mk-dialog-radius);
+}
+
+.mk-dialog[data-mk-drawer='left']:not([data-mk-placement='anchor']) {
+  inset: 8px auto 8px 8px;
+}
+
+.mk-dialog[data-mk-drawer='right']:not([data-mk-placement='anchor']) {
+  inset: 8px 8px 8px auto;
+}
+
+/* Footer actions stay at the bottom of the panel. */
+.mk-dialog[data-mk-drawer] [data-mk-part='footer'] {
+  margin-top: auto;
+}
+
+.mk-dialog[data-mk-drawer='bottom'] {
+  --mk-sheet-max-width: 640px;
+}
+
+/* Phones: the side panel keeps a strip of the page visible and squares its outer edge. */
+@media (max-width: 679px) {
+  .mk-dialog:is([data-mk-drawer='left'], [data-mk-drawer='right']):not([data-mk-placement='anchor']) {
+    width: min(var(--mk-drawer-width), 88vw);
+    height: 100dvh;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+
+  .mk-dialog[data-mk-drawer='left']:not([data-mk-placement='anchor']) {
+    inset: 0 auto 0 0;
+    border-radius: 0 var(--mk-dialog-radius) var(--mk-dialog-radius) 0;
+  }
+
+  .mk-dialog[data-mk-drawer='right']:not([data-mk-placement='anchor']) {
+    inset: 0 0 0 auto;
+    border-radius: var(--mk-dialog-radius) 0 0 var(--mk-dialog-radius);
+  }
+}
+
+mk-drawer {
+  display: contents;
+}
+
+mk-drawer:not(:defined) {
+  display: none;
+}

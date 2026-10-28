@@ -1,0 +1,47 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-range-demo>
+  <form class="ui-card ui-form" data-range-form>
+    <div>
+      <h3>Presupuesto por sesión</h3>
+      <p class="ui-meta">Arrastra los extremos o usa las flechas; Inicio y Fin saltan a los límites.</p>
+    </div>
+    <mk-range-slider class="mk-range-slider" min="0" max="200" step="5" name="precio" label="Presupuesto" data-price>
+      <div data-mk-range-track>
+        <input type="range" min="0" max="200" data-mk-range-input value="40" />
+        <input type="range" min="0" max="200" data-mk-range-input value="120" />
+      </div>
+      <output data-mk-range-output></output>
+    </mk-range-slider>
+    <mk-range-slider class="mk-range-slider" min="15" max="120" step="15" name="duracion" label="Duración" data-duration>
+      <div data-mk-range-track><input type="range" min="15" max="120" data-mk-range-input value="45" /></div>
+      <output data-mk-range-output></output>
+    </mk-range-slider>
+    <div class="ui-row">
+      <button type="reset" class="mk-button mk-button--text">Restablecer</button>
+      <button type="button" class="mk-button mk-button--tonal" data-toggle aria-pressed="false">Bloquear</button>
+    </div>
+    <p class="ui-out" aria-live="polite" data-out>Sin cambios confirmados</p>
+  </form>
+</div>
+
+<script>
+  import type { MkRangeSliderElement } from '@yewdiel21/motion-kit/elements';
+  const root = document.querySelector<HTMLElement>('[data-range-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const price = root.querySelector<MkRangeSliderElement>('[data-price]')!;
+  const euros = (n: number) => `${n} €`;
+  void customElements.whenDefined('mk-range-slider').then(() => (price.formatValue = euros));
+  root.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: number | [number, number] }>).detail;
+    out.textContent = Array.isArray(value) ? `Presupuesto confirmado: ${euros(value[0])} – ${euros(value[1])}` : `Duración confirmada: ${value} min`;
+  });
+  const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+  toggle.addEventListener('click', () => {
+    const locked = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', String(locked));
+    toggle.textContent = locked ? 'Desbloquear' : 'Bloquear';
+    root.querySelector('[data-duration]')!.toggleAttribute('disabled', locked);
+  });
+</script>

@@ -29,6 +29,16 @@ export const EASE = {
   swatchLight: 'mk-swatch-light',
   sheet: 'mk-sheet',
   inOut: 'mk-in-out',
+  /** Melonmind's button press (`buttonClickAnimation`, .37,1.42,.37,1). */
+  click: 'mk-click',
+  /** Melonmind's playful padding/radius morph (.38,.49,0,2). */
+  playful: 'mk-playful',
+  /** Melonmind's surface entrance (`animation-general-in-2`, .1,.8,0,1.1). */
+  pop: 'mk-pop',
+  /** Melonmind's entry wipe (.38,.49,0,1). */
+  wipe: 'mk-wipe',
+  /** Melonmind's error shake (.6,.6,.12,1.26). */
+  shake: 'mk-shake',
 } as const;
 
 const CURVES: Record<keyof typeof EASE, string> = {
@@ -47,6 +57,11 @@ const CURVES: Record<keyof typeof EASE, string> = {
   swatchLight: '.11,1,0,1',
   sheet: '.16,1,.3,1',
   inOut: '.42,0,.58,1',
+  click: '.37,1.42,.37,1',
+  playful: '.38,.49,0,2',
+  pop: '.1,.8,0,1.1',
+  wipe: '.38,.49,0,1',
+  shake: '.6,.6,.12,1.26',
 };
 
 let registered = false;

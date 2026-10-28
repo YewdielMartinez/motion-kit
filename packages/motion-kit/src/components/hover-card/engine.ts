@@ -1,36 +1,84 @@
+import { requestFrame } from '../../core/frame';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 
 export interface HoverCardOptions {
   openDelay?: number;
   closeDelay?: number;
+  /** Preferred side; it flips when the viewport has no room there. */
   placement?: 'top' | 'bottom';
   onOpenChange?: (open: boolean) => void;
 }
 export interface HoverCardInstance extends Instance {
   open(): void;
   close(): void;
+  /** Place the open panel again (after its content changed size). */
+  reposition(): void;
   readonly isOpen: boolean;
 }
 let sequence = 0;
+/** Distance kept from the viewport edges. */
+const EDGE = 12;
+const GAP = 12;
 
-/** Nonmodal preview: pointer, keyboard focus and tap all reveal the same panel. */
+/**
+ * Nonmodal preview: pointer, keyboard focus and tap all reveal the same panel.
+ * The panel stays inside the viewport: it flips to the other side when its own
+ * has no room and shifts sideways (--mk-hover-shift) away from the edges, again
+ * on scroll and resize. Opened from the keyboard it appears without the entrance.
+ */
 export function createHoverCard(root: HTMLElement | null, options: HoverCardOptions = {}): HoverCardInstance {
   const trigger = root?.querySelector<HTMLElement>('[data-mk-hover-trigger]');
   const panel = root?.querySelector<HTMLElement>('[data-mk-hover-panel]');
-  if (!root || !trigger || !panel) return inert({ open() {}, close() {}, isOpen: false });
+  if (!root || !trigger || !panel) return inert({ open() {}, close() {}, reposition() {}, isOpen: false });
   const scope = createScope();
   const openDelay = Number.isFinite(options.openDelay) ? Math.max(0, options.openDelay!) : 120;
   const closeDelay = Number.isFinite(options.closeDelay) ? Math.max(0, options.closeDelay!) : 140;
+  const preferred = options.placement ?? 'top';
   let opened = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pointerInside = false;
+  /** The last input was a pointer (focus that follows a click is not keyboard). */
+  let pointerInput = false;
   let id = panel.id;
   if (!id) { do { id = `mk-hover-${++sequence}`; } while (document.getElementById(id)); }
   scope.attr(panel, 'id', id);
   scope.attr(trigger, 'aria-controls', id);
-  scope.attr(root, 'data-mk-placement', options.placement ?? 'top');
+  scope.attr(root, 'data-mk-placement', preferred);
+  scope.attr(root, 'data-mk-side', preferred);
+  scope.attr(root, 'style', root.getAttribute('style'));
   scope.attr(root, 'data-mk-ready', '');
+
+  const place = () => {
+    if (!opened || scope.disposed) return;
+    root.style.removeProperty('--mk-hover-shift');
+    const anchor = root.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    const view = { width: innerWidth, height: innerHeight };
+    const need = box.height + GAP + EDGE;
+    const above = anchor.top;
+    const below = view.height - anchor.bottom;
+    let side = preferred;
+    if (preferred === 'top' && above < need && below > above) side = 'bottom';
+    if (preferred === 'bottom' && below < need && above > below) side = 'top';
+    scope.attr(root, 'data-mk-side', side);
+    // The panel starts at the root's left edge; move it back inside the viewport.
+    const left = anchor.left;
+    let shift = 0;
+    if (left + box.width > view.width - EDGE) shift = view.width - EDGE - box.width - left;
+    if (left + shift < EDGE) shift = EDGE - left;
+    if (shift) root.style.setProperty('--mk-hover-shift', `${Math.round(shift)}px`);
+  };
+  let pending: (() => void) | null = null;
+  const schedulePlace = () => {
+    if (!opened || pending) return;
+    pending = requestFrame(() => {
+      pending = null;
+      place();
+    });
+  };
+  scope.add(() => pending?.());
+
   const cancel = () => { clearTimeout(timer); timer = undefined; };
   const set = (value: boolean) => {
     cancel();
@@ -40,22 +88,28 @@ export function createHoverCard(root: HTMLElement | null, options: HoverCardOpti
     scope.attr(trigger, 'aria-expanded', String(value));
     scope.attr(panel, 'hidden', value ? null : '');
     scope.attr(root, 'data-mk-open', value ? '' : null);
+    if (value && changed) {
+      scope.attr(root, 'data-mk-input', pointerInput ? 'pointer' : 'keyboard');
+      place();
+    }
     if (changed) {
       options.onOpenChange?.(value);
       root.dispatchEvent(new CustomEvent('mk:open-change', { bubbles: true, detail: { open: value } }));
     }
   };
   const schedule = (value: boolean, delay: number) => { cancel(); timer = setTimeout(() => set(value), delay); };
-  scope.on(root, 'pointerenter', () => { pointerInside = true; schedule(true, openDelay); });
+  scope.on(root, 'pointerenter', () => { pointerInside = true; pointerInput = true; schedule(true, openDelay); });
   scope.on(root, 'pointerleave', () => {
     pointerInside = false;
     if (!root.contains(document.activeElement)) schedule(false, closeDelay);
   });
+  scope.on(root, 'pointerdown', () => { pointerInput = true; });
+  scope.on(document, 'keydown', () => { pointerInput = false; }, true);
   scope.on(root, 'focusin', () => set(true));
   scope.on(root, 'focusout', (event) => {
     if (!pointerInside && !root.contains((event as FocusEvent).relatedTarget as Node | null)) schedule(false, closeDelay);
   });
-  scope.on(trigger, 'click', () => set(true));
+  scope.on(trigger, 'click', () => { pointerInput = true; set(true); });
   scope.on(document, 'pointerdown', (event) => { if (!root.contains(event.target as Node)) set(false); });
   scope.on(root, 'keydown', (event) => {
     if (event.key !== 'Escape' || !opened) return;
@@ -63,7 +117,15 @@ export function createHoverCard(root: HTMLElement | null, options: HoverCardOpti
     trigger.focus();
     set(false);
   });
+  scope.on(window, 'resize', schedulePlace);
+  scope.on(window, 'scroll', schedulePlace, { capture: true, passive: true });
   scope.add(cancel);
   set(false);
-  return { open: () => set(true), close: () => set(false), get isOpen() { return opened; }, destroy: () => scope.dispose() };
+  return {
+    open: () => set(true),
+    close: () => set(false),
+    reposition: place,
+    get isOpen() { return opened; },
+    destroy: () => scope.dispose(),
+  };
 }

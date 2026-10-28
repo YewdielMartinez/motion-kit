@@ -1,0 +1,139 @@
+/* progress — Melonmind line: a neutral track, the accent only for the value; a ring (MetricsRing) with the figure inside.
+   The fill is drawn from --mk-progress, which the engine glides with GSAP. */
+.mk-progress,
+mk-progress {
+  --mk-progress-height: 10px;
+  --mk-progress-size: 4.5rem;
+  --mk-progress-track: var(--mk-surface-4);
+  --mk-progress-fill: var(--mk-accent);
+  display: block;
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+}
+
+:is(.mk-progress, mk-progress) [data-mk-progress-visual] {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+/* Linear */
+:is(.mk-progress, mk-progress) span[data-mk-part='track'] {
+  position: relative;
+  flex: 1;
+  height: var(--mk-progress-height);
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-progress-track);
+}
+
+:is(.mk-progress, mk-progress) [data-mk-part='bar'] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mk-progress-fill);
+  clip-path: inset(0 calc((1 - var(--mk-progress, 0)) * 100%) 0 0 round var(--mk-radius-full));
+}
+
+/* The light at the head of the bar (flashes when the value goes up). */
+:is(.mk-progress, mk-progress) [data-mk-part='head'] {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--mk-progress, 0) * 100%);
+  width: calc(var(--mk-progress-height) * 2.4);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--mk-progress-fill) 70%, white) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+:is(.mk-progress, mk-progress)[data-mk-indeterminate] [data-mk-part='bar'] {
+  clip-path: none;
+  width: 38%;
+  animation: mk-progress-slide 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+:is(.mk-progress, mk-progress) [data-mk-part='value'] {
+  min-width: 4.5ch;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+:is(.mk-progress, mk-progress)[data-mk-complete] [data-mk-part='value'] {
+  color: var(--mk-text);
+}
+
+/* Ring */
+:is(.mk-progress, mk-progress)[data-mk-variant='ring'] {
+  display: inline-block;
+  width: var(--mk-progress-size);
+}
+
+:is(.mk-progress, mk-progress)[data-mk-variant='ring'] [data-mk-progress-visual] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+:is(.mk-progress, mk-progress) [data-mk-part='ring'] {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  rotate: -90deg;
+}
+
+:is(.mk-progress, mk-progress) circle[data-mk-part='track'] {
+  stroke: var(--mk-progress-track);
+}
+
+:is(.mk-progress, mk-progress) [data-mk-part='arc'] {
+  stroke: var(--mk-progress-fill);
+}
+
+:is(.mk-progress, mk-progress)[data-mk-variant='ring'][data-mk-indeterminate] [data-mk-part='ring'] {
+  animation: mk-progress-spin 1.1s linear infinite;
+}
+
+:is(.mk-progress, mk-progress)[data-mk-variant='ring'] [data-mk-part='value'] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  color: var(--mk-text);
+  font-size: calc(var(--mk-progress-size) * 0.24);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+@keyframes mk-progress-slide {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 265% 0;
+  }
+}
+
+@keyframes mk-progress-spin {
+  from {
+    rotate: -90deg;
+  }
+  to {
+    rotate: 270deg;
+  }
+}
+
+/* Reduced motion: values jump; indeterminate becomes a still, partial fill. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-progress, mk-progress) :is([data-mk-part='bar'], [data-mk-part='ring']) {
+    animation: none !important;
+  }
+
+  :is(.mk-progress, mk-progress)[data-mk-indeterminate] [data-mk-part='bar'] {
+    opacity: 0.55;
+  }
+}

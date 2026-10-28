@@ -407,7 +407,7 @@
     },
     "hover-card": {
       "kind": "component",
-      "description": "Vista previa con apertura por puntero, foco o toque y cierre con Escape.",
+      "description": "Vista previa con apertura por puntero, foco o toque, posición dentro del viewport y cierre con Escape.",
       "files": ["components/hover-card/engine.ts", "components/hover-card/hover-card.css", "components/hover-card/README.md"],
       "element": "components/hover-card/element.ts",
       "react": "components/hover-card/react.tsx",
@@ -538,6 +538,90 @@
       "files": ["recipes/local-clock/create-local-clock.ts", "recipes/local-clock/README.md"],
       "react": "react/use-local-clock.ts",
       "since": "0.10.0"
+    },
+    "attachment": {
+      "kind": "component",
+      "description": "Selector de archivos con arrastrar y soltar, validación, tarjetas con progreso y vista previa de imágenes.",
+      "files": ["components/attachment/engine.ts", "components/attachment/attachment.css", "components/attachment/README.md"],
+      "element": "components/attachment/element.ts",
+      "react": "components/attachment/react.tsx",
+      "since": "0.11.0"
+    },
+    "skeleton": {
+      "kind": "component",
+      "description": "Marcador de carga de texto, avatar, imagen o tarjeta con pulso o brillo y estado accesible.",
+      "files": ["components/skeleton/engine.ts", "components/skeleton/skeleton.css", "components/skeleton/README.md"],
+      "element": "components/skeleton/element.ts",
+      "react": "components/skeleton/react.tsx",
+      "since": "0.11.0"
+    },
+    "questionnaire": {
+      "kind": "component",
+      "description": "Cuestionario por pasos con texto, opción única y múltiple, validación de obligatorios y finalización.",
+      "files": ["components/questionnaire/engine.ts", "components/questionnaire/questionnaire.css", "components/questionnaire/README.md"],
+      "element": "components/questionnaire/element.ts",
+      "react": "components/questionnaire/react.tsx",
+      "requires": ["steps"],
+      "since": "0.11.0"
+    },
+    "code-block": {
+      "kind": "component",
+      "description": "Bloque de código con título, lenguaje, números de línea y copiar con confirmación.",
+      "files": ["components/code-block/engine.ts", "components/code-block/code-block.css", "components/code-block/README.md"],
+      "element": "components/code-block/element.ts",
+      "react": "components/code-block/react.tsx",
+      "since": "0.11.0"
+    },
+    "context-menu": {
+      "kind": "component",
+      "description": "Menú contextual con clic derecho, tecla Menú, Shift+F10 o pulsación larga, dentro del viewport.",
+      "files": ["components/context-menu/engine.ts", "components/context-menu/context-menu.css", "components/context-menu/README.md"],
+      "element": "components/context-menu/element.ts",
+      "react": "components/context-menu/react.tsx",
+      "requires": ["menu"],
+      "since": "0.11.0"
+    },
+    "drawer": {
+      "kind": "component",
+      "description": "Panel lateral izquierdo o derecho y hoja inferior sobre el diálogo nativo, con foco y bloqueo de scroll.",
+      "files": ["components/drawer/engine.ts", "components/drawer/drawer.css", "components/drawer/README.md"],
+      "element": "components/drawer/element.ts",
+      "react": "components/drawer/react.tsx",
+      "requires": ["dialog"],
+      "since": "0.11.0"
+    },
+    "link-preview": {
+      "kind": "component",
+      "description": "Tarjeta de enlace con miniatura, sitio, título y descripción, o enlace que la previsualiza al señalar.",
+      "files": ["components/link-preview/engine.ts", "components/link-preview/link-preview.css", "components/link-preview/README.md"],
+      "element": "components/link-preview/element.ts",
+      "react": "components/link-preview/react.tsx",
+      "requires": ["hover-card"],
+      "since": "0.11.0"
+    },
+    "progress": {
+      "kind": "component",
+      "description": "Barra o anillo de progreso, determinado o indeterminado, con límites y porcentaje opcional.",
+      "files": ["components/progress/engine.ts", "components/progress/progress.css", "components/progress/README.md"],
+      "element": "components/progress/element.ts",
+      "react": "components/progress/react.tsx",
+      "since": "0.11.0"
+    },
+    "range-slider": {
+      "kind": "component",
+      "description": "Valor o intervalo sobre inputs range nativos, con pasos, límites, relleno y salida formateada.",
+      "files": ["components/range-slider/engine.ts", "components/range-slider/range-slider.css", "components/range-slider/README.md"],
+      "element": "components/range-slider/element.ts",
+      "react": "components/range-slider/react.tsx",
+      "since": "0.11.0"
+    },
+    "chart": {
+      "kind": "component",
+      "description": "Gráfica SVG de línea, área y barras agrupadas o apiladas, con tooltip, teclado y tabla accesible.",
+      "files": ["components/chart/engine.ts", "components/chart/chart.css", "components/chart/README.md"],
+      "element": "components/chart/element.ts",
+      "react": "components/chart/react.tsx",
+      "since": "0.11.0"
     }
   }
 }

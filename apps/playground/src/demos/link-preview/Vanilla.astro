@@ -1,0 +1,52 @@
+---
+import '../_shared/ui-demo.css';
+import { THUMBS } from '../_shared/thumbs';
+---
+<div class="ui-demo">
+  <div class="ui-cards">
+    <mk-link-preview
+      class="mk-link-preview"
+      url="/dialog"
+      title="Diálogos que nacen de su botón"
+      description="El control que abre el diálogo se convierte en él y vuelve a su sitio al cerrar."
+      site-name="motion-kit"
+      image={THUMBS.grid}></mk-link-preview>
+    <mk-link-preview
+      class="mk-link-preview"
+      url="/chart"
+      title="Gráficas sin motor canvas"
+      description="Línea monocroma, barras apiladas y tabla accesible."
+      site-name="motion-kit"
+      image="/no-existe/miniatura.png"></mk-link-preview>
+  </div>
+  <mk-link-preview
+    class="mk-link-preview"
+    variant="row"
+    url="/attachment"
+    title="Adjuntos con progreso"
+    description="Arrastra, valida y sube; la app informa el avance."
+    site-name="motion-kit"
+    image={THUMBS.sun}></mk-link-preview>
+  <p class="ui-meta" style="font-size: 1rem; line-height: 1.6">
+    Antes de animar, repasa la
+    <mk-link-preview
+      class="mk-link-preview"
+      variant="hover"
+      label="guía de curvas"
+      url="/reveal"
+      title="Curvas y duraciones"
+      description="Cuándo usar la curva de firma, cuándo un muelle y cuándo no animar."
+      site-name="motion-kit"
+      image={THUMBS.curves}></mk-link-preview>
+    y comprueba el resultado con movimiento reducido.
+  </p>
+  <p class="ui-hint">La segunda miniatura no existe: queda la inicial del sitio. Los enlaces <code>javascript:</code> se rechazan.</p>
+</div>
+
+<style>
+  .ui-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+  }
+</style>

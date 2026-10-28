@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent } from '@testing-library/dom';
-import { cleanup, render } from '@testing-library/react';
-import { createElement } from 'react';
+import { act, cleanup, render } from '@testing-library/react';
+import { createElement, useState } from 'react';
 import { mount } from '../helpers';
+import { media } from '../setup';
 import { createProgress } from '../../src/components/progress/engine';
 import { Progress } from '../../src/components/progress/react';
 import { createRangeSlider } from '../../src/components/range-slider/engine';
@@ -62,6 +63,28 @@ describe('progress', () => {
     expect(root.getAttribute('aria-valuenow')).toBe('15');
     view.unmount();
     expect(root.childNodes.length).toBe(0);
+  });
+});
+
+describe('progress motion', () => {
+  test('ARIA follows at once while the drawing glides; reduced motion jumps', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const instance = createProgress(root, { value: 20, showValue: true });
+    expect(root.style.getPropertyValue('--mk-progress')).toBe('0.2000');
+    instance.setValue(80);
+    expect(root.getAttribute('aria-valuenow')).toBe('80');
+    expect(root.style.getPropertyValue('--mk-progress')).toBe('0.2000');
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const midway = Number(root.style.getPropertyValue('--mk-progress'));
+    expect(midway).toBeGreaterThan(0.2);
+    expect(root.querySelector('[data-mk-part="value"] .mk-sr-only')?.textContent ?? root.querySelector('[data-mk-part="value"]')!.textContent).toBe('80 %');
+    media.reduced = true;
+    instance.setValue(10);
+    expect(root.style.getPropertyValue('--mk-progress')).toBe('0.1000');
+    expect(root.querySelector('[data-mk-part="value"]')!.textContent).toBe('10 %');
+    instance.destroy();
+    media.reduced = false;
   });
 });
 
@@ -236,4 +259,53 @@ test('all three factories accept null roots and expose safe inert instances', ()
   range.setValue([1, 2]);
   skeleton.setLoading(false);
   expect(() => { progress.destroy(); range.destroy(); skeleton.destroy(); }).not.toThrow();
+});
+
+describe('range slider motion', () => {
+  test('draws its own thumbs and glides to programmatic values while the input updates at once', async () => {
+    const { root, inputs: [input] } = slider();
+    const instance = createRangeSlider(root, { min: 0, max: 10, value: 2 });
+    expect(root.querySelectorAll('[data-mk-range-visual] [data-mk-part="thumb"]').length).toBe(1);
+    expect(root.querySelector('[data-mk-range-visual]')!.getAttribute('aria-hidden')).toBe('true');
+    expect(root.style.getPropertyValue('--mk-range-end')).toBe('0.2000');
+    instance.setValue(8, false);
+    expect(input.value).toBe('8');
+    expect(root.querySelector('[data-mk-part="bubble"]')!.textContent).toBe('8');
+    expect(root.style.getPropertyValue('--mk-range-end')).toBe('0.2000');
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(Number(root.style.getPropertyValue('--mk-range-end'))).toBeGreaterThan(0.2);
+    fireEvent.pointerDown(input);
+    expect(root.querySelector('[data-mk-part="thumb"]')!.hasAttribute('data-mk-active')).toBe(true);
+    fireEvent.pointerUp(window);
+    expect(root.querySelector('[data-mk-part="thumb"]')!.hasAttribute('data-mk-active')).toBe(false);
+    instance.destroy();
+    expect(root.querySelector('[data-mk-range-visual]')).toBeNull();
+  });
+});
+
+describe('range slider regressions', () => {
+  test('an authored value clamped by the default 0–100 range survives the new bounds', () => {
+    const root = mount('<div><input data-mk-range-input type="range" value="40"><input data-mk-range-input type="range" value="500"><output data-mk-range-output></output></div>').firstElementChild as HTMLElement;
+    const instance = createRangeSlider(root, { min: 0, max: 500, step: 10 });
+    expect(instance.value).toEqual([40, 500]);
+    expect(root.querySelector('output')!.textContent).toBe('40 – 500');
+    instance.destroy();
+  });
+
+  test('a controlled parent echoing each input still receives the committed change', () => {
+    const onChange = vi.fn();
+    const Echo = () => {
+      const [value, setValue] = useState<[number, number]>([2, 8]);
+      return createElement(RangeSlider, { min: 0, max: 10, value, onInput: (next) => setValue(next as [number, number]), onChange });
+    };
+    const view = render(createElement(Echo));
+    const [first] = view.getAllByRole('slider') as HTMLInputElement[];
+    act(() => {
+      first!.value = '5';
+      fireEvent.input(first!);
+    });
+    fireEvent.change(first!);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith([5, 8]);
+    view.unmount();
+  });
 });

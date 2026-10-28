@@ -1,0 +1,262 @@
+/* code-block — an editor surface, dark in both modes: a bar with three quiet dots, the file name, the language and a
+   glass copy pill; mono lines with syntax colours, optional numbers and marked lines. Radius 24 (Melonmind). */
+.mk-code-block,
+mk-code-block {
+  --mk-code-radius: var(--mk-radius-2xl, 24px);
+  --mk-code-bg: #0e0f11;
+  --mk-code-bar: #16171a;
+  --mk-code-text: #e6e8ec;
+  --mk-code-muted: #8a909b;
+  --mk-code-line: rgb(255 255 255 / 0.035);
+  --mk-code-mark: rgb(196 165 255 / 0.1);
+  --mk-code-keyword: #c4a5ff;
+  --mk-code-string: #9fe0b0;
+  --mk-code-number: #ffb86b;
+  --mk-code-comment: #7d8390;
+  --mk-code-function: #82b4ff;
+  --mk-code-tag: #ff8f8f;
+  --mk-code-attr: #ffd479;
+  --mk-code-property: #8fd6ff;
+  --mk-code-punctuation: #9aa0aa;
+  --mk-code-operator: #c9ced6;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--mk-code-radius);
+  background: var(--mk-code-bg);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 18px 40px -24px rgb(0 0 0 / 0.55);
+  color: var(--mk-code-text);
+  color-scheme: dark;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-header] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.45rem 0.4rem 1rem;
+  background: var(--mk-code-bar);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.05);
+  font-family: var(--mk-font);
+  font-size: 0.8125rem;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-dots] {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-dots] i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-title] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mk-code-text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-language] {
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--mk-radius-full);
+  background: rgb(255 255 255 / 0.07);
+  color: var(--mk-code-muted);
+  font-family: var(--mk-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  text-transform: lowercase;
+}
+
+:is(.mk-code-block, mk-code-block) pre {
+  margin: 0;
+  padding: 1rem 0;
+  overflow-x: auto;
+  font-family: var(--mk-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  tab-size: 2;
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+}
+
+:is(.mk-code-block, mk-code-block) pre:focus-visible {
+  outline: 2px solid var(--mk-code-keyword);
+  outline-offset: -4px;
+  border-radius: calc(var(--mk-code-radius) - 4px);
+}
+
+:is(.mk-code-block, mk-code-block) code {
+  display: block;
+  min-width: max-content;
+  padding: 0 1.25rem;
+  font: inherit;
+  white-space: pre;
+}
+
+/* Highlighted code: block lines (the newlines between them are not rendered in a grid). */
+:is(.mk-code-block, mk-code-block) code:has([data-mk-code-line]) {
+  display: grid;
+  padding: 0;
+  counter-reset: mk-line;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-line] {
+  display: block;
+  translate: 0 var(--mk-line-y, 0);
+  min-height: 1.7em;
+  padding: 0 1.25rem;
+  transition: background-color 0.15s ease;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-line]:hover {
+  background: var(--mk-code-line);
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-line][data-mk-highlight] {
+  background: var(--mk-code-mark);
+  box-shadow: inset 2px 0 0 var(--mk-code-keyword);
+}
+
+:is(.mk-code-block, mk-code-block)[data-mk-line-numbers] [data-mk-code-line]::before {
+  counter-increment: mk-line;
+  content: counter(mk-line);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 1.25rem;
+  color: var(--mk-code-muted);
+  opacity: 0.55;
+  text-align: right;
+  user-select: none;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-token='keyword'] { color: var(--mk-code-keyword); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='string'] { color: var(--mk-code-string); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='number'] { color: var(--mk-code-number); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='comment'] { color: var(--mk-code-comment); font-style: italic; }
+:is(.mk-code-block, mk-code-block) [data-mk-token='function'] { color: var(--mk-code-function); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='tag'] { color: var(--mk-code-tag); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='attr'] { color: var(--mk-code-attr); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='property'] { color: var(--mk-code-property); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='punctuation'] { color: var(--mk-code-punctuation); }
+:is(.mk-code-block, mk-code-block) [data-mk-token='operator'] { color: var(--mk-code-operator); }
+
+/* The copy pill: glass on the bar, or floating in the corner when authored outside it. */
+:is(.mk-code-block, mk-code-block) [data-mk-code-copy] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--mk-radius-full);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 0.08),
+    inset -1px -1px 1px rgb(255 255 255 / 0.04);
+  color: var(--mk-code-text);
+  font-family: var(--mk-font);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+:is(.mk-code-block, mk-code-block) > [data-mk-code-copy] {
+  position: absolute;
+  top: 3.5rem;
+  right: 0.6rem;
+  z-index: 1;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-copy]:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-copy]:focus-visible {
+  outline: 2px solid var(--mk-code-keyword);
+  outline-offset: 2px;
+}
+
+:is(.mk-code-block, mk-code-block)[data-mk-copied] [data-mk-code-copy] {
+  background: #e6e8ec;
+  color: #0e0f11;
+}
+
+:is(.mk-code-block, mk-code-block)[data-mk-copy-error] [data-mk-code-copy] {
+  background: rgb(255 120 120 / 0.18);
+  color: #ffb4b4;
+}
+
+/* The icon turns into a check (or a cross) with a blur. */
+:is(.mk-code-block, mk-code-block) [data-mk-code-copy] svg {
+  flex: none;
+}
+
+:is(.mk-code-block, mk-code-block):is([data-mk-copied], [data-mk-copy-error]) [data-mk-code-copy] svg {
+  display: none;
+}
+
+:is(.mk-code-block, mk-code-block):is([data-mk-copied], [data-mk-copy-error]) [data-mk-code-copy]::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: mk-code-check 0.4s cubic-bezier(0.1, 0.8, 0, 1.1);
+}
+
+:is(.mk-code-block, mk-code-block)[data-mk-copy-error] [data-mk-code-copy]::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+
+/* The pill says what happened (the status says it to screen readers). */
+:is(.mk-code-block, mk-code-block) [data-mk-code-copy-text][data-mk-feedback] {
+  font-size: 0;
+}
+
+:is(.mk-code-block, mk-code-block) [data-mk-code-copy-text][data-mk-feedback]::after {
+  content: attr(data-mk-feedback);
+  font-size: 0.8125rem;
+}
+
+@keyframes mk-code-check {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
+
+@media (max-width: 520px) {
+  :is(.mk-code-block, mk-code-block) [data-mk-code-dots] {
+    display: none;
+  }
+
+  :is(.mk-code-block, mk-code-block) pre {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-code-block, mk-code-block) [data-mk-code-copy]::before {
+    animation: none !important;
+  }
+
+  :is(.mk-code-block, mk-code-block) [data-mk-code-line] {
+    transition: none;
+  }
+}

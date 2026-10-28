@@ -226,7 +226,7 @@ npx --yes vercel@64.5.0 deploy --prod
 
 ## Publicar
 
-Versión actual: [`@yewdiel21/motion-kit@0.10.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público.
+Versión publicada: [`@yewdiel21/motion-kit@0.10.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público. El paquete local está en 0.11.0 (componentes reutilizables), pendiente de publicar.
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 
@@ -236,7 +236,7 @@ pnpm build
 pnpm test
 pnpm run pack
 npm login --registry=https://registry.npmjs.org/
-npm publish ./release/yewdiel21-motion-kit-0.10.0.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./release/yewdiel21-motion-kit-0.11.0.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 `pnpm run pack` genera el tarball en `release/`; `prepack` construye ESM, tipos y CSS. Usa `run`: `pnpm pack` en la raíz es el comando nativo y empaquetaría el workspace privado. Publica el tarball revisado, usando la versión del nombre de archivo. La cuenta debe controlar el scope `@yewdiel21`. Para futuras versiones, actualiza la versión del paquete antes de generar el siguiente tarball.
@@ -250,6 +250,7 @@ El workflow `release.yml` publica en npm al subir un tag `v*`, comprobando que c
 | v0.7 | `island`, `card-dock`, `snap-strip`, `fill-text`, `/gl` con `particle-hero`; correcciones de scroll de v0.6 | [Plan](docs/plans/2026-10-18-motion-kit-v0.7.md) |
 | v0.8 | `ticket-menu`, `infinite-reel`, `repel-bento`, `rotator`, `drag-ruler`, `dock-pill` | [Plan](docs/plans/2026-10-18-motion-kit-v0.8.md) |
 | v0.9 | `/gl` con `liquid-blend`, `matcap`, `shader-grain`, `shader-blur` | [Plan](docs/plans/2026-10-18-motion-kit-v0.9.md) |
+| v0.11 | 10 componentes reutilizables: `attachment`, `skeleton`, `questionnaire`, `code-block`, `context-menu`, `drawer`, `link-preview`, `progress`, `range-slider`, `chart`; `hover-card` dentro del viewport; bloque de instalación en el playground | Sección de abajo |
 | v0.10 | 19 entradas de referencias: `quantity`, `pagination`, `hover-card`, `input-otp`, `studio-dock`, `trailer`, `calendar`, `slot-picker`, `joined-cta`, `image-zoom`, `font-cycle`, `thumbnail-nav`, `action-button`, `film-hero`, `editorial-reveal`, `weight-hover`, `sticker`, `scroll-dock`, `local-clock`; control `.mk-status` | Secciones de abajo |
 
 Cada nombre abre su página `/<nombre>` con vanilla y React. Los efectos GPU se importan explícitamente desde `@yewdiel21/motion-kit/gl`; mantienen la imagen HTML cuando WebGL no está disponible. APIs, opciones y controles en los READMEs y en la [spec de v0.8–v0.9](docs/specs/2026-10-18-motion-kit-v0.8-v0.9-design.md).
@@ -257,6 +258,21 @@ Cada nombre abre su página `/<nombre>` con vanilla y React. Los efectos GPU se 
 `pnpm verify:versions` comprueba las páginas v0.7–v0.9, interacciones y píxeles GPU en Chromium, escritorio y móvil con movimiento reducido; guarda capturas en `screens/versions/`. Requiere `pnpm build` y `pnpm --filter playground build` previos, y Edge/Chrome/Chromium instalado (o `MK_BROWSER`).
 
 Diseño completo en [`docs/specs/2026-10-16-motion-kit-components-design.md`](docs/specs/2026-10-16-motion-kit-components-design.md). Avisos de licencia en [NOTICE](NOTICE).
+
+## Componentes reutilizables · 0.11.0
+
+Diez componentes de uso diario con factory, React y custom element, CSS propio y demos vanilla/React. Siguen los tokens `--mk-*`, los temas claro/oscuro y el movimiento reducido; datos, subidas y persistencia son de la app que los usa.
+
+- **`attachment`**: selector nativo y zona para soltar; valida tipo, tamaño y cantidad, muestra progreso y estado que informa la app y revoca las vistas previas.
+- **`skeleton`**: texto, avatar, imagen o tarjeta con pulso o brillo; contenido real oculto sólo mientras carga.
+- **`questionnaire`**: pasos sobre un formulario nativo (texto, única, múltiple), validación por paso, foco en el primer error y finalización única; usa `steps`.
+- **`code-block`**: título, lenguaje, números de línea y copiar con confirmación o error; el código siempre es texto.
+- **`context-menu`**: clic derecho, tecla Menú, Shift+F10 o pulsación larga; dentro del viewport y con retorno de foco; usa `menu`.
+- **`drawer`**: panel izquierdo/derecho u hoja inferior sobre el motor de `dialog`, con foco, Escape y bloqueo de scroll.
+- **`link-preview`**: tarjeta de enlace o vista previa al señalar, con metadatos de la app y sólo enlaces http(s)/relativos.
+- **`progress`**, **`range-slider`** y **`chart`** (SVG de línea, área y barras agrupadas/apiladas con tooltip, teclado y tabla accesible).
+
+`hover-card` conserva su API y ahora cambia de lado y se desplaza para no salirse de la pantalla. El índice y cada página del playground muestran `npm install @yewdiel21/motion-kit gsap` con botón copiar y los imports de vanilla, custom element, React y CSS. `node scripts/verify-reusable-ui.mjs` comprueba en navegador las once entradas (escritorio/móvil, claro/oscuro, movimiento reducido) con un CDP local y guarda capturas en `screens/reusable-ui/`.
 
 ## Referencias y controles · 0.10.0
 

@@ -1,0 +1,274 @@
+/* link-preview — Melonmind content box: a 32 px card with the image on top (24 px inner radius, 8 px inset), favicon and
+   site, a two-line title, the description and a round go button that springs on hover. Row: thumbnail beside the text.
+   Hover: the card in Melonmind's inverse glass popover. */
+.mk-link-preview,
+mk-link-preview {
+  --mk-link-radius: var(--mk-radius-3xl, 32px);
+  --mk-link-inset: 8px;
+  --mk-link-thumb: 5.5rem;
+  display: block;
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+}
+
+:is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='hover'] {
+  display: inline-flex;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-link-card] {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: var(--mk-link-inset);
+  border-radius: var(--mk-link-radius);
+  background: var(--mk-surface-1);
+  box-shadow: inset 0 0 0 1px var(--mk-outline-soft);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    translate 0.5s var(--mk-ease-signature, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow 0.3s ease;
+}
+
+:is(.mk-link-preview, mk-link-preview) a[data-mk-link-card]:hover {
+  translate: 0 -3px;
+  box-shadow:
+    inset 0 0 0 1px var(--mk-outline-soft),
+    0 18px 40px -22px color-mix(in srgb, var(--mk-shadow-color) 45%, transparent);
+}
+
+:is(.mk-link-preview, mk-link-preview) a[data-mk-link-card]:active {
+  animation: mk-link-press 500ms cubic-bezier(0.37, 1.42, 0.37, 1);
+}
+
+:is(.mk-link-preview, mk-link-preview) a[data-mk-link-card]:focus-visible,
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-trigger]:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='media'] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--mk-link-radius) - var(--mk-link-inset));
+  background: var(--mk-surface-3);
+  color: var(--mk-muted);
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='fallback'] {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-link-image] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.7s var(--mk-ease-signature, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+:is(.mk-link-preview, mk-link-preview) a[data-mk-link-card]:hover [data-mk-link-image] {
+  scale: 1.04;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-link-image][hidden] {
+  display: none;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='text'] {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.85rem 3.25rem 0.6rem 0.6rem;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='meta'] {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='favicon'] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--mk-text);
+  color: var(--mk-bg);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='site'] {
+  overflow: hidden;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='title'] {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='description'] {
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The go button: bottom right, it turns and fills on hover (Melonmind playful curve). */
+:is(.mk-link-preview, mk-link-preview) [data-mk-part='go'] {
+  position: absolute;
+  right: calc(var(--mk-link-inset) + 0.5rem);
+  bottom: calc(var(--mk-link-inset) + 0.5rem);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  rotate: 45deg;
+  transition:
+    rotate 0.4s cubic-bezier(0.38, 0.49, 0, 2),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    scale 0.4s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+:is(.mk-link-preview, mk-link-preview) a[data-mk-link-card]:is(:hover, :focus-visible) [data-mk-part='go'] {
+  rotate: 0deg;
+  scale: 1.08;
+  background: var(--mk-text);
+  color: var(--mk-bg);
+}
+
+:is(.mk-link-preview, mk-link-preview) span[data-mk-link-card] [data-mk-part='go'] {
+  display: none;
+}
+
+/* Row: the thumbnail beside the text. */
+:is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='row'] [data-mk-link-card] {
+  grid-template-columns: var(--mk-link-thumb) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--mk-radius-2xl, 24px);
+}
+
+:is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='row'] [data-mk-part='media'] {
+  aspect-ratio: 1;
+  border-radius: 18px;
+}
+
+:is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='row'] [data-mk-part='fallback'] {
+  font-size: 2rem;
+}
+
+:is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='row'] [data-mk-part='text'] {
+  padding: 0.25rem 3.25rem 0.25rem 0.75rem;
+}
+
+:is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='row'] [data-mk-part='go'] {
+  top: 50%;
+  bottom: auto;
+  margin-top: -1.25rem;
+}
+
+/* Hover: an underlined link; the card sits in the inverse glass. */
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-trigger] {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+  transition: text-decoration-color 0.2s ease;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-trigger]:hover {
+  text-decoration-color: currentColor;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-panel] {
+  width: min(20rem, calc(100vw - 1.5rem));
+  padding: 0;
+  border: 0;
+  border-radius: var(--mk-link-radius);
+  background: var(--mk-glass-inverse);
+  box-shadow: var(--mk-glass-bevel);
+  backdrop-filter: blur(16px);
+  color: var(--mk-on-glass-inverse);
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-panel] [data-mk-link-card] {
+  background: transparent;
+  box-shadow: none;
+  translate: none;
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-panel] [data-mk-part='media'] {
+  background: color-mix(in srgb, var(--mk-on-glass-inverse) 12%, transparent);
+  color: var(--mk-on-glass-inverse);
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-panel] :is([data-mk-part='site'], [data-mk-part='description']) {
+  color: color-mix(in srgb, var(--mk-on-glass-inverse) 70%, transparent);
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-panel] [data-mk-part='favicon'] {
+  background: var(--mk-on-glass-inverse);
+  color: var(--mk-text);
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-panel] [data-mk-part='go'] {
+  background: color-mix(in srgb, var(--mk-on-glass-inverse) 14%, transparent);
+  color: var(--mk-on-glass-inverse);
+}
+
+:is(.mk-link-preview, mk-link-preview) [data-mk-hover-panel] a[data-mk-link-card]:is(:hover, :focus-visible) [data-mk-part='go'] {
+  background: var(--mk-on-glass-inverse);
+  color: var(--mk-text);
+}
+
+@keyframes mk-link-press {
+  50% {
+    transform: scale(0.97, 0.95);
+  }
+}
+
+@media (max-width: 420px) {
+  :is(.mk-link-preview, mk-link-preview) {
+    --mk-link-thumb: 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-link-preview, mk-link-preview) :is([data-mk-link-card], [data-mk-link-image], [data-mk-part='go']) {
+    transition: none;
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+}

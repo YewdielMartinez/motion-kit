@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import InstallCommand from '../components/InstallCommand.astro';
 import { KIND_TITLES, recipes, type EntryKind } from '../lib/recipes';
 
 const kinds = Object.keys(KIND_TITLES) as EntryKind[];
@@ -11,6 +12,7 @@ const kinds = Object.keys(KIND_TITLES) as EntryKind[];
     <p class="intro">
       Explora cada componente en vanilla y React. Cambia el tema y el modo arriba. <a href="/design">Tokens y temas →</a>
     </p>
+    <div class="install-wrap"><InstallCommand /></div>
     {kinds.map((kind) => (
       <section>
         <h2 class="kind">{KIND_TITLES[kind]}</h2>
@@ -40,6 +42,7 @@ const kinds = Object.keys(KIND_TITLES) as EntryKind[];
 <style>
   .index { padding: 3rem clamp(1rem, 4vw, 3rem) 6rem; }
   .intro { margin-top: 1.5rem; color: var(--mk-muted); }
+  .install-wrap { margin-top: 1.5rem; }
   .intro a { color: var(--mk-accent); font-size: inherit; letter-spacing: normal; text-decoration: underline; }
   .kind { margin-top: 3rem; font-size: 0.875rem; font-weight: 500; color: var(--mk-muted); text-transform: uppercase; letter-spacing: 0.08em; }
   ol { list-style: none; padding: 0; margin-top: 1rem; border-top: 1px solid var(--mk-outline-soft); }

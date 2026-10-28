@@ -1,0 +1,41 @@
+---
+import '../_shared/ui-demo.css';
+
+const files = [
+  { name: 'Informe trimestral.pdf', meta: 'PDF · 2.4 MB', kind: 'PDF' },
+  { name: 'Portada.png', meta: 'Imagen · 840 KB', kind: 'PNG' },
+  { name: 'Presupuesto.xlsx', meta: 'Hoja · 96 KB', kind: 'XLS' },
+];
+---
+<div class="ui-demo" data-context-demo>
+  <p class="ui-hint">Clic derecho, pulsación larga, <kbd>Shift</kbd>+<kbd>F10</kbd> o la tecla Menú sobre un archivo.</p>
+  <div class="ui-tiles">
+    {
+      files.map((file) => (
+        <mk-context-menu class="mk-context-menu ui-tile" data-file={file.name} role="group" aria-label={`${file.name}, ${file.meta}`}>
+          <span class="ui-file" aria-hidden="true">{file.kind}</span>
+          <strong>{file.name}</strong>
+          <span class="ui-meta">{file.meta}</span>
+          <dialog class="mk-dialog mk-menu" data-mk-context-menu aria-label={`Acciones de ${file.name}`}>
+            <button type="button" data-mk-item data-mk-value="abrir"><span class="mk-icon">open_in_new</span>Abrir</button>
+            <button type="button" data-mk-item data-mk-value="renombrar"><span class="mk-icon">edit</span>Renombrar</button>
+            <button type="button" data-mk-item data-mk-value="compartir"><span class="mk-icon">share</span>Compartir</button>
+            <hr data-mk-separator />
+            <button type="button" data-mk-item data-mk-value="eliminar" aria-disabled="true"><span class="mk-icon">delete</span>Eliminar (sin permiso)</button>
+          </dialog>
+        </mk-context-menu>
+      ))
+    }
+  </div>
+  <p class="ui-out" aria-live="polite" data-ctx-out>Ninguna acción todavía</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-context-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-ctx-out]')!;
+  root.addEventListener('mk:select', (event) => {
+    const { value, item } = (event as CustomEvent<{ value: string; item: HTMLElement }>).detail;
+    const file = item.closest<HTMLElement>('[data-file]')?.dataset.file;
+    out.textContent = `${value[0]!.toUpperCase()}${value.slice(1)} · ${file}`;
+  });
+</script>

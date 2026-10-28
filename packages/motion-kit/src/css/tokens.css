@@ -179,4 +179,8 @@
   --mk-on-error-soft: var(--md-sys-color-on-error-container);
   --mk-scrim: var(--md-sys-color-scrim);
   --mk-shadow-color: var(--md-sys-color-shadow);
+  /* Melonmind's inverse glass (popovers, command search, chart tooltips): the text colour at 86 %, blurred, bevelled. */
+  --mk-glass-inverse: color-mix(in srgb, var(--mk-text) 86%, transparent);
+  --mk-on-glass-inverse: var(--mk-bg);
+  --mk-glass-bevel: inset 1px 1px 1px 0 color-mix(in srgb, var(--mk-bg) 30%, transparent), inset -1px -1px 1px 0 color-mix(in srgb, var(--mk-bg) 30%, transparent), 0 12px 32px -12px color-mix(in srgb, var(--mk-shadow-color) 40%, transparent);
 }

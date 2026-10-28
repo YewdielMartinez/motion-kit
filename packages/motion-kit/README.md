@@ -82,6 +82,23 @@ WebGL is optional. Keep accessible text and images in HTML; effects provide a fa
 
 Full component documentation and the playground source are in the [repository](https://github.com/YewdielMartinez/motion-kit). Each component README documents its markup, options and controls. License notices: `NOTICE`. License: `UNLICENSED`; all rights reserved.
 
+## New in 0.11.0
+
+Ten everyday components, each with a factory, a React component, a custom element, its own stylesheet (`/css/components/<name>.css`) and vanilla/React demos in the playground. Data, uploads and persistence stay in your app.
+
+- `attachment`: file chooser and drop zone with accept/size/count validation, cards with progress and status, image previews revoked on removal.
+- `skeleton`: text, avatar, image or card placeholders with pulse or shimmer; the region reports `aria-busy` and keeps real content hidden until loaded.
+- `questionnaire`: native-form steps (text, single and multiple choice) with per-step validation, focus on the first invalid field and a single completion; built on `steps`.
+- `code-block`: title, language, line numbers and copy with success/error feedback; code is always text.
+- `context-menu`: right click, Menu key, Shift+F10 or long press; placed inside the viewport, built on `menu`, focus returns to the opener.
+- `drawer`: left/right side panel or bottom sheet on the dialog engine, with focus, Escape and scroll locking.
+- `link-preview`: resource card or hover preview from app-supplied metadata; only http(s)/relative links.
+- `progress`: bar or ring, determinate or indeterminate.
+- `range-slider`: single value or interval on native range inputs.
+- `chart`: SVG line, area and grouped/stacked bars with pointer/touch/keyboard tooltip and an accessible table, no chart runtime.
+
+`hover-card` now flips and shifts to stay inside the viewport and repositions on scroll and resize; its API is unchanged (plus `reposition()`). `Dialog` gains an optional `anchor` box and a `drawer` variant used by the new surfaces.
+
 ## New in 0.10.0
 
 Nineteen entries, each with vanilla and React demos in the playground:

@@ -1,7 +1,7 @@
 import { MkElement, defineElement, type OptionType } from '../../elements/base';
 import type { Instance } from '../../core/types';
 import { iconSvg } from '../icons';
-import { createDialog, type DialogInstance, type DialogPlacement, type DialogVariant } from './engine';
+import { createDialog, type DialogInstance, type DialogOptions, type DialogPlacement, type DialogVariant } from './engine';
 
 /**
  * <mk-dialog id="crear" heading="Crear proyecto" [description] [shared="id"] [variant="liquid"]
@@ -81,7 +81,7 @@ export class MkDialogElement extends MkElement<Instance> {
     }
     this.append(dialog);
 
-    const engine = createDialog(dialog, {
+    const engine = this.createEngine(dialog, {
       variant: (options.variant as DialogVariant) ?? 'morph',
       placement: (options.placement as DialogPlacement) ?? 'center',
       backdrop: !options.noBackdrop,
@@ -90,7 +90,7 @@ export class MkDialogElement extends MkElement<Instance> {
       float: (options.float as string) || false,
       triggers: this.id || false,
       labels: { close: closeLabel },
-    });
+    }, options);
     this.dialog = engine;
     return {
       destroy: () => {
@@ -100,6 +100,11 @@ export class MkDialogElement extends MkElement<Instance> {
         this.dialog = null;
       },
     };
+  }
+
+  /** The engine on the built <dialog> (Drawer swaps it). */
+  protected createEngine(dialog: HTMLDialogElement, options: DialogOptions, _attributes: Record<string, unknown>): DialogInstance {
+    return createDialog(dialog, options);
   }
 
   open(origin?: HTMLElement | null) {

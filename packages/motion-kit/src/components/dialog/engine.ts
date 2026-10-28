@@ -16,7 +16,7 @@ import {
   unplaceWindow,
 } from '../../motion/floating';
 import { isMorphing, morphCloseWithGhost, morphOpen, releaseShared, showOrigin, stopMorph } from '../../motion/morph';
-import { pushUnderlay, releaseUnderlay, sheetClose, sheetOpen } from '../../motion/sheet';
+import { pushUnderlay, releaseUnderlay, sheetClose, sheetOpen, slideClose, slideOpen } from '../../motion/sheet';
 import { closeModal, fadeBackdrop, openModal } from '../../motion/surface';
 
 /*
@@ -28,7 +28,8 @@ import { closeModal, fadeBackdrop, openModal } from '../../motion/surface';
  * title, description, body, footer, close, handle.
  */
 
-export type DialogVariant = 'morph' | 'liquid' | 'sheet';
+/** drawer: slides in from its side (data-mk-drawer="left|right", see createDrawer). */
+export type DialogVariant = 'morph' | 'liquid' | 'sheet' | 'drawer';
 export type DialogPlacement = 'center' | 'anchor' | 'side';
 
 export interface DialogLabels {
@@ -41,6 +42,8 @@ export interface DialogOptions {
   /** morph (default), liquid, or sheet: rises from the bottom and pushes [data-mk-underlay] back. */
   variant?: DialogVariant;
   placement?: DialogPlacement;
+  /** placement 'anchor': the box to place it against, read on open and resize (default: the opener's). */
+  anchor?: () => DOMRect | null | undefined;
   /** Tinted backdrop; false leaves it transparent (menus). */
   backdrop?: boolean;
   closeOnBackdrop?: boolean;
@@ -100,6 +103,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
   const labels = { ...DEFAULT_LABELS, ...options.labels };
   const liquid = variant === 'liquid';
   const sheet = variant === 'sheet';
+  const drawer = variant === 'drawer';
   const scope = createScope();
   /** Effects that live while it is open. */
   let session: Cleanup[] = [];
@@ -246,7 +250,18 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     if (focused instanceof HTMLElement && dialog.contains(focused)) focused.focus();
   };
 
+  const anchorBox = () => (options.anchor ? options.anchor() : opener?.isConnected ? opener.getBoundingClientRect() : null);
+
   const startSession = () => {
+    if (drawer && modal) {
+      const root = document.documentElement;
+      const overflow = root.style.overflow;
+      root.style.overflow = 'hidden';
+      session.push(() => {
+        root.style.overflow = overflow;
+        if (root.getAttribute('style') === '') root.removeAttribute('style');
+      });
+    }
     if (sheet) {
       const behind = [...document.querySelectorAll<HTMLElement>('[data-mk-underlay]')];
       pushUnderlay(behind);
@@ -300,7 +315,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     }
     if (placement === 'anchor') {
       const onResize = () => {
-        if (isOpen && !floating) anchorSurface(dialog, opener?.isConnected ? opener.getBoundingClientRect() : null);
+        if (isOpen && !floating) anchorSurface(dialog, anchorBox());
       };
       addEventListener('resize', onResize);
       session.push(() => {
@@ -326,9 +341,10 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     closing = false;
     isOpen = true;
     openModal(dialog, modal);
-    if (placement === 'anchor') anchorSurface(dialog, opener?.getBoundingClientRect());
+    if (placement === 'anchor') anchorSurface(dialog, anchorBox());
     if (backdrop && modal) void fadeBackdrop(dialog, 'in');
     if (sheet) sheetOpen(dialog);
+    else if (drawer) slideOpen(dialog);
     else morphOpen(dialog, opener, { hideOrigin: true, liquid, content: options.animateContent === false ? ':scope > :not(*)' : undefined });
     startSession();
     // Forms start at their first field (after showModal: a closed dialog cannot take focus).
@@ -344,6 +360,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     closing = true;
     // The copy is measured first: the session cleanup clears an anchored place.
     if (sheet) sheetClose(dialog, { inPlace });
+    else if (drawer) slideClose(dialog);
     else morphCloseWithGhost(dialog, opener, { inPlace, liquid });
     endSession();
     if (floating) settleFloating();

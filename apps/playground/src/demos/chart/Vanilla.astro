@@ -1,0 +1,93 @@
+---
+import '../_shared/ui-demo.css';
+
+const days = Array.from({ length: 28 }, (_, i) => `${i + 1} oct`);
+// Daily income (deterministic): a quiet Sunday each week and two days without data.
+const income = days.map((_, i) => (i === 11 || i === 12 ? null : i % 7 === 4 ? 0 : Math.round(180 + 140 * Math.sin(i / 3) + ((i * 37) % 90))));
+const weeks = ['29 sep', '6 oct', '13 oct', '20 oct', '27 oct'];
+---
+<div class="ui-demo" data-chart-demo>
+  <article class="ui-card ui-metric">
+    <header class="ui-metric__head">
+      <div>
+        <p class="ui-meta">Ingresos de octubre</p>
+        <p class="ui-figure" data-total>—</p>
+        <p class="ui-meta" data-chart-pick>Pasa el puntero, toca o usa las flechas</p>
+      </div>
+      <div class="ui-row" role="group" aria-label="Tipo de gráfica">
+        <button type="button" class="ui-pill" data-type="area" aria-pressed="true">Área</button>
+        <button type="button" class="ui-pill" data-type="line" aria-pressed="false">Línea</button>
+        <button type="button" class="ui-pill" data-type="bar" aria-pressed="false">Barras</button>
+      </div>
+    </header>
+    <mk-chart class="mk-chart" type="area" height="220" label="Ingresos diarios de octubre" labels={days.join(',')} series={JSON.stringify([{ name: 'Ingresado', values: income }])}></mk-chart>
+  </article>
+  <article class="ui-card ui-metric">
+    <header class="ui-metric__head">
+      <div>
+        <p class="ui-meta">Sesiones por semana</p>
+        <p class="ui-figure" data-sessions>—</p>
+      </div>
+      <div class="ui-row">
+        <button type="button" class="ui-pill" data-shuffle>Otra semana</button>
+        <button type="button" class="ui-pill" data-empty aria-pressed="false">Vaciar</button>
+      </div>
+    </header>
+    <mk-chart
+      class="mk-chart"
+      type="bar"
+      stacked
+      height="220"
+      label="Sesiones por semana y profesional"
+      empty-label="Sin sesiones en este periodo"
+      labels={weeks.join(',')}
+      series={JSON.stringify([
+        { name: 'Ana', values: [6, 7, 5, 8, 9] },
+        { name: 'Luis', values: [4, 3, 5, 4, 2] },
+        { name: 'Marta', values: [2, 3, 3, 1, 4] },
+      ])}
+      data-weeks></mk-chart>
+  </article>
+</div>
+
+<script>
+  import type { MkChartElement } from '@yewdiel21/motion-kit/elements';
+  import { rollDigits } from '@yewdiel21/motion-kit';
+  const root = document.querySelector<HTMLElement>('[data-chart-demo]')!;
+  const chart = root.querySelector<MkChartElement>('mk-chart')!;
+  const pick = root.querySelector<HTMLElement>('[data-chart-pick]')!;
+  const money = new Intl.NumberFormat('es', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const values = (JSON.parse(chart.getAttribute('series')!)[0].values as Array<number | null>).filter((n): n is number => n !== null);
+  root.querySelector<HTMLElement>('[data-total]')!.textContent = money.format(values.reduce((a, b) => a + b, 0));
+  void customElements.whenDefined('mk-chart').then(() => chart.update({ formatValue: (n) => money.format(n) }));
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-type]')) {
+    button.addEventListener('click', () => {
+      for (const other of root.querySelectorAll('[data-type]')) other.setAttribute('aria-pressed', String(other === button));
+      chart.setAttribute('type', button.dataset.type!);
+    });
+  }
+  chart.addEventListener('mk:select', (event) => {
+    const { label, values } = (event as CustomEvent<{ label: string | null; values: Array<number | null> }>).detail;
+    pick.textContent = label ? `${label} · ${values[0] === null ? 'sin datos' : money.format(values[0]!)}` : 'Pasa el puntero, toca o usa las flechas';
+  });
+
+  const weeks = root.querySelector<MkChartElement>('[data-weeks]')!;
+  const sessions = root.querySelector<HTMLElement>('[data-sessions]')!;
+  const names = ['Ana', 'Luis', 'Marta'];
+  let current = JSON.parse(weeks.getAttribute('series')!) as Array<{ name: string; values: number[] }>;
+  const total = () => current.reduce((sum, series) => sum + series.values.reduce((a, b) => a + b, 0), 0);
+  sessions.textContent = String(total());
+  root.querySelector('[data-shuffle]')!.addEventListener('click', () => {
+    const before = total();
+    current = names.map((name) => ({ name, values: Array.from({ length: 5 }, () => 1 + Math.round(Math.random() * 8)) }));
+    weeks.setAttribute('series', JSON.stringify(current));
+    rollDigits(sessions, String(total()), total() >= before ? 1 : -1);
+  });
+  const empty = root.querySelector<HTMLButtonElement>('[data-empty]')!;
+  empty.addEventListener('click', () => {
+    const on = empty.getAttribute('aria-pressed') !== 'true';
+    empty.setAttribute('aria-pressed', String(on));
+    empty.textContent = on ? 'Restaurar' : 'Vaciar';
+    weeks.setAttribute('series', on ? '[]' : JSON.stringify(current));
+  });
+</script>

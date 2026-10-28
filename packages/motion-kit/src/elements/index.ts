@@ -17,6 +17,16 @@ import { MkHoverCardElement } from '../components/hover-card/element';
 import { MkInputOtpElement } from '../components/input-otp/element';
 import { MkCalendarElement } from '../components/calendar/element';
 import { MkSlotPickerElement } from '../components/slot-picker/element';
+import { MkAttachmentElement } from '../components/attachment/element';
+import { MkSkeletonElement } from '../components/skeleton/element';
+import { MkQuestionnaireElement } from '../components/questionnaire/element';
+import { MkCodeBlockElement } from '../components/code-block/element';
+import { MkContextMenuElement } from '../components/context-menu/element';
+import { MkDrawerElement } from '../components/drawer/element';
+import { MkLinkPreviewElement } from '../components/link-preview/element';
+import { MkProgressElement } from '../components/progress/element';
+import { MkRangeSliderElement } from '../components/range-slider/element';
+import { MkChartElement } from '../components/chart/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -39,6 +49,16 @@ export { MkStudioDockElement, defineStudioDock } from '../components/studio-dock
 export { MkTrailerElement, defineTrailer } from '../components/trailer/element';
 export { MkCalendarElement } from '../components/calendar/element';
 export { MkSlotPickerElement } from '../components/slot-picker/element';
+export { MkAttachmentElement } from '../components/attachment/element';
+export { MkSkeletonElement } from '../components/skeleton/element';
+export { MkQuestionnaireElement } from '../components/questionnaire/element';
+export { MkCodeBlockElement } from '../components/code-block/element';
+export { MkContextMenuElement } from '../components/context-menu/element';
+export { MkDrawerElement } from '../components/drawer/element';
+export { MkLinkPreviewElement } from '../components/link-preview/element';
+export { MkProgressElement } from '../components/progress/element';
+export { MkRangeSliderElement } from '../components/range-slider/element';
+export { MkChartElement } from '../components/chart/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -61,6 +81,16 @@ export const ELEMENTS = {
 'mk-trailer': MkTrailerElement,
   'mk-calendar': MkCalendarElement,
   'mk-slot-picker': MkSlotPickerElement,
+  'mk-attachment': MkAttachmentElement,
+  'mk-skeleton': MkSkeletonElement,
+  'mk-questionnaire': MkQuestionnaireElement,
+  'mk-code-block': MkCodeBlockElement,
+  'mk-context-menu': MkContextMenuElement,
+  'mk-drawer': MkDrawerElement,
+  'mk-link-preview': MkLinkPreviewElement,
+  'mk-progress': MkProgressElement,
+  'mk-range-slider': MkRangeSliderElement,
+  'mk-chart': MkChartElement,
   // new-component:entries
 } as const;
 

@@ -1,0 +1,205 @@
+---
+// Install command plus, on an entry page, the imports that entry really has
+// (checked against the package's exports at build time).
+import * as kit from '@yewdiel21/motion-kit';
+import * as react from '@yewdiel21/motion-kit/react';
+import { ELEMENTS } from '@yewdiel21/motion-kit/elements';
+
+interface Props {
+  /** Registry entry; omitted, only the command shows. */
+  name?: string;
+  kind?: 'recipe' | 'component' | 'controls' | 'effects';
+}
+
+const { name, kind } = Astro.props;
+const PKG = '@yewdiel21/motion-kit';
+const COMMAND = `npm install ${PKG} gsap`;
+const pascal = (value: string) => value.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
+
+/** Entries whose exports do not follow create<Name> / <Name> / mk-<name>. */
+const ALIASES: Record<string, { factory?: string; react?: string; tag?: string }> = {
+  toast: { factory: 'toast', react: 'Toaster, toast', tag: 'mk-toaster' },
+};
+
+const lines: string[] = [];
+if (name) {
+  const Pascal = pascal(name);
+  const alias = ALIASES[name] ?? {};
+  const factory = alias.factory ?? `create${Pascal}`;
+  const hook = `use${Pascal}`;
+  const tag = alias.tag ?? `mk-${name}`;
+  if (factory in kit) lines.push(`// Vanilla / TypeScript`, `import { ${factory} } from '${PKG}';`);
+  if (kind === 'recipe' && factory in kit) lines.push(`// …o sin JS propio: data-mk="${name}" + autoInit()`, `import { autoInit } from '${PKG}/auto';`);
+  if (tag in ELEMENTS) lines.push(`// Custom element <${tag}>`, `import { defineElements } from '${PKG}/elements';`, `defineElements(['${tag}']);`);
+  const reactName = alias.react ?? (Pascal in react ? Pascal : hook in react ? hook : null);
+  if (reactName) lines.push(`// React`, `import { ${reactName} } from '${PKG}/react';`);
+  lines.push(`// CSS: tokens, temas base y todos los estilos`, `import '${PKG}/css';`);
+  if (kind === 'component') lines.push(`// …o sólo este componente (sobre los tokens)`, `import '${PKG}/css/tokens.css';`, `import '${PKG}/css/components/${name}.css';`);
+  if (kind === 'controls' || kind === 'effects') lines.push(`// …o sólo ${kind === 'controls' ? 'los controles' : 'los efectos'}`, `import '${PKG}/css/${kind}.css';`);
+}
+const imports = lines.join('\n');
+---
+
+<section class="install" aria-label={name ? `Instalar y usar ${name}` : 'Instalar motion-kit'}>
+  <div class="install-row">
+    <span class="install-prompt" aria-hidden="true">$</span>
+    <code class="install-code" data-copy-source>{COMMAND}</code>
+    <button type="button" class="install-copy" data-copy aria-label="Copiar comando de instalación">Copiar</button>
+  </div>
+  {
+    imports && (
+      <div class="install-imports">
+        <pre tabindex="0"><code data-copy-source>{imports}</code></pre>
+        <button type="button" class="install-copy" data-copy aria-label={`Copiar imports de ${name}`}>Copiar imports</button>
+      </div>
+    )
+  }
+  <p class="install-status" role="status" aria-live="polite"></p>
+</section>
+
+<script>
+  const select = (node: Node) => {
+    const selection = getSelection();
+    if (!selection) return;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  };
+  const timers = new WeakMap<HTMLElement, number>();
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.install [data-copy]')) {
+    const label = button.textContent;
+    button.addEventListener('click', async () => {
+      const box = button.closest('.install-row, .install-imports')!;
+      const source = box.querySelector<HTMLElement>('[data-copy-source]')!;
+      const status = button.closest('.install')!.querySelector<HTMLElement>('.install-status')!;
+      let ok = false;
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('unavailable');
+        await navigator.clipboard.writeText(source.textContent ?? '');
+        ok = true;
+      } catch {
+        select(source);
+      }
+      button.dataset.state = ok ? 'ok' : 'error';
+      button.textContent = ok ? 'Copiado ✓' : 'Sin acceso';
+      status.dataset.state = ok ? 'ok' : 'error';
+      status.textContent = ok ? 'Copiado al portapapeles.' : 'No se pudo usar el portapapeles: el texto quedó seleccionado, cópialo con Ctrl+C o ⌘C.';
+      clearTimeout(timers.get(button));
+      timers.set(
+        button,
+        window.setTimeout(() => {
+          button.textContent = label;
+          delete button.dataset.state;
+        }, 2200),
+      );
+    });
+  }
+</script>
+
+<style>
+  .install {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 46rem;
+  }
+  .install-row,
+  .install-imports {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+    border: 1px solid var(--mk-outline-soft);
+    border-radius: var(--mk-radius-full);
+    background: var(--mk-surface-1);
+  }
+  .install-imports {
+    align-items: flex-start;
+    padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+    border-radius: var(--mk-radius-2xl, 24px);
+  }
+  .install-prompt {
+    color: var(--mk-muted);
+    font-family: var(--mk-font-mono, ui-monospace, monospace);
+  }
+  .install-code,
+  .install pre {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    font-family: var(--mk-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    white-space: pre;
+    user-select: all;
+  }
+  .install pre {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    user-select: text;
+  }
+  .install pre:focus-visible {
+    outline: 2px solid var(--mk-accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .install-copy {
+    flex: none;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: var(--mk-radius-full);
+    background: var(--mk-accent-soft);
+    color: var(--mk-on-accent-soft);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s var(--mk-ease-press, ease);
+  }
+  .install-copy:active {
+    transform: scale(0.94);
+  }
+  .install-copy:focus-visible {
+    outline: 2px solid var(--mk-accent);
+    outline-offset: 2px;
+  }
+  .install-copy[data-state='ok'] {
+    background: var(--mk-accent);
+    color: var(--mk-on-accent);
+  }
+  .install-copy[data-state='error'] {
+    background: var(--mk-error-soft);
+    color: var(--mk-on-error-soft);
+  }
+  .install-status {
+    min-height: 1.25rem;
+    margin: 0 0 0 1.1rem;
+    color: var(--mk-muted);
+    font-size: 0.8125rem;
+  }
+  .install-status[data-state='error'] {
+    color: var(--mk-error);
+  }
+  @media (max-width: 520px) {
+    .install-code,
+    .install pre {
+      font-size: 0.75rem;
+    }
+    .install-imports {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .install-imports .install-copy {
+      align-self: flex-end;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .install-copy {
+      transition: none;
+      transform: none !important;
+    }
+  }
+</style>

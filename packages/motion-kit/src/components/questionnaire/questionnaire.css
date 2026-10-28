@@ -1,0 +1,216 @@
+/* questionnaire — one question at a time on a soft card: a thin progress line, large title, pill choices. */
+.mk-questionnaire,
+mk-questionnaire > form {
+  --mk-question-radius: var(--mk-radius-3xl, 32px);
+  --mk-question-option-radius: var(--mk-radius-xl, 20px);
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-radius: var(--mk-question-radius);
+  background: var(--mk-surface-1);
+  box-shadow: inset 0 0 0 1px var(--mk-outline-soft);
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+}
+
+mk-questionnaire {
+  display: block;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-progress] {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--mk-radius-full);
+  background: color-mix(in srgb, var(--mk-text) 9%, transparent);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-bar] {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mk-accent);
+  transform: scaleX(var(--mk-question-progress, 0));
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(0.38, 0.49, 0, 1);
+}
+
+/* A full-width column (steps' own flex centring does not apply here). */
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+  justify-content: normal;
+  justify-items: stretch;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question][hidden],
+:is(.mk-questionnaire, mk-questionnaire)[data-mk-complete] [data-mk-question],
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-complete][hidden] {
+  display: none !important;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-step] {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question] h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question] h3:focus {
+  outline: none;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-required] {
+  color: var(--mk-accent);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-description] {
+  margin: -0.5rem 0 0;
+  color: var(--mk-muted);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) :is(input[type='text'], input[type='email'], input[type='number'], textarea, select) {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: var(--mk-question-option-radius);
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font: inherit;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) textarea {
+  resize: vertical;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) :is(input, textarea, select):focus-visible {
+  border-color: var(--mk-accent);
+  outline: 2px solid color-mix(in srgb, var(--mk-accent) 35%, transparent);
+  outline-offset: 1px;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-options] {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Melonmind label.style-1: padding and radius spring; a chosen option becomes a pill. */
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-option] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 16px;
+  background: var(--mk-surface-3);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    padding 300ms cubic-bezier(0.38, 0.49, 0, 2),
+    background-color 300ms cubic-bezier(0.38, 0.49, 0, 1.5),
+    color 300ms cubic-bezier(0.38, 0.49, 0, 1.5),
+    border-radius 200ms cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-option]:hover {
+  padding-inline: 1.3rem;
+  background: var(--mk-surface-4);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-option]:active {
+  animation: mk-question-press 500ms cubic-bezier(0.37, 1.42, 0.37, 1);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-option]:has(input:checked) {
+  padding-inline: 1.5rem;
+  border-radius: 64px;
+  background: var(--mk-accent-soft);
+  color: var(--mk-on-accent-soft);
+}
+
+@keyframes mk-question-press {
+  50% {
+    transform: scale(0.98, 0.94);
+  }
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-option]:has(input:focus-visible) {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-option] input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--mk-accent);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [aria-invalid='true']:not([type='checkbox'], [type='radio']) {
+  border-color: var(--mk-error);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-option]:has([aria-invalid='true']) {
+  border-color: color-mix(in srgb, var(--mk-error) 60%, transparent);
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-actions] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-error] {
+  margin: 0;
+  color: var(--mk-error);
+  font-size: 0.875rem;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-error]:empty {
+  display: none;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-complete] {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  animation: mk-question-done 0.45s var(--mk-ease-sheet, ease-out) both;
+}
+
+:is(.mk-questionnaire, mk-questionnaire) [data-mk-question-complete]:focus {
+  outline: none;
+}
+
+@keyframes mk-question-done {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-questionnaire, mk-questionnaire) :is([data-mk-question-bar], [data-mk-question-option], [data-mk-question-complete]) {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+
+  :is(.mk-questionnaire, mk-questionnaire) [data-mk-question-bar] {
+    transform: scaleX(var(--mk-question-progress, 0));
+  }
+}

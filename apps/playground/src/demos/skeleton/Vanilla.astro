@@ -1,0 +1,50 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-skeleton-demo>
+  <div class="ui-row">
+    <button type="button" class="mk-button" data-reload>Volver a cargar</button>
+    <button type="button" class="mk-chip mk-chip--filter" aria-pressed="false" data-shimmer>Brillo</button>
+  </div>
+  <mk-skeleton class="mk-skeleton" shape="avatar" label="Cargando perfil" animation="pulse">
+    <article class="ui-card ui-split" data-mk-skeleton-content>
+      <span class="ui-avatar" aria-hidden="true">LG</span>
+      <div>
+        <h3>Lucía García</h3>
+        <p class="ui-meta">Psicóloga · 12 pacientes activos</p>
+      </div>
+    </article>
+  </mk-skeleton>
+  <mk-skeleton class="mk-skeleton" shape="card" label="Cargando nota" animation="pulse">
+    <article class="ui-card" data-mk-skeleton-content>
+      <h3>Nota de sesión</h3>
+      <p class="ui-meta">La paciente describe menos ansiedad al dormir. Se acuerda mantener el registro semanal y revisar objetivos en la próxima cita.</p>
+    </article>
+  </mk-skeleton>
+  <p class="ui-out" data-out>Cargando…</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-skeleton-demo]')!;
+  const skeletons = [...root.querySelectorAll<HTMLElement>('mk-skeleton')];
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  let timer = 0;
+  const load = () => {
+    window.clearTimeout(timer);
+    out.textContent = 'Cargando…';
+    for (const skeleton of skeletons) skeleton.removeAttribute('loaded');
+    timer = window.setTimeout(() => {
+      skeletons.forEach((skeleton, i) => window.setTimeout(() => skeleton.setAttribute('loaded', ''), i * 350));
+      out.textContent = 'Perfil y nota cargados';
+    }, 1400);
+  };
+  root.querySelector('[data-reload]')!.addEventListener('click', load);
+  const shimmer = root.querySelector<HTMLButtonElement>('[data-shimmer]')!;
+  shimmer.addEventListener('click', () => {
+    const on = shimmer.getAttribute('aria-pressed') !== 'true';
+    shimmer.setAttribute('aria-pressed', String(on));
+    for (const skeleton of skeletons) skeleton.setAttribute('animation', on ? 'shimmer' : 'pulse');
+  });
+  load();
+  addEventListener('pagehide', () => window.clearTimeout(timer));
+</script>

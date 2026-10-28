@@ -1,0 +1,84 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-progress-demo>
+  <article class="ui-card">
+    <div class="ui-split">
+      <span class="ui-file" aria-hidden="true">PDF</span>
+      <div>
+        <h3>informe-octubre.pdf</h3>
+        <p class="ui-meta" data-status>Listo para subir · 2.4 MB</p>
+      </div>
+    </div>
+    <mk-progress class="mk-progress" value="0" label="Subida de informe-octubre.pdf" show-value data-upload></mk-progress>
+    <div class="ui-row">
+      <button type="button" class="mk-button" data-start>Subir</button>
+      <button type="button" class="mk-button mk-button--tonal" data-processing>Procesar</button>
+      <button type="button" class="mk-button mk-button--text" data-reset>Reiniciar</button>
+    </div>
+    <p class="mk-sr-only" role="status" data-announce></p>
+  </article>
+  <article class="ui-card ui-split">
+    <mk-progress class="mk-progress" variant="ring" value="72" label="Meta mensual de sesiones" show-value style="--mk-progress-size: 5.5rem" data-ring></mk-progress>
+    <div style="display: grid; gap: 0.75rem">
+      <div>
+        <h3>Meta mensual</h3>
+        <p class="ui-meta" data-ring-text>72 de 100 sesiones</p>
+      </div>
+      <div class="ui-row">
+        <button type="button" class="mk-button mk-button--tonal mk-button--sm" data-step="-10" aria-label="Diez sesiones menos">−10</button>
+        <button type="button" class="mk-button mk-button--tonal mk-button--sm" data-step="10" aria-label="Diez sesiones más">+10</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-progress-demo]')!;
+  const upload = root.querySelector<HTMLElement>('[data-upload]')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const announce = root.querySelector<HTMLElement>('[data-announce]')!;
+  const ring = root.querySelector<HTMLElement>('[data-ring]')!;
+  const ringText = root.querySelector<HTMLElement>('[data-ring-text]')!;
+  let timer = 0;
+  let value = 0;
+  const stop = () => window.clearInterval(timer);
+  const set = (next: number | null) => (next === null ? upload.removeAttribute('value') : upload.setAttribute('value', String(Math.round(next))));
+
+  root.querySelector('[data-start]')!.addEventListener('click', () => {
+    stop();
+    value = 0;
+    set(0);
+    announce.textContent = 'Subida iniciada';
+    timer = window.setInterval(() => {
+      value = Math.min(100, value + 4 + Math.random() * 9);
+      set(value);
+      status.textContent = value >= 100 ? 'Subido ✓ · 2.4 MB' : `Subiendo… ${Math.round(value)} %`;
+      if (value >= 100) {
+        stop();
+        announce.textContent = 'Subida completa';
+      }
+    }, 260);
+  });
+  root.querySelector('[data-processing]')!.addEventListener('click', () => {
+    stop();
+    set(null);
+    status.textContent = 'Procesando en el servidor…';
+    announce.textContent = 'Procesando';
+  });
+  root.querySelector('[data-reset]')!.addEventListener('click', () => {
+    stop();
+    value = 0;
+    set(0);
+    status.textContent = 'Listo para subir · 2.4 MB';
+    announce.textContent = '';
+  });
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+    button.addEventListener('click', () => {
+      const next = Math.max(0, Math.min(100, Number(ring.getAttribute('value')) + Number(button.dataset.step)));
+      ring.setAttribute('value', String(next));
+      ringText.textContent = `${next} de 100 sesiones`;
+    });
+  }
+  addEventListener('pagehide', stop);
+</script>

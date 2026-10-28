@@ -1,0 +1,68 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-drawer-demo>
+  <div class="ui-row">
+    <button type="button" class="mk-button mk-button--tonal" data-mk-open="demo-drawer-filtros"><span class="mk-icon">tune</span>Filtros</button>
+    <button type="button" class="mk-button mk-button--tonal" data-mk-open="demo-drawer-detalle"><span class="mk-icon">receipt_long</span>Detalle</button>
+    <button type="button" class="mk-button mk-button--tonal" data-mk-open="demo-drawer-compartir"><span class="mk-icon">ios_share</span>Compartir</button>
+  </div>
+  <p class="ui-out" aria-live="polite" data-drawer-out>Filtros: todos los estados · cualquier importe</p>
+</div>
+
+<mk-drawer id="demo-drawer-filtros" side="left" heading="Filtros" description="Acota los movimientos">
+  <form class="ui-form" data-filters>
+    <label class="mk-field">
+      <span class="mk-field__label">Estado</span>
+      <select name="estado">
+        <option value="">Todos</option>
+        <option>Pagado</option>
+        <option>Pendiente</option>
+      </select>
+    </label>
+    <div>
+      <p class="ui-meta" style="margin-bottom: 0.5rem">Importe</p>
+      <mk-range-slider class="mk-range-slider" min="0" max="500" step="10" name="importe" label="Importe">
+        <div data-mk-range-track>
+          <input type="range" min="0" max="500" data-mk-range-input value="0" />
+          <input type="range" min="0" max="500" data-mk-range-input value="500" />
+        </div>
+        <output data-mk-range-output></output>
+      </mk-range-slider>
+    </div>
+  </form>
+  <footer data-mk-part="footer">
+    <button type="button" class="mk-button mk-button--text" data-clear>Limpiar</button>
+    <button type="button" class="mk-button" data-mk-close data-apply>Aplicar</button>
+  </footer>
+</mk-drawer>
+
+<mk-drawer id="demo-drawer-detalle" side="right" heading="Factura #2041" description="Emitida el 28 de octubre">
+  <ul class="ui-summary">
+    <li><span>Cliente</span><strong>Estudio Norte</strong></li>
+    <li><span>Concepto</span><strong>Sesión individual</strong></li>
+    <li><span>Importe</span><strong>65,00 €</strong></li>
+    <li><span>Estado</span><strong>Pagada</strong></li>
+  </ul>
+  <footer data-mk-part="footer">
+    <button type="button" class="mk-button" data-mk-close>Cerrar</button>
+  </footer>
+</mk-drawer>
+
+<mk-drawer id="demo-drawer-compartir" side="bottom" heading="Compartir">
+  <div class="ui-row" style="padding-bottom: 0.5rem">
+    <button type="button" class="mk-button mk-button--tonal" data-mk-close><span class="mk-icon">link</span>Copiar enlace</button>
+    <button type="button" class="mk-button mk-button--tonal" data-mk-close><span class="mk-icon">mail</span>Correo</button>
+    <button type="button" class="mk-button mk-button--tonal" data-mk-close><span class="mk-icon">download</span>Descargar PDF</button>
+  </div>
+</mk-drawer>
+
+<script>
+  const out = document.querySelector<HTMLElement>('[data-drawer-out]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
+  document.querySelector('[data-apply]')!.addEventListener('click', () => {
+    const data = new FormData(form);
+    out.textContent = `Filtros: ${data.get('estado') || 'todos los estados'} · ${data.get('importe[0]')}–${data.get('importe[1]')} €`;
+  });
+  document.querySelector('[data-clear]')!.addEventListener('click', () => form.reset());
+</script>

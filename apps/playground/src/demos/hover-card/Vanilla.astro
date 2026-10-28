@@ -1,11 +1,30 @@
 ---
+import '../_shared/ui-demo.css';
+import { THUMBS } from '../_shared/thumbs';
 ---
-<div style="display:grid;justify-items:center;gap:2rem;padding:4rem 0 15rem">
-  <p class="demo-label">Hover, foco o tap · Escape para cerrar</p>
-  <mk-hover-card class="mk-hover-card" placement="bottom">
-    <button type="button" class="mk-button mk-button--tonal" data-mk-hover-trigger aria-expanded="false">Conoce el estudio ↗</button>
-    <div data-mk-hover-panel hidden role="region" aria-label="Vista previa del estudio">
-      <span style="font-size:2rem" aria-hidden="true">◒</span><h3 style="margin:.75rem 0">Motion, with care.</h3><p>Diseño y movimiento en una vista previa que también funciona con teclado.</p><button type="button" class="mk-button mk-button--text" style="margin-top:1rem">Explorar el equipo →</button>
-    </div>
-  </mk-hover-card>
+<div class="ui-demo" style="padding: 3rem 0 16rem">
+  <p class="demo-label">Hover, foco o tap · Escape para cerrar · el panel cambia de lado y se aparta de los bordes</p>
+  <div class="ui-row" style="justify-content: space-between">
+    <mk-hover-card class="mk-hover-card" placement="top">
+      <button type="button" class="mk-button mk-button--tonal" data-mk-hover-trigger aria-expanded="false">Conoce el estudio ↗</button>
+      <div data-mk-hover-panel hidden role="region" aria-label="Vista previa del estudio">
+        <span style="font-size: 2rem" aria-hidden="true">◒</span>
+        <h3 style="margin: 0.75rem 0">Motion, with care.</h3>
+        <p>Pide arriba, pero si no cabe se abre debajo. Puedes entrar al panel con el puntero o con Tab.</p>
+        <button type="button" class="mk-button mk-button--text" style="margin-top: 1rem">Explorar el equipo →</button>
+      </div>
+    </mk-hover-card>
+    <mk-hover-card class="mk-hover-card" placement="bottom">
+      <button type="button" class="mk-button mk-button--tonal" data-mk-hover-trigger aria-expanded="false">Junto al borde</button>
+      <div data-mk-hover-panel hidden role="region" aria-label="Panel desplazado">
+        <h3 style="margin: 0 0 0.5rem">Dentro de la pantalla</h3>
+        <p>El disparador está a la derecha: el panel se desplaza hacia dentro en lugar de cortarse.</p>
+      </div>
+    </mk-hover-card>
+  </div>
+  <p class="ui-meta" style="font-size: 1rem; line-height: 1.6">
+    Compuesto con Link Preview: lee la
+    <mk-link-preview class="mk-link-preview" variant="hover" placement="bottom" label="guía de diálogos" url="/dialog" title="Diálogos que nacen de su botón" description="Morph desde el control, foco nativo y retorno al cerrar." site-name="motion-kit" image={THUMBS.grid}></mk-link-preview>
+    antes de empezar.
+  </p>
 </div>

@@ -32,3 +32,16 @@ test('all reference entries copy with React/elements and compile without rewriti
   const checked = spawnSync(process.execPath, [tsc, '--project', directory], { encoding: 'utf8', timeout: 25000 });
   expect(checked.status, checked.stdout + checked.stderr).toBe(0);
 }, 30000);
+
+test('reusable UI entries copy with their surfaces and steps, React and elements, and compile', () => {
+  const directory = join(work, 'reusable-ui');
+  const names = ['attachment', 'skeleton', 'questionnaire', 'code-block', 'context-menu', 'drawer', 'link-preview', 'progress', 'range-slider', 'chart'];
+  const result = add(directory, ...names, '--react', '--elements');
+  expect(result.status, result.stderr).toBe(0);
+  for (const dependency of ['menu', 'dialog', 'steps', 'hover-card']) expect(existsSync(join(directory, `components/${dependency}/engine.ts`)), dependency).toBe(true);
+  expect(existsSync(join(directory, 'motion/sheet.ts'))).toBe(true);
+  writeFileSync(join(directory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['**/*.ts', '**/*.tsx'] }));
+  const tsc = join(pkg, 'node_modules/typescript/bin/tsc');
+  const checked = spawnSync(process.execPath, [tsc, '--project', directory], { encoding: 'utf8', timeout: 25000 });
+  expect(checked.status, checked.stdout + checked.stderr).toBe(0);
+}, 30000);

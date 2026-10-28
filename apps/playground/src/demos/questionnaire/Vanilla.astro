@@ -1,0 +1,51 @@
+---
+import '../_shared/ui-demo.css';
+
+const questions = [
+  { id: 'nombre', label: '¿Cómo quieres que te llamemos?', type: 'text', required: true, description: 'Aparecerá en tus recordatorios.' },
+  { id: 'motivo', label: '¿Qué te trae por aquí?', type: 'single', required: true, options: ['Ansiedad', 'Estrés laboral', 'Relaciones', 'Otro'] },
+  { id: 'horario', label: '¿Qué horarios te vienen bien?', type: 'multiple', required: true, description: 'Elige todos los que apliquen.', options: ['Mañana', 'Mediodía', 'Tarde', 'Noche'] },
+];
+---
+<div class="ui-demo" data-questionnaire-demo>
+  <mk-questionnaire questions={JSON.stringify(questions)}></mk-questionnaire>
+  <article class="ui-card" data-summary hidden>
+    <h3>Respuestas recibidas</h3>
+    <ul class="ui-summary" data-list></ul>
+  </article>
+  <p class="ui-out" aria-live="polite" data-out>Paso 1 de 3</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-questionnaire-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+  const list = root.querySelector<HTMLElement>('[data-list]')!;
+  const names: Record<string, string> = { nombre: 'Nombre', motivo: 'Motivo', horario: 'Horario' };
+  root.addEventListener('mk:question', (event) => {
+    out.textContent = `Paso ${(event as CustomEvent<{ index: number }>).detail.index + 1} de 3`;
+  });
+  root.addEventListener('mk:invalid', () => {
+    out.textContent = 'Falta una respuesta obligatoria';
+  });
+  root.addEventListener('mk:complete', (event) => {
+    const { answers } = (event as CustomEvent<{ answers: Record<string, string | string[]> }>).detail;
+    list.replaceChildren(
+      ...Object.entries(answers).map(([key, value]) => {
+        const item = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = names[key] ?? key;
+        const text = document.createElement('strong');
+        text.textContent = Array.isArray(value) ? value.join(', ') : value;
+        item.append(label, text);
+        return item;
+      }),
+    );
+    summary.hidden = false;
+    out.textContent = 'Cuestionario completado';
+  });
+  root.addEventListener('reset', () => {
+    summary.hidden = true;
+    out.textContent = 'Paso 1 de 3';
+  });
+</script>

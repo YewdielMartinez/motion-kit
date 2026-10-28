@@ -1,0 +1,191 @@
+/* range-slider — Melonmind line: a neutral track, the accent for the chosen span, white thumbs with a soft
+   shadow and a glass value bubble. The native thumbs stay as transparent hit areas; the engine draws and moves the rest. */
+.mk-range-slider,
+mk-range-slider {
+  --mk-range-thumb: 1.5rem;
+  --mk-range-height: 8px;
+  --mk-range-track: var(--mk-surface-4);
+  --mk-range-fill: var(--mk-accent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-range-track] {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  height: 2.75rem;
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-range-visual] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Track */
+:is(.mk-range-slider, mk-range-slider) [data-mk-range-visual]::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  height: var(--mk-range-height);
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-range-track);
+  translate: 0 -50%;
+}
+
+/* The span between the thumb centres. */
+:is(.mk-range-slider, mk-range-slider) [data-mk-part='fill'] {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--mk-range-thumb)) * var(--mk-range-start, 0) + var(--mk-range-thumb) / 2);
+  right: calc(100% - ((100% - var(--mk-range-thumb)) * var(--mk-range-end, 0) + var(--mk-range-thumb) / 2));
+  height: var(--mk-range-height);
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-range-fill);
+  translate: 0 -50%;
+}
+
+:is(.mk-range-slider, mk-range-slider)[data-mk-range='single'] [data-mk-part='fill'] {
+  left: 0;
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-part='thumb'] {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--mk-range-thumb)) * var(--mk-range-start, 0) + var(--mk-range-thumb) / 2);
+  width: var(--mk-range-thumb);
+  height: var(--mk-range-thumb);
+  margin: calc(var(--mk-range-thumb) / -2) 0 0 calc(var(--mk-range-thumb) / -2);
+  border-radius: 50%;
+  background: var(--mk-surface-1);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--mk-text) 8%, transparent),
+    0 2px 8px color-mix(in srgb, var(--mk-shadow-color) 22%, transparent);
+}
+
+/* Single value: its one thumb sits at the end of the fill. */
+:is(.mk-range-slider, mk-range-slider) [data-mk-part='thumb']:last-child {
+  left: calc((100% - var(--mk-range-thumb)) * var(--mk-range-end, 0) + var(--mk-range-thumb) / 2);
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-part='thumb']::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: var(--mk-range-fill);
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-part='thumb'][data-mk-focus] {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--mk-accent) 35%, transparent),
+    0 2px 8px color-mix(in srgb, var(--mk-shadow-color) 22%, transparent);
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-part='bubble'] {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  min-width: 2.5rem;
+  padding: 0.25rem 0.6rem;
+  width: max-content;
+  translate: -50% 0;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-glass-inverse);
+  box-shadow: var(--mk-glass-bevel);
+  backdrop-filter: blur(16px);
+  color: var(--mk-on-glass-inverse);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+/* The native inputs: transparent, the same size, on top for pointer and keyboard. */
+:is(.mk-range-slider, mk-range-slider) [data-mk-range-track] input[type='range'] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: grab;
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-range-track] input[type='range']:active {
+  cursor: grabbing;
+}
+
+:is(.mk-range-slider, mk-range-slider)[data-mk-range='interval'] [data-mk-range-track] input[type='range'] {
+  pointer-events: none;
+}
+
+:is(.mk-range-slider, mk-range-slider) input[type='range']::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+:is(.mk-range-slider, mk-range-slider) input[type='range']::-moz-range-track {
+  background: transparent;
+}
+
+:is(.mk-range-slider, mk-range-slider) input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--mk-range-thumb);
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+:is(.mk-range-slider, mk-range-slider) input[type='range']::-moz-range-thumb {
+  width: var(--mk-range-thumb);
+  height: 2.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+:is(.mk-range-slider, mk-range-slider) input[type='range']:focus-visible {
+  outline: none;
+}
+
+:is(.mk-range-slider, mk-range-slider) input[type='range']:disabled {
+  cursor: not-allowed;
+}
+
+:is(.mk-range-slider, mk-range-slider):has(input:disabled) [data-mk-range-visual] {
+  opacity: 0.45;
+}
+
+:is(.mk-range-slider, mk-range-slider) [data-mk-range-output] {
+  min-width: 4ch;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-surface-3);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-range-slider, mk-range-slider) [data-mk-part='thumb'][data-mk-active] [data-mk-part='bubble'] {
+    opacity: 1;
+  }
+}

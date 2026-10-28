@@ -1,0 +1,68 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-attachment-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Adjuntar documentos</h3>
+      <p class="ui-meta">Imágenes o PDF, hasta 2 MB y 4 archivos. La subida está simulada en el navegador.</p>
+    </div>
+    <mk-attachment class="mk-attachment" accept="image/*,.pdf" multiple max-files="4" max-size="2097152" name="documentos"></mk-attachment>
+    <div class="ui-row">
+      <button type="button" class="mk-button mk-button--tonal" data-sample>Añadir archivos de ejemplo</button>
+      <button type="button" class="mk-button mk-button--text" data-fail>Simular error en el último</button>
+    </div>
+    <p class="ui-out" data-out>Sin archivos</p>
+  </article>
+</div>
+
+<script>
+  import type { MkAttachmentElement } from '@yewdiel21/motion-kit/elements';
+  const root = document.querySelector<HTMLElement>('[data-attachment-demo]')!;
+  const attachment = root.querySelector<MkAttachmentElement>('mk-attachment')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const timers = new Map<string, number>();
+  const stop = (id: string) => {
+    window.clearInterval(timers.get(id));
+    timers.delete(id);
+  };
+  // The app owns the upload: here a timer reports progress back to the component.
+  const upload = (id: string) => {
+    let progress = 0;
+    timers.set(
+      id,
+      window.setInterval(() => {
+        progress = Math.min(100, progress + 8 + Math.random() * 18);
+        attachment.setProgress(id, progress, progress >= 100 ? 'complete' : 'uploading');
+        if (progress >= 100) stop(id);
+      }, 280),
+    );
+  };
+  const summary = () => {
+    const files = attachment.files;
+    out.textContent = files.length ? `${files.length} ${files.length === 1 ? 'archivo' : 'archivos'}: ${files.map((file) => file.name).join(', ')}` : 'Sin archivos';
+  };
+  attachment.addEventListener('mk:files', (event) => {
+    for (const file of (event as CustomEvent<{ added: Array<{ id: string }> }>).detail.added) upload(file.id);
+    summary();
+  });
+  attachment.addEventListener('mk:remove', (event) => {
+    stop((event as CustomEvent<{ file: { id: string } }>).detail.file.id);
+    summary();
+  });
+  root.querySelector('[data-sample]')!.addEventListener('click', () => {
+    const cover = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' fill='#f6e3cf'/><circle cx='84' cy='40' r='18' fill='#f08a4b'/><path d='M0 100 Q40 70 70 92 T120 86 V120 H0Z' fill='#7a4b33'/></svg>`;
+    attachment.addFiles([
+      new File([cover], 'portada.svg', { type: 'image/svg+xml' }),
+      new File(['%PDF-1.4 demo'], 'consentimiento.pdf', { type: 'application/pdf' }),
+      new File(['notas'], 'notas.txt', { type: 'text/plain' }),
+    ]);
+  });
+  root.querySelector('[data-fail]')!.addEventListener('click', () => {
+    const last = attachment.files.at(-1);
+    if (!last) return;
+    stop(last.id);
+    attachment.setProgress(last.id, last.progress ?? 30, 'error');
+  });
+  addEventListener('pagehide', () => [...timers.keys()].forEach(stop));
+</script>
