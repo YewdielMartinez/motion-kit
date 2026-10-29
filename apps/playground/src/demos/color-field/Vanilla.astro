@@ -1,0 +1,26 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-field-demo>
+  <article class="ui-card">
+    <div class="ui-form" style="display: grid; gap: 0.75rem">
+      <label style="display: grid; gap: 0.35rem"><span class="ui-meta">Fondo</span><mk-color-field class="mk-color-field" value="#fef3c7" label="Fondo"></mk-color-field></label>
+      <label style="display: grid; gap: 0.35rem"><span class="ui-meta">Texto</span><mk-color-field class="mk-color-field" value="#78350f" format="rgb" label="Texto"></mk-color-field></label>
+      <label style="display: grid; gap: 0.35rem"><span class="ui-meta">Sombra</span><mk-color-field class="mk-color-field" value="#78350f40" alpha label="Sombra"></mk-color-field></label>
+    </div>
+    <p class="ui-hint">Prueba «naranja» y pulsa Tab: vuelve al último color válido.</p>
+    <div data-preview style="padding: 1rem; border-radius: 12px; background: #fef3c7; color: #78350f; box-shadow: 0 8px 20px #78350f40">Vista previa</div>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-field-demo]')!;
+  const [background, text, shadow] = [...root.querySelectorAll<HTMLElement>('mk-color-field')];
+  const preview = root.querySelector<HTMLElement>('[data-preview]')!;
+  root.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    if (event.target === background) preview.style.background = value;
+    else if (event.target === text) preview.style.color = value;
+    else if (event.target === shadow) preview.style.boxShadow = `0 8px 20px ${value}`;
+  });
+</script>

@@ -119,3 +119,10 @@ export { PasswordStrength, type PasswordStrengthProps } from '../components/pass
 export { ScratchCard, type ScratchCardProps } from '../components/scratch-card/react';
 export { StarRating, type StarRatingProps } from '../components/star-rating/react';
 export { SwipeActions, type SwipeActionsProps, type SwipeRowProps, type SwipeAction } from '../components/swipe-actions/react';
+export { ColorSlider, type ColorSliderProps } from '../components/color-slider/react';
+export { ColorArea, type ColorAreaProps } from '../components/color-area/react';
+export { ColorField, type ColorFieldProps } from '../components/color-field/react';
+export { ColorPicker, type ColorPickerProps } from '../components/color-picker/react';
+export { TimeField, type TimeFieldProps } from '../components/time-field/react';
+export { RangeCalendar, type RangeCalendarProps } from '../components/range-calendar/react';
+export { DateRangePicker, type DateRangePickerProps } from '../components/date-range-picker/react';

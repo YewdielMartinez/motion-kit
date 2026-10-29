@@ -702,6 +702,64 @@
       "element": "components/swipe-actions/element.ts",
       "react": "components/swipe-actions/react.tsx",
       "since": "0.12.0"
+    },
+    "color-slider": {
+      "kind": "component",
+      "description": "Deslizador de un canal de color (tono, opacidad…) con pista degradada y lupa.",
+      "files": ["components/color-slider/engine.ts", "components/color-slider/color-slider.css", "components/color-slider/README.md"],
+      "element": "components/color-slider/element.ts",
+      "react": "components/color-slider/react.tsx",
+      "since": "0.13.0"
+    },
+    "color-area": {
+      "kind": "component",
+      "description": "Área de saturación y brillo con arrastre, teclado y lupa de color.",
+      "files": ["components/color-area/engine.ts", "components/color-area/color-area.css", "components/color-area/README.md"],
+      "element": "components/color-area/element.ts",
+      "react": "components/color-area/react.tsx",
+      "since": "0.13.0"
+    },
+    "color-field": {
+      "kind": "component",
+      "description": "Campo de color que acepta hex, rgb() o hsl(), con muestra y validación.",
+      "files": ["components/color-field/engine.ts", "components/color-field/color-field.css", "components/color-field/README.md"],
+      "element": "components/color-field/element.ts",
+      "react": "components/color-field/react.tsx",
+      "since": "0.13.0"
+    },
+    "color-picker": {
+      "kind": "component",
+      "description": "Selector de color que crece desde su muestra: área, tono, opacidad, código, guardados y cuentagotas.",
+      "files": ["components/color-picker/engine.ts", "components/color-picker/color-picker.css", "components/color-picker/README.md"],
+      "element": "components/color-picker/element.ts",
+      "react": "components/color-picker/react.tsx",
+      "requires": ["dialog", "color-area", "color-slider", "color-field"],
+      "since": "0.13.0"
+    },
+    "time-field": {
+      "kind": "component",
+      "description": "Hora por segmentos (24 h o a. m./p. m.) con dígitos que ruedan y teclado.",
+      "files": ["components/time-field/engine.ts", "components/time-field/time-field.css", "components/time-field/README.md"],
+      "element": "components/time-field/element.ts",
+      "react": "components/time-field/react.tsx",
+      "since": "0.13.0"
+    },
+    "range-calendar": {
+      "kind": "component",
+      "description": "Calendario de rango con vista previa, banda animada, días no disponibles y teclado.",
+      "files": ["components/range-calendar/engine.ts", "components/range-calendar/range-calendar.css", "components/range-calendar/README.md"],
+      "element": "components/range-calendar/element.ts",
+      "react": "components/range-calendar/react.tsx",
+      "since": "0.13.0"
+    },
+    "date-range-picker": {
+      "kind": "component",
+      "description": "Fechas de inicio y fin por segmentos con calendario de rango que crece desde su botón.",
+      "files": ["components/date-range-picker/engine.ts", "components/date-range-picker/date-range-picker.css", "components/date-range-picker/README.md"],
+      "element": "components/date-range-picker/element.ts",
+      "react": "components/date-range-picker/react.tsx",
+      "requires": ["dialog", "range-calendar"],
+      "since": "0.13.0"
     }
   }
 }

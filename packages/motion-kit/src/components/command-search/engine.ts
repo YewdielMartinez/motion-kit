@@ -3,12 +3,16 @@ import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { blurIn } from '../../motion/micro';
+import { morphClose, morphOpen, releaseShared, showOrigin } from '../../motion/morph';
+import { fadeBackdrop, openModal } from '../../motion/surface';
 import { matchScore } from './match';
 
 /*
  * Command search: a command palette in a modal <dialog> on Melonmind's dark
- * glass. ⌘K / Ctrl+K or a [data-mk-command-open] button opens it; it pops in
- * (blur 32, scale .7, 300 ms) and the results flow in. Typing filters by fuzzy
+ * glass. ⌘K / Ctrl+K or a [data-mk-command-open] button opens it; it grows out
+ * of the button that opened it (motion/morph.ts container transform: the
+ * button's colour fades into the panel, the shape travels .7 s) and folds back
+ * into it on close. Typing filters by fuzzy
  * match with the letters marked (as text); results are grouped. A pill glides
  * under the active result on the swing curve; arrows, Home and End move it,
  * Enter picks it (onSelect, mk:select; an href navigates), Escape closes and
@@ -45,7 +49,8 @@ export interface CommandSearchOptions {
 }
 
 export interface CommandSearchInstance extends Instance {
-  open(): void;
+  /** `origin`: the control it grows from; omitted, the clicked or on-screen trigger; null, none (scale-in). */
+  open(origin?: HTMLElement | null): void;
   close(): void;
   setItems(items: CommandItem[]): void;
   readonly isOpen: boolean;
@@ -117,6 +122,19 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
 
   let isOpen = false;
   let opener: HTMLElement | null = null;
+  /** The control the panel grows from and folds back into. */
+  let from: HTMLElement | null = null;
+  let closing = false;
+  let backdropOut: Animation | null = null;
+  const onScreen = (element: HTMLElement) => {
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+  };
+  const originFor = (given: HTMLElement | null | undefined) => {
+    if (given !== undefined) return given;
+    const trigger = root.querySelector<HTMLElement>('[data-mk-command-open]');
+    return trigger && onScreen(trigger) ? trigger : null;
+  };
   let shown: CommandItem[] = [];
   let active = -1;
   const effects = new Set<gsap.core.Animation>();
@@ -129,7 +147,7 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
   scope.add(() => {
     for (const effect of effects) effect.kill();
     effects.clear();
-    gsap.killTweensOf([panel, pill]);
+    gsap.killTweensOf(pill);
   });
 
   const options_ = () => [...list.querySelectorAll<HTMLElement>('[role="option"]')];
@@ -213,7 +231,13 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
   };
 
   const finish = () => {
+    backdropOut?.cancel();
+    backdropOut = null;
     if (dialog.open) dialog.close();
+    showOrigin(from);
+    releaseShared(from);
+    from = null;
+    closing = false;
     isOpen = false;
     options.onOpenChange?.(false);
     root.dispatchEvent(new CustomEvent('mk:close', { bubbles: true }));
@@ -221,30 +245,35 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     opener = null;
   };
 
-  const open = () => {
+  const open = (origin?: HTMLElement | null) => {
     if (scope.disposed || isOpen) return;
     const focused = document.activeElement;
     opener = focused instanceof HTMLElement && focused !== document.body ? focused : null;
+    from = originFor(origin);
     isOpen = true;
     input.value = '';
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
-    render(true);
+    openModal(dialog);
+    // The rows grow with the panel: no entrance of their own on open.
+    render(false);
     input.focus();
-    gsap.killTweensOf(panel);
-    if (!reduced()) keep(gsap.fromTo(panel, { opacity: 0, scale: 0.92, filter: 'blur(24px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.3, ease: EASE.pop, clearProps: 'opacity,scale,filter,transform' }));
+    void fadeBackdrop(dialog, 'in');
+    morphOpen(panel, from, { hideOrigin: true });
     options.onOpenChange?.(true);
-    root.dispatchEvent(new CustomEvent('mk:open', { bubbles: true }));
+    root.dispatchEvent(new CustomEvent('mk:open', { bubbles: true, detail: { origin: from } }));
   };
 
   const close = () => {
-    if (!isOpen) return;
-    gsap.killTweensOf(panel);
-    if (reduced()) return finish();
-    keep(gsap.to(panel, { opacity: 0, scale: 0.96, filter: 'blur(12px)', duration: 0.18, ease: 'power2.in', onComplete: () => {
-      gsap.set(panel, { clearProps: 'opacity,scale,filter,transform' });
-      finish();
-    } }));
+    if (!isOpen || closing) return;
+    closing = true;
+    // The backdrop fades with the fold; finish() drops this animation once the dialog is closed.
+    if (!reduced() && typeof dialog.animate === 'function') {
+      try {
+        backdropOut = dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'linear', fill: 'forwards', pseudoElement: '::backdrop' });
+      } catch {
+        backdropOut = null;
+      }
+    }
+    morphClose(panel, from, finish);
   };
 
   const choose = (index: number) => {
@@ -292,7 +321,7 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     const trigger = (event.target as Element | null)?.closest('[data-mk-command-open]');
     if (trigger && root.contains(trigger)) {
       event.preventDefault();
-      open();
+      open(trigger as HTMLElement);
     }
   });
   if (options.shortcut !== false) {
@@ -306,6 +335,9 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     });
   }
   scope.add(() => {
+    backdropOut?.cancel();
+    showOrigin(from);
+    releaseShared(from);
     if (dialog.open) dialog.close();
   });
 

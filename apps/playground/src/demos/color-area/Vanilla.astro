@@ -1,0 +1,33 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-area-demo>
+  <article class="ui-card" style="padding-top: 3.5rem">
+    <mk-color-area class="mk-color-area" value="#14b8a6" label="Color del tema"></mk-color-area>
+    <mk-color-slider class="mk-color-slider" channel="hue" value="#14b8a6"></mk-color-slider>
+    <div class="ui-row">
+      <span data-preview style="width: 2.5rem; height: 2.5rem; border-radius: 8px; background: #14b8a6"></span>
+      <code data-hex>#14b8a6</code>
+    </div>
+    <p class="ui-out" aria-live="polite" data-out>Arrastra o usa las flechas.</p>
+  </article>
+</div>
+
+<script>
+  type Colorable = HTMLElement & { instance: { setColor(c: string, n?: boolean): void } | null };
+  const root = document.querySelector<HTMLElement>('[data-area-demo]')!;
+  const area = root.querySelector<Colorable>('mk-color-area')!;
+  const hue = root.querySelector<Colorable>('mk-color-slider')!;
+  const preview = root.querySelector<HTMLElement>('[data-preview]')!;
+  const hex = root.querySelector<HTMLElement>('[data-hex]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  root.addEventListener('mk:input', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    (event.target === area ? hue : area).instance?.setColor(value, false);
+    preview.style.background = value;
+    hex.textContent = value;
+  });
+  root.addEventListener('mk:change', (event) => {
+    out.textContent = `Guardado ${(event as CustomEvent<{ value: string }>).detail.value}`;
+  });
+</script>

@@ -1,0 +1,112 @@
+/* color-slider — one colour channel: a pill track with the channel's gradient (alpha over a checkerboard) and a round
+   thumb filled with the colour; grabbing grows it and pops a loupe. The native range is a transparent hit area. */
+.mk-color-slider,
+mk-color-slider {
+  --mk-color-size: 1.75rem;
+  --mk-color-length: 12rem;
+  --mk-color-checker: repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+:is(.mk-color-slider, mk-color-slider) [data-mk-color-track] {
+  position: relative;
+  height: var(--mk-color-size);
+  border-radius: 999px;
+  background: var(--mk-color-track), var(--mk-color-checker);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+:is(.mk-color-slider, mk-color-slider) [data-mk-color-input] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+:is(.mk-color-slider, mk-color-slider) [data-mk-color-thumb] {
+  position: absolute;
+  top: 50%;
+  left: calc(clamp(0, var(--mk-color-pos, 0), 1) * (100% - var(--mk-color-size)));
+  width: var(--mk-color-size);
+  height: var(--mk-color-size);
+  margin-top: calc(var(--mk-color-size) / -2);
+  border-radius: 50%;
+  background: linear-gradient(var(--mk-color-thumb), var(--mk-color-thumb)), var(--mk-color-checker);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(0 0 0 / 0.14), 0 4px 12px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+
+:is(.mk-color-slider, mk-color-slider) [data-mk-color-track]:has(input:focus-visible) [data-mk-color-thumb] {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--mk-accent), 0 4px 12px rgb(0 0 0 / 0.25);
+}
+
+:is(.mk-color-slider, mk-color-slider) [data-mk-color-loupe] {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -1.375rem;
+  border-radius: 50%;
+  background: linear-gradient(var(--mk-color-thumb), var(--mk-color-thumb)), var(--mk-color-checker);
+  box-shadow: 0 0 0 3px #fff, 0 8px 20px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+
+/* Reduced motion: GSAP does not run, the attribute shows the loupe. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-color-slider, mk-color-slider)[data-mk-grabbing] [data-mk-color-loupe] {
+    opacity: 1;
+  }
+}
+
+:is(.mk-color-slider, mk-color-slider) [data-mk-color-output] {
+  min-width: 3.5ch;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+:is(.mk-color-slider, mk-color-slider) [data-mk-color-track]:has(input:disabled) {
+  opacity: 0.45;
+}
+
+/* Vertical: the track stands up, bottom is the minimum, the loupe sits on the left. */
+:is(.mk-color-slider, mk-color-slider)[data-mk-orientation='vertical'] {
+  grid-template-columns: auto;
+  justify-items: center;
+}
+
+:is(.mk-color-slider, mk-color-slider)[data-mk-orientation='vertical'] [data-mk-color-track] {
+  width: var(--mk-color-size);
+  height: var(--mk-color-length);
+}
+
+:is(.mk-color-slider, mk-color-slider)[data-mk-orientation='vertical'] [data-mk-color-input] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+:is(.mk-color-slider, mk-color-slider)[data-mk-orientation='vertical'] [data-mk-color-thumb] {
+  top: auto;
+  bottom: calc(clamp(0, var(--mk-color-pos, 0), 1) * (100% - var(--mk-color-size)));
+  left: 0;
+  margin-top: 0;
+}
+
+:is(.mk-color-slider, mk-color-slider)[data-mk-orientation='vertical'] [data-mk-color-loupe] {
+  top: 50%;
+  right: calc(100% + 10px);
+  bottom: auto;
+  left: auto;
+  margin: -1.375rem 0 0;
+  transform-origin: 100% 50%;
+}

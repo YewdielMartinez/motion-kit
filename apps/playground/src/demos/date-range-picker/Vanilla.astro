@@ -1,0 +1,40 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-trip-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Fechas del viaje</h3>
+      <p class="ui-meta">Escribe las fechas o ábrelas en el calendario. Los atajos están dentro.</p>
+    </div>
+    <div data-picker-host></div>
+    <p class="ui-out" aria-live="polite" data-out>Sin fechas</p>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-trip-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const key = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const today = new Date();
+  const add = (days: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+  const saturday = add((6 - today.getDay() + 7) % 7 || 7);
+  const presets = [
+    { label: 'Este fin de semana', start: key(saturday), end: key(new Date(saturday.getFullYear(), saturday.getMonth(), saturday.getDate() + 1)) },
+    { label: 'Próximos 7 días', start: key(today), end: key(add(6)) },
+    { label: 'Próximo mes', start: key(new Date(today.getFullYear(), today.getMonth() + 1, 1)), end: key(new Date(today.getFullYear(), today.getMonth() + 2, 0)) },
+  ];
+  const picker = document.createElement('mk-date-range-picker');
+  picker.className = 'mk-date-range-picker';
+  picker.setAttribute('name', 'viaje');
+  picker.setAttribute('label', 'Fechas del viaje');
+  picker.setAttribute('presets', JSON.stringify(presets));
+  root.querySelector('[data-picker-host]')!.append(picker);
+  picker.addEventListener('mk:change', (event) => {
+    const detail = (event as CustomEvent<{ length: number } | null>).detail;
+    if (!detail) return void (out.textContent = 'Sin fechas');
+    const nights = detail.length - 1;
+    out.textContent = nights ? `${nights} ${nights === 1 ? 'noche' : 'noches'}` : 'Ida y vuelta en el día';
+  });
+</script>

@@ -1,0 +1,33 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-slider-demo>
+  <article class="ui-card">
+    <h3>Ajusta el color</h3>
+    <div class="ui-split" style="align-items: stretch; padding-top: 3.5rem">
+      <mk-color-slider class="mk-color-slider" channel="brightness" orientation="vertical" value="#3b82f6" style="--mk-color-length: 10.5rem"></mk-color-slider>
+      <div style="display: grid; gap: 1.5rem; align-content: start; min-width: 0">
+        <mk-color-slider class="mk-color-slider" channel="hue" value="#3b82f6" show-value></mk-color-slider>
+        <mk-color-slider class="mk-color-slider" channel="saturation" value="#3b82f6" show-value></mk-color-slider>
+        <mk-color-slider class="mk-color-slider" channel="alpha" value="#3b82f6" show-value></mk-color-slider>
+      </div>
+    </div>
+    <div class="ui-row">
+      <span data-preview style="width: 3rem; height: 3rem; border-radius: 12px; background: #3b82f6; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1)"></span>
+      <code data-out>#3b82f6</code>
+    </div>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-slider-demo]')!;
+  const sliders = [...root.querySelectorAll<HTMLElement & { instance: { setColor(c: string, n?: boolean): void } | null }>('mk-color-slider')];
+  const preview = root.querySelector<HTMLElement>('[data-preview]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  root.addEventListener('mk:input', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    for (const slider of sliders) if (slider !== event.target) slider.instance?.setColor(value, false);
+    preview.style.background = value;
+    out.textContent = value;
+  });
+</script>

@@ -1,0 +1,129 @@
+/* color-picker — a swatch button (12 px, the hex beside it) that grows into a 20 px panel: area, hue, alpha, field,
+   eyedropper and 8 px preset swatches. Inline, the panel sits in place. Needs dialog.css for the popover, and the
+   color-area, color-slider and color-field stylesheets for its parts. */
+.mk-color-picker,
+mk-color-picker {
+  --mk-color-checker: repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+  display: inline-block;
+  max-width: 100%;
+}
+
+:is(.mk-color-picker, mk-color-picker) [data-mk-color-trigger] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.75rem;
+  padding: 0 0.9rem 0 0.4rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font: 500 0.9375rem/1 var(--mk-font-mono, ui-monospace, monospace);
+  cursor: pointer;
+}
+
+:is(.mk-color-picker, mk-color-picker) [data-mk-color-trigger]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mk-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+:is(.mk-color-picker, mk-color-picker) [data-mk-color-trigger]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:is(.mk-color-picker, mk-color-picker) [data-mk-color-trigger] [data-mk-color-swatch],
+[data-mk-color-preset] {
+  border-radius: 8px;
+  background: linear-gradient(var(--mk-color-swatch), var(--mk-color-swatch)), var(--mk-color-checker, repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 8px 8px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 22%, transparent);
+  transition: background 0.25s ease;
+}
+
+:is(.mk-color-picker, mk-color-picker) [data-mk-color-trigger] [data-mk-color-swatch] {
+  width: 2rem;
+  height: 2rem;
+}
+
+.mk-dialog[data-mk-color-panel] {
+  --mk-dialog-width: 18rem;
+  --mk-dialog-radius: 20px;
+  --mk-dialog-bg: var(--mk-surface-1);
+}
+
+[data-mk-color-panel-body] {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.9rem;
+}
+
+/* The loupes pop above the area and the sliders: the panel leaves them room. */
+.mk-dialog[data-mk-color-panel] [data-mk-color-panel-body] {
+  padding-top: 1.1rem;
+}
+
+:is(.mk-color-picker, mk-color-picker)[data-mk-inline] [data-mk-color-panel-body] {
+  width: min(18rem, 100%);
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--mk-surface-1);
+  box-shadow: inset 0 0 0 1px var(--mk-outline-soft, rgb(0 0 0 / 0.08));
+}
+
+[data-mk-color-panel-body] .mk-color-slider {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-mk-color-row] {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+[data-mk-color-row] > .mk-color-field {
+  flex: 1;
+}
+
+[data-mk-color-eyedropper] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  cursor: pointer;
+}
+
+[data-mk-color-swatches] {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+[data-mk-color-preset] {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+[data-mk-color-preset][aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 22%, transparent), 0 0 0 2px var(--mk-surface-1), 0 0 0 4px var(--mk-text);
+}
+
+[data-mk-color-preset]:focus-visible,
+[data-mk-color-eyedropper]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mk-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-color-picker, mk-color-picker) [data-mk-color-swatch],
+  [data-mk-color-preset] {
+    transition: none;
+  }
+}

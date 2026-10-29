@@ -1,0 +1,29 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-picker-demo>
+  <article class="ui-card" data-event style="border-left: 6px solid #3b82f6">
+    <div>
+      <h3>Sesión con Lucía</h3>
+      <p class="ui-meta">Jueves · 10:00 – 11:00</p>
+    </div>
+    <div class="ui-row" style="justify-content: space-between">
+      <span class="ui-meta">Color del evento</span>
+      <mk-color-picker class="mk-color-picker" value="#3b82f6" label="Color del evento"></mk-color-picker>
+    </div>
+  </article>
+  <p class="ui-out" aria-live="polite" data-out>Elige un color: la tarjeta cambia mientras arrastras.</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-picker-demo]')!;
+  const card = root.querySelector<HTMLElement>('[data-event]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const picker = root.querySelector('mk-color-picker')!;
+  picker.addEventListener('mk:input', (event) => {
+    card.style.borderLeftColor = (event as CustomEvent<{ value: string }>).detail.value;
+  });
+  picker.addEventListener('mk:change', (event) => {
+    out.textContent = `Guardado: ${(event as CustomEvent<{ value: string }>).detail.value}`;
+  });
+</script>

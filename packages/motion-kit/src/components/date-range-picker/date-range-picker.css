@@ -1,0 +1,166 @@
+/* date-range-picker — one 12 px field on surface-3 holding two segmented dates, a dash and an 8 px calendar button;
+   the focused segment sits on a 6 px accent-soft pill that glides; invalid draws an error ring and a message below.
+   The popover (an anchored dialog: needs dialog.css and range-calendar.css) has 20 px corners and preset chips. */
+.mk-date-range-picker,
+mk-date-range-picker {
+  display: inline-block;
+  max-width: 100%;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-field] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow 0.2s ease;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-field]:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-field][aria-invalid='true'] {
+  box-shadow: 0 0 0 2px var(--mk-error, #d93025);
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segments] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segments][aria-disabled='true'] {
+  opacity: 0.5;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment] {
+  position: relative;
+  z-index: 1;
+  padding: 0.2rem 0.15rem;
+  border-radius: 6px;
+  caret-color: transparent;
+  outline: none;
+  cursor: default;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment][data-mk-empty] {
+  color: var(--mk-muted);
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment]:focus {
+  color: var(--mk-on-accent-soft, var(--mk-text));
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment]::selection {
+  background: transparent;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment-literal] {
+  padding: 0 0.05rem;
+  color: var(--mk-muted);
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment-focus] {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 1.75rem;
+  margin-top: -0.875rem;
+  border-radius: 6px;
+  background: var(--mk-accent-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-dash] {
+  color: var(--mk-muted);
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-button] {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mk-surface-1);
+  color: inherit;
+  cursor: pointer;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-button]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mk-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-button]:disabled {
+  cursor: not-allowed;
+}
+
+:is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-error] {
+  margin: 0.4rem 0 0;
+  color: var(--mk-error, #d93025);
+  font-size: 0.8125rem;
+}
+
+.mk-dialog[data-mk-range-popover] {
+  --mk-dialog-radius: 20px;
+  --mk-dialog-bg: var(--mk-surface-1);
+  width: max-content;
+  max-width: calc(100vw - 16px);
+}
+
+.mk-dialog[data-mk-range-popover] > .mk-range-calendar {
+  display: grid;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+[data-mk-range-presets] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.75rem 0.75rem 0;
+}
+
+[data-mk-range-preset] {
+  min-height: 2rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+[data-mk-range-preset]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mk-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment]:focus {
+    background: var(--mk-accent-soft);
+  }
+
+  :is(.mk-date-range-picker, mk-date-range-picker) [data-mk-segment-focus] {
+    display: none;
+  }
+
+  :is(.mk-date-range-picker, mk-date-range-picker) [data-mk-range-field] {
+    transition: none;
+  }
+}

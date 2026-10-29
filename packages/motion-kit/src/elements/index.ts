@@ -37,6 +37,13 @@ import { MkPasswordStrengthElement } from '../components/password-strength/eleme
 import { MkScratchCardElement } from '../components/scratch-card/element';
 import { MkStarRatingElement } from '../components/star-rating/element';
 import { MkSwipeActionsElement } from '../components/swipe-actions/element';
+import { MkColorSliderElement } from '../components/color-slider/element';
+import { MkColorAreaElement } from '../components/color-area/element';
+import { MkColorFieldElement } from '../components/color-field/element';
+import { MkColorPickerElement } from '../components/color-picker/element';
+import { MkTimeFieldElement } from '../components/time-field/element';
+import { MkRangeCalendarElement } from '../components/range-calendar/element';
+import { MkDateRangePickerElement } from '../components/date-range-picker/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -79,6 +86,13 @@ export { MkPasswordStrengthElement } from '../components/password-strength/eleme
 export { MkScratchCardElement } from '../components/scratch-card/element';
 export { MkStarRatingElement } from '../components/star-rating/element';
 export { MkSwipeActionsElement } from '../components/swipe-actions/element';
+export { MkColorSliderElement } from '../components/color-slider/element';
+export { MkColorAreaElement } from '../components/color-area/element';
+export { MkColorFieldElement } from '../components/color-field/element';
+export { MkColorPickerElement } from '../components/color-picker/element';
+export { MkTimeFieldElement } from '../components/time-field/element';
+export { MkRangeCalendarElement } from '../components/range-calendar/element';
+export { MkDateRangePickerElement } from '../components/date-range-picker/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -121,6 +135,13 @@ export const ELEMENTS = {
   'mk-scratch-card': MkScratchCardElement,
   'mk-star-rating': MkStarRatingElement,
   'mk-swipe-actions': MkSwipeActionsElement,
+  'mk-color-slider': MkColorSliderElement,
+  'mk-color-area': MkColorAreaElement,
+  'mk-color-field': MkColorFieldElement,
+  'mk-color-picker': MkColorPickerElement,
+  'mk-time-field': MkTimeFieldElement,
+  'mk-range-calendar': MkRangeCalendarElement,
+  'mk-date-range-picker': MkDateRangePickerElement,
   // new-component:entries
 } as const;
 

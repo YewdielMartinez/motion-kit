@@ -1,0 +1,31 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-time-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Hora de la cita</h3>
+      <p class="ui-meta">De 09:00 a 20:00, cada 15 minutos. Flechas para cambiar, dígitos para escribir.</p>
+    </div>
+    <mk-time-field class="mk-time-field" data-appointment locale="es" value="10:30" minute-step="15" min="09:00" max="20:00" name="hora" label="Hora de la cita"></mk-time-field>
+    <p class="ui-out" aria-live="polite" data-out>Cita a las 10:30</p>
+  </article>
+  <article class="ui-card">
+    <div>
+      <h3>Recordatorio</h3>
+      <p class="ui-meta">En inglés de EE. UU.: 12 horas con AM/PM y segundos. Pulsa «a» o «p».</p>
+    </div>
+    <mk-time-field class="mk-time-field" locale="en-US" seconds value="18:45:00" label="Recordatorio"></mk-time-field>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-time-demo]')!;
+  const appointment = root.querySelector<HTMLElement>('[data-appointment]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  appointment.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: string | null }>).detail;
+    const invalid = appointment.querySelector('[aria-invalid="true"]');
+    out.textContent = !value ? 'Completa la hora' : invalid ? `${value}: fuera del horario` : `Cita a las ${value}`;
+  });
+</script>

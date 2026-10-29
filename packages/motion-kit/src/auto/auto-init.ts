@@ -37,6 +37,13 @@ import { createLinkPreview } from '../components/link-preview/engine';
 import { createProgress } from '../components/progress/engine';
 import { createRangeSlider } from '../components/range-slider/engine';
 import { createChart } from '../components/chart/engine';
+import { createColorSlider } from '../components/color-slider/engine';
+import { createColorArea } from '../components/color-area/engine';
+import { createColorField } from '../components/color-field/engine';
+import { createColorPicker } from '../components/color-picker/engine';
+import { createTimeField } from '../components/time-field/engine';
+import { createRangeCalendar } from '../components/range-calendar/engine';
+import { createDateRangePicker } from '../components/date-range-picker/engine';
 import { ScrollTrigger } from '../core/gsap';
 import { warnOnce, type Instance } from '../core/types';
 import { createSpringCards } from '../recipes/spring-cards/create-spring-cards';
@@ -113,6 +120,13 @@ const factories = {
   'progress': createProgress,
   'range-slider': createRangeSlider,
   'chart': createChart,
+  'color-slider': createColorSlider,
+  'color-area': createColorArea,
+  'color-field': createColorField,
+  'color-picker': createColorPicker,
+  'time-field': createTimeField,
+  'range-calendar': createRangeCalendar,
+  'date-range-picker': createDateRangePicker,
   'weight-hover': createWeightHover,
   'sticker': createSticker,
   'scroll-dock': createScrollDock,

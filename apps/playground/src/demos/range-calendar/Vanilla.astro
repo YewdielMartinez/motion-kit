@@ -1,0 +1,36 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-range-demo>
+  <article class="ui-card" style="justify-items: start">
+    <div>
+      <h3>Reserva tu estancia</h3>
+      <p class="ui-meta">Elige la llegada y la salida. Los días tachados ya están ocupados.</p>
+    </div>
+    <div data-calendar-host></div>
+    <p class="ui-out" aria-live="polite" data-out>Sin fechas</p>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-range-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const key = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const today = new Date();
+  const next = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const busy = [8, 9, 10].map((day) => key(new Date(next.getFullYear(), next.getMonth(), day)));
+  const calendar = document.createElement('mk-range-calendar');
+  calendar.className = 'mk-range-calendar';
+  calendar.setAttribute('visible-months', '2');
+  calendar.setAttribute('min', key(today));
+  calendar.setAttribute('unavailable', busy.join(','));
+  root.querySelector('[data-calendar-host]')!.append(calendar);
+  const short = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
+  calendar.addEventListener('mk:change', (event) => {
+    const { start, end, length } = (event as CustomEvent<{ start: string; end: string; length: number }>).detail;
+    const nights = length - 1;
+    const [a, b] = [start, end].map((value) => short.format(new Date(`${value}T00:00`)));
+    out.textContent = nights ? `${nights} ${nights === 1 ? 'noche' : 'noches'} · ${a} – ${b}` : `Solo el ${a}`;
+  });
+</script>

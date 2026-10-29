@@ -1,0 +1,184 @@
+/* range-calendar — a compact month (or two) on the Melon Mind surfaces: 2.5 rem days, the range as a soft band with
+   round ends at the range ends and at the edges of each week, ends as accent circles, a dashed preview band while
+   choosing the end, today with a ring. 20 px outer corners, 8 px buttons. */
+.mk-range-calendar,
+mk-range-calendar {
+  --mk-range-day: 2.5rem;
+  --mk-range-band: var(--mk-accent-soft);
+  display: inline-grid;
+  gap: 0.75rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border-radius: 20px;
+  background: var(--mk-surface-1);
+  color: var(--mk-text);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-header] {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-title] {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) :is([data-mk-range-prev], [data-mk-range-next]) {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mk-surface-3);
+  color: inherit;
+  cursor: pointer;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) :is([data-mk-range-prev], [data-mk-range-next]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mk-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-months] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='grid'] {
+  display: grid;
+  grid-template-columns: repeat(7, var(--mk-range-day));
+  row-gap: 2px;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='row'] {
+  display: contents;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='columnheader'] {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell'] {
+  position: relative;
+  height: var(--mk-range-day);
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day-band] {
+  position: absolute;
+  inset: 3px 0;
+  background: transparent;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-in-range]) [data-mk-day-band] {
+  background: var(--mk-range-band);
+}
+
+/* The tentative range: a lighter band with a dashed edge around the whole run (top and bottom on every day, the
+   sides only at its ends and at the edges of each week). */
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-preview]) [data-mk-day-band] {
+  box-sizing: border-box;
+  border-block: 1px dashed color-mix(in srgb, var(--mk-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--mk-range-band) 55%, transparent);
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-preview]):is(:has(> [data-mk-preview-start]), :first-child) [data-mk-day-band] {
+  border-left: 1px dashed color-mix(in srgb, var(--mk-accent) 55%, transparent);
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-preview]):is(:has(> [data-mk-preview-end]), :last-child) [data-mk-day-band] {
+  border-right: 1px dashed color-mix(in srgb, var(--mk-accent) 55%, transparent);
+}
+
+/* Round ends: the range (or preview) ends and the first/last day of each week row (rows are display: contents, so
+   every row still holds exactly seven cells and :first-child / :last-child are its ends). */
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:is(:has(> [data-mk-range-start], > [data-mk-preview-start]), :first-child) [data-mk-day-band] {
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:is(:has(> [data-mk-range-end], > [data-mk-preview-end]), :last-child) [data-mk-day-band] {
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+/* A month's first and last day also close the band (the cells around them are empty). */
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell'][data-mk-outside] + [role='gridcell'] [data-mk-day-band] {
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(+ [role='gridcell'][data-mk-outside]) [data-mk-day-band] {
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day] {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day]:hover {
+  background: var(--mk-surface-3);
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day]:is([data-mk-range-start], [data-mk-range-end], [data-mk-anchor]) {
+  background: var(--mk-accent);
+  color: var(--mk-on-accent);
+  font-weight: 600;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day][data-mk-today]:not([data-mk-range-start], [data-mk-range-end], [data-mk-anchor]) {
+  box-shadow: inset 0 0 0 1.5px var(--mk-text);
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day][aria-disabled='true'] {
+  color: var(--mk-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day][aria-disabled='true']:hover {
+  background: transparent;
+}
+
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-day]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mk-accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+@media (max-width: 380px) {
+  :is(.mk-range-calendar, mk-range-calendar) {
+    --mk-range-day: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-range-calendar, mk-range-calendar) [data-mk-day] {
+    transition: none;
+  }
+}

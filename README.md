@@ -226,7 +226,7 @@ npx --yes vercel@64.5.0 deploy --prod
 
 ## Publicar
 
-Versión publicada: [`@yewdiel21/motion-kit@0.10.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público. El paquete local está en 0.12.0 (componentes reutilizables de 0.11 y microinteracciones de 0.12), pendiente de publicar.
+Versión publicada: [`@yewdiel21/motion-kit@0.10.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público. El paquete local está en 0.13.0 (componentes reutilizables de 0.11, microinteracciones de 0.12 y componentes de color, fechas y hora de 0.13), pendiente de publicar.
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 
@@ -236,7 +236,7 @@ pnpm build
 pnpm test
 pnpm run pack
 npm login --registry=https://registry.npmjs.org/
-npm publish ./release/yewdiel21-motion-kit-0.12.0.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./release/yewdiel21-motion-kit-0.13.0.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 `pnpm run pack` genera el tarball en `release/`; `prepack` construye ESM, tipos y CSS. Usa `run`: `pnpm pack` en la raíz es el comando nativo y empaquetaría el workspace privado. Publica el tarball revisado, usando la versión del nombre de archivo. La cuenta debe controlar el scope `@yewdiel21`. Para futuras versiones, actualiza la versión del paquete antes de generar el siguiente tarball.
@@ -250,6 +250,7 @@ El workflow `release.yml` publica en npm al subir un tag `v*`, comprobando que c
 | v0.7 | `island`, `card-dock`, `snap-strip`, `fill-text`, `/gl` con `particle-hero`; correcciones de scroll de v0.6 | [Plan](docs/plans/2026-10-18-motion-kit-v0.7.md) |
 | v0.8 | `ticket-menu`, `infinite-reel`, `repel-bento`, `rotator`, `drag-ruler`, `dock-pill` | [Plan](docs/plans/2026-10-18-motion-kit-v0.8.md) |
 | v0.9 | `/gl` con `liquid-blend`, `matcap`, `shader-grain`, `shader-blur` | [Plan](docs/plans/2026-10-18-motion-kit-v0.9.md) |
+| v0.13 | 7 componentes de entrada: `color-slider`, `color-area`, `color-field`, `color-picker`, `time-field`, `range-calendar`, `date-range-picker`; `command-search` crece desde su botón | Sección de abajo |
 | v0.12 | 10 microinteracciones: `credit-card`, `command-search`, `hold-confirm`, `image-preview`, `like-button`, `notification-bell`, `password-strength`, `scratch-card`, `star-rating`, `swipe-actions`; los componentes de 0.11 pasan a la línea Melon Mind (`code-block` con resaltado, `chart` monocromo, `link-preview` nuevo, movimiento en `progress` y `range-slider`) | Sección de abajo |
 | v0.11 | 10 componentes reutilizables: `attachment`, `skeleton`, `questionnaire`, `code-block`, `context-menu`, `drawer`, `link-preview`, `progress`, `range-slider`, `chart`; `hover-card` dentro del viewport; bloque de instalación en el playground | Sección de abajo |
 | v0.10 | 19 entradas de referencias: `quantity`, `pagination`, `hover-card`, `input-otp`, `studio-dock`, `trailer`, `calendar`, `slot-picker`, `joined-cta`, `image-zoom`, `font-cycle`, `thumbnail-nav`, `action-button`, `film-hero`, `editorial-reveal`, `weight-hover`, `sticker`, `scroll-dock`, `local-clock`; control `.mk-status` | Secciones de abajo |
@@ -259,6 +260,17 @@ Cada nombre abre su página `/<nombre>` con vanilla y React. Los efectos GPU se 
 `pnpm verify:versions` comprueba las páginas v0.7–v0.9, interacciones y píxeles GPU en Chromium, escritorio y móvil con movimiento reducido; guarda capturas en `screens/versions/`. Requiere `pnpm build` y `pnpm --filter playground build` previos, y Edge/Chrome/Chromium instalado (o `MK_BROWSER`).
 
 Diseño completo en [`docs/specs/2026-10-16-motion-kit-components-design.md`](docs/specs/2026-10-16-motion-kit-components-design.md). Avisos de licencia en [NOTICE](NOTICE).
+
+## Color, fechas y hora · 0.13.0
+
+Siete componentes de entrada con microinteracciones GSAP sobre la línea de Melon Mind (radios moderados: campos de 12 px, paneles de 20 px).
+
+- **`color-slider`**, **`color-area`** y **`color-field`**: canal de color con pista degradada, área de saturación y brillo, y campo hex/rgb/hsl; el pulgar crece al agarrarlo y aparece una lupa con el color.
+- **`color-picker`**: una muestra que crece hasta un panel con área, tono, opacidad, código, colores guardados y cuentagotas (o el panel en línea).
+- **`time-field`**: hora por segmentos (24 h o a. m./p. m.); los dígitos ruedan y una píldora sigue al segmento con foco.
+- **`range-calendar`** y **`date-range-picker`**: rango en dos clics con vista previa, banda que se dibuja, días no disponibles y teclado completo; el selector crece desde su botón y admite atajos.
+
+`command-search` ahora crece desde el botón que la abre y se pliega en él al cerrar.
 
 ## Microinteracciones · 0.12.0
 

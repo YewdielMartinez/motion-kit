@@ -1,0 +1,66 @@
+/* color-field — a 12 px field on surface-3 with a colour swatch (8 px corners, checkerboard under translucent colours)
+   and a mono text input; focus draws a 3 px accent ring; an unparsed text dashes the swatch. */
+.mk-color-field,
+mk-color-field {
+  --mk-color-checker: repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  transition: box-shadow 0.2s ease;
+}
+
+:is(.mk-color-field, mk-color-field):focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+}
+
+:is(.mk-color-field, mk-color-field) [data-mk-color-swatch] {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: linear-gradient(var(--mk-color-swatch), var(--mk-color-swatch)), var(--mk-color-checker);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 22%, transparent);
+  transition: background 0.25s ease;
+}
+
+:is(.mk-color-field, mk-color-field)[data-mk-unparsed] [data-mk-color-swatch] {
+  outline: 2px dashed var(--mk-muted);
+  outline-offset: 2px;
+}
+
+:is(.mk-color-field, mk-color-field) [data-mk-color-text] {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 0.9375rem/1 var(--mk-font-mono, ui-monospace, monospace);
+  text-overflow: ellipsis;
+  outline: none;
+}
+
+:is(.mk-color-field, mk-color-field) [data-mk-color-status] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-color-field, mk-color-field) {
+    transition: none;
+  }
+
+  :is(.mk-color-field, mk-color-field) [data-mk-color-swatch] {
+    transition: none;
+  }
+}

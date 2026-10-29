@@ -1,0 +1,74 @@
+/* color-area — saturation (x) × brightness (y) at the current hue; 12 px corners; the thumb is a ringed circle that
+   grows when grabbed and pops a loupe. The thumb may stand half outside the square: leave room around it. */
+.mk-color-area,
+mk-color-area {
+  --mk-color-area-height: 11rem;
+  --mk-color-checker: repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+  display: block;
+  position: relative;
+}
+
+:is(.mk-color-area, mk-color-area) [data-mk-color-area-surface] {
+  position: relative;
+  height: var(--mk-color-area-height);
+  border-radius: 12px;
+  background: var(--mk-color-area);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+:is(.mk-color-area, mk-color-area) [data-mk-color-thumb] {
+  position: absolute;
+  left: calc(clamp(0, var(--mk-color-x, 0), 1) * 100%);
+  top: calc(clamp(0, var(--mk-color-y, 0), 1) * 100%);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem 0 0 -0.75rem;
+  border-radius: 50%;
+  background: linear-gradient(var(--mk-color-thumb), var(--mk-color-thumb)), var(--mk-color-checker);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(0 0 0 / 0.14), 0 4px 12px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+
+:is(.mk-color-area, mk-color-area):has(input:focus-visible) [data-mk-color-thumb] {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--mk-accent), 0 4px 12px rgb(0 0 0 / 0.3);
+}
+
+:is(.mk-color-area, mk-color-area) [data-mk-color-loupe] {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -1.375rem;
+  border-radius: 50%;
+  background: linear-gradient(var(--mk-color-thumb), var(--mk-color-thumb)), var(--mk-color-checker);
+  box-shadow: 0 0 0 3px #fff, 0 8px 20px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-color-area, mk-color-area)[data-mk-grabbing] [data-mk-color-loupe] {
+    opacity: 1;
+  }
+}
+
+:is(.mk-color-area, mk-color-area):has(input:disabled) [data-mk-color-area-surface] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The two ranges stay readable to assistive tech but take no room (the per-component file does not need base.css). */
+:is(.mk-color-area, mk-color-area) [data-mk-color-input] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

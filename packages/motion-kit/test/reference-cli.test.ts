@@ -58,3 +58,16 @@ test('microinteraction entries copy with their helpers, React and elements, and 
   const checked = spawnSync(process.execPath, [tsc, '--project', directory], { encoding: 'utf8', timeout: 25000 });
   expect(checked.status, checked.stdout + checked.stderr).toBe(0);
 }, 30000);
+
+test('color, date and time entries copy with their core helpers and required entries, and compile', () => {
+  const directory = join(work, 'color-date-time');
+  const names = ['color-slider', 'color-area', 'color-field', 'color-picker', 'time-field', 'range-calendar', 'date-range-picker'];
+  const result = add(directory, ...names, '--react', '--elements');
+  expect(result.status, result.stderr).toBe(0);
+  for (const file of ['core/color.ts', 'core/segments.ts', 'core/segment-field.ts', 'core/date-range.ts', 'components/dialog/engine.ts'])
+    expect(existsSync(join(directory, file)), file).toBe(true);
+  writeFileSync(join(directory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['**/*.ts', '**/*.tsx'] }));
+  const tsc = join(pkg, 'node_modules/typescript/bin/tsc');
+  const checked = spawnSync(process.execPath, [tsc, '--project', directory], { encoding: 'utf8', timeout: 25000 });
+  expect(checked.status, checked.stdout + checked.stderr).toBe(0);
+}, 30000);

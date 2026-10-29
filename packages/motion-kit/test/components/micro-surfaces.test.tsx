@@ -35,6 +35,38 @@ describe('match', () => {
 });
 
 describe('command search', () => {
+  test('grows out of the clicked trigger: mk:open names it, focus comes back to it', () => {
+    const root = mount('<div><button data-mk-command-open>Buscar</button></div>').firstElementChild as HTMLElement;
+    const trigger = root.querySelector('button')!;
+    const origins: unknown[] = [];
+    root.addEventListener('mk:open', (event) => origins.push((event as CustomEvent).detail.origin));
+    const search = createCommandSearch(root, { items: ITEMS });
+    trigger.focus();
+    trigger.click();
+    expect(search.isOpen).toBe(true);
+    expect(origins).toEqual([trigger]);
+    root.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(search.isOpen).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    search.destroy();
+  });
+
+  test('Ctrl+K grows out of the trigger only when it is on screen; open(null) has no origin', () => {
+    const root = mount('<div><button data-mk-command-open>Buscar</button></div>').firstElementChild as HTMLElement;
+    const trigger = root.querySelector('button')!;
+    const origins: unknown[] = [];
+    root.addEventListener('mk:open', (event) => origins.push((event as CustomEvent).detail.origin));
+    const search = createCommandSearch(root, { items: ITEMS });
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    search.close();
+    trigger.getBoundingClientRect = () => ({ left: 10, top: 10, right: 110, bottom: 42, width: 100, height: 32, x: 10, y: 10, toJSON: () => ({}) }) as DOMRect;
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    search.close();
+    search.open(null);
+    expect(origins).toEqual([null, trigger, null]);
+    search.destroy();
+  });
+
   test('⌘K opens, typing filters with marked letters as text, arrows move the active option, Enter selects and returns focus', () => {
     const root = mount('<div><button data-mk-command-open>Buscar</button></div>').firstElementChild as HTMLElement;
     const select = vi.fn();

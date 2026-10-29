@@ -33,6 +33,7 @@ mk-command-search {
 }
 
 [data-mk-command] [data-mk-command-panel] {
+  position: relative;
   display: flex;
   flex-direction: column;
   max-height: inherit;
@@ -232,4 +233,19 @@ mk-command-search {
   [data-mk-command] [data-mk-command-footer] {
     display: none;
   }
+}
+
+/* Container transform (motion/morph.ts): the trigger's look covers the panel and fades into it; the trigger hides meanwhile. */
+[data-mk-command] .mk-morph-face {
+  position: absolute;
+  inset: 0;
+  z-index: 2147483647;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+:is(.mk-command-search, mk-command-search) [data-mk-morph-origin] {
+  opacity: 0 !important;
+  transition: opacity 80ms ease !important;
+  pointer-events: none;
 }

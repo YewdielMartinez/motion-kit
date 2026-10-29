@@ -225,3 +225,16 @@ export { createScratchCard, type ScratchCardOptions, type ScratchCardInstance } 
 export { createStarRating, type StarRatingOptions, type StarRatingInstance } from './components/star-rating/engine';
 export { createSwipeActions, type SwipeActionsOptions, type SwipeActionsInstance, type SwipeSide } from './components/swipe-actions/engine';
 export { tokenize, renderCode, languageFamily, type Token, type TokenType } from './components/code-block/highlight';
+export { createColorSlider, type ColorSliderOptions, type ColorSliderInstance } from './components/color-slider/engine';
+export { createColorArea, type ColorAreaOptions, type ColorAreaInstance } from './components/color-area/engine';
+export { createColorField, type ColorFieldOptions, type ColorFieldInstance } from './components/color-field/engine';
+export { createColorPicker, type ColorPickerOptions, type ColorPickerInstance } from './components/color-picker/engine';
+export { createTimeField, type TimeFieldOptions, type TimeFieldInstance } from './components/time-field/engine';
+export { createRangeCalendar, type RangeCalendarOptions, type RangeCalendarInstance } from './components/range-calendar/engine';
+export { createDateRangePicker, type DateRangePickerOptions, type DateRangePickerInstance } from './components/date-range-picker/engine';
+export {
+  parseColor, formatColor, toHex, toHsva, hsvToRgb, rgbToHsv, getChannel, setChannel, channelText, luminance, CHANNEL_LABELS,
+  type Hsva, type Rgba, type Hsla, type ColorFormat, type ColorChannel,
+} from './core/color';
+export { parseTime, formatTime, type TimeValue } from './core/segments';
+export { toRange, rangeKeys, rangeLength, type DateRange } from './core/date-range';
