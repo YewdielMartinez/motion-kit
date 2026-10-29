@@ -1,35 +1,294 @@
-import { gsap, registerMotion } from '../../core/gsap';
+import { registerMotion } from '../../core/gsap';
 import { createScope } from '../../core/scope';
-import { inert, warnOnce, type Instance } from '../../core/types';
+import { inert, type Instance } from '../../core/types';
+import { createChips, type ChipItem } from '../../core/chips';
+import { createListbox, filterOptions, type ListboxOption } from '../../core/listbox';
+import { press, shake } from '../../motion/micro';
 
 /*
- * MultiSelect: what it does and where its parameters come from (kit file, timings).
- * Contract: works on existing markup, takes defaults from core/timing.ts,
- * respects reduced motion, and destroy() leaves the DOM as it found it.
+ * Multi select: a combobox field holding the chosen options as chips and a
+ * search input. Typing filters the options (letters in order, accents
+ * ignored, the matches marked); the list opens out of the field and its active
+ * option is a pill that glides (core/listbox.ts). Enter or a click toggles an
+ * option (its check draws itself); chips pop in and fold away
+ * (core/chips.ts). Backspace in an empty search arms the last chip (a ring),
+ * then removes it; ← reaches the chips. `max` stops further choices (the
+ * field shakes and the rest of the options turn off). An authored
+ * <select multiple> gives the options and stays in sync, so forms post as
+ * usual; otherwise `name` adds hidden inputs.
  */
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface MultiSelectOptions {}
+export interface MultiSelectOption {
+  value: string;
+  label: string;
+  group?: string;
+  hint?: string;
+  disabled?: boolean;
+}
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface MultiSelectInstance extends Instance {}
+export interface MultiSelectOptions {
+  /** The options; without them, an authored <select multiple> gives them. */
+  options?: MultiSelectOption[];
+  value?: string[];
+  /** Search placeholder (default 'Buscar…'). */
+  placeholder?: string;
+  /** Accessible name (default: the authored <label>, else 'Selección'). */
+  label?: string;
+  /** Hidden inputs name[] (when there is no authored select). */
+  name?: string;
+  /** At most this many choices. */
+  max?: number;
+  /** Close the list after each choice (default false). */
+  closeOnSelect?: boolean;
+  disabled?: boolean;
+  onChange?: (values: string[]) => void;
+}
 
-export function createMultiSelect(root: HTMLElement | null, options: MultiSelectOptions = {}): MultiSelectInstance {
-  if (!root) {
-    warnOnce('multi-select: missing root');
-    return inert();
-  }
+export interface MultiSelectInstance extends Instance {
+  setValue(values: string[], notify?: boolean): void;
+  setOptions(options: MultiSelectOption[]): void;
+  open(): void;
+  close(): void;
+  readonly value: string[];
+}
+
+const CHEVRON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const CLEAR = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+const readSelect = (select: HTMLSelectElement): MultiSelectOption[] =>
+  [...select.options].map((option) => ({
+    value: option.value,
+    label: option.label || option.textContent?.trim() || option.value,
+    group: option.parentElement instanceof HTMLOptGroupElement ? option.parentElement.label : undefined,
+    disabled: option.disabled,
+  }));
+
+export function createMultiSelect(root: HTMLElement | null, settings: MultiSelectOptions = {}): MultiSelectInstance {
+  if (!root) return inert({ setValue() {}, setOptions() {}, open() {}, close() {}, value: [] });
   registerMotion();
   const scope = createScope();
-  const ctx = gsap.context(() => {});
-  void options;
-  root.dataset.mkReady = '';
+  const select = root.querySelector<HTMLSelectElement>('select[multiple]');
+  let all: MultiSelectOption[] = settings.options ?? (select ? readSelect(select) : []);
+  const max = Number.isFinite(settings.max) && settings.max! > 0 ? Math.floor(settings.max!) : Infinity;
+  const known = (value: string) => all.some((option) => option.value === value);
+  let value: string[] = (settings.value ?? (select ? [...select.selectedOptions].map((option) => option.value) : [])).filter(known).slice(0, max);
+  const labelText = settings.label ?? root.querySelector('label')?.textContent?.trim() ?? select?.getAttribute('aria-label') ?? 'Selección';
+
+  if (select) {
+    // The native select keeps posting the value; it is synced and out of sight.
+    const before = [...select.options].map((option) => option.selected);
+    scope.attr(select, 'hidden', '');
+    scope.attr(select, 'aria-hidden', 'true');
+    scope.attr(select, 'tabindex', '-1');
+    scope.add(() => [...select.options].forEach((option, i) => (option.selected = before[i] ?? false)));
+  }
+
+  const field = document.createElement('div');
+  field.dataset.mkMsField = '';
+  const chips = createChips({
+    disabled: settings.disabled,
+    onRemove: (removed) => toggle(removed, false),
+    onExit: () => input.focus(),
+  });
+  scope.add(() => chips.destroy());
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.dataset.mkMsInput = '';
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-label', labelText);
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.placeholder = settings.placeholder ?? 'Buscar…';
+  input.disabled = Boolean(settings.disabled);
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.dataset.mkMsClear = '';
+  clear.setAttribute('aria-label', 'Quitar todo');
+  clear.innerHTML = CLEAR;
+  clear.disabled = Boolean(settings.disabled);
+  const chevron = document.createElement('span');
+  chevron.dataset.mkMsChevron = '';
+  chevron.innerHTML = CHEVRON;
+  field.append(chips.element, input, clear, chevron);
+  const status = document.createElement('span');
+  status.className = 'mk-sr-only';
+  status.setAttribute('role', 'status');
+  const hiddenHost = document.createElement('span');
+  hiddenHost.hidden = true;
+  root.append(field, status, hiddenHost);
+  scope.add(() => {
+    field.remove();
+    status.remove();
+    hiddenHost.remove();
+  });
+  scope.attr(root, 'data-mk-open', null);
+  scope.attr(root, 'data-mk-has-value', null);
+  scope.attr(root, 'data-mk-ready', '');
+
+  const listbox = createListbox({
+    input,
+    anchor: field,
+    host: root,
+    multiselectable: true,
+    label: labelText,
+    isSelected: (option) => value.includes(option),
+    onPick: (option) => toggle(option.value, !value.includes(option.value), true),
+  });
+  scope.add(() => listbox.destroy());
+
+  const labelOf = (option: string) => all.find((entry) => entry.value === option)?.label ?? option;
+  const listed = (): ListboxOption[] => {
+    const full = value.length >= max;
+    return filterOptions(all, input.value).map((option) => ({ ...option, disabled: option.disabled || (full && !value.includes(option.value)) }));
+  };
+
+  const sync = (animate: boolean) => {
+    chips.set(value.map((option): ChipItem => ({ value: option, label: labelOf(option) })), animate);
+    root.toggleAttribute('data-mk-has-value', value.length > 0);
+    input.placeholder = value.length ? '' : (settings.placeholder ?? 'Buscar…');
+    if (select) for (const option of select.options) option.selected = value.includes(option.value);
+    else if (settings.name) {
+      hiddenHost.replaceChildren(
+        ...value.map((option) => {
+          const hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = `${settings.name}[]`;
+          hidden.value = option;
+          return hidden;
+        }),
+      );
+    }
+    if (listbox.isOpen) listbox.show(listed(), input.value);
+  };
+
+  const emit = () => {
+    settings.onChange?.([...value]);
+    root.dispatchEvent(new CustomEvent('mk:change', { bubbles: true, detail: { value: [...value] } }));
+  };
+
+  const toggle = (option: string, on: boolean, fromList = false) => {
+    if (settings.disabled || on === value.includes(option)) return;
+    if (on && value.length >= max) {
+      shake(field);
+      status.textContent = `Máximo ${max} ${max === 1 ? 'opción' : 'opciones'}`;
+      return;
+    }
+    value = on ? [...value, option] : value.filter((entry) => entry !== option);
+    chips.arm(null);
+    sync(true);
+    status.textContent = `${labelOf(option)} ${on ? 'añadida' : 'quitada'}. ${value.length} ${value.length === 1 ? 'seleccionada' : 'seleccionadas'}.`;
+    if (fromList && input.value) {
+      input.value = '';
+      listbox.show(listed(), '');
+    }
+    if (fromList && settings.closeOnSelect) listbox.hide();
+    emit();
+  };
+
+  const open = () => {
+    if (settings.disabled || listbox.isOpen) return;
+    root.setAttribute('data-mk-open', '');
+    listbox.show(listed(), input.value);
+  };
+  const close = () => {
+    root.removeAttribute('data-mk-open');
+    listbox.hide();
+  };
+
+  scope.on(field, 'pointerdown', (event) => {
+    const target = event.target as Element | null;
+    if (target?.closest('[data-mk-chip-remove], [data-mk-ms-clear]')) return;
+    if (target !== input) event.preventDefault();
+    input.focus();
+    if (listbox.isOpen && target?.closest('[data-mk-ms-chevron]')) close();
+    else open();
+  });
+  scope.on(input, 'input', () => {
+    chips.arm(null);
+    open();
+    listbox.show(listed(), input.value);
+  });
+  scope.on(input, 'keydown', (event) => {
+    const key = event as KeyboardEvent;
+    switch (key.key) {
+      case 'ArrowDown':
+        key.preventDefault();
+        if (!listbox.isOpen) open();
+        listbox.move(1);
+        return;
+      case 'ArrowUp':
+        key.preventDefault();
+        if (!listbox.isOpen) open();
+        listbox.move(-1);
+        return;
+      case 'Home':
+      case 'End':
+        if (!listbox.isOpen || input.value) return;
+        key.preventDefault();
+        listbox.move(key.key === 'Home' ? 'first' : 'last');
+        return;
+      case 'Enter':
+        if (listbox.isOpen && listbox.pick()) key.preventDefault();
+        return;
+      case 'Escape':
+        if (listbox.isOpen) {
+          key.preventDefault();
+          close();
+        } else if (input.value) input.value = '';
+        return;
+      case 'Backspace':
+        if (input.value || !value.length) return;
+        key.preventDefault();
+        if (chips.armed) toggle(chips.armed, false);
+        else chips.arm(value[value.length - 1]!);
+        return;
+      case 'ArrowLeft':
+        if (input.selectionStart === 0 && input.selectionEnd === 0 && chips.focusLast()) {
+          key.preventDefault();
+          close();
+        }
+        return;
+      case 'Tab':
+        close();
+        return;
+    }
+  });
+  scope.on(input, 'blur', () => {
+    chips.arm(null);
+    // A click on an option keeps the focus (pointerdown is cancelled there); anything else closes.
+    close();
+  });
+  scope.on(clear, 'click', () => {
+    if (!value.length) return;
+    press(clear);
+    value = [];
+    sync(true);
+    status.textContent = 'Selección vacía';
+    input.focus();
+    emit();
+  });
+
+  sync(false);
 
   return {
-    destroy() {
-      scope.dispose();
-      ctx.revert();
-      delete root.dataset.mkReady;
+    setValue(next, notify = false) {
+      if (scope.disposed) return;
+      value = next.filter(known).slice(0, max);
+      sync(true);
+      if (notify) emit();
     },
+    setOptions(next) {
+      if (scope.disposed) return;
+      all = [...next];
+      value = value.filter(known);
+      sync(false);
+    },
+    open,
+    close,
+    get value() {
+      return [...value];
+    },
+    destroy: () => scope.dispose(),
   };
 }

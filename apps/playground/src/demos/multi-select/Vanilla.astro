@@ -1,4 +1,40 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-ms-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Asignar la tarea</h3>
+      <p class="ui-meta">Hasta 3 responsables. Escribe para buscar; Retroceso quita el último.</p>
+    </div>
+    <mk-multi-select class="mk-multi-select" max="3">
+      <label class="mk-sr-only" for="responsables">Responsables</label>
+      <select multiple name="responsables" id="responsables">
+        <optgroup label="Diseño">
+          <option value="ana" selected>Ana Gómez</option>
+          <option value="luis">Luis Peña</option>
+          <option value="maria">María Ibarra</option>
+        </optgroup>
+        <optgroup label="Código">
+          <option value="sofia">Sofía Ruiz</option>
+          <option value="tomas">Tomás Ibáñez</option>
+          <option value="diego" disabled>Diego Mora (de vacaciones)</option>
+        </optgroup>
+        <optgroup label="Producto">
+          <option value="elena">Elena Castro</option>
+        </optgroup>
+      </select>
+    </mk-multi-select>
+    <p class="ui-out" aria-live="polite" data-out>Responsables: Ana Gómez</p>
+  </article>
+</div>
 
-<mk-multi-select class="mk-multi-select">MultiSelect</mk-multi-select>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-ms-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const select = root.querySelector('select')!;
+  root.addEventListener('mk:change', () => {
+    const names = [...select.selectedOptions].map((option) => option.textContent);
+    out.textContent = names.length ? `Responsables: ${names.join(', ')}` : 'Sin responsables';
+  });
+</script>

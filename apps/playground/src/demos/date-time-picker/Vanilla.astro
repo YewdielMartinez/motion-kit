@@ -1,4 +1,35 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-dt-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Agendar llamada</h3>
+      <p class="ui-meta">De hoy en adelante, cada 15 minutos. Los domingos no hay agenda.</p>
+    </div>
+    <div data-host></div>
+    <p class="ui-out" aria-live="polite" data-out>Sin agendar</p>
+  </article>
+</div>
 
-<mk-date-time-picker class="mk-date-time-picker">DateTimePicker</mk-date-time-picker>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-dt-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const key = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const today = new Date();
+  const sundays = Array.from({ length: 70 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)).filter((day) => day.getDay() === 0).map(key);
+  const picker = document.createElement('mk-date-time-picker');
+  picker.className = 'mk-date-time-picker';
+  picker.setAttribute('min', `${key(today)}T08:00`);
+  picker.setAttribute('minute-step', '15');
+  picker.setAttribute('unavailable', sundays.join(','));
+  picker.setAttribute('name', 'llamada');
+  picker.setAttribute('label', 'Fecha y hora de la llamada');
+  root.querySelector('[data-host]')!.append(picker);
+  const say = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  picker.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: string | null }>).detail;
+    out.textContent = value ? `Llamada: ${say.format(new Date(value))}` : 'Sin agendar';
+  });
+</script>

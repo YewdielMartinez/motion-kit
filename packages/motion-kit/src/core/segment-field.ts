@@ -21,9 +21,9 @@ export type { SegmentValues } from './segments';
  */
 
 export interface SegmentFieldOptions {
-  kind: 'date' | 'time';
+  kind: 'date' | 'time' | 'datetime';
   locale: string;
-  /** Time only; default: the locale's. */
+  /** Time and datetime; default: the locale's. */
   hour12?: boolean;
   seconds?: boolean;
   /** Arrow step per segment (default 1). */
@@ -77,7 +77,7 @@ export function createSegmentField(root: HTMLElement, options: SegmentFieldOptio
   registerMotion();
   const scope = createScope();
   const language = options.locale.split('-')[0]!.toLowerCase();
-  const hour12 = options.kind === 'time' ? (options.hour12 ?? defaultHour12(options.locale)) : false;
+  const hour12 = options.kind === 'date' ? false : (options.hour12 ?? defaultHour12(options.locale));
   const periods = dayPeriods(options.locale);
   const layout = segmentLayout(options.kind, options.locale, { hour12, seconds: options.seconds });
   const editable = !options.disabled && !options.readOnly;

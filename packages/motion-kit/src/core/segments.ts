@@ -2,7 +2,8 @@ import { safeFormat } from './dates';
 
 /*
  * Segmented date and time input, the pure part: which segments a locale shows
- * and in what order (es: dd/mm/aaaa and 24 h; en-US: mm/dd/yyyy and 12 h with
+ * and in what order, for a date, a time or both (es: dd/mm/aaaa, 24 h and
+ * "dd/mm/aaaa, HH:MM"; en-US: mm/dd/yyyy and 12 h with
  * AM/PM), each segment's limits, stepping with wrap, typing digit by digit, and
  * time values ("HH:MM[:SS]", always 24 h). core/segment-field.ts puts it on screen.
  */
@@ -30,12 +31,12 @@ export function defaultHour12(locale: string): boolean {
 const KNOWN = new Set<string>(['day', 'month', 'year', 'hour', 'minute', 'second', 'dayPeriod']);
 
 /** Segments and the text between them, in the locale's order. */
-export function segmentLayout(kind: 'date' | 'time', locale: string, { hour12, seconds = false }: { hour12?: boolean; seconds?: boolean } = {}): SegmentPart[] {
+export function segmentLayout(kind: 'date' | 'time' | 'datetime', locale: string, { hour12, seconds = false }: { hour12?: boolean; seconds?: boolean } = {}): SegmentPart[] {
   const twelve = hour12 ?? defaultHour12(locale);
-  const format =
-    kind === 'date'
-      ? safeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })
-      : safeFormat(locale, { hour: '2-digit', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}), hourCycle: twelve ? 'h12' : 'h23' });
+  const date: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' };
+  const time: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}), hourCycle: twelve ? 'h12' : 'h23' };
+  // Date and time together: the locale's own order and joint ("23/11/2026, 13:05").
+  const format = safeFormat(locale, kind === 'date' ? date : kind === 'time' ? time : { ...date, ...time });
   const parts: SegmentPart[] = [];
   for (const part of format.formatToParts(new Date(2026, 10, 23, 13, 5, 9))) {
     if (KNOWN.has(part.type)) parts.push({ type: part.type as SegmentType });

@@ -246,10 +246,14 @@ export { createBreadcrumb, type BreadcrumbOptions, type BreadcrumbInstance, type
 export { createEmptyState, type EmptyStateOptions, type EmptyStateInstance, type EmptyIllustration, type EmptyAction } from './components/empty-state/engine';
 export { createStatCard, type StatCardOptions, type StatCardInstance } from './components/stat-card/engine';
 export { createChartTooltip, type ChartTooltipOptions, type ChartTooltipInstance, type ChartTooltipSeries } from './components/chart-tooltip/engine';
-export { createMultiSelect, type MultiSelectOptions, type MultiSelectInstance } from './components/multi-select/engine';
+export { createMultiSelect, type MultiSelectOptions, type MultiSelectInstance, type MultiSelectOption } from './components/multi-select/engine';
 export { createTagInput, type TagInputOptions, type TagInputInstance } from './components/tag-input/engine';
-export { createDateTimePicker, type DateTimePickerOptions, type DateTimePickerInstance } from './components/date-time-picker/engine';
+export { createDateTimePicker, toDateTimeValue, dateTimeKey, type DateTimePickerOptions, type DateTimePickerInstance } from './components/date-time-picker/engine';
 export { createFilterBuilder, type FilterBuilderOptions, type FilterBuilderInstance } from './components/filter-builder/engine';
+export {
+  matchesFilter, describeFilter, emptyFilter, hasConditions, OPERATORS,
+  type FilterField, type FilterFieldType, type FilterGroup, type FilterRule, type FilterNode, type FilterValue,
+} from './core/filter';
 export { createTimeline, type TimelineOptions, type TimelineInstance } from './components/timeline/engine';
 export { createActivityFeed, type ActivityFeedOptions, type ActivityFeedInstance } from './components/activity-feed/engine';
 export { createTreeView, type TreeViewOptions, type TreeViewInstance } from './components/tree-view/engine';

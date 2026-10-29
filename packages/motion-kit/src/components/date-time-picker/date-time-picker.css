@@ -1,14 +1,177 @@
-/* date-time-picker — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* date-time-picker — one 12 px field on surface-3 holding the date and time segments and an 8 px calendar button;
+   the focused segment sits on a 6 px accent-soft pill; invalid draws an error ring and a message under it. The popover
+   (an anchored dialog: needs dialog.css, range-calendar.css and time-field.css) has 20 px corners. */
 .mk-date-time-picker,
 mk-date-time-picker {
-  --mk-date-time-picker-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-date-time-picker-radius);
+  display: inline-block;
+  max-width: 100%;
+}
+
+[data-mk-dt-field] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow 0.2s ease;
+}
+
+[data-mk-dt-field]:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+}
+
+[data-mk-dt-field]:has([aria-invalid='true']) {
+  box-shadow: 0 0 0 2px var(--mk-error, #c62828);
+}
+
+[data-mk-dt-field] [data-mk-segments] {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+
+[data-mk-dt-field] [data-mk-segment] {
+  position: relative;
+  z-index: 1;
+  padding: 0.2rem 0.15rem;
+  border-radius: 6px;
+  caret-color: transparent;
+  outline: none;
+  cursor: default;
+}
+
+[data-mk-dt-field] [data-mk-segment][data-mk-empty] {
+  color: var(--mk-muted);
+}
+
+[data-mk-dt-field] [data-mk-segment]:focus {
+  color: var(--mk-on-accent-soft, var(--mk-text));
+}
+
+[data-mk-dt-field] [data-mk-segment]::selection {
+  background: transparent;
+}
+
+[data-mk-dt-field] [data-mk-segment-literal] {
+  padding: 0 0.05rem;
+  color: var(--mk-muted);
+  white-space: pre;
+}
+
+[data-mk-dt-field] [data-mk-segment-focus] {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 1.75rem;
+  margin-top: -0.875rem;
+  border-radius: 6px;
+  background: var(--mk-accent-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-mk-dt-button] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mk-surface-1);
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-mk-dt-button]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mk-accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+[data-mk-dt-error] {
+  margin: 0.4rem 0 0;
+  color: var(--mk-error, #c62828);
+  font-size: 0.8125rem;
+}
+
+[data-mk-dt-error][hidden] {
+  display: none;
+}
+
+/* Classes, not data attributes: the copy that folds back into the button on close keeps only the classes. */
+.mk-dialog.mk-dt-popover {
+  --mk-dialog-radius: 20px;
+  --mk-dialog-bg: var(--mk-surface-1);
+  width: max-content;
+  max-width: calc(100vw - 16px);
+}
+
+.mk-dialog.mk-dt-popover > .mk-range-calendar {
+  display: grid;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-bottom: 0.25rem;
+}
+
+[data-mk-dt-time-row] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0.75rem;
+}
+
+[data-mk-dt-time-label] {
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+[data-mk-dt-footer] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+[data-mk-dt-footer] button {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+[data-mk-dt-footer] [data-mk-dt-done] {
+  background: var(--mk-accent);
+  color: var(--mk-on-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-date-time-picker,
-  mk-date-time-picker {
+  [data-mk-dt-field] [data-mk-segment]:focus {
+    background: var(--mk-accent-soft);
+  }
+
+  [data-mk-dt-field] [data-mk-segment-focus] {
+    display: none;
+  }
+
+  [data-mk-dt-field] {
     transition: none;
   }
 }

@@ -30,6 +30,7 @@ const [range, setRange] = useState<{ start: Date; end: Date } | null>(null);
 | `locale` | `locale` | `lang` de la página, o `es` | Nombres de meses y días. |
 | `today` | `today` | hoy | Para demos y pruebas. |
 | `labels` | — | Mes anterior / Mes siguiente | Nombres de los botones. |
+| `selection` | — | `'range'` | `'single'`: un clic elige un solo día (lo usa `date-time-picker`). |
 | `onChange(range)` | — | — | Rango cerrado `{start, end}` (Date). |
 
 ## Teclado

@@ -36,6 +36,8 @@ export interface RangeCalendarOptions {
   /** Override "today" (demos, tests). */
   today?: DateInput;
   labels?: { prev?: string; next?: string };
+  /** 'range' (default): two clicks; 'single': one click picks a day (date-time-picker). */
+  selection?: 'range' | 'single';
   onChange?: (range: DateRange) => void;
 }
 
@@ -115,6 +117,8 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
     months.remove();
   });
   scope.attr(root, 'data-mk-months', String(count));
+  const single = options.selection === 'single';
+  if (single) scope.attr(root, 'data-mk-selection', 'single');
   scope.attr(root, 'data-mk-ready', '');
 
   const title = () => capitalize(count > 1 && typeof monthYear.formatRange === 'function' ? monthYear.formatRange(month, lastVisible()) : monthYear.format(month));
@@ -259,6 +263,16 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
     const button = buttonOf(day);
     if (!isPickable(day, rules)) {
       if (button) keep(shake(button, 3));
+      return;
+    }
+    if (single) {
+      // One click, one day: it pops and the change is reported.
+      range = { start: day, end: day };
+      anchor = null;
+      hover = null;
+      paint();
+      pop(button);
+      emit();
       return;
     }
     const wasAnchor = anchor;

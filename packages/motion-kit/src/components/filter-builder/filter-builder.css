@@ -1,14 +1,231 @@
-/* filter-builder — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* filter-builder — the main group bare, nested groups as 16 px cards on surface-2 with an accent rail; each condition a
+   wrapping row of 12 px controls on surface-3; the Y/O switch a 10 px segmented control whose indicator slides; small
+   round connectors ("y" / "o") between the conditions; the sentence that reads the filter under it. */
 .mk-filter-builder,
 mk-filter-builder {
-  --mk-filter-builder-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-filter-builder-radius);
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--mk-text);
+}
+
+[data-mk-fb-group] {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+[data-mk-fb-group]:not([data-depth='0']) {
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: var(--mk-surface-2);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--mk-accent) 60%, transparent);
+}
+
+[data-mk-fb-head] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+[data-mk-fb-combinator] {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--mk-surface-3);
+}
+
+[data-mk-fb-indicator] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 8px;
+  background: var(--mk-surface-1);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--mk-shadow-color, #000) 18%, transparent);
+  pointer-events: none;
+}
+
+[data-mk-fb-combinator] [role='radio'] {
+  position: relative;
+  z-index: 1;
+  min-width: 2.25rem;
+  height: 1.9rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mk-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+[data-mk-fb-combinator] [role='radio'][aria-checked='true'] {
+  color: var(--mk-text);
+}
+
+[data-mk-fb-caption] {
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+[data-mk-fb-rules] {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+[data-mk-fb-rule] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+[data-mk-fb-rule] :is(select, input) {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  transition: box-shadow 0.2s ease;
+}
+
+[data-mk-fb-rule] select {
+  max-width: 100%;
+  padding-right: 1.9rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 0.55rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  cursor: pointer;
+}
+
+[data-mk-fb-rule] input {
+  width: 9rem;
+}
+
+[data-mk-fb-rule] :is(select, input):focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+}
+
+[data-mk-fb-rule] input[aria-invalid='true'] {
+  box-shadow: 0 0 0 2px var(--mk-error, #c62828);
+}
+
+[data-mk-fb-values] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+[data-mk-fb-and] {
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+}
+
+[data-mk-fb-remove],
+[data-mk-fb-remove-group] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mk-muted);
+  cursor: pointer;
+}
+
+[data-mk-fb-remove-group] {
+  margin-left: auto;
+}
+
+:is([data-mk-fb-remove], [data-mk-fb-remove-group]):hover {
+  background: color-mix(in srgb, var(--mk-error, #c62828) 12%, transparent);
+  color: var(--mk-error, #c62828);
+}
+
+[data-mk-fb-connector] {
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--mk-accent-soft);
+  color: var(--mk-on-accent-soft, var(--mk-text));
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+[data-mk-fb-actions] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+[data-mk-fb-actions] button {
+  height: 2.1rem;
+  padding: 0 0.8rem;
+  border: 1px dashed var(--mk-outline);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mk-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-mk-fb-actions] button:hover {
+  border-color: var(--mk-accent);
+  background: var(--mk-accent-soft);
+  color: var(--mk-on-accent-soft, var(--mk-text));
+}
+
+:is([data-mk-fb-actions] button, [data-mk-fb-remove], [data-mk-fb-remove-group], [data-mk-fb-combinator] [role='radio']):focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+[data-mk-fb-summary] {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  [data-mk-fb-rule] :is(select, input) {
+    flex: 1 1 8rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-filter-builder,
-  mk-filter-builder {
+  [data-mk-fb-combinator] [role='radio'],
+  [data-mk-fb-actions] button,
+  [data-mk-fb-rule] :is(select, input) {
     transition: none;
   }
 }

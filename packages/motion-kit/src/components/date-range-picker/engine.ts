@@ -185,6 +185,8 @@ export function createDateRangePicker(root: HTMLElement | null, options: DateRan
     hiddenEnd = hiddenInput('end');
   }
   scope.add(() => made.forEach((node) => node.remove()));
+  // Listeners on the picker hear the picker, not the calendar inside its popover.
+  scope.on(dialogElement, 'mk:change', (event) => event.stopPropagation());
   scope.attr(root, 'data-mk-ready', '');
 
   const showError = (code: keyof typeof ERRORS | null) => {

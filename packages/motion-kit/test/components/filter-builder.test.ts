@@ -14,7 +14,7 @@ describe('filter-builder', () => {
       media.reduced = reduced;
       const root = mount('<div class="mk-filter-builder"></div>').firstElementChild as HTMLElement;
       const before = root.outerHTML;
-      const instance = createFilterBuilder(root);
+      const instance = createFilterBuilder(root, { fields: [{ key: 'nombre', label: 'Nombre' }] });
       expect(root.hasAttribute('data-mk-ready')).toBe(true);
       instance.destroy();
       instance.destroy();

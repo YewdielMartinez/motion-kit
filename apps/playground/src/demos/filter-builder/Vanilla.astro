@@ -1,4 +1,48 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-fb-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Pedidos</h3>
+      <p class="ui-meta">Combina condiciones con Y / O; la lista se filtra al momento.</p>
+    </div>
+    <mk-filter-builder class="mk-filter-builder" data-builder></mk-filter-builder>
+    <ul class="ui-summary" data-list></ul>
+  </article>
+</div>
 
-<mk-filter-builder class="mk-filter-builder">FilterBuilder</mk-filter-builder>
+<script>
+  import { matchesFilter, type FilterField, type FilterGroup } from '@yewdiel21/motion-kit';
+  const FIELDS: FilterField[] = [
+    { key: 'estado', label: 'Estado', type: 'select', options: [{ value: 'pagado', label: 'Pagado' }, { value: 'pendiente', label: 'Pendiente' }, { value: 'enviado', label: 'Enviado' }] },
+    { key: 'monto', label: 'Monto', type: 'number' },
+    { key: 'cliente', label: 'Cliente' },
+    { key: 'fecha', label: 'Fecha', type: 'date' },
+    { key: 'urgente', label: 'Urgente', type: 'boolean' },
+  ];
+  const ORDERS = [
+    { id: 'P-104', cliente: 'Árbol Café', estado: 'pagado', monto: 1240, fecha: '2026-11-03', urgente: true },
+    { id: 'P-105', cliente: 'Luna Estudio', estado: 'pendiente', monto: 380, fecha: '2026-11-05', urgente: false },
+    { id: 'P-106', cliente: 'Mar Azul', estado: 'enviado', monto: 2890, fecha: '2026-11-08', urgente: false },
+    { id: 'P-107', cliente: 'Café del Sur', estado: 'pendiente', monto: 760, fecha: '2026-11-12', urgente: true },
+    { id: 'P-108', cliente: 'Norte Diseño', estado: 'pagado', monto: 150, fecha: '2026-11-15', urgente: false },
+  ];
+  const root = document.querySelector<HTMLElement>('[data-fb-demo]')!;
+  const builder = root.querySelector<HTMLElement>('[data-builder]')!;
+  const list = root.querySelector<HTMLElement>('[data-list]')!;
+  const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+  const show = (filter: FilterGroup | null) => {
+    const rows = ORDERS.filter((order) => !filter || matchesFilter(order, filter, FIELDS));
+    list.replaceChildren(...rows.map((order) => {
+      const li = document.createElement('li');
+      li.textContent = `${order.id} · ${order.cliente} · ${order.estado} · ${money.format(order.monto)}`;
+      return li;
+    }));
+    if (!rows.length) list.textContent = 'Ningún pedido cumple el filtro.';
+  };
+  builder.setAttribute('fields', JSON.stringify(FIELDS));
+  builder.setAttribute('value', JSON.stringify({ id: 'raiz', combinator: 'and', rules: [{ id: 'c1', field: 'estado', operator: 'is_not', value: 'enviado' }] }));
+  builder.addEventListener('mk:change', (event) => show((event as CustomEvent<{ value: FilterGroup }>).detail.value));
+  show({ id: 'raiz', combinator: 'and', rules: [{ id: 'c1', field: 'estado', operator: 'is_not', value: 'enviado' }] });
+</script>
