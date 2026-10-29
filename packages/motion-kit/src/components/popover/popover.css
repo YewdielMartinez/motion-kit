@@ -1,0 +1,24 @@
+/* popover — an anchored .mk-dialog (needs dialog.css): 20 px corners on surface-1, as wide as its content up to
+   22rem, 1rem padding. Styled by class: the copy that folds back into the trigger keeps classes only. */
+.mk-popover,
+mk-popover {
+  display: inline-block;
+}
+
+.mk-dialog.mk-popover-panel {
+  --mk-dialog-radius: 20px;
+  --mk-dialog-bg: var(--mk-surface-1);
+  --mk-dialog-shadow: 0 16px 48px -12px color-mix(in srgb, var(--mk-shadow-color, #000) 35%, transparent);
+  gap: 0.75rem;
+  width: max-content;
+  min-width: min(14rem, calc(100vw - 32px));
+  max-width: min(22rem, calc(100vw - 32px));
+  padding: 1rem;
+}
+
+/* Phones: the anchored dialog is centred by dialog.css; keep it a panel, not a sheet. */
+@media (max-width: 679px) {
+  .mk-dialog.mk-popover-panel {
+    max-width: calc(100vw - 32px);
+  }
+}

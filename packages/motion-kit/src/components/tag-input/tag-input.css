@@ -1,0 +1,14 @@
+/* tag-input — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+.mk-tag-input,
+mk-tag-input {
+  --mk-tag-input-radius: var(--mk-radius-lg);
+  display: block;
+  border-radius: var(--mk-tag-input-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-tag-input,
+  mk-tag-input {
+    transition: none;
+  }
+}

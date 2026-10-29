@@ -1,0 +1,39 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-popover-demo>
+  <article class="ui-card">
+    <div class="ui-row" style="justify-content: space-between">
+      <h3>Pedidos</h3>
+      <mk-popover class="mk-popover" label="Filtros de pedidos">
+        <button type="button" class="ui-pill" data-mk-popover-trigger>Filtros</button>
+        <form data-mk-popover-content style="display: grid; gap: 0.75rem">
+          <strong>Filtrar pedidos</strong>
+          <label class="mk-field">
+            <span class="mk-field__label">Estado</span>
+            <select name="estado">
+              <option>Todos</option>
+              <option>Pendientes</option>
+              <option>Enviados</option>
+            </select>
+          </label>
+          <label class="ui-meta" style="display: flex; gap: 0.5rem; align-items: center"><input type="checkbox" name="mios" /> Solo los míos</label>
+          <button type="button" class="ui-pill" aria-pressed="true" data-mk-close>Aplicar</button>
+        </form>
+      </mk-popover>
+    </div>
+    <p class="ui-out" aria-live="polite" data-out>Mostrando todos los pedidos.</p>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-popover-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  root.addEventListener('mk:open-change', (event) => {
+    if ((event as CustomEvent<{ open: boolean }>).detail.open) return;
+    const form = root.querySelector('form')!;
+    const estado = (form.elements.namedItem('estado') as HTMLSelectElement).value;
+    const mios = (form.elements.namedItem('mios') as HTMLInputElement).checked;
+    out.textContent = `Mostrando: ${estado.toLowerCase()}${mios ? ', solo los míos' : ''}.`;
+  });
+</script>

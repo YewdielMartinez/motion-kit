@@ -1,0 +1,15 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo">
+  <article class="ui-card">
+    <div>
+      <h3>Ingresos y gastos</h3>
+      <p class="ui-meta">Señala la gráfica; haz clic para fijar la tarjeta y Escape para soltarla.</p>
+    </div>
+    <mk-chart-tooltip class="mk-chart-tooltip" share>
+      <mk-chart class="mk-chart" type="area" tooltip="false" label="Ingresos y gastos por mes" labels="Jun,Jul,Ago,Sep,Oct,Nov"
+        series='[{"name":"Ingresos","values":[42000,45500,43800,49200,52100,55900]},{"name":"Gastos","values":[31000,33800,30200,34600,36100,35300]}]'></mk-chart>
+    </mk-chart-tooltip>
+  </article>
+</div>

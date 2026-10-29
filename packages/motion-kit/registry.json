@@ -760,6 +760,189 @@
       "react": "components/date-range-picker/react.tsx",
       "requires": ["dialog", "range-calendar"],
       "since": "0.13.0"
+    },
+    "tooltip": {
+      "kind": "component",
+      "description": "Información contextual que aparece al señalar o enfocar, con posición automática y flecha.",
+      "files": ["components/tooltip/engine.ts", "components/tooltip/tooltip.css", "components/tooltip/README.md"],
+      "element": "components/tooltip/element.ts",
+      "react": "components/tooltip/react.tsx",
+      "since": "0.14.0"
+    },
+    "popover": {
+      "kind": "component",
+      "description": "Panel flotante interactivo que crece desde su botón y queda anclado a él.",
+      "files": ["components/popover/engine.ts", "components/popover/popover.css", "components/popover/README.md"],
+      "element": "components/popover/element.ts",
+      "react": "components/popover/react.tsx",
+      "requires": ["dialog"],
+      "since": "0.14.0"
+    },
+    "loading-button": {
+      "kind": "component",
+      "description": "Botón con estados de carga, éxito y error que cambia de ancho, color e icono.",
+      "files": ["components/loading-button/engine.ts", "components/loading-button/loading-button.css", "components/loading-button/README.md"],
+      "element": "components/loading-button/element.ts",
+      "react": "components/loading-button/react.tsx",
+      "since": "0.14.0"
+    },
+    "breadcrumb": {
+      "kind": "component",
+      "description": "Ruta de navegación jerárquica que agrupa los niveles intermedios cuando falta espacio.",
+      "files": ["components/breadcrumb/engine.ts", "components/breadcrumb/breadcrumb.css", "components/breadcrumb/README.md"],
+      "element": "components/breadcrumb/element.ts",
+      "react": "components/breadcrumb/react.tsx",
+      "since": "0.14.0"
+    },
+    "empty-state": {
+      "kind": "component",
+      "description": "Estado vacío con ilustración animada, texto y acciones.",
+      "files": ["components/empty-state/engine.ts", "components/empty-state/empty-state.css", "components/empty-state/README.md"],
+      "element": "components/empty-state/element.ts",
+      "react": "components/empty-state/react.tsx",
+      "since": "0.14.0"
+    },
+    "stat-card": {
+      "kind": "component",
+      "description": "Tarjeta de KPI con cifra que cuenta, tendencia, comparativa y minigráfica.",
+      "files": ["components/stat-card/engine.ts", "components/stat-card/stat-card.css", "components/stat-card/README.md"],
+      "element": "components/stat-card/element.ts",
+      "react": "components/stat-card/react.tsx",
+      "since": "0.14.0"
+    },
+    "chart-tooltip": {
+      "kind": "component",
+      "description": "Tooltip avanzado para gráficas: guía, valores por serie, variación y fijado.",
+      "files": ["components/chart-tooltip/engine.ts", "components/chart-tooltip/chart-tooltip.css", "components/chart-tooltip/README.md"],
+      "element": "components/chart-tooltip/element.ts",
+      "react": "components/chart-tooltip/react.tsx",
+      "since": "0.14.0"
+    },
+    "multi-select": {
+      "kind": "component",
+      "description": "Selección múltiple con chips, búsqueda y lista navegable con teclado.",
+      "files": ["components/multi-select/engine.ts", "components/multi-select/multi-select.css", "components/multi-select/README.md"],
+      "element": "components/multi-select/element.ts",
+      "react": "components/multi-select/react.tsx",
+      "since": "0.14.0"
+    },
+    "tag-input": {
+      "kind": "component",
+      "description": "Entrada de etiquetas con autocompletado, validación y chips animados.",
+      "files": ["components/tag-input/engine.ts", "components/tag-input/tag-input.css", "components/tag-input/README.md"],
+      "element": "components/tag-input/element.ts",
+      "react": "components/tag-input/react.tsx",
+      "since": "0.14.0"
+    },
+    "date-time-picker": {
+      "kind": "component",
+      "description": "Fecha y hora en un solo campo por segmentos, con calendario y hora en un panel.",
+      "files": ["components/date-time-picker/engine.ts", "components/date-time-picker/date-time-picker.css", "components/date-time-picker/README.md"],
+      "element": "components/date-time-picker/element.ts",
+      "react": "components/date-time-picker/react.tsx",
+      "requires": ["dialog", "range-calendar", "time-field"],
+      "since": "0.14.0"
+    },
+    "filter-builder": {
+      "kind": "component",
+      "description": "Constructor de filtros con condiciones y grupos combinados con Y/O.",
+      "files": ["components/filter-builder/engine.ts", "components/filter-builder/filter-builder.css", "components/filter-builder/README.md"],
+      "element": "components/filter-builder/element.ts",
+      "react": "components/filter-builder/react.tsx",
+      "since": "0.14.0"
+    },
+    "timeline": {
+      "kind": "component",
+      "description": "Historial de actividades, cambios y eventos con una línea que se dibuja.",
+      "files": ["components/timeline/engine.ts", "components/timeline/timeline.css", "components/timeline/README.md"],
+      "element": "components/timeline/element.ts",
+      "react": "components/timeline/react.tsx",
+      "since": "0.14.0"
+    },
+    "activity-feed": {
+      "kind": "component",
+      "description": "Registro de acciones de usuarios agrupado por día, con novedades en vivo.",
+      "files": ["components/activity-feed/engine.ts", "components/activity-feed/activity-feed.css", "components/activity-feed/README.md"],
+      "element": "components/activity-feed/element.ts",
+      "react": "components/activity-feed/react.tsx",
+      "since": "0.14.0"
+    },
+    "tree-view": {
+      "kind": "component",
+      "description": "Jerarquía con nodos expandibles, casillas de tres estados y búsqueda.",
+      "files": ["components/tree-view/engine.ts", "components/tree-view/tree-view.css", "components/tree-view/README.md"],
+      "element": "components/tree-view/element.ts",
+      "react": "components/tree-view/react.tsx",
+      "since": "0.14.0"
+    },
+    "file-explorer": {
+      "kind": "component",
+      "description": "Explorador de carpetas y archivos con árbol, ruta, vistas y acciones.",
+      "files": ["components/file-explorer/engine.ts", "components/file-explorer/file-explorer.css", "components/file-explorer/README.md"],
+      "element": "components/file-explorer/element.ts",
+      "react": "components/file-explorer/react.tsx",
+      "requires": ["tree-view", "breadcrumb"],
+      "since": "0.14.0"
+    },
+    "json-viewer": {
+      "kind": "component",
+      "description": "Visor de JSON con nodos expandibles, tipos, búsqueda y copia.",
+      "files": ["components/json-viewer/engine.ts", "components/json-viewer/json-viewer.css", "components/json-viewer/README.md"],
+      "element": "components/json-viewer/element.ts",
+      "react": "components/json-viewer/react.tsx",
+      "requires": ["tree-view"],
+      "since": "0.14.0"
+    },
+    "virtual-list": {
+      "kind": "component",
+      "description": "Lista virtual que dibuja solo lo visible de miles de elementos.",
+      "files": ["components/virtual-list/engine.ts", "components/virtual-list/virtual-list.css", "components/virtual-list/README.md"],
+      "element": "components/virtual-list/element.ts",
+      "react": "components/virtual-list/react.tsx",
+      "since": "0.14.0"
+    },
+    "resizable-panel": {
+      "kind": "component",
+      "description": "Paneles que se ajustan arrastrando divisores, con teclado y colapso.",
+      "files": ["components/resizable-panel/engine.ts", "components/resizable-panel/resizable-panel.css", "components/resizable-panel/README.md"],
+      "element": "components/resizable-panel/element.ts",
+      "react": "components/resizable-panel/react.tsx",
+      "since": "0.14.0"
+    },
+    "split-view": {
+      "kind": "component",
+      "description": "Dos áreas de trabajo con divisor, orientación y tamaño configurables.",
+      "files": ["components/split-view/engine.ts", "components/split-view/split-view.css", "components/split-view/README.md"],
+      "element": "components/split-view/element.ts",
+      "react": "components/split-view/react.tsx",
+      "requires": ["resizable-panel"],
+      "since": "0.14.0"
+    },
+    "data-table": {
+      "kind": "component",
+      "description": "Tabla de datos con orden, filtros, selección, paginación, acciones y columnas configurables.",
+      "files": ["components/data-table/engine.ts", "components/data-table/data-table.css", "components/data-table/README.md"],
+      "element": "components/data-table/element.ts",
+      "react": "components/data-table/react.tsx",
+      "requires": ["pagination", "menu", "popover", "empty-state"],
+      "since": "0.14.0"
+    },
+    "editable-table": {
+      "kind": "component",
+      "description": "Tabla con edición de celdas, validación y guardado de cambios.",
+      "files": ["components/editable-table/engine.ts", "components/editable-table/editable-table.css", "components/editable-table/README.md"],
+      "element": "components/editable-table/element.ts",
+      "react": "components/editable-table/react.tsx",
+      "requires": ["data-table"],
+      "since": "0.14.0"
+    },
+    "rich-text-editor": {
+      "kind": "component",
+      "description": "Editor de texto enriquecido con barra de formato, atajos y pegado limpio.",
+      "files": ["components/rich-text-editor/engine.ts", "components/rich-text-editor/rich-text-editor.css", "components/rich-text-editor/README.md"],
+      "element": "components/rich-text-editor/element.ts",
+      "react": "components/rich-text-editor/react.tsx",
+      "since": "0.14.0"
     }
   }
 }

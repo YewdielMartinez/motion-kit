@@ -1,0 +1,28 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-empty-demo>
+  <article class="ui-card">
+    <label class="mk-field">
+      <span class="mk-field__label">Buscar en tus notas</span>
+      <input data-query value="presupuesto 2019" />
+    </label>
+    <mk-empty-state class="mk-empty-state" data-empty illustration="search" title="Sin resultados para «presupuesto 2019»"
+      description="Revisa la ortografía o busca con menos palabras."
+      actions='[{"id":"clear","label":"Borrar búsqueda"},{"id":"new","label":"Crear nota"}]'></mk-empty-state>
+  </article>
+</div>
+
+<script>
+  type Empty = HTMLElement & { instance: { update(next: Record<string, unknown>): void } | null };
+  const root = document.querySelector<HTMLElement>('[data-empty-demo]')!;
+  const empty = root.querySelector<Empty>('[data-empty]')!;
+  const query = root.querySelector<HTMLInputElement>('[data-query]')!;
+  empty.addEventListener('mk:action', (event) => {
+    const { id } = (event as CustomEvent<{ id: string }>).detail;
+    if (id === 'clear') {
+      query.value = '';
+      empty.instance?.update({ illustration: 'inbox', title: 'Escribe para buscar', description: 'Busca por título, etiqueta o contenido.', actions: [] });
+    } else empty.instance?.update({ illustration: 'success', title: 'Nota creada', description: 'La encontrarás arriba de la lista.', actions: [] });
+  });
+</script>

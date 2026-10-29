@@ -1,0 +1,14 @@
+/* resizable-panel — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+.mk-resizable-panel,
+mk-resizable-panel {
+  --mk-resizable-panel-radius: var(--mk-radius-lg);
+  display: block;
+  border-radius: var(--mk-resizable-panel-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-resizable-panel,
+  mk-resizable-panel {
+    transition: none;
+  }
+}

@@ -1,0 +1,14 @@
+/* file-explorer — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+.mk-file-explorer,
+mk-file-explorer {
+  --mk-file-explorer-radius: var(--mk-radius-lg);
+  display: block;
+  border-radius: var(--mk-file-explorer-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-file-explorer,
+  mk-file-explorer {
+    transition: none;
+  }
+}

@@ -1,0 +1,38 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-crumbs-demo>
+  <article class="ui-card" style="max-width: 22rem">
+    <div>
+      <h3>Archivos del proyecto</h3>
+      <p class="ui-meta">La ruta es larga para esta tarjeta: los niveles intermedios se pliegan en «…».</p>
+    </div>
+    <mk-breadcrumb class="mk-breadcrumb" data-crumbs
+      items='[{"label":"Inicio","href":"#inicio"},{"label":"Clientes","href":"#clientes"},{"label":"Melon Mind","href":"#melon"},{"label":"Diseño","href":"#diseno"},{"label":"Entregables","href":"#entregables"},{"label":"Paleta final.fig"}]'></mk-breadcrumb>
+    <div class="ui-row">
+      <button type="button" class="ui-pill" data-up>Subir un nivel</button>
+      <button type="button" class="ui-pill" data-down>Abrir «Versiones»</button>
+    </div>
+  </article>
+</div>
+
+<script>
+  type Item = { label: string; href?: string };
+  type Crumbs = HTMLElement & { instance: { setItems(items: Item[]): void; items: Item[] } | null };
+  const root = document.querySelector<HTMLElement>('[data-crumbs-demo]')!;
+  const crumbs = root.querySelector<Crumbs>('[data-crumbs]')!;
+  const asCurrent = (items: Item[]) => items.map((item, i) => (i === items.length - 1 ? { label: item.label } : { label: item.label, href: item.href ?? `#${i}` }));
+  root.querySelector('[data-up]')!.addEventListener('click', () => {
+    const items = crumbs.instance?.items ?? [];
+    if (items.length > 1) crumbs.instance?.setItems(asCurrent(items.slice(0, -1)));
+  });
+  root.querySelector('[data-down]')!.addEventListener('click', () => {
+    const items = crumbs.instance?.items ?? [];
+    crumbs.instance?.setItems(asCurrent([...items, { label: 'Versiones' }]));
+  });
+  crumbs.addEventListener('mk:navigate', (event) => {
+    event.preventDefault();
+    const { index } = (event as CustomEvent<{ index: number }>).detail;
+    crumbs.instance?.setItems(asCurrent((crumbs.instance?.items ?? []).slice(0, index + 1)));
+  });
+</script>

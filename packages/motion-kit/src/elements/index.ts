@@ -44,6 +44,28 @@ import { MkColorPickerElement } from '../components/color-picker/element';
 import { MkTimeFieldElement } from '../components/time-field/element';
 import { MkRangeCalendarElement } from '../components/range-calendar/element';
 import { MkDateRangePickerElement } from '../components/date-range-picker/element';
+import { MkTooltipElement } from '../components/tooltip/element';
+import { MkPopoverElement } from '../components/popover/element';
+import { MkLoadingButtonElement } from '../components/loading-button/element';
+import { MkBreadcrumbElement } from '../components/breadcrumb/element';
+import { MkEmptyStateElement } from '../components/empty-state/element';
+import { MkStatCardElement } from '../components/stat-card/element';
+import { MkChartTooltipElement } from '../components/chart-tooltip/element';
+import { MkMultiSelectElement } from '../components/multi-select/element';
+import { MkTagInputElement } from '../components/tag-input/element';
+import { MkDateTimePickerElement } from '../components/date-time-picker/element';
+import { MkFilterBuilderElement } from '../components/filter-builder/element';
+import { MkTimelineElement } from '../components/timeline/element';
+import { MkActivityFeedElement } from '../components/activity-feed/element';
+import { MkTreeViewElement } from '../components/tree-view/element';
+import { MkFileExplorerElement } from '../components/file-explorer/element';
+import { MkJsonViewerElement } from '../components/json-viewer/element';
+import { MkVirtualListElement } from '../components/virtual-list/element';
+import { MkResizablePanelElement } from '../components/resizable-panel/element';
+import { MkSplitViewElement } from '../components/split-view/element';
+import { MkDataTableElement } from '../components/data-table/element';
+import { MkEditableTableElement } from '../components/editable-table/element';
+import { MkRichTextEditorElement } from '../components/rich-text-editor/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -93,6 +115,28 @@ export { MkColorPickerElement } from '../components/color-picker/element';
 export { MkTimeFieldElement } from '../components/time-field/element';
 export { MkRangeCalendarElement } from '../components/range-calendar/element';
 export { MkDateRangePickerElement } from '../components/date-range-picker/element';
+export { MkTooltipElement } from '../components/tooltip/element';
+export { MkPopoverElement } from '../components/popover/element';
+export { MkLoadingButtonElement } from '../components/loading-button/element';
+export { MkBreadcrumbElement } from '../components/breadcrumb/element';
+export { MkEmptyStateElement } from '../components/empty-state/element';
+export { MkStatCardElement } from '../components/stat-card/element';
+export { MkChartTooltipElement } from '../components/chart-tooltip/element';
+export { MkMultiSelectElement } from '../components/multi-select/element';
+export { MkTagInputElement } from '../components/tag-input/element';
+export { MkDateTimePickerElement } from '../components/date-time-picker/element';
+export { MkFilterBuilderElement } from '../components/filter-builder/element';
+export { MkTimelineElement } from '../components/timeline/element';
+export { MkActivityFeedElement } from '../components/activity-feed/element';
+export { MkTreeViewElement } from '../components/tree-view/element';
+export { MkFileExplorerElement } from '../components/file-explorer/element';
+export { MkJsonViewerElement } from '../components/json-viewer/element';
+export { MkVirtualListElement } from '../components/virtual-list/element';
+export { MkResizablePanelElement } from '../components/resizable-panel/element';
+export { MkSplitViewElement } from '../components/split-view/element';
+export { MkDataTableElement } from '../components/data-table/element';
+export { MkEditableTableElement } from '../components/editable-table/element';
+export { MkRichTextEditorElement } from '../components/rich-text-editor/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -142,6 +186,28 @@ export const ELEMENTS = {
   'mk-time-field': MkTimeFieldElement,
   'mk-range-calendar': MkRangeCalendarElement,
   'mk-date-range-picker': MkDateRangePickerElement,
+  'mk-tooltip': MkTooltipElement,
+  'mk-popover': MkPopoverElement,
+  'mk-loading-button': MkLoadingButtonElement,
+  'mk-breadcrumb': MkBreadcrumbElement,
+  'mk-empty-state': MkEmptyStateElement,
+  'mk-stat-card': MkStatCardElement,
+  'mk-chart-tooltip': MkChartTooltipElement,
+  'mk-multi-select': MkMultiSelectElement,
+  'mk-tag-input': MkTagInputElement,
+  'mk-date-time-picker': MkDateTimePickerElement,
+  'mk-filter-builder': MkFilterBuilderElement,
+  'mk-timeline': MkTimelineElement,
+  'mk-activity-feed': MkActivityFeedElement,
+  'mk-tree-view': MkTreeViewElement,
+  'mk-file-explorer': MkFileExplorerElement,
+  'mk-json-viewer': MkJsonViewerElement,
+  'mk-virtual-list': MkVirtualListElement,
+  'mk-resizable-panel': MkResizablePanelElement,
+  'mk-split-view': MkSplitViewElement,
+  'mk-data-table': MkDataTableElement,
+  'mk-editable-table': MkEditableTableElement,
+  'mk-rich-text-editor': MkRichTextEditorElement,
   // new-component:entries
 } as const;
 

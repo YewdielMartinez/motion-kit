@@ -1,0 +1,167 @@
+/* chart-tooltip — an overlay on the chart it wraps: a dotted guide, 10 px markers ringed in the surface colour and
+   a 12 px card in Melon Mind's inverse glass (label, rows with a swatch, value, change and share, a total). */
+.mk-chart-tooltip,
+mk-chart-tooltip {
+  /* The chart palette (same as chart.css), so series over any chart get their colours without it. */
+  --mk-chart-mono: var(--mk-text);
+  --mk-chart-1: #2a78d6;
+  --mk-chart-2: #eb6834;
+  --mk-chart-3: #1baf7a;
+  --mk-chart-4: #eda100;
+  --mk-chart-5: #e87ba4;
+  --mk-chart-6: #008300;
+  --mk-chart-7: #6250d6;
+  --mk-chart-8: #e34948;
+  position: relative;
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-mk-mode='light'])) :is(.mk-chart-tooltip, mk-chart-tooltip) {
+    --mk-chart-1: #3987e5;
+    --mk-chart-2: #d95926;
+    --mk-chart-3: #199e70;
+    --mk-chart-4: #c98500;
+    --mk-chart-5: #d55181;
+    --mk-chart-6: #008300;
+    --mk-chart-7: #9085e9;
+    --mk-chart-8: #e66767;
+  }
+}
+
+:where(:root[data-mk-mode='dark']) :is(.mk-chart-tooltip, mk-chart-tooltip) {
+  --mk-chart-1: #3987e5;
+  --mk-chart-2: #d95926;
+  --mk-chart-3: #199e70;
+  --mk-chart-4: #c98500;
+  --mk-chart-5: #d55181;
+  --mk-chart-6: #008300;
+  --mk-chart-7: #9085e9;
+  --mk-chart-8: #e66767;
+}
+
+:is(.mk-chart-tooltip, mk-chart-tooltip):focus-visible {
+  border-radius: 12px;
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 4px;
+}
+
+[data-mk-ct-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+[data-mk-ct-guide] {
+  position: absolute;
+  left: 0;
+  width: 0;
+  border-left: 1.5px dotted var(--mk-muted);
+}
+
+[data-mk-ct-marker] {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--mk-surface-1);
+}
+
+[data-mk-ct-card] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  min-width: 11rem;
+  max-width: min(18rem, calc(100% - 8px));
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  background: var(--mk-glass-inverse, rgb(24 24 24 / 0.9));
+  color: var(--mk-on-glass-inverse, #fff);
+  box-shadow: var(--mk-glass-bevel, 0 12px 32px -12px rgb(0 0 0 / 0.4));
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+[data-mk-ct-card][hidden],
+[data-mk-ct-guide][hidden],
+[data-mk-ct-marker][hidden],
+[data-mk-ct-pin][hidden],
+[data-mk-ct-delta][hidden] {
+  display: none;
+}
+
+[data-mk-ct-head] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+[data-mk-ct-title] {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-mk-ct-pin] {
+  display: inline-grid;
+  place-items: center;
+  opacity: 0.8;
+}
+
+[data-mk-ct-rows] {
+  display: grid;
+  gap: 0.3rem;
+}
+
+[data-mk-ct-row] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+[data-mk-ct-swatch] {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 3px;
+}
+
+[data-mk-ct-swatch][data-mk-mono] {
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+[data-mk-ct-name] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-mk-ct-value] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
+}
+
+[data-mk-ct-delta] {
+  grid-column: 2 / -1;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+[data-mk-ct-row='total'] {
+  padding-top: 0.3rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}

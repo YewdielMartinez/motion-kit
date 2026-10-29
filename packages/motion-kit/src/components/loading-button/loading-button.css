@@ -1,0 +1,76 @@
+/* loading-button — the button keeps its own look (.mk-button or yours); this adds the state colours, the icon slot and
+   the spinner. Success uses --mk-loading-success (a green that reads on both modes), error --mk-error. */
+.mk-loading-button,
+mk-loading-button button,
+mk-loading-button {
+  --mk-loading-success: #1f9d5b;
+}
+
+mk-loading-button {
+  display: inline-flex;
+}
+
+:is(.mk-loading-button, mk-loading-button button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+:is(.mk-loading-button, mk-loading-button button)[data-mk-state='loading'] {
+  cursor: progress;
+}
+
+/* Working is not disabled: keep the button's colour (beats .mk-button[aria-disabled] whatever the order). */
+:is(.mk-loading-button, mk-loading-button button)[data-mk-state='loading'][aria-busy='true'] {
+  opacity: 1;
+}
+
+:is(.mk-loading-button, mk-loading-button button)[data-mk-state='success'] {
+  background: var(--mk-loading-success);
+  color: #fff;
+}
+
+:is(.mk-loading-button, mk-loading-button button)[data-mk-state='error'] {
+  background: var(--mk-error, #c62828);
+  color: var(--mk-on-error, #fff);
+}
+
+:is(.mk-loading-button, mk-loading-button button) [data-mk-loading-icon] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+:is(.mk-loading-button, mk-loading-button button) [data-mk-loading-icon][hidden],
+:is(.mk-loading-button, mk-loading-button button) [data-mk-loading-text][hidden],
+:is(.mk-loading-button, mk-loading-button button) [data-mk-loading-label][hidden] {
+  display: none;
+}
+
+:is(.mk-loading-button, mk-loading-button button) [data-mk-loading-spinner] {
+  transform-origin: 50% 50%;
+  animation: mk-loading-spin 0.8s linear infinite;
+}
+
+@keyframes mk-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Without motion the spinner stands still: a partial ring still reads as "working". */
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-loading-button, mk-loading-button button) {
+    transition: none;
+  }
+
+  :is(.mk-loading-button, mk-loading-button button) [data-mk-loading-spinner] {
+    animation: none;
+  }
+}

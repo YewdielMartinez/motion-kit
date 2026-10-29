@@ -1,0 +1,14 @@
+/* virtual-list — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+.mk-virtual-list,
+mk-virtual-list {
+  --mk-virtual-list-radius: var(--mk-radius-lg);
+  display: block;
+  border-radius: var(--mk-virtual-list-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-virtual-list,
+  mk-virtual-list {
+    transition: none;
+  }
+}

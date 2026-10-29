@@ -1,0 +1,163 @@
+/* stat-card — a 20 px card on surface-1: a muted label, a 2rem tabular figure, a pill badge with the change (green
+   when it moves the good way, red when not, neutral when flat), the comparison line, a 2 px sparkline over a soft
+   area with an end dot, and an optional goal bar. --mk-stat-good / --mk-stat-bad recolour the badge. */
+.mk-stat-card,
+mk-stat-card {
+  --mk-stat-good: #1f9d5b;
+  --mk-stat-bad: var(--mk-error, #c62828);
+  --mk-stat-line: var(--mk-accent);
+  display: grid;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: 20px;
+  background: var(--mk-surface-1);
+  color: var(--mk-text);
+}
+
+[data-mk-stat-label] {
+  overflow: hidden;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-mk-stat-row] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  min-width: 0;
+}
+
+[data-mk-stat-value] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+[data-mk-stat-delta] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  height: 1.5rem;
+  padding: 0 0.5rem 0 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mk-muted) 14%, transparent);
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+:is(.mk-stat-card, mk-stat-card)[data-mk-good='good'] [data-mk-stat-delta] {
+  background: color-mix(in srgb, var(--mk-stat-good) 16%, transparent);
+  color: var(--mk-stat-good);
+}
+
+:is(.mk-stat-card, mk-stat-card)[data-mk-good='bad'] [data-mk-stat-delta] {
+  background: color-mix(in srgb, var(--mk-stat-bad) 14%, transparent);
+  color: var(--mk-stat-bad);
+}
+
+[data-mk-stat-arrow] {
+  display: inline-grid;
+  transition: rotate 0.35s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+:is(.mk-stat-card, mk-stat-card)[data-mk-trend='down'] [data-mk-stat-arrow] {
+  rotate: 180deg;
+}
+
+:is(.mk-stat-card, mk-stat-card)[data-mk-trend='flat'] [data-mk-stat-arrow] {
+  rotate: 90deg;
+}
+
+[data-mk-stat-comparison] {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+}
+
+[data-mk-stat-spark] {
+  position: relative;
+  height: 2.5rem;
+  margin-top: 0.25rem;
+  color: var(--mk-stat-line);
+}
+
+[data-mk-stat-spark] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-mk-stat-line] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-mk-stat-area] {
+  fill: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+[data-mk-stat-dot] {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2.5px var(--mk-surface-1);
+}
+
+[data-mk-stat-target] {
+  display: grid;
+  gap: 0.35rem;
+}
+
+[data-mk-stat-target-bar] {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--mk-surface-3);
+}
+
+[data-mk-stat-target-fill] {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mk-stat-line);
+  transform-origin: 0 50%;
+}
+
+[data-mk-stat-target-text] {
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+:is(.mk-stat-card, mk-stat-card) [hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mk-stat-delta],
+  [data-mk-stat-arrow] {
+    transition: none;
+  }
+}

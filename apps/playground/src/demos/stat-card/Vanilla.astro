@@ -1,0 +1,29 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-stats-demo>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem">
+    <mk-stat-card class="mk-stat-card" data-revenue label="Ingresos" value="128400" previous="118900"
+      format='{"style":"currency","currency":"MXN","maximumFractionDigits":0}' series="90,98,104,101,118,128" target="150000"></mk-stat-card>
+    <mk-stat-card class="mk-stat-card" data-users label="Usuarios activos" value="4820" previous="5110"
+      format='{"notation":"compact"}' series="51,52,50,49,47,48"></mk-stat-card>
+    <mk-stat-card class="mk-stat-card" data-churn label="Cancelaciones" value="2.4" previous="3.1" positive="down"
+      format='{"style":"unit","unit":"percent","maximumFractionDigits":1}' comparison="vs. mes pasado" series="3.4,3.2,3.1,2.8,2.6,2.4"></mk-stat-card>
+  </div>
+  <button type="button" class="ui-pill" data-refresh>Actualizar datos</button>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-stats-demo]')!;
+  const jitter = (value: number, spread: number) => Math.max(0, value * (1 + (Math.random() - 0.5) * spread));
+  root.querySelector('[data-refresh]')!.addEventListener('click', () => {
+    for (const card of root.querySelectorAll<HTMLElement>('mk-stat-card')) {
+      const value = Number(card.getAttribute('value'));
+      const series = (card.getAttribute('series') ?? '').split(',').map(Number);
+      const next = Math.round(jitter(value, 0.3) * 10) / 10;
+      card.setAttribute('previous', String(value));
+      card.setAttribute('series', [...series.slice(1), next / (value / series[series.length - 1]!)].map((n) => Math.round(n * 10) / 10).join(','));
+      card.setAttribute('value', String(next));
+    }
+  });
+</script>

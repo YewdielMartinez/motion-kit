@@ -1,0 +1,14 @@
+/* date-time-picker — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+.mk-date-time-picker,
+mk-date-time-picker {
+  --mk-date-time-picker-radius: var(--mk-radius-lg);
+  display: block;
+  border-radius: var(--mk-date-time-picker-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-date-time-picker,
+  mk-date-time-picker {
+    transition: none;
+  }
+}

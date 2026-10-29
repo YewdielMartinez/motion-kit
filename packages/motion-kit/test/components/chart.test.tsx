@@ -88,7 +88,7 @@ describe('chart', () => {
     fireEvent.keyDown(svg, { key: 'Escape' });
     expect(chart.selected).toBeNull();
     expect(onSelect.mock.calls.map(([index]) => index)).toEqual([2, null, 1, 2, null]);
-    expect(seen[0]).toEqual({ index: 2, label: 'Wed', values: [2] });
+    expect(seen[0]).toMatchObject({ index: 2, label: 'Wed', values: [2], series: [{ value: 2 }] });
     chart.destroy();
   });
 

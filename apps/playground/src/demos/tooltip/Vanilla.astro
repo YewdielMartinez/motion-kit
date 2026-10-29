@@ -1,0 +1,23 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo">
+  <article class="ui-card">
+    <div>
+      <h3>Documento compartido</h3>
+      <p class="ui-meta">Señala o recorre con Tab los botones: cada uno se explica.</p>
+    </div>
+    <div class="ui-row">
+      <mk-tooltip class="mk-tooltip" content="Copiar enlace"><button class="ui-pill ui-pill--icon" aria-label="Copiar enlace">⧉</button></mk-tooltip>
+      <mk-tooltip class="mk-tooltip" content="Compartir con tu equipo"><button class="ui-pill ui-pill--icon" aria-label="Compartir">↗</button></mk-tooltip>
+      <mk-tooltip class="mk-tooltip" content="Descargar como PDF" placement="bottom"><button class="ui-pill ui-pill--icon" aria-label="Descargar">↓</button></mk-tooltip>
+      <mk-tooltip class="mk-tooltip" content="Mover a la papelera (se borra a los 30 días)"><button class="ui-pill ui-pill--icon" aria-label="Eliminar">🗑</button></mk-tooltip>
+    </div>
+    <p class="ui-meta">
+      Ahorro del mes
+      <mk-tooltip class="mk-tooltip" content="Ingresos menos gastos, sin contar transferencias entre tus cuentas." placement="right">
+        <span class="ui-pill" style="min-height: 1.5rem; padding: 0 0.5rem">?</span>
+      </mk-tooltip>
+    </p>
+  </article>
+</div>

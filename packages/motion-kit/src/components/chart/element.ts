@@ -4,7 +4,7 @@ import { createChart, type ChartInstance, type ChartOptions } from './engine';
 /**
  * <mk-chart class="mk-chart" type="bar" stacked label="Sesiones por semana"
  *   labels="S1,S2,S3" series='[{"name":"Ana","values":[4,6,5]},{"name":"Luis","values":[2,3,4]}]'></mk-chart>
- * Attribute changes redraw in place. Emits mk:select ({index, label, values}).
+ * Attribute changes redraw in place. Emits mk:select ({index, label, values, x, y, series}); tooltip="false" leaves the card to chart-tooltip.
  */
 export class MkChartElement extends MkElement<ChartInstance> {
   static options: Record<string, OptionType> = {
@@ -17,6 +17,7 @@ export class MkChartElement extends MkElement<ChartInstance> {
     height: 'number',
     emptyLabel: 'string',
     legend: 'boolean',
+    tooltip: 'boolean',
   };
 
   protected create(options: Record<string, unknown>) {

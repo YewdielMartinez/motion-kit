@@ -44,6 +44,28 @@ import { createColorPicker } from '../components/color-picker/engine';
 import { createTimeField } from '../components/time-field/engine';
 import { createRangeCalendar } from '../components/range-calendar/engine';
 import { createDateRangePicker } from '../components/date-range-picker/engine';
+import { createTooltip } from '../components/tooltip/engine';
+import { createPopover } from '../components/popover/engine';
+import { createLoadingButton } from '../components/loading-button/engine';
+import { createBreadcrumb } from '../components/breadcrumb/engine';
+import { createEmptyState } from '../components/empty-state/engine';
+import { createStatCard } from '../components/stat-card/engine';
+import { createChartTooltip } from '../components/chart-tooltip/engine';
+import { createMultiSelect } from '../components/multi-select/engine';
+import { createTagInput } from '../components/tag-input/engine';
+import { createDateTimePicker } from '../components/date-time-picker/engine';
+import { createFilterBuilder } from '../components/filter-builder/engine';
+import { createTimeline } from '../components/timeline/engine';
+import { createActivityFeed } from '../components/activity-feed/engine';
+import { createTreeView } from '../components/tree-view/engine';
+import { createFileExplorer } from '../components/file-explorer/engine';
+import { createJsonViewer } from '../components/json-viewer/engine';
+import { createVirtualList } from '../components/virtual-list/engine';
+import { createResizablePanel } from '../components/resizable-panel/engine';
+import { createSplitView } from '../components/split-view/engine';
+import { createDataTable } from '../components/data-table/engine';
+import { createEditableTable } from '../components/editable-table/engine';
+import { createRichTextEditor } from '../components/rich-text-editor/engine';
 import { ScrollTrigger } from '../core/gsap';
 import { warnOnce, type Instance } from '../core/types';
 import { createSpringCards } from '../recipes/spring-cards/create-spring-cards';
@@ -127,6 +149,28 @@ const factories = {
   'time-field': createTimeField,
   'range-calendar': createRangeCalendar,
   'date-range-picker': createDateRangePicker,
+  'tooltip': createTooltip,
+  'popover': createPopover,
+  'loading-button': createLoadingButton,
+  'breadcrumb': createBreadcrumb,
+  'empty-state': createEmptyState,
+  'stat-card': createStatCard,
+  'chart-tooltip': createChartTooltip,
+  'multi-select': createMultiSelect,
+  'tag-input': createTagInput,
+  'date-time-picker': createDateTimePicker,
+  'filter-builder': createFilterBuilder,
+  'timeline': createTimeline,
+  'activity-feed': createActivityFeed,
+  'tree-view': createTreeView,
+  'file-explorer': createFileExplorer,
+  'json-viewer': createJsonViewer,
+  'virtual-list': createVirtualList,
+  'resizable-panel': createResizablePanel,
+  'split-view': createSplitView,
+  'data-table': createDataTable,
+  'editable-table': createEditableTable,
+  'rich-text-editor': createRichTextEditor,
   'weight-hover': createWeightHover,
   'sticker': createSticker,
   'scroll-dock': createScrollDock,

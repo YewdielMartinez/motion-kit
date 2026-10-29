@@ -1,0 +1,35 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-loading-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Ajustes de la cuenta</h3>
+      <p class="ui-meta">«Guardar» sale bien; «Enviar pago» falla para que veas el error.</p>
+    </div>
+    <div class="ui-row">
+      <mk-loading-button data-ok labels='{"loading":"Guardando…","success":"Guardado"}'>
+        <button type="button" class="mk-button mk-button--primary">Guardar cambios</button>
+      </mk-loading-button>
+      <mk-loading-button data-fail labels='{"loading":"Procesando pago…","error":"El pago no pasó"}' compact="false">
+        <button type="button" class="mk-button mk-button--tonal">Enviar pago</button>
+      </mk-loading-button>
+    </div>
+    <p class="ui-out" aria-live="polite" data-out>Sin cambios por guardar.</p>
+  </article>
+</div>
+
+<script>
+  type Runner = HTMLElement & { run(action: () => unknown): Promise<boolean> };
+  const root = document.querySelector<HTMLElement>('[data-loading-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const ok = root.querySelector<Runner>('[data-ok]')!;
+  const fail = root.querySelector<Runner>('[data-fail]')!;
+  ok.addEventListener('click', async () => {
+    if (await ok.run(() => wait(1200))) out.textContent = 'Cambios guardados.';
+  });
+  fail.addEventListener('click', async () => {
+    if (!(await fail.run(() => wait(1400).then(() => Promise.reject(new Error('rechazado')))))) out.textContent = 'La tarjeta fue rechazada. Prueba otra.';
+  });
+</script>

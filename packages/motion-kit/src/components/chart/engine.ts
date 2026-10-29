@@ -55,6 +55,8 @@ export interface ChartOptions {
   axis?: boolean;
   /** Lines: the last value of the first series in a pill at its end (default true). */
   endLabel?: boolean;
+  /** The built-in tooltip card (default true); false keeps the guide and markers for chart-tooltip. */
+  tooltip?: boolean;
   onSelect?: (index: number | null) => void;
 }
 
@@ -499,6 +501,8 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
   };
 
   let markerIndex: number | null = null;
+  /** Where the selection points, in plot px (for mk:select). */
+  let anchor = { x: 0, y: 0 };
   const paintSelection = (announce: boolean) => {
     if (!cursor) return;
     cursor.replaceChildren();
@@ -576,6 +580,12 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
       row.append(document.createElement('i'), name, amount);
       tooltip.append(row);
       rows.push(`Total: ${format(up + down)}`);
+    }
+    anchor = { x: round(x), y: round(anchorY) };
+    if (options.tooltip === false) {
+      tooltip.hidden = true;
+      if (announce) live.textContent = `${model.labels[i]}. ${rows.join('. ')}`;
+      return;
     }
     const appearing = tooltip.hidden;
     tooltip.hidden = false;
@@ -710,7 +720,18 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     root.dispatchEvent(
       new CustomEvent('mk:select', {
         bubbles: true,
-        detail: { index: selected, label: selected === null ? null : model.labels[selected], values: selected === null ? [] : model.series.map((series) => series.values[selected!]) },
+        detail: {
+          index: selected,
+          label: selected === null ? null : model.labels[selected],
+          values: selected === null ? [] : model.series.map((series) => series.values[selected!]),
+          // Where the selection points (plot px) and each series there, for chart-tooltip.
+          x: selected === null ? null : anchor.x,
+          y: selected === null ? null : anchor.y,
+          series:
+            selected === null
+              ? []
+              : model.series.map((series) => ({ name: series.name, color: series.color, value: series.values[selected!], previous: selected! > 0 ? series.values[selected! - 1] : null })),
+        },
       }),
     );
   };
