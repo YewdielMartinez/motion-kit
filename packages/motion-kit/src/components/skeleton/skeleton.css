@@ -3,7 +3,7 @@
 mk-skeleton {
   --mk-skeleton-bone: var(--mk-surface-3);
   --mk-skeleton-sheen: color-mix(in srgb, var(--mk-surface-1) 80%, transparent);
-  --mk-skeleton-radius: var(--mk-radius-2xl, 24px);
+  --mk-skeleton-radius: var(--mk-radius-md, 16px);
   /* Melonmind animation-loading-2: a sheen crossing in 1 s. */
   --mk-skeleton-duration: 1s;
   display: block;
@@ -63,7 +63,7 @@ mk-skeleton {
 
 :is(.mk-skeleton, mk-skeleton) [data-mk-shape='card'] {
   padding: 0.5rem 0.5rem 1rem;
-  border-radius: var(--mk-radius-3xl, 32px);
+  border-radius: var(--mk-radius-lg, 24px);
   background: var(--mk-surface-1);
   box-shadow: inset 0 0 0 1px var(--mk-outline-soft);
 }

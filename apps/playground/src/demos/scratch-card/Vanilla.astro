@@ -1,0 +1,54 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-scratch-demo>
+  <mk-scratch-card class="mk-scratch-card" style="max-width: 26rem">
+    <div data-mk-scratch-content class="ui-coupon">
+      <span class="ui-meta">Tu premio</span>
+      <strong>25 % de descuento</strong>
+      <code>OTOÑO25</code>
+    </div>
+  </mk-scratch-card>
+  <div class="ui-row">
+    <button type="button" class="ui-pill" data-again>Otra vez</button>
+    <span class="ui-out" aria-live="polite" data-out>Rasca con el dedo o el ratón</span>
+  </div>
+</div>
+
+<style is:global>
+  .ui-coupon {
+    display: grid;
+    place-items: center;
+    gap: 0.35rem;
+    min-height: 11rem;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .ui-coupon strong {
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .ui-coupon code {
+    padding: 0.3rem 0.8rem;
+    border-radius: 64px;
+    background: var(--mk-surface-3);
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+  }
+</style>
+
+<script>
+  import type { MkScratchCardElement } from '@yewdiel21/motion-kit/elements';
+  const root = document.querySelector<HTMLElement>('[data-scratch-demo]')!;
+  const card = root.querySelector<MkScratchCardElement>('mk-scratch-card')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  card.addEventListener('mk:progress', (event) => {
+    out.textContent = `Rascado ${Math.round((event as CustomEvent<{ progress: number }>).detail.progress * 100)} %`;
+  });
+  card.addEventListener('mk:reveal', () => (out.textContent = '¡Premio revelado!'));
+  root.querySelector('[data-again]')!.addEventListener('click', () => {
+    card.reset();
+    out.textContent = 'Rasca con el dedo o el ratón';
+  });
+</script>

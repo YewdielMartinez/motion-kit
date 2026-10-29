@@ -1,0 +1,86 @@
+/* hold-confirm — Melonmind button (64 px pill, surface tones); while held a darker fill runs from the left,
+   the button presses in, the label changes; confirmed, a check draws itself. */
+.mk-hold-confirm,
+mk-hold-confirm {
+  display: inline-flex;
+}
+
+[data-mk-hold] {
+  --mk-hold-bg: var(--mk-error-soft);
+  --mk-hold-fg: var(--mk-on-error-soft);
+  --mk-hold-fill: var(--mk-error);
+  --mk-hold-on-fill: var(--mk-on-error);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  min-width: 12rem;
+  padding: 0 1.75rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 64px;
+  background: var(--mk-hold-bg);
+  color: var(--mk-hold-fg);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  transition: color 0.2s ease;
+}
+
+[data-mk-hold]:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+[data-mk-hold]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-mk-hold] [data-mk-hold-fill] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--mk-hold-fill);
+  transform-origin: left center;
+}
+
+[data-mk-hold]:is([data-mk-holding], [data-mk-confirmed]) {
+  color: var(--mk-hold-on-fill);
+}
+
+[data-mk-hold] [data-mk-hold-label] {
+  display: inline-block;
+}
+
+[data-mk-hold] [data-mk-hold-check] {
+  display: none;
+}
+
+[data-mk-hold][data-mk-confirmed] [data-mk-hold-check] {
+  display: inline-grid;
+  order: -1;
+}
+
+/* The neutral variant (Melonmind tonal). */
+.mk-hold-confirm--neutral [data-mk-hold],
+[data-mk-hold].mk-hold-confirm--neutral {
+  --mk-hold-bg: var(--mk-surface-3);
+  --mk-hold-fg: var(--mk-text);
+  --mk-hold-fill: var(--mk-text);
+  --mk-hold-on-fill: var(--mk-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mk-hold] {
+    transition: none;
+  }
+}

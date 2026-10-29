@@ -1,0 +1,12 @@
+/** Illustrated scenes (inline SVG, 4:3) for the image demos: no third-party pictures. */
+const scene = (body: string, sky: string) =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1200' viewBox='0 0 800 600'><rect width='800' height='600' fill='${sky}'/>${body}</svg>`)}`;
+
+export const SCENES = [
+  { alt: 'Sol de tarde sobre colinas', caption: 'Atardecer en la sierra', src: scene("<circle cx='560' cy='210' r='90' fill='#f4a259'/><path d='M0 420 Q200 300 400 400 T800 380 V600 H0Z' fill='#8c5a3c'/><path d='M0 480 Q250 400 520 470 T800 450 V600 H0Z' fill='#5b3a29'/>", '#f6e3cf') },
+  { alt: 'Lago azul entre montañas', caption: 'Lago al amanecer', src: scene("<path d='M0 380 L200 160 L360 330 L520 120 L800 380Z' fill='#4a5d7a'/><rect y='380' width='800' height='220' fill='#7fa6c9'/><path d='M0 430 H800' stroke='#cfe1f0' stroke-width='6'/>", '#dfe8f2') },
+  { alt: 'Bosque de pinos verdes', caption: 'Pinar', src: scene("<g fill='#2f5d46'><path d='M120 470 L200 220 L280 470Z'/><path d='M300 470 L390 180 L480 470Z'/><path d='M500 470 L580 240 L660 470Z'/></g><rect y='470' width='800' height='130' fill='#86a873'/>", '#e6efe2') },
+  { alt: 'Duna de arena bajo cielo claro', caption: 'Desierto', src: scene("<path d='M0 360 Q300 230 520 340 T800 320 V600 H0Z' fill='#e2b56e'/><path d='M0 450 Q260 380 500 450 T800 430 V600 H0Z' fill='#c9924a'/><circle cx='180' cy='150' r='50' fill='#fff4d6'/>", '#f7eedd') },
+  { alt: 'Ciudad nocturna con luces', caption: 'Ciudad de noche', src: scene("<g fill='#2b2d42'><rect x='60' y='260' width='120' height='340'/><rect x='200' y='180' width='140' height='420'/><rect x='360' y='300' width='100' height='300'/><rect x='480' y='220' width='150' height='380'/><rect x='650' y='320' width='110' height='280'/></g><g fill='#f2cc8f'><rect x='90' y='300' width='14' height='14'/><rect x='240' y='220' width='14' height='14'/><rect x='280' y='280' width='14' height='14'/><rect x='520' y='260' width='14' height='14'/><rect x='560' y='330' width='14' height='14'/></g><circle cx='640' cy='110' r='40' fill='#edf2f4'/>", '#14152a') },
+  { alt: 'Olas en la playa', caption: 'Costa', src: scene("<rect y='300' width='800' height='300' fill='#3d8fb5'/><path d='M0 380 Q100 350 200 380 T400 380 T600 380 T800 380 V600 H0Z' fill='#7fc2d8'/><path d='M0 480 Q120 450 240 480 T480 480 T720 480 T800 470 V600 H0Z' fill='#efe0c2'/>", '#cde8f2') },
+];

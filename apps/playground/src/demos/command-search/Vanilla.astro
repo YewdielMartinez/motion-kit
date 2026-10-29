@@ -1,0 +1,21 @@
+---
+import '../_shared/ui-demo.css';
+import { KIND_TITLES, recipes } from '../../lib/recipes';
+
+const groups: Record<string, string> = { component: 'Componentes', recipe: 'Recetas', controls: 'Controles', effects: 'Efectos' };
+const items = [
+  { id: 'index', label: 'Índice', group: 'Páginas', href: '/', icon: '⌂' },
+  { id: 'design', label: 'Tokens y temas', group: 'Páginas', href: '/design', icon: '◐' },
+  ...recipes.map((recipe) => ({ id: recipe.name, label: recipe.name, group: groups[recipe.kind] ?? KIND_TITLES[recipe.kind], keywords: [recipe.description], href: `/${recipe.name}` })),
+];
+---
+<div class="ui-demo">
+  <mk-command-search class="mk-command-search" items={JSON.stringify(items)} placeholder="Busca un componente…">
+    <button type="button" data-mk-command-open aria-haspopup="dialog">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+      Buscar en motion-kit
+      <kbd aria-hidden="true">Ctrl K</kbd>
+    </button>
+  </mk-command-search>
+  <p class="ui-hint">Pulsa <kbd>Ctrl</kbd>+<kbd>K</kbd> (o <kbd>⌘</kbd>+<kbd>K</kbd>). Prueba «chart», «crd» o «fechas»: elegir uno navega a su página.</p>
+</div>

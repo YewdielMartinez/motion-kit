@@ -93,7 +93,7 @@ export function createCodeBlock(root: HTMLElement | null, options: CodeBlockOpti
     text = options.code;
   }
 
-  // The editor bar: three quiet dots, the file name, the language and the copy pill.
+  // The editor bar: three quiet dots, the file name, the language and the copy button.
   let header = root.querySelector<HTMLElement>('[data-mk-code-header]');
   if (!header) {
     header = made('div', (element) => root.prepend(element));
@@ -152,15 +152,14 @@ export function createCodeBlock(root: HTMLElement | null, options: CodeBlockOpti
   const keep = (animation: gsap.core.Animation | null) => {
     if (!animation) return;
     effects.add(animation);
-    animation.eventCallback('onComplete', () => {
-      effects.delete(animation);
-    });
+    // Finished ones leave as new ones arrive: the animation's own onComplete stays untouched.
+    for (const effect of effects) if (effect.totalProgress() === 1) effects.delete(effect);
   };
   scope.add(() => {
     for (const effect of effects) effect.kill();
     effects.clear();
   });
-  /** The copy pill springs to the width of its new label (Melonmind's playful curve). */
+  /** The copy button springs to the width of its new label (Melonmind's playful curve). */
   const resize = (change: () => void) => {
     const buttons = [...root.querySelectorAll<HTMLElement>('[data-mk-code-copy]')];
     const before = buttons.map((button) => button.getBoundingClientRect().width);

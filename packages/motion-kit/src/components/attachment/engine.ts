@@ -160,9 +160,8 @@ export function createAttachment(root: HTMLElement | null, options: AttachmentOp
   const keep = (animation: gsap.core.Animation | null) => {
     if (!animation) return;
     effects.add(animation);
-    animation.eventCallback('onComplete', () => {
-      effects.delete(animation);
-    });
+    // Finished ones leave as new ones arrive: the animation's own onComplete stays untouched.
+    for (const effect of effects) if (effect.totalProgress() === 1) effects.delete(effect);
   };
   /** Object URLs this instance made (revoked when their file leaves). */
   const owned = new Set<string>();

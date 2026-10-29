@@ -1,0 +1,26 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-hold-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Eliminar la cuenta</h3>
+      <p class="ui-meta">Mantén pulsado el botón (o Espacio) para confirmar. Soltar antes lo cancela.</p>
+    </div>
+    <div class="ui-row">
+      <mk-hold-confirm class="mk-hold-confirm" duration="1400" done-label="Cuenta eliminada"><button>Eliminar cuenta</button></mk-hold-confirm>
+      <mk-hold-confirm class="mk-hold-confirm mk-hold-confirm--neutral" duration="900" holding-label="Publicando…" done-label="Publicado"><button>Publicar</button></mk-hold-confirm>
+    </div>
+    <p class="ui-out" aria-live="polite" data-out>Nada confirmado</p>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hold-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  let count = 0;
+  root.addEventListener('mk:confirm', (event) => {
+    count += 1;
+    out.textContent = `${count} ${count === 1 ? 'confirmación' : 'confirmaciones'} · última: ${(event.target as HTMLElement).getAttribute('done-label')}`;
+  });
+</script>

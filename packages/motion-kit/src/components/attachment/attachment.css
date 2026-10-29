@@ -1,7 +1,7 @@
-/* attachment — a soft dashed drop zone and file cards with progress (Melon Mind surfaces: 24–32 px radius). */
+/* attachment — a soft dashed drop zone and file cards with progress (Melon Mind surfaces: 16–24 px radius). */
 .mk-attachment,
 mk-attachment {
-  --mk-attachment-radius: var(--mk-radius-3xl, 32px);
+  --mk-attachment-radius: var(--mk-radius-lg, 24px);
   --mk-attachment-accent: var(--mk-accent);
   display: grid;
   gap: 0.75rem;

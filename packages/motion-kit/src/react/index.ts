@@ -109,3 +109,13 @@ export { LinkPreview, type LinkPreviewProps } from '../components/link-preview/r
 export { Progress, type ProgressProps } from '../components/progress/react';
 export { RangeSlider, type RangeSliderProps } from '../components/range-slider/react';
 export { Chart, type ChartProps } from '../components/chart/react';
+export { CreditCard, type CreditCardProps } from '../components/credit-card/react';
+export { CommandSearch, type CommandSearchProps } from '../components/command-search/react';
+export { HoldConfirm, type HoldConfirmProps } from '../components/hold-confirm/react';
+export { ImagePreview, type ImagePreviewProps, type PreviewImage } from '../components/image-preview/react';
+export { LikeButton, type LikeButtonProps } from '../components/like-button/react';
+export { NotificationBell, type NotificationBellProps } from '../components/notification-bell/react';
+export { PasswordStrength, type PasswordStrengthProps } from '../components/password-strength/react';
+export { ScratchCard, type ScratchCardProps } from '../components/scratch-card/react';
+export { StarRating, type StarRatingProps } from '../components/star-rating/react';
+export { SwipeActions, type SwipeActionsProps, type SwipeRowProps, type SwipeAction } from '../components/swipe-actions/react';

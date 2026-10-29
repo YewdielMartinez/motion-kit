@@ -1,0 +1,25 @@
+---
+import '../_shared/ui-demo.css';
+import { SCENES } from '../_shared/scenes';
+---
+<div class="ui-demo">
+  <article class="ui-card" style="gap: 0.75rem">
+    <img src={SCENES[0]!.src} alt={SCENES[0]!.alt} style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 24px" />
+    <div class="ui-row" style="justify-content: space-between">
+      <div>
+        <h3>Atardecer en la sierra</h3>
+        <p class="ui-meta">Publicado por Lucía · hace 2 h</p>
+      </div>
+      <mk-like-button class="mk-like-button" count="128"></mk-like-button>
+    </div>
+  </article>
+  <p class="ui-out" aria-live="polite" data-like-out>Pulsa el corazón</p>
+</div>
+
+<script>
+  const out = document.querySelector<HTMLElement>('[data-like-out]')!;
+  document.querySelector('mk-like-button')!.addEventListener('mk:change', (event) => {
+    const { liked, count } = (event as CustomEvent<{ liked: boolean; count: number }>).detail;
+    out.textContent = liked ? `Te gusta · ${count}` : `Ya no te gusta · ${count}`;
+  });
+</script>

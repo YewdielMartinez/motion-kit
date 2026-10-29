@@ -1,0 +1,23 @@
+---
+import '../_shared/ui-demo.css';
+---
+<form class="ui-card ui-form" data-card-demo style="justify-items: center" novalidate>
+  <mk-credit-card class="mk-credit-card"></mk-credit-card>
+  <button type="submit" class="mk-button" data-pay disabled style="width: min(100%, 22rem)">Pagar 49,00 €</button>
+  <p class="ui-out" aria-live="polite" data-out>Prueba 4242 4242 4242 4242 · 12/30 · 123</p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-card-demo]')!;
+  const pay = form.querySelector<HTMLButtonElement>('[data-pay]')!;
+  const out = form.querySelector<HTMLElement>('[data-out]')!;
+  form.addEventListener('mk:change', (event) => {
+    const { brand, complete, valid } = (event as CustomEvent<{ brand: string; complete: boolean; valid: boolean }>).detail;
+    pay.disabled = !valid;
+    out.textContent = valid ? 'Tarjeta lista' : complete ? 'Revisa los datos marcados' : brand !== 'unknown' ? `Tarjeta ${brand}` : 'Escribe los datos de la tarjeta';
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    out.textContent = 'Pago simulado: la app enviaría el formulario a su procesador.';
+  });
+</script>

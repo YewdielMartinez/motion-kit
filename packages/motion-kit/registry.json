@@ -567,7 +567,7 @@
     "code-block": {
       "kind": "component",
       "description": "Bloque de código con título, lenguaje, números de línea y copiar con confirmación.",
-      "files": ["components/code-block/engine.ts", "components/code-block/code-block.css", "components/code-block/README.md"],
+      "files": ["components/code-block/engine.ts", "components/code-block/highlight.ts", "components/code-block/code-block.css", "components/code-block/README.md"],
       "element": "components/code-block/element.ts",
       "react": "components/code-block/react.tsx",
       "since": "0.11.0"
@@ -622,6 +622,86 @@
       "element": "components/chart/element.ts",
       "react": "components/chart/react.tsx",
       "since": "0.11.0"
+    },
+    "credit-card": {
+      "kind": "component",
+      "description": "Tarjeta de crédito que se rellena al escribir y gira en 3D al llegar al CVC, con campos nativos y validación.",
+      "files": ["components/credit-card/engine.ts", "components/credit-card/card.ts", "components/credit-card/credit-card.css", "components/credit-card/README.md"],
+      "element": "components/credit-card/element.ts",
+      "react": "components/credit-card/react.tsx",
+      "since": "0.12.0"
+    },
+    "command-search": {
+      "kind": "component",
+      "description": "Paleta de comandos con ⌘K, búsqueda aproximada con letras marcadas, grupos y teclado.",
+      "files": ["components/command-search/engine.ts", "components/command-search/match.ts", "components/command-search/command-search.css", "components/command-search/README.md"],
+      "element": "components/command-search/element.ts",
+      "react": "components/command-search/react.tsx",
+      "since": "0.12.0"
+    },
+    "hold-confirm": {
+      "kind": "component",
+      "description": "Botón que confirma al mantenerlo pulsado: relleno, etiqueta que cambia, ✓ y partículas.",
+      "files": ["components/hold-confirm/engine.ts", "components/hold-confirm/hold-confirm.css", "components/hold-confirm/README.md"],
+      "element": "components/hold-confirm/element.ts",
+      "react": "components/hold-confirm/react.tsx",
+      "since": "0.12.0"
+    },
+    "image-preview": {
+      "kind": "component",
+      "description": "Visor de imágenes en diálogo que crece desde la miniatura, con galería, zoom y arrastre para cerrar.",
+      "files": ["components/image-preview/engine.ts", "components/image-preview/image-preview.css", "components/image-preview/README.md"],
+      "element": "components/image-preview/element.ts",
+      "react": "components/image-preview/react.tsx",
+      "since": "0.12.0"
+    },
+    "like-button": {
+      "kind": "component",
+      "description": "Botón de me gusta con corazón que rebota, partículas y contador que rueda.",
+      "files": ["components/like-button/engine.ts", "components/like-button/like-button.css", "components/like-button/README.md"],
+      "element": "components/like-button/element.ts",
+      "react": "components/like-button/react.tsx",
+      "since": "0.12.0"
+    },
+    "notification-bell": {
+      "kind": "component",
+      "description": "Campana de notificaciones que oscila al llegar una, con insignia, ondas y mensaje.",
+      "files": ["components/notification-bell/engine.ts", "components/notification-bell/notification-bell.css", "components/notification-bell/README.md"],
+      "element": "components/notification-bell/element.ts",
+      "react": "components/notification-bell/react.tsx",
+      "since": "0.12.0"
+    },
+    "password-strength": {
+      "kind": "component",
+      "description": "Contraseña con medidor de fortaleza en cascada, requisitos que se marcan y mostrar/ocultar.",
+      "files": ["components/password-strength/engine.ts", "components/password-strength/score.ts", "components/password-strength/password-strength.css", "components/password-strength/README.md"],
+      "element": "components/password-strength/element.ts",
+      "react": "components/password-strength/react.tsx",
+      "since": "0.12.0"
+    },
+    "scratch-card": {
+      "kind": "component",
+      "description": "Rasca y gana para cupones: cubierta metalizada en canvas, revelado con blur y confeti.",
+      "files": ["components/scratch-card/engine.ts", "components/scratch-card/scratch-card.css", "components/scratch-card/README.md"],
+      "element": "components/scratch-card/element.ts",
+      "react": "components/scratch-card/react.tsx",
+      "since": "0.12.0"
+    },
+    "star-rating": {
+      "kind": "component",
+      "description": "Valoración con estrellas sobre radios nativos, vista previa en cascada y rebote al elegir.",
+      "files": ["components/star-rating/engine.ts", "components/star-rating/star-rating.css", "components/star-rating/README.md"],
+      "element": "components/star-rating/element.ts",
+      "react": "components/star-rating/react.tsx",
+      "since": "0.12.0"
+    },
+    "swipe-actions": {
+      "kind": "component",
+      "description": "Filas de lista que se deslizan para mostrar acciones; el deslizamiento largo ejecuta la principal.",
+      "files": ["components/swipe-actions/engine.ts", "components/swipe-actions/swipe-actions.css", "components/swipe-actions/README.md"],
+      "element": "components/swipe-actions/element.ts",
+      "react": "components/swipe-actions/react.tsx",
+      "since": "0.12.0"
     }
   }
 }

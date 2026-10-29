@@ -174,9 +174,8 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
   const effects = new Set<gsap.core.Animation>();
   const keep = (animation: gsap.core.Animation) => {
     effects.add(animation);
-    animation.eventCallback('onComplete', () => {
-      effects.delete(animation);
-    });
+    // Finished ones leave as new ones arrive: the animation's own onComplete stays untouched.
+    for (const effect of effects) if (effect.totalProgress() === 1) effects.delete(effect);
   };
   scope.add(() => {
     glide?.kill();

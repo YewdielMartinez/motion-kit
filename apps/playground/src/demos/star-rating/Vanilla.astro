@@ -1,0 +1,29 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-stars-demo>
+  <article class="ui-card">
+    <div>
+      <h3>¿Qué tal tu sesión?</h3>
+      <p class="ui-meta">Elige con el puntero o con las flechas. Pulsa otra vez la elegida para quitarla.</p>
+    </div>
+    <mk-star-rating class="mk-star-rating" name="valoracion" allow-clear></mk-star-rating>
+    <p class="ui-out" aria-live="polite" data-out>Sin valorar</p>
+  </article>
+  <article class="ui-card ui-split">
+    <span class="ui-figure">4,6</span>
+    <div style="display: grid; gap: 0.25rem">
+      <mk-star-rating class="mk-star-rating" readonly value="4.6" style="--mk-star-size: 1.25rem"></mk-star-rating>
+      <p class="ui-meta">128 reseñas</p>
+    </div>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-stars-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  root.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: number }>).detail;
+    out.textContent = value ? `${value} de 5` : 'Sin valorar';
+  });
+</script>

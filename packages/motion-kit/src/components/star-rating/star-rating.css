@@ -1,0 +1,79 @@
+/* star-rating — stars outlined in the surface tone, filled with the star colour; a label beside them.
+   Hover previews; the focus ring sits on the star of the focused radio. */
+.mk-star-rating,
+mk-star-rating {
+  --mk-star-size: 2rem;
+  --mk-star-color: #f5b301;
+  --mk-star-empty: var(--mk-surface-4);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-stars] {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-star] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--mk-star-size) + 0.5rem);
+  height: calc(var(--mk-star-size) + 0.5rem);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+:is(.mk-star-rating, mk-star-rating) [role='img'] [data-mk-star] {
+  width: var(--mk-star-size);
+  height: var(--mk-star-size);
+  cursor: default;
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-star] svg {
+  width: var(--mk-star-size);
+  height: var(--mk-star-size);
+  overflow: visible;
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-part='empty'] {
+  fill: var(--mk-star-empty);
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-part='full'] {
+  fill: var(--mk-star-color);
+  clip-path: inset(0 calc(100% - var(--mk-star-fill, 0%)) 0 0);
+  transition: clip-path 0.15s ease;
+}
+
+/* While previewing, lit stars are a step lighter. */
+:is(.mk-star-rating, mk-star-rating)[data-mk-preview] [data-mk-part='full'] {
+  fill: color-mix(in srgb, var(--mk-star-color) 75%, white);
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-star]:has(input:focus-visible) {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 1px;
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-star]:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:is(.mk-star-rating, mk-star-rating) [data-mk-star-label] {
+  min-width: 5.5rem;
+  color: var(--mk-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-star-rating, mk-star-rating) [data-mk-part='full'] {
+    transition: none;
+  }
+}

@@ -3,7 +3,7 @@
   transform-origin: 50% 100%;
   position: absolute; z-index: 10; bottom: calc(100% + .75rem); left: var(--mk-hover-shift, 0);
   width: min(19rem, calc(100vw - 1.5rem)); padding: 1.25rem; border-radius: var(--mk-radius-lg);
-  color: var(--mk-on-glass-inverse); background: var(--mk-glass-inverse); border: 0; border-radius: var(--mk-radius-3xl, 32px);
+  color: var(--mk-on-glass-inverse); background: var(--mk-glass-inverse); border: 0; border-radius: var(--mk-radius-lg, 24px);
   box-shadow: var(--mk-glass-bevel); backdrop-filter: blur(16px);
   /* Melonmind animation-general-in-2: blur 32 → 0, scale .7 → 1, 300 ms. */
   animation: mk-hover-card-in .3s cubic-bezier(.1,.8,0,1.1) both;

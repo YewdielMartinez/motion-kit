@@ -1,0 +1,25 @@
+---
+import '../_shared/ui-demo.css';
+---
+<form class="ui-card ui-form" data-password-demo novalidate>
+  <div>
+    <h3>Crea tu contraseña</h3>
+    <p class="ui-meta">Necesita al menos el nivel «Fuerte».</p>
+  </div>
+  <mk-password-strength class="mk-password-strength" require-score="3">
+    <input type="password" name="password" autocomplete="new-password" aria-label="Contraseña nueva" />
+  </mk-password-strength>
+  <button type="submit" class="mk-button">Guardar</button>
+  <p class="ui-out" aria-live="polite" data-out></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-password-demo]')!;
+  const out = form.querySelector<HTMLElement>('[data-out]')!;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = form.querySelector('input')!;
+    out.textContent = input.checkValidity() ? 'Contraseña aceptada (simulado).' : input.validationMessage || 'Escribe una contraseña.';
+    if (!input.value) out.textContent = 'Escribe una contraseña.';
+  });
+</script>

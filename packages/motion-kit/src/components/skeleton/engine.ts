@@ -74,6 +74,8 @@ export function createSkeleton(root: HTMLElement | null, options: SkeletonOption
   scope.attr(root, 'data-mk-animation', animation);
   scope.attr(root, 'data-mk-ready', '');
 
+  // The reveal animates the content's inline style: the authored one comes back on destroy.
+  for (const content of contents) scope.attr(content, 'style', content.getAttribute('style'));
   let reveal: gsap.core.Animation | null = null;
   scope.add(() => reveal?.progress(1).kill());
   const render = () => {

@@ -83,7 +83,17 @@ export function safeFormat(locale: string | undefined, options: Intl.DateTimeFor
   }
 }
 
-export const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+/** Numbers in the language of the page around `element`: "4,6" and "1204" on a Spanish page, "4.6" and "1,204" in English. */
+export function numberFormat(element: Element, options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
+  const locale = element.closest('[lang]')?.getAttribute('lang') || undefined;
+  try {
+    return new Intl.NumberFormat(locale, options);
+  } catch {
+    return new Intl.NumberFormat(undefined, options);
+  }
+}
+
+export const capitalize =(text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 /** Options given as JSON text (data-mk-* attributes through autoInit) become values. */
 export function fromJson<T>(value: T | string | undefined): T | undefined {

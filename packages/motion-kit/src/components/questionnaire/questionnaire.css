@@ -1,8 +1,8 @@
 /* questionnaire — one question at a time on a soft card: a thin progress line, large title, pill choices. */
 .mk-questionnaire,
 mk-questionnaire > form {
-  --mk-question-radius: var(--mk-radius-3xl, 32px);
-  --mk-question-option-radius: var(--mk-radius-xl, 20px);
+  --mk-question-radius: var(--mk-radius-lg, 24px);
+  --mk-question-option-radius: var(--mk-radius-md, 16px);
   display: grid;
   gap: 1.25rem;
   padding: clamp(1.25rem, 4vw, 2rem);

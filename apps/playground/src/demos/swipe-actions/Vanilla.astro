@@ -1,0 +1,44 @@
+---
+import '../_shared/ui-demo.css';
+
+const mails = [
+  { id: 'm1', from: 'Lucía García', subject: 'Notas de la sesión del jueves' },
+  { id: 'm2', from: 'Estudio Norte', subject: 'Factura #2041 pagada' },
+  { id: 'm3', from: 'Melon Mind', subject: 'Tu resumen semanal' },
+];
+---
+<div class="ui-demo" data-swipe-demo>
+  <p class="ui-hint">Arrastra una fila a la izquierda o a la derecha. Un deslizamiento largo hacia la izquierda la elimina. Con teclado, <kbd>Tab</kbd> llega a las acciones.</p>
+  <mk-swipe-actions class="mk-swipe-actions">
+    {
+      mails.map((mail) => (
+        <div data-mk-swipe-row data-id={mail.id}>
+          <div data-mk-swipe-actions="left">
+            <button type="button" data-mk-swipe-action="archive" data-mk-tone="accent" aria-label={`Archivar ${mail.subject}`}><span class="mk-icon">archive</span></button>
+          </div>
+          <div data-mk-swipe-content>
+            <span class="ui-avatar" aria-hidden="true" style="width: 2.5rem; height: 2.5rem">{mail.from[0]}</span>
+            <span style="display: grid; min-width: 0"><strong>{mail.from}</strong><span class="ui-meta">{mail.subject}</span></span>
+          </div>
+          <div data-mk-swipe-actions="right">
+            <button type="button" data-mk-swipe-action="pin" aria-label={`Fijar ${mail.subject}`}><span class="mk-icon">push_pin</span></button>
+            <button type="button" data-mk-swipe-action="delete" data-mk-swipe-remove data-mk-tone="danger" aria-label={`Eliminar ${mail.subject}`}><span class="mk-icon">delete</span></button>
+          </div>
+        </div>
+      ))
+    }
+  </mk-swipe-actions>
+  <p class="ui-out" aria-live="polite" data-out>Sin acciones</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-swipe-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const names: Record<string, string> = { archive: 'Archivado', pin: 'Fijado', delete: 'Eliminado' };
+  root.addEventListener('mk:action', (event) => {
+    const { action, row } = (event as CustomEvent<{ action: string; row: HTMLElement }>).detail;
+    out.textContent = `${names[action] ?? action}: ${row.querySelector('.ui-meta')?.textContent}`;
+    // The app owns the list: a removed row leaves it.
+    if (action === 'delete') row.remove();
+  });
+</script>

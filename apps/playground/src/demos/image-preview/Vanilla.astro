@@ -1,0 +1,16 @@
+---
+import '../_shared/ui-demo.css';
+import { SCENES } from '../_shared/scenes';
+---
+<div class="ui-demo">
+  <mk-image-preview class="mk-image-preview">
+    {
+      SCENES.slice(0, 4).map((scene) => (
+        <button type="button" data-mk-image data-mk-caption={scene.caption} aria-label={`Ver ${scene.alt}`}>
+          <img src={scene.src} alt={scene.alt} />
+        </button>
+      ))
+    }
+  </mk-image-preview>
+  <p class="ui-hint">Flechas para cambiar, doble clic para ampliar, arrastra hacia abajo o <kbd>Esc</kbd> para cerrar.</p>
+</div>

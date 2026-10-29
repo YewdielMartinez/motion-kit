@@ -1,8 +1,9 @@
 /* code-block — an editor surface, dark in both modes: a bar with three quiet dots, the file name, the language and a
-   glass copy pill; mono lines with syntax colours, optional numbers and marked lines. Radius 24 (Melonmind). */
+   glass copy button; mono lines with syntax colours, optional numbers and marked lines. A squared surface (radius 12)
+   so long lines never run into a curved corner. */
 .mk-code-block,
 mk-code-block {
-  --mk-code-radius: var(--mk-radius-2xl, 24px);
+  --mk-code-radius: var(--mk-radius-sm, 12px);
   --mk-code-bg: #0e0f11;
   --mk-code-bar: #16171a;
   --mk-code-text: #e6e8ec;
@@ -67,8 +68,8 @@ mk-code-block {
 }
 
 :is(.mk-code-block, mk-code-block) [data-mk-code-language] {
-  padding: 0.15rem 0.6rem;
-  border-radius: var(--mk-radius-full);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
   background: rgb(255 255 255 / 0.07);
   color: var(--mk-code-muted);
   font-family: var(--mk-font-mono, ui-monospace, monospace);
@@ -148,7 +149,7 @@ mk-code-block {
 :is(.mk-code-block, mk-code-block) [data-mk-token='punctuation'] { color: var(--mk-code-punctuation); }
 :is(.mk-code-block, mk-code-block) [data-mk-token='operator'] { color: var(--mk-code-operator); }
 
-/* The copy pill: glass on the bar, or floating in the corner when authored outside it. */
+/* The copy button: glass on the bar, or floating in the corner when authored outside it. */
 :is(.mk-code-block, mk-code-block) [data-mk-code-copy] {
   display: inline-flex;
   flex: none;
@@ -159,7 +160,7 @@ mk-code-block {
   padding: 0 0.9rem;
   overflow: hidden;
   border: 0;
-  border-radius: var(--mk-radius-full);
+  border-radius: var(--mk-radius-xs, 8px);
   background: rgb(255 255 255 / 0.08);
   box-shadow:
     inset 1px 1px 1px rgb(255 255 255 / 0.08),
@@ -223,7 +224,7 @@ mk-code-block {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
 
-/* The pill says what happened (the status says it to screen readers). */
+/* The button says what happened (the status says it to screen readers). */
 :is(.mk-code-block, mk-code-block) [data-mk-code-copy-text][data-mk-feedback] {
   font-size: 0;
 }

@@ -17,6 +17,16 @@ import { createSticker } from '../recipes/sticker/create-sticker';
 import { createScrollDock } from '../recipes/scroll-dock/create-scroll-dock';
 import { createLocalClock } from '../recipes/local-clock/create-local-clock';
 import { createTrailer } from '../components/trailer/engine';
+import { createCreditCard } from '../components/credit-card/engine';
+import { createCommandSearch } from '../components/command-search/engine';
+import { createHoldConfirm } from '../components/hold-confirm/engine';
+import { createImagePreview } from '../components/image-preview/engine';
+import { createLikeButton } from '../components/like-button/engine';
+import { createNotificationBell } from '../components/notification-bell/engine';
+import { createPasswordStrength } from '../components/password-strength/engine';
+import { createScratchCard } from '../components/scratch-card/engine';
+import { createStarRating } from '../components/star-rating/engine';
+import { createSwipeActions } from '../components/swipe-actions/engine';
 import { createAttachment } from '../components/attachment/engine';
 import { createSkeleton } from '../components/skeleton/engine';
 import { createQuestionnaire } from '../components/questionnaire/engine';
@@ -83,6 +93,16 @@ const factories = {
   'input-otp': createInputOtp,
   'calendar': createCalendar,
   'slot-picker': createSlotPicker,
+  'credit-card': createCreditCard,
+  'command-search': createCommandSearch,
+  'hold-confirm': createHoldConfirm,
+  'image-preview': createImagePreview,
+  'like-button': createLikeButton,
+  'notification-bell': createNotificationBell,
+  'password-strength': createPasswordStrength,
+  'scratch-card': createScratchCard,
+  'star-rating': createStarRating,
+  'swipe-actions': createSwipeActions,
   'attachment': createAttachment,
   'skeleton': createSkeleton,
   'questionnaire': createQuestionnaire,

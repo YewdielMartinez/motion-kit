@@ -27,6 +27,16 @@ import { MkLinkPreviewElement } from '../components/link-preview/element';
 import { MkProgressElement } from '../components/progress/element';
 import { MkRangeSliderElement } from '../components/range-slider/element';
 import { MkChartElement } from '../components/chart/element';
+import { MkCreditCardElement } from '../components/credit-card/element';
+import { MkCommandSearchElement } from '../components/command-search/element';
+import { MkHoldConfirmElement } from '../components/hold-confirm/element';
+import { MkImagePreviewElement } from '../components/image-preview/element';
+import { MkLikeButtonElement } from '../components/like-button/element';
+import { MkNotificationBellElement } from '../components/notification-bell/element';
+import { MkPasswordStrengthElement } from '../components/password-strength/element';
+import { MkScratchCardElement } from '../components/scratch-card/element';
+import { MkStarRatingElement } from '../components/star-rating/element';
+import { MkSwipeActionsElement } from '../components/swipe-actions/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -59,6 +69,16 @@ export { MkLinkPreviewElement } from '../components/link-preview/element';
 export { MkProgressElement } from '../components/progress/element';
 export { MkRangeSliderElement } from '../components/range-slider/element';
 export { MkChartElement } from '../components/chart/element';
+export { MkCreditCardElement } from '../components/credit-card/element';
+export { MkCommandSearchElement } from '../components/command-search/element';
+export { MkHoldConfirmElement } from '../components/hold-confirm/element';
+export { MkImagePreviewElement } from '../components/image-preview/element';
+export { MkLikeButtonElement } from '../components/like-button/element';
+export { MkNotificationBellElement } from '../components/notification-bell/element';
+export { MkPasswordStrengthElement } from '../components/password-strength/element';
+export { MkScratchCardElement } from '../components/scratch-card/element';
+export { MkStarRatingElement } from '../components/star-rating/element';
+export { MkSwipeActionsElement } from '../components/swipe-actions/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -91,6 +111,16 @@ export const ELEMENTS = {
   'mk-progress': MkProgressElement,
   'mk-range-slider': MkRangeSliderElement,
   'mk-chart': MkChartElement,
+  'mk-credit-card': MkCreditCardElement,
+  'mk-command-search': MkCommandSearchElement,
+  'mk-hold-confirm': MkHoldConfirmElement,
+  'mk-image-preview': MkImagePreviewElement,
+  'mk-like-button': MkLikeButtonElement,
+  'mk-notification-bell': MkNotificationBellElement,
+  'mk-password-strength': MkPasswordStrengthElement,
+  'mk-scratch-card': MkScratchCardElement,
+  'mk-star-rating': MkStarRatingElement,
+  'mk-swipe-actions': MkSwipeActionsElement,
   // new-component:entries
 } as const;
 

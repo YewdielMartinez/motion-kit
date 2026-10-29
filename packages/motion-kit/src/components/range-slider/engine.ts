@@ -165,9 +165,8 @@ export function createRangeSlider(root: HTMLElement | null, options: RangeSlider
   const trackEffect = (animation: gsap.core.Animation | null) => {
     if (!animation) return;
     effects.add(animation);
-    animation.eventCallback('onComplete', () => {
-      effects.delete(animation);
-    });
+    // Finished ones leave as new ones arrive: the animation's own onComplete stays untouched.
+    for (const effect of effects) if (effect.totalProgress() === 1) effects.delete(effect);
   };
   scope.add(() => {
     glide?.kill();

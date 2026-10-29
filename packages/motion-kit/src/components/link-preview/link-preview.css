@@ -1,9 +1,9 @@
-/* link-preview — Melonmind content box: a 32 px card with the image on top (24 px inner radius, 8 px inset), favicon and
+/* link-preview — Melonmind content box: a 24 px card with the image on top (16 px inner radius, 8 px inset), favicon and
    site, a two-line title, the description and a round go button that springs on hover. Row: thumbnail beside the text.
    Hover: the card in Melonmind's inverse glass popover. */
 .mk-link-preview,
 mk-link-preview {
-  --mk-link-radius: var(--mk-radius-3xl, 32px);
+  --mk-link-radius: var(--mk-radius-lg, 24px);
   --mk-link-inset: 8px;
   --mk-link-thumb: 5.5rem;
   display: block;
@@ -173,12 +173,12 @@ mk-link-preview {
   grid-template-columns: var(--mk-link-thumb) minmax(0, 1fr);
   align-items: center;
   gap: 0.25rem;
-  border-radius: var(--mk-radius-2xl, 24px);
+  border-radius: var(--mk-radius-md, 16px);
 }
 
 :is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='row'] [data-mk-part='media'] {
   aspect-ratio: 1;
-  border-radius: 18px;
+  border-radius: 10px;
 }
 
 :is(.mk-link-preview, mk-link-preview)[data-mk-link-variant='row'] [data-mk-part='fallback'] {
