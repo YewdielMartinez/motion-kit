@@ -5,7 +5,7 @@ import { media } from '../setup';
 import { createTimeField } from '../../src/components/time-field/engine';
 import { TimeField } from '../../src/components/time-field/react';
 import { rangeKeys } from '../../src/core/date-range';
-import { createRangeCalendar } from '../../src/components/range-calendar/engine';
+import { bandDuration, createRangeCalendar } from '../../src/components/range-calendar/engine';
 import { RangeCalendar } from '../../src/components/range-calendar/react';
 import { createDateRangePicker } from '../../src/components/date-range-picker/engine';
 import { DateRangePicker } from '../../src/components/date-range-picker/react';
@@ -295,5 +295,78 @@ describe('date range picker', () => {
     const view = render(<DateRangePicker locale="es" value={{ start: '2026-11-23', end: '2026-11-26' }} />);
     view.rerender(<DateRangePicker locale="es" value={{ start: '2026-12-01', end: '2026-12-02' }} />);
     expect(view.container.querySelector('[data-mk-range-start]')!.textContent).toBe('01/12/2026');
+  });
+});
+
+describe('range popover motion', () => {
+  const open = (options: Parameters<typeof createDateRangePicker>[1] = {}) => {
+    const root = host('<div class="mk-date-range-picker"></div>');
+    const picker = createDateRangePicker(root, { locale: 'es', today: '2026-11-10', ...options });
+    root.querySelector<HTMLButtonElement>('button[data-mk-range-button]')!.click();
+    return { root, picker, dialog: root.querySelector<HTMLElement>('dialog')! };
+  };
+
+  test('the calendar is laid out by data attributes, which the closing copy keeps (it drops roles)', () => {
+    const root = host('<div class="mk-range-calendar"></div>');
+    createRangeCalendar(root, { month: '2026-11-01', locale: 'es' });
+    const grid = root.querySelector('[data-mk-range-month]')!;
+    expect(grid.getAttribute('role')).toBe('grid');
+    expect(grid.querySelectorAll('[data-mk-range-weekday]').length).toBe(7);
+    expect(grid.querySelectorAll('[data-mk-range-week]').length).toBe(6);
+    expect(grid.querySelectorAll('[data-mk-range-cell]').length).toBe(42);
+    expect(bandDuration(1)).toBe(0.3);
+    expect(bandDuration(31)).toBeCloseTo(0.22 + 0.35 * (30 / 31));
+  });
+
+  test('the popover is styled by class and its content flows in like a menu', () => {
+    media.reduced = false;
+    const { dialog } = open({ presets: [{ label: 'Puente', start: '2026-12-05', end: '2026-12-08' }] });
+    expect(dialog.classList.contains('mk-range-popover')).toBe(true);
+    for (const part of dialog.querySelectorAll<HTMLElement>('[data-mk-range-presets], [data-mk-range-header], [data-mk-range-month]')) expect(part.style.opacity).toBe('0');
+  });
+
+  test('a picked range stays in view while its band draws, then the popover folds back', () => {
+    media.reduced = false;
+    vi.useFakeTimers();
+    try {
+      const { picker, dialog } = open({ value: { start: '2026-11-23', end: '2026-11-26' } });
+      dialog.querySelector<HTMLButtonElement>('[data-mk-day="2026-11-24"]')!.click();
+      dialog.querySelector<HTMLButtonElement>('[data-mk-day="2026-11-28"]')!.click();
+      const hold = (bandDuration(5) + 0.35) * 1000;
+      vi.advanceTimersByTime(hold - 50);
+      expect(picker.isOpen).toBe(true);
+      vi.advanceTimersByTime(100);
+      expect(picker.isOpen).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('touching the calendar while a picked range settles keeps the popover open', () => {
+    media.reduced = false;
+    vi.useFakeTimers();
+    try {
+      const { picker, dialog } = open();
+      dialog.querySelector<HTMLButtonElement>('[data-mk-day="2026-11-24"]')!.click();
+      dialog.querySelector<HTMLButtonElement>('[data-mk-day="2026-11-28"]')!.click();
+      fireEvent.pointerDown(dialog.querySelector('[data-mk-day="2026-11-12"]')!);
+      vi.advanceTimersByTime(2000);
+      expect(picker.isOpen).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('reopening shows the range month and drops a half-picked range', () => {
+    const { root, picker, dialog } = open({ value: { start: '2026-11-23', end: '2026-11-26' } });
+    dialog.querySelector<HTMLButtonElement>('[data-mk-range-next]')!.click();
+    dialog.querySelector<HTMLButtonElement>('[data-mk-range-next]')!.click();
+    dialog.querySelector<HTMLButtonElement>('[data-mk-day="2027-01-12"]')!.click();
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(picker.isOpen).toBe(false);
+    root.querySelector<HTMLButtonElement>('button[data-mk-range-button]')!.click();
+    expect(dialog.querySelector('[data-mk-anchor]')).toBeNull();
+    expect(dialog.querySelector('[data-mk-day="2026-11-23"]')!.hasAttribute('data-mk-range-start')).toBe(true);
+    expect(document.activeElement).toBe(dialog.querySelector('[data-mk-day="2026-11-23"]'));
   });
 });

@@ -46,7 +46,7 @@ Solo un día es tabulable (tabindex itinerante); al salir de los meses visibles 
 
 ## API y eventos
 
-`setValue(range | null, animate = true)`, `next()`, `prev()`, `focusDay(día)`, `value`, `month`, `destroy()`. Evento `mk:change` con `{ start: 'AAAA-MM-DD', end: 'AAAA-MM-DD', length }` (días incluidos).
+`setValue(range | null, animate = true)`, `next()`, `prev()`, `focusDay(día, animate = true)` (con `animate=false` cambia de mes sin deslizar), `value`, `month`, `destroy()`. `bandDuration(días)` dice cuántos segundos tarda en asentarse un rango (banda y rebote del día final). Evento `mk:change` con `{ start: 'AAAA-MM-DD', end: 'AAAA-MM-DD', length }` (días incluidos).
 
 ## Estado de los días
 

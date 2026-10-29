@@ -49,6 +49,13 @@ mk-color-area {
   transform-origin: 50% 100%;
 }
 
+/* Near the top edge the loupe flips below the thumb, so a panel or card that clips its content never cuts it. */
+:is(.mk-color-area, mk-color-area)[data-mk-loupe-below] [data-mk-color-loupe] {
+  top: calc(100% + 10px);
+  bottom: auto;
+  transform-origin: 50% 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :is(.mk-color-area, mk-color-area)[data-mk-grabbing] [data-mk-color-loupe] {
     opacity: 1;

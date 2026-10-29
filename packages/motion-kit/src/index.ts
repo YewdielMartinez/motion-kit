@@ -230,7 +230,7 @@ export { createColorArea, type ColorAreaOptions, type ColorAreaInstance } from '
 export { createColorField, type ColorFieldOptions, type ColorFieldInstance } from './components/color-field/engine';
 export { createColorPicker, type ColorPickerOptions, type ColorPickerInstance } from './components/color-picker/engine';
 export { createTimeField, type TimeFieldOptions, type TimeFieldInstance } from './components/time-field/engine';
-export { createRangeCalendar, type RangeCalendarOptions, type RangeCalendarInstance } from './components/range-calendar/engine';
+export { createRangeCalendar, bandDuration, type RangeCalendarOptions, type RangeCalendarInstance } from './components/range-calendar/engine';
 export { createDateRangePicker, type DateRangePickerOptions, type DateRangePickerInstance } from './components/date-range-picker/engine';
 export {
   parseColor, formatColor, toHex, toHsva, hsvToRgb, rgbToHsv, getChannel, setChannel, channelText, luminance, CHANNEL_LABELS,

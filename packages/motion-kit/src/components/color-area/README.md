@@ -1,6 +1,6 @@
 # color-area
 
-Área de saturación (horizontal) × brillo (vertical) en el tono actual. Al pulsar, el pulgar salta a ese punto (deslizamiento swing de 0,35 s) y luego sigue al puntero de cerca (0,1 s); al soltar se confirma el color. Al agarrarlo crece con la curva click y aparece encima una lupa con el color, como en `color-slider`.
+Área de saturación (horizontal) × brillo (vertical) en el tono actual. Al pulsar, el pulgar salta a ese punto (deslizamiento swing de 0,35 s) y luego sigue al puntero de cerca (0,1 s); al soltar se confirma el color. Al agarrarlo crece con la curva click y aparece encima una lupa con el color, como en `color-slider`; cerca del borde superior la lupa pasa debajo del pulgar (`data-mk-loupe-below`), para que un panel que recorta su contenido (el popover de `color-picker`) no la corte.
 
 Dos inputs range ocultos a la vista («Saturación» y «Brillo», `aria-roledescription="selector de color 2D"`) llevan el valor para el teclado y los lectores de pantalla, con un `aria-valuetext` que dice los dos («Saturación 64 %, brillo 80 %»).
 

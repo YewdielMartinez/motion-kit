@@ -43,10 +43,18 @@ export interface RangeCalendarInstance extends Instance {
   setValue(range: { start: DateInput; end: DateInput } | null, animate?: boolean): void;
   next(): void;
   prev(): void;
-  focusDay(day: DateInput): void;
+  /** Move the focus to `day`, changing month if needed (`animate` false: no slide). */
+  focusDay(day: DateInput, animate?: boolean): void;
   readonly value: DateRange | null;
   readonly month: Date;
 }
+
+/** The band of a finished range: each day draws in .22 s, 12 ms after the one before, the run within .35 s. */
+const BAND = { day: 0.22, gap: 0.012, spread: 0.35 };
+const bandGap = (days: number) => Math.min(BAND.gap, BAND.spread / Math.max(1, days));
+
+/** Seconds a finished range of `days` takes to settle: its band draws in while its end day pops (.3 s). */
+export const bandDuration = (days: number) => Math.max(0.3, BAND.day + bandGap(days) * Math.max(0, days - 1));
 
 const chevron = (path: string) =>
   `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
@@ -123,12 +131,12 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
       const shown = addMonths(month, i);
       const grid = el('div', { role: 'grid', 'data-mk-range-month': '', 'aria-label': monthYear.format(shown) });
       const head = el('div', { role: 'row', 'data-mk-range-weekdays': '' });
-      short.forEach((name, j) => head.append(el('span', { role: 'columnheader', 'aria-label': long[j]! }, name.toLocaleUpperCase(locale))));
+      short.forEach((name, j) => head.append(el('span', { role: 'columnheader', 'data-mk-range-weekday': '', 'aria-label': long[j]! }, name.toLocaleUpperCase(locale))));
       grid.append(head);
       for (const week of monthWeeks(shown, firstDay)) {
-        const row = el('div', { role: 'row' });
+        const row = el('div', { role: 'row', 'data-mk-range-week': '' });
         for (const day of week) {
-          const cell = el('div', { role: 'gridcell' });
+          const cell = el('div', { role: 'gridcell', 'data-mk-range-cell': '' });
           if (!sameMonth(day, shown)) cell.setAttribute('data-mk-outside', '');
           else {
             cell.append(
@@ -173,10 +181,10 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
     }
   };
 
-  const go = (next: Date, direction: 1 | -1, after?: () => void) => {
+  const go = (next: Date, direction: 1 | -1, after?: () => void, animate = true) => {
     month = startOfMonth(next);
     gsap.killTweensOf([months, titleEl]);
-    if (reduced()) {
+    if (reduced() || !animate) {
       build();
       titleEl.textContent = title();
       after?.();
@@ -199,7 +207,7 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
     );
   };
 
-  const focusDay = (input: DateInput) => {
+  const focusDay = (input: DateInput, animate = true) => {
     focused = toDate(input);
     if (anchor) hover = focused;
     if (visible(focused)) {
@@ -208,7 +216,7 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
       return;
     }
     const before = focused < month;
-    go(before ? startOfMonth(focused) : startOfMonth(addMonths(focused, -(count - 1))), before ? -1 : 1, () => buttonOf(focused)?.focus());
+    go(before ? startOfMonth(focused) : startOfMonth(addMonths(focused, -(count - 1))), before ? -1 : 1, () => buttonOf(focused)?.focus(), animate);
   };
 
   const pop = (button: HTMLElement | null) => {
@@ -229,9 +237,9 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.22,
+            duration: BAND.day,
             ease: EASE.wipe,
-            stagger: Math.min(0.012, 0.35 / Math.max(1, bands.length)),
+            stagger: bandGap(bands.length),
             transformOrigin: forward ? '0% 50%' : '100% 50%',
             clearProps: 'scale,transform,transformOrigin',
           },
@@ -340,9 +348,14 @@ export function createRangeCalendar(root: HTMLElement | null, options: RangeCale
       hover = null;
       if (range && !visible(range.start)) {
         focused = range.start;
-        go(startOfMonth(range.start), range.start < month ? -1 : 1, () => {
-          if (animate) wipe(true, null);
-        });
+        go(
+          startOfMonth(range.start),
+          range.start < month ? -1 : 1,
+          () => {
+            if (animate) wipe(true, null);
+          },
+          animate,
+        );
         return;
       }
       if (range) focused = range.start;

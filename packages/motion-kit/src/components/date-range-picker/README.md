@@ -1,8 +1,8 @@
 # date-range-picker
 
-Selector de rango de fechas: un campo con dos fechas por segmentos (inicio – fin, en el orden del idioma: dd/mm/aaaa en español) y un botón de calendario. El botón abre un `range-calendar` en un diálogo anclado que crece desde él (dos meses desde 680 px de ancho, uno por debajo) y, si das `presets`, unos atajos encima.
+Selector de rango de fechas: un campo con dos fechas por segmentos (inicio – fin, en el orden del idioma: dd/mm/aaaa en español) y un botón de calendario. El botón abre un `range-calendar` en un diálogo anclado que crece desde él (dos meses desde 680 px de ancho, uno por debajo) y, si das `presets`, unos atajos encima. Como las opciones de `menu`, el contenido (atajos, cabecera y meses) entra en cascada mientras la superficie crece.
 
-Al escribir dos fechas completas se validan: un fin anterior al inicio, una fecha fuera de `min`/`max` o un rango que cruza días no disponibles marcan el campo (`aria-invalid`), lo explican debajo y lo sacuden una vez al salir del campo. Al elegir en el calendario se rellenan las dos fechas (los dígitos ruedan), la banda termina de dibujarse (250 ms) y el panel se pliega de vuelta en el botón, que recupera el foco. `onChange` solo informa de rangos válidos.
+Al escribir dos fechas completas se validan: un fin anterior al inicio, una fecha fuera de `min`/`max` o un rango que cruza días no disponibles marcan el campo (`aria-invalid`), lo explican debajo y lo sacuden una vez al salir del campo. Al elegir en el calendario se rellenan las dos fechas (los dígitos ruedan); el panel se queda a la vista mientras la banda se dibuja y el día final rebota, y un momento más (0,35 s), y luego se pliega de vuelta en el botón, que recupera el foco. Si vuelves a tocar el calendario mientras tanto, no se cierra. Un atajo se aplica y cierra al momento, como una opción de menú. Al reabrirlo muestra el mes del rango y descarta un rango a medio elegir. `onChange` solo informa de rangos válidos.
 
 Importa también `css/components/dialog.css` y `css/components/range-calendar.css` (o el CSS completo). La CLI los copia: la entrada `requires` dialog y range-calendar.
 

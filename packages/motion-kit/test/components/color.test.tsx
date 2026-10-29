@@ -318,3 +318,28 @@ describe('color picker', () => {
     expect(view.container.querySelector<HTMLInputElement>('.mk-color-field input')!.value).toBe('#00aaff');
   });
 });
+
+describe('color popover motion', () => {
+  test('the panel is styled by class and its sections flow in like a menu', () => {
+    media.reduced = false;
+    const root = host('<div class="mk-color-picker"></div>');
+    createColorPicker(root, { value: '#ff8800', alpha: true });
+    root.querySelector<HTMLButtonElement>('button[data-mk-color-trigger]')!.click();
+    const dialog = root.querySelector('dialog')!;
+    expect(dialog.classList.contains('mk-color-panel')).toBe(true);
+    const sections = [...dialog.querySelector('[data-mk-color-panel-body]')!.children] as HTMLElement[];
+    expect(sections.length).toBe(5);
+    for (const section of sections) expect(section.style.opacity).toBe('0');
+  });
+
+  test('near the top edge the area loupe flips below the thumb', () => {
+    const root = host('<div class="mk-color-area"></div>');
+    const area = createColorArea(root, { value: '#ff8800' });
+    expect(root.hasAttribute('data-mk-loupe-below')).toBe(false);
+    box(root.querySelector('[data-mk-color-area-surface]')!, 200, 200);
+    area.setColor('#ff8801', false);
+    expect(root.hasAttribute('data-mk-loupe-below')).toBe(true);
+    area.setColor('#804400', false);
+    expect(root.hasAttribute('data-mk-loupe-below')).toBe(false);
+  });
+});

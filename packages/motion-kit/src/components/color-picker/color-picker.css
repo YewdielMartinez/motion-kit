@@ -45,7 +45,8 @@ mk-color-picker {
   height: 2rem;
 }
 
-.mk-dialog[data-mk-color-panel] {
+/* Classes, not data attributes: the copy that folds back into the swatch on close keeps only the classes. */
+.mk-dialog.mk-color-panel {
   --mk-dialog-width: 18rem;
   --mk-dialog-radius: 20px;
   --mk-dialog-bg: var(--mk-surface-1);
@@ -58,7 +59,7 @@ mk-color-picker {
 }
 
 /* The loupes pop above the area and the sliders: the panel leaves them room. */
-.mk-dialog[data-mk-color-panel] [data-mk-color-panel-body] {
+.mk-dialog.mk-color-panel [data-mk-color-panel-body] {
   padding-top: 1.1rem;
 }
 

@@ -7,20 +7,23 @@ import { daysIn } from '../../core/segments';
 import { createSegmentField, type SegmentValues } from '../../core/segment-field';
 import { isPickable, rangeIsPickable, rangeKeys, rangeLength, toRange, type DateRange, type DayRules } from '../../core/date-range';
 import { press, shake } from '../../motion/micro';
+import { flowInMenu } from '../../motion/entrances';
 import { createDialog } from '../dialog/engine';
-import { createRangeCalendar } from '../range-calendar/engine';
+import { bandDuration, createRangeCalendar } from '../range-calendar/engine';
 
 /*
  * Date range picker: a field group with two segmented dates (start – end, the
  * locale's order: dd/mm/aaaa in Spanish) and a calendar button. The button
  * opens a range-calendar in an anchored dialog that grows out of it (two months
- * from 680 px, one below), with optional preset chips above. Typing two
+ * from 680 px, one below), with optional preset chips above; like a menu's
+ * options, its content flows in while the surface grows. Typing two
  * complete dates validates them: an end before the start, a day out of
  * min/max or a range crossing an unavailable day marks the field invalid,
  * explains why under it and shakes once when focus leaves. Picking in the
- * calendar fills both fields (the digits roll), lets the band finish (250 ms)
- * and folds the popover back into the button, which gets the focus back.
- * onChange only reports valid ranges.
+ * calendar fills both fields (the digits roll), keeps the popover while the
+ * band draws and the end day pops, plus a moment to see them (SETTLE), then
+ * folds it back into the button, which gets the focus back; touching the
+ * calendar meanwhile keeps it open. onChange only reports valid ranges.
  */
 
 export interface DateRangePreset {
@@ -64,6 +67,8 @@ const ERRORS = {
 } as const;
 
 let sequence = 0;
+/** Seconds the picked range stays in view after its band has drawn, before the popover folds back. */
+const SETTLE = 0.35;
 
 /** A complete date from the segments, or null; years 0–99 stay years 0–99 (setFullYear). */
 const dateOf = (values: SegmentValues): Date | null => {
@@ -142,7 +147,8 @@ export function createDateRangePicker(root: HTMLElement | null, options: DateRan
   made.push(error);
 
   const dialogElement = document.createElement('dialog');
-  dialogElement.className = 'mk-dialog';
+  // A class, not only an attribute: the copy that folds back into the button on close keeps classes only.
+  dialogElement.className = 'mk-dialog mk-range-popover';
   dialogElement.dataset.mkRangePopover = '';
   dialogElement.setAttribute('aria-label', 'Elegir fechas');
   const presetsHost = document.createElement('div');
@@ -245,13 +251,28 @@ export function createDateRangePicker(root: HTMLElement | null, options: DateRan
     today: options.today,
     onChange: (range) => {
       commit(range, true);
-      // Let the band finish before the panel folds back into the button.
-      if (reduced()) popover.close();
-      else scope.timeout(() => popover.close(), 250);
+      cancelClose();
+      if (reduced()) return popover.close();
+      // The band draws and the end day pops; the range stays in view a moment, then the panel folds back.
+      closing = setTimeout(() => {
+        closing = undefined;
+        popover.close();
+      }, (bandDuration(rangeLength(range)) + SETTLE) * 1000);
     },
   });
   calendarReady = true;
   scope.add(() => calendar.destroy());
+
+  let closing: ReturnType<typeof setTimeout> | undefined;
+  const cancelClose = () => {
+    clearTimeout(closing);
+    closing = undefined;
+  };
+  scope.add(cancelClose);
+  // Touching the calendar again while a picked range settles keeps the popover open (capture: before a pick).
+  scope.on(dialogElement, 'pointerdown', cancelClose, true);
+  scope.on(dialogElement, 'keydown', cancelClose, true);
+  const startDay = () => value?.start ?? options.today ?? new Date();
 
   const popover = createDialog(dialogElement, {
     placement: 'anchor',
@@ -260,13 +281,23 @@ export function createDateRangePicker(root: HTMLElement | null, options: DateRan
     autoResize: false,
     triggers: false,
     animateContent: false,
-    onOpen: () => calendar.focusDay(value?.start ?? options.today ?? new Date()),
-    onClose: () => button.setAttribute('aria-expanded', 'false'),
+    onOpen: () => {
+      calendar.focusDay(startDay(), false);
+      // Like a menu's options: the presets, the header and the months flow in while the surface grows.
+      keep(flowInMenu([...dialogElement.querySelectorAll<HTMLElement>('[data-mk-range-presets], [data-mk-range-header], [data-mk-range-month]')]));
+    },
+    onClose: () => {
+      cancelClose();
+      button.setAttribute('aria-expanded', 'false');
+    },
   });
   scope.add(() => popover.destroy());
 
   const open = () => {
     if (options.disabled || popover.isOpen) return;
+    // The calendar shows the range (or today) before the panel is measured and placed; a half-picked range is dropped.
+    calendar.setValue(value ? rangeKeys(value) : null, false);
+    calendar.focusDay(startDay(), false);
     popover.open(button);
     button.setAttribute('aria-expanded', 'true');
   };

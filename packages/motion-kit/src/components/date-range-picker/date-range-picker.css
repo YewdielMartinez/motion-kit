@@ -114,14 +114,15 @@ mk-date-range-picker {
   font-size: 0.8125rem;
 }
 
-.mk-dialog[data-mk-range-popover] {
+/* Classes, not data attributes: the copy that folds back into the button on close keeps only the classes. */
+.mk-dialog.mk-range-popover {
   --mk-dialog-radius: 20px;
   --mk-dialog-bg: var(--mk-surface-1);
   width: max-content;
   max-width: calc(100vw - 16px);
 }
 
-.mk-dialog[data-mk-range-popover] > .mk-range-calendar {
+.mk-dialog.mk-range-popover > .mk-range-calendar {
   display: grid;
   box-sizing: border-box;
   max-width: 100%;

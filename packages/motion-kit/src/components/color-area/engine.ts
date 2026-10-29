@@ -12,7 +12,9 @@ import { CHANNEL_LABELS, areaBackground, channelText, formatColor, sameColor, to
  * (Saturación, Brillo) carry the value for assistive tech and the keyboard:
  * ←/→ saturation, ↑/↓ brightness, Shift ×10, PageUp/PageDown brightness ±10,
  * Home/End saturation min/max. Grabbing grows the thumb (click curve) and pops
- * a loupe with the colour, like color-slider. Vars: --mk-color-area,
+ * a loupe with the colour, like color-slider; near the top edge the loupe flips
+ * below the thumb ([data-mk-loupe-below]), so a panel that clips its content
+ * (the color-picker popover) never cuts it. Vars: --mk-color-area,
  * --mk-color-thumb, --mk-color-x, --mk-color-y.
  */
 
@@ -33,6 +35,9 @@ export interface ColorAreaInstance extends Instance {
   readonly value: string;
   readonly color: Hsva;
 }
+
+/** Room the loupe needs above the thumb's centre (thumb half, gap, loupe), in px. */
+const LOUPE_ROOM = 70;
 
 const KEYS: Record<string, ['s' | 'v', number]> = {
   ArrowLeft: ['s', -1],
@@ -105,6 +110,7 @@ export function createColorArea(root: HTMLElement | null, options: ColorAreaOpti
   }
   scope.add(() => made.forEach((node) => node.remove()));
   scope.attr(root, 'data-mk-grabbing', null);
+  scope.attr(root, 'data-mk-loupe-below', null);
   scope.attr(root, 'data-mk-ready', '');
 
   const snap = (n: number) => Math.min(100, Math.max(0, Math.round(n / step) * step));
@@ -127,6 +133,8 @@ export function createColorArea(root: HTMLElement | null, options: ColorAreaOpti
     for (const input of [inputs.x, inputs.y]) input.setAttribute('aria-valuetext', text);
     if (hidden) hidden.value = toHex(color);
     const target = { x: color.s / 100, y: 1 - color.v / 100 };
+    const height = surface.getBoundingClientRect().height;
+    root.toggleAttribute('data-mk-loupe-below', height > 0 && target.y * height < LOUPE_ROOM);
     glide?.kill();
     if (mode === 'set' || reduced()) {
       Object.assign(shown, target);

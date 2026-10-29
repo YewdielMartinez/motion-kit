@@ -78,6 +78,15 @@ export function ghostOf(surface: HTMLElement): HTMLElement | null {
   const ghost = document.createElement('div');
   ghost.className = surface.className;
   ghost.innerHTML = surface.innerHTML;
+  // The markup carries attributes, not what was typed or chosen since: copy the live values too.
+  const live = surface.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select');
+  ghost.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select').forEach((copy, i) => {
+    const source = live[i];
+    if (!source) return;
+    if (copy instanceof HTMLSelectElement) copy.selectedIndex = (source as HTMLSelectElement).selectedIndex;
+    else copy.value = source.value;
+    if (copy instanceof HTMLInputElement && source instanceof HTMLInputElement) copy.checked = source.checked;
+  });
   ghost.setAttribute('aria-hidden', 'true');
   ghost.inert = true;
   ghost.dataset.mkGhost = '';

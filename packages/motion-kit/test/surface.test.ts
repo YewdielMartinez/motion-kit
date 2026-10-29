@@ -56,6 +56,22 @@ describe('surface helpers', () => {
     expect(ghost.getAttribute('aria-hidden')).toBe('true');
   });
 
+  test('ghostOf shows what was typed and chosen, not the markup defaults', () => {
+    const surface = mount(
+      '<div class="mk-dialog"><input value="#000000"><textarea>a</textarea><input type="checkbox"><select><option>uno</option><option>dos</option></select></div>',
+    ).firstElementChild as HTMLElement;
+    box(surface, { left: 0, top: 0, width: 300, height: 200 });
+    surface.querySelector('input')!.value = '#3b82f6';
+    surface.querySelector('textarea')!.value = 'escrito';
+    surface.querySelector<HTMLInputElement>('[type="checkbox"]')!.checked = true;
+    surface.querySelector('select')!.selectedIndex = 1;
+    const ghost = ghostOf(surface)!;
+    expect(ghost.querySelector('input')!.value).toBe('#3b82f6');
+    expect(ghost.querySelector('textarea')!.value).toBe('escrito');
+    expect(ghost.querySelector<HTMLInputElement>('[type="checkbox"]')!.checked).toBe(true);
+    expect(ghost.querySelector('select')!.value).toBe('dos');
+  });
+
   test('anchorSurface places below the opener, or clears on phones', () => {
     const surface = mount('<div></div>').firstElementChild as HTMLElement;
     box(surface, { left: 0, top: 0, width: 200, height: 100 });

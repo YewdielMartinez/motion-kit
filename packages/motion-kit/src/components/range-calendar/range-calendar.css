@@ -54,17 +54,17 @@ mk-range-calendar {
   gap: 1.25rem;
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='grid'] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-month] {
   display: grid;
   grid-template-columns: repeat(7, var(--mk-range-day));
   row-gap: 2px;
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='row'] {
+:is(.mk-range-calendar, mk-range-calendar) :is([data-mk-range-weekdays], [data-mk-range-week]) {
   display: contents;
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='columnheader'] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-weekday] {
   display: grid;
   place-items: center;
   height: 2rem;
@@ -72,7 +72,7 @@ mk-range-calendar {
   font-size: 0.75rem;
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell'] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell] {
   position: relative;
   height: var(--mk-range-day);
 }
@@ -83,45 +83,46 @@ mk-range-calendar {
   background: transparent;
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-in-range]) [data-mk-day-band] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell]:has(> [data-mk-in-range]) [data-mk-day-band] {
   background: var(--mk-range-band);
 }
 
 /* The tentative range: a lighter band with a dashed edge around the whole run (top and bottom on every day, the
    sides only at its ends and at the edges of each week). */
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-preview]) [data-mk-day-band] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell]:has(> [data-mk-preview]) [data-mk-day-band] {
   box-sizing: border-box;
   border-block: 1px dashed color-mix(in srgb, var(--mk-accent) 55%, transparent);
   background: color-mix(in srgb, var(--mk-range-band) 55%, transparent);
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-preview]):is(:has(> [data-mk-preview-start]), :first-child) [data-mk-day-band] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell]:has(> [data-mk-preview]):is(:has(> [data-mk-preview-start]), :first-child) [data-mk-day-band] {
   border-left: 1px dashed color-mix(in srgb, var(--mk-accent) 55%, transparent);
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(> [data-mk-preview]):is(:has(> [data-mk-preview-end]), :last-child) [data-mk-day-band] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell]:has(> [data-mk-preview]):is(:has(> [data-mk-preview-end]), :last-child) [data-mk-day-band] {
   border-right: 1px dashed color-mix(in srgb, var(--mk-accent) 55%, transparent);
 }
 
 /* Round ends: the range (or preview) ends and the first/last day of each week row (rows are display: contents, so
-   every row still holds exactly seven cells and :first-child / :last-child are its ends). */
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:is(:has(> [data-mk-range-start], > [data-mk-preview-start]), :first-child) [data-mk-day-band] {
+   every row still holds exactly seven cells and :first-child / :last-child are its ends). The layout hangs on data
+   attributes, not roles: the copy that folds back into the button when a popover closes has no roles. */
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell]:is(:has(> [data-mk-range-start], > [data-mk-preview-start]), :first-child) [data-mk-day-band] {
   border-top-left-radius: 999px;
   border-bottom-left-radius: 999px;
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:is(:has(> [data-mk-range-end], > [data-mk-preview-end]), :last-child) [data-mk-day-band] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell]:is(:has(> [data-mk-range-end], > [data-mk-preview-end]), :last-child) [data-mk-day-band] {
   border-top-right-radius: 999px;
   border-bottom-right-radius: 999px;
 }
 
 /* A month's first and last day also close the band (the cells around them are empty). */
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell'][data-mk-outside] + [role='gridcell'] [data-mk-day-band] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell][data-mk-outside] + [data-mk-range-cell] [data-mk-day-band] {
   border-top-left-radius: 999px;
   border-bottom-left-radius: 999px;
 }
 
-:is(.mk-range-calendar, mk-range-calendar) [role='gridcell']:has(+ [role='gridcell'][data-mk-outside]) [data-mk-day-band] {
+:is(.mk-range-calendar, mk-range-calendar) [data-mk-range-cell]:has(+ [data-mk-range-cell][data-mk-outside]) [data-mk-day-band] {
   border-top-right-radius: 999px;
   border-bottom-right-radius: 999px;
 }

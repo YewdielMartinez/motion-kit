@@ -4,6 +4,7 @@ import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { formatColor, sameColor, toHex, toHsva, type ColorFormat, type Hsva } from '../../core/color';
 import { press, ringPulse, rollDigits } from '../../motion/micro';
+import { flowInMenu } from '../../motion/entrances';
 import { createDialog } from '../dialog/engine';
 import { createColorArea } from '../color-area/engine';
 import { createColorSlider } from '../color-slider/engine';
@@ -11,7 +12,8 @@ import { createColorField } from '../color-field/engine';
 
 /*
  * Color picker: a swatch button that grows into a panel (an anchored dialog,
- * motion/morph.ts container transform) holding a color-area, a hue slider, an
+ * motion/morph.ts container transform; like a menu's options, its sections
+ * flow in while the surface grows) holding a color-area, a hue slider, an
  * alpha slider (alpha: true), a color-field, preset swatches and an eyedropper
  * where the browser has one. `inline` puts the panel in place, without button.
  * One source of truth: whichever control changes, the others glide to the new
@@ -103,7 +105,8 @@ export function createColorPicker(root: HTMLElement | null, options: ColorPicker
     triggerLabel.setAttribute('aria-hidden', 'true');
     trigger.append(triggerSwatch, triggerLabel);
     dialogElement = document.createElement('dialog');
-    dialogElement.className = 'mk-dialog';
+    // A class, not only an attribute: the copy that folds back into the swatch on close keeps classes only.
+    dialogElement.className = 'mk-dialog mk-color-panel';
     dialogElement.dataset.mkColorPanel = '';
     dialogElement.setAttribute('aria-label', label);
     root.append(trigger, dialogElement);
@@ -266,6 +269,8 @@ export function createColorPicker(root: HTMLElement | null, options: ColorPicker
         autoResize: false,
         triggers: false,
         animateContent: false,
+        // Like a menu's options: the area, the sliders, the field and the swatches flow in while the surface grows.
+        onOpen: () => keep(flowInMenu([...body.children])),
         onClose: () => trigger?.setAttribute('aria-expanded', 'false'),
       })
     : null;
