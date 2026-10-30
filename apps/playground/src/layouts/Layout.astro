@@ -5,6 +5,7 @@ import '@yewdiel21/motion-kit/css/fonts';
 import { MK_HEAD_SCRIPT } from '@yewdiel21/motion-kit/auto';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import Analytics from '@vercel/analytics/astro';
 import '../styles/site.css';
 
 interface Props { title: string; description?: string; catalogue?: boolean }
@@ -20,6 +21,7 @@ const canonical = new URL(Astro.url.pathname, 'https://motion-kit-playground.ver
     <meta property="og:type" content="website" /><meta property="og:url" content={canonical} />
     <link rel="canonical" href={canonical} /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title} · motion-kit</title>
+    <Analytics />
     <script is:inline set:html={MK_HEAD_SCRIPT} />
   </head>
   <body class="mk-app">
