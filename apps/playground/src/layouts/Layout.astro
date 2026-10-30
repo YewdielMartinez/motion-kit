@@ -1,4 +1,5 @@
 ---
+import Analytics from '@vercel/analytics/astro';
 import '@yewdiel21/motion-kit/css';
 import '@yewdiel21/motion-kit/css/themes/oled';
 import '@yewdiel21/motion-kit/css/fonts';
@@ -28,5 +29,6 @@ const canonical = new URL(Astro.url.pathname, 'https://motion-kit-playground.ver
     {!catalogue && <div class="site-heading site-wrap" id="contenido"><a href="/">← Componentes</a><h1>{title}</h1></div>}
     <slot />
     {catalogue && <SiteFooter />}
+    <Analytics />
   </body>
 </html>
