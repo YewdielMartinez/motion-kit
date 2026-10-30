@@ -1,4 +1,102 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-dt-demo>
+  <div>
+    <h3 style="margin: 0 0 .25rem">Pedidos</h3>
+    <p class="ui-meta">Ordena con los encabezados, busca, filtra, elige filas para ver la barra de acciones y usa el menú ⋯ de cada fila.</p>
+  </div>
+  <div class="mk-data-table" data-host></div>
+  <p class="ui-out" aria-live="polite" data-dt-out></p>
+</div>
 
-<mk-data-table class="mk-data-table">DataTable</mk-data-table>
+<script>
+  import { createDataTable, type DataColumn } from '@yewdiel21/motion-kit';
+
+  type Order = { id: number; cliente: string; ciudad: string; monto: number; fecha: string; pagado: boolean; estado: string };
+  const NAMES = ['Ana Gómez', 'Luis Peña', 'Sofía Ruiz', 'Tomás Ibáñez', 'Elena Castro', 'Diego Mora', 'María Ibarra', 'Jorge Salas'];
+  const CITIES = ['Monterrey', 'Guadalajara', 'CDMX', 'Puebla', 'Mérida', 'Querétaro'];
+  const STATES = [
+    { value: 'nuevo', label: 'Nuevo' },
+    { value: 'preparando', label: 'Preparando' },
+    { value: 'enviado', label: 'Enviado' },
+    { value: 'entregado', label: 'Entregado' },
+  ];
+  const day = (i: number) => new Date(2026, 9, 28 - (i % 40)).toISOString().slice(0, 10);
+  const rows: Order[] = Array.from({ length: 64 }, (_, i) => ({
+    id: 4800 + i,
+    cliente: NAMES[(i * 5) % NAMES.length]!,
+    ciudad: CITIES[(i * 7) % CITIES.length]!,
+    monto: Math.round(((i * 7919) % 9000) + 180),
+    fecha: day(i * 3),
+    pagado: i % 4 !== 1,
+    estado: STATES[(i * 3) % 4]!.value,
+  }));
+  const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+  const columns: DataColumn<Order>[] = [
+    { key: 'id', label: 'Pedido', type: 'number', format: (value) => `#${value}`, align: 'start' },
+    { key: 'cliente', label: 'Cliente' },
+    { key: 'ciudad', label: 'Ciudad', hidden: true },
+    { key: 'monto', label: 'Monto', type: 'number', format: (value) => money.format(Number(value)) },
+    { key: 'fecha', label: 'Fecha', type: 'date' },
+    { key: 'pagado', label: 'Pagado', type: 'boolean' },
+    {
+      key: 'estado',
+      label: 'Estado',
+      type: 'select',
+      options: STATES,
+      render: (value, _row, cell) => {
+        const badge = document.createElement('span');
+        badge.className = 'demo-state';
+        badge.dataset.state = String(value);
+        badge.textContent = STATES.find((state) => state.value === value)?.label ?? String(value);
+        cell.append(badge);
+      },
+    },
+  ];
+
+  const root = document.querySelector<HTMLElement>('[data-dt-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-dt-out]')!;
+  const table = createDataTable<Order>(root.querySelector<HTMLElement>('[data-host]')!, {
+    columns,
+    rows,
+    caption: 'Pedidos',
+    selectable: true,
+    sort: { key: 'fecha', direction: 'desc' },
+    actions: [
+      { id: 'ver', label: 'Ver pedido' },
+      { id: 'duplicar', label: 'Duplicar' },
+      { id: 'cancelar', label: 'Cancelar pedido', danger: true },
+    ],
+    bulkActions: [
+      { id: 'exportar', label: 'Exportar' },
+      { id: 'eliminar', label: 'Eliminar', danger: true },
+    ],
+    onAction: (action, order) => {
+      if (action === 'cancelar') table.removeRows([order.id]);
+      out.textContent = action === 'cancelar' ? `Pedido #${order.id} cancelado` : `${action === 'ver' ? 'Abriendo' : 'Duplicando'} el pedido #${order.id}`;
+    },
+    onBulkAction: (action, chosen) => {
+      if (action === 'eliminar') table.removeRows(chosen.map((order) => order.id));
+      out.textContent = `${action === 'eliminar' ? 'Eliminados' : 'Exportados'} ${chosen.length} pedidos`;
+    },
+  });
+</script>
+
+<style is:global>
+  .demo-state {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: 8px;
+    background: var(--mk-surface-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .demo-state[data-state='entregado'] {
+    background: var(--mk-accent-soft);
+    color: var(--mk-on-accent-soft);
+  }
+  .demo-state[data-state='nuevo'] {
+    background: color-mix(in srgb, var(--mk-accent) 14%, var(--mk-surface-1));
+  }
+</style>

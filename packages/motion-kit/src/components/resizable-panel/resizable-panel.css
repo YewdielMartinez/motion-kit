@@ -1,14 +1,242 @@
-/* resizable-panel — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* resizable-panel — panels in a row (or a column) with separators between them: a 12 px hit area with a hairline
+   (outline-soft) and a 4 × 28 px grip that grows and takes the accent on hover, focus and drag; an 8 px bubble with
+   the two sizes while dragging; small 8 px buttons on the separator to shut and open the panels beside it. Shut
+   panels hide their content. Panels scroll on their own. */
 .mk-resizable-panel,
 mk-resizable-panel {
-  --mk-resizable-panel-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-resizable-panel-radius);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:is(.mk-resizable-panel, mk-resizable-panel)[data-mk-orientation='vertical'] {
+  flex-direction: column;
+}
+
+[data-mk-panel] {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+[data-mk-panel][data-mk-collapsed] {
+  overflow: hidden;
+  border-width: 0;
+  padding: 0;
+  visibility: hidden;
+}
+
+[data-mk-resize-handle] {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 12px;
+  outline: none;
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle] {
+  width: auto;
+  height: 12px;
+  cursor: row-resize;
+}
+
+[data-mk-resize-handle]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--mk-outline-soft);
+  transition:
+    background-color 0.15s,
+    left 0.2s cubic-bezier(0.38, 0.49, 0, 1.5),
+    width 0.2s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle]::before {
+  top: calc(50% - 0.5px);
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  height: 1px;
+  transition:
+    background-color 0.15s,
+    top 0.2s cubic-bezier(0.38, 0.49, 0, 1.5),
+    height 0.2s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+[data-mk-resize-handle]:is(:hover, :focus-visible, [data-mk-dragging])::before {
+  left: calc(50% - 1.5px);
+  width: 3px;
+  background: color-mix(in srgb, var(--mk-accent) 55%, transparent);
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle]:is(:hover, :focus-visible, [data-mk-dragging])::before {
+  top: calc(50% - 1.5px);
+  left: 0;
+  width: auto;
+  height: 3px;
+}
+
+[data-mk-resize-grip] {
+  position: relative;
+  width: 4px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--mk-outline);
+  transition:
+    width 0.3s cubic-bezier(0.38, 0.49, 0, 1.5),
+    height 0.3s cubic-bezier(0.38, 0.49, 0, 1.5),
+    background-color 0.15s;
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle] [data-mk-resize-grip] {
+  width: 28px;
+  height: 4px;
+}
+
+[data-mk-resize-handle]:is(:hover, :focus-visible) [data-mk-resize-grip] {
+  height: 40px;
+  background: var(--mk-accent);
+}
+
+[data-mk-resize-handle][data-mk-dragging] [data-mk-resize-grip] {
+  height: 56px;
+  background: var(--mk-accent);
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle]:is(:hover, :focus-visible) [data-mk-resize-grip] {
+  width: 40px;
+  height: 4px;
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle][data-mk-dragging] [data-mk-resize-grip] {
+  width: 56px;
+  height: 4px;
+}
+
+[data-mk-resize-handle]:focus-visible [data-mk-resize-grip] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 30%, transparent);
+}
+
+[data-mk-resizing],
+[data-mk-resizing] * {
+  cursor: col-resize;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+[data-mk-orientation='vertical'][data-mk-resizing],
+[data-mk-orientation='vertical'][data-mk-resizing] * {
+  cursor: row-resize;
+}
+
+/* The buttons that shut and open the panels beside a separator. */
+[data-mk-resize-button] {
+  position: absolute;
+  left: calc(50% - 0.625rem);
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: 8px;
+  background: var(--mk-surface-1);
+  color: var(--mk-muted);
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+[data-mk-resize-button='start'] {
+  top: calc(50% - 3rem);
+}
+
+[data-mk-resize-button='end'] {
+  top: calc(50% + 1.75rem);
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle] [data-mk-resize-button] {
+  top: calc(50% - 0.625rem);
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle] [data-mk-resize-button='start'] {
+  left: calc(50% - 3rem);
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle] [data-mk-resize-button='end'] {
+  left: calc(50% + 1.75rem);
+}
+
+[data-mk-resize-handle]:is(:hover, :focus-visible) [data-mk-resize-button],
+[data-mk-panel][data-mk-collapsed] + [data-mk-resize-handle] [data-mk-resize-button='start'],
+[data-mk-resize-handle]:has(+ [data-mk-panel][data-mk-collapsed]) [data-mk-resize-button='end'] {
+  opacity: 1;
+}
+
+/* At an edge (the panel beyond it shut), the buttons stay inside the panels' box. */
+[data-mk-resize-handle][data-edge='end'] [data-mk-resize-button] {
+  right: 0;
+  left: auto;
+}
+
+[data-mk-resize-handle][data-edge='start'] [data-mk-resize-button] {
+  left: 0;
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle][data-edge='end'] [data-mk-resize-button] {
+  top: auto;
+  bottom: 0;
+  left: calc(50% - 0.625rem);
+}
+
+[data-mk-orientation='vertical'] > [data-mk-resize-handle][data-edge='start'] [data-mk-resize-button] {
+  top: 0;
+  left: calc(50% - 0.625rem);
+}
+
+[data-mk-resize-button]:hover {
+  border-color: var(--mk-accent);
+  color: var(--mk-accent);
+}
+
+[data-mk-resize-bubble] {
+  position: absolute;
+  z-index: 3;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  background: var(--mk-glass-inverse, var(--mk-text));
+  color: var(--mk-on-glass-inverse, var(--mk-surface-1));
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+[data-mk-resize-bubble][hidden] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-resizable-panel,
-  mk-resizable-panel {
+  [data-mk-resize-handle]::before,
+  [data-mk-resize-grip] {
     transition: none;
   }
 }

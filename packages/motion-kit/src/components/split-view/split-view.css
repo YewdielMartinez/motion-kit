@@ -1,14 +1,18 @@
-/* split-view — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* split-view — two areas on a 20 px panel (surface-1, outline-soft border) with resizable-panel's separator between
+   them (its hairline, grip, bubble and the buttons that shut a side). Give it a height; each area scrolls on its own. */
 .mk-split-view,
 mk-split-view {
-  --mk-split-view-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-split-view-radius);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  min-height: 12rem;
+  overflow: hidden;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: 20px;
+  background: var(--mk-surface-1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mk-split-view,
-  mk-split-view {
-    transition: none;
-  }
+:is(.mk-split-view, mk-split-view)[data-mk-orientation='vertical'] {
+  flex-direction: column;
 }

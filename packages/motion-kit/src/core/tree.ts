@@ -1,3 +1,5 @@
+import { foldText } from './mark';
+
 /*
  * Trees (tree-view, file-explorer, json-viewer), the pure part: finding a node
  * and its path, three-state checks (a branch is checked when every child is,
@@ -86,7 +88,7 @@ export function toggleCheck(nodes: TreeNode[], checked: Set<string>, id: string,
   return next;
 }
 
-const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const fold = foldText;
 
 /**
  * The nodes whose text has `query` (accents and case ignored), the ancestors

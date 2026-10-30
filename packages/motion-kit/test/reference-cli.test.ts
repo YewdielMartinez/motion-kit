@@ -71,3 +71,24 @@ test('color, date and time entries copy with their core helpers and required ent
   const checked = spawnSync(process.execPath, [tsc, '--project', directory], { encoding: 'utf8', timeout: 25000 });
   expect(checked.status, checked.stdout + checked.stderr).toBe(0);
 }, 30000);
+
+test('0.14 components copy with their parts and helpers, and compile', () => {
+  const directory = join(work, 'app-components');
+  const names = [
+    'tooltip', 'popover', 'loading-button', 'breadcrumb', 'empty-state', 'stat-card', 'chart-tooltip',
+    'multi-select', 'tag-input', 'date-time-picker', 'filter-builder',
+    'timeline', 'activity-feed', 'tree-view', 'file-explorer', 'json-viewer', 'virtual-list',
+    'resizable-panel', 'split-view', 'data-table', 'editable-table', 'rich-text-editor',
+  ];
+  const result = add(directory, ...names, '--react', '--elements');
+  expect(result.status, result.stderr).toBe(0);
+  for (const file of [
+    'core/position.ts', 'core/chips.ts', 'core/listbox.ts', 'core/filter.ts', 'core/tree.ts', 'core/relative-time.ts', 'core/files.ts', 'core/virtual.ts', 'core/mark.ts',
+    'components/dialog/engine.ts', 'components/menu/engine.ts', 'components/tree-view/engine.ts', 'components/breadcrumb/engine.ts', 'components/data-table/engine.ts',
+  ])
+    expect(existsSync(join(directory, file)), file).toBe(true);
+  writeFileSync(join(directory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['**/*.ts', '**/*.tsx'] }));
+  const tsc = join(pkg, 'node_modules/typescript/bin/tsc');
+  const checked = spawnSync(process.execPath, [tsc, '--project', directory], { encoding: 'utf8', timeout: 60000 });
+  expect(checked.status, checked.stdout + checked.stderr).toBe(0);
+}, 90000);

@@ -264,8 +264,11 @@ export { formatSize, fileFamily, sortEntries, type FileEntry, type FileFamily, t
 export { createJsonViewer, jsonPath, type JsonViewerOptions, type JsonViewerInstance, type JsonType } from './components/json-viewer/engine';
 export { createVirtualList, type VirtualListOptions, type VirtualListInstance, type VirtualKey, type VirtualScrollOptions } from './components/virtual-list/engine';
 export { createSizes, type VirtualSizes, type VirtualRange } from './core/virtual';
-export { createResizablePanel, type ResizablePanelOptions, type ResizablePanelInstance } from './components/resizable-panel/engine';
-export { createSplitView, type SplitViewOptions, type SplitViewInstance } from './components/split-view/engine';
-export { createDataTable, type DataTableOptions, type DataTableInstance } from './components/data-table/engine';
-export { createEditableTable, type EditableTableOptions, type EditableTableInstance } from './components/editable-table/engine';
-export { createRichTextEditor, type RichTextEditorOptions, type RichTextEditorInstance } from './components/rich-text-editor/engine';
+export { createResizablePanel, normaliseSizes, type ResizablePanelOptions, type ResizablePanelInstance, type PanelOrientation } from './components/resizable-panel/engine';
+export { createSplitView, type SplitViewOptions, type SplitViewInstance, type SplitSide } from './components/split-view/engine';
+export {
+  createDataTable,
+  type DataTableOptions, type DataTableInstance, type DataColumn, type DataColumnType, type DataAction, type DataRow, type DataSort, type RowId, type SortDirection,
+} from './components/data-table/engine';
+export { createEditableTable, type EditableTableOptions, type EditableTableInstance, type EditableColumn, type RowChange, type EditorKind } from './components/editable-table/engine';
+export { createRichTextEditor, sanitizeHtml, type RichTextEditorOptions, type RichTextEditorInstance, type RichCommand } from './components/rich-text-editor/engine';

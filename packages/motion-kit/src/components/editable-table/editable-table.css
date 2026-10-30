@@ -1,14 +1,200 @@
-/* editable-table — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* editable-table — data-table (needs data-table.css) whose cells edit in place: a 2 px accent ring that glides from
+   cell to cell, editors that fill the cell (8 px, accent border), changed cells with an accent dot that pops and a
+   soft tint, invalid ones ringed in the error colour, new rows tinted, saved cells that flash; the bar of changes
+   (12 px, surface-3) folds open above the table with Descartar and Guardar. */
 .mk-editable-table,
 mk-editable-table {
-  --mk-editable-table-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-editable-table-radius);
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--mk-text);
+  font-size: 0.875rem;
+}
+
+[data-mk-editable] [data-mk-dt-scroll] {
+  position: relative;
+}
+
+[data-mk-editable] td[data-key] {
+  outline: none;
+}
+
+[data-mk-editable] td[data-mk-et-editable] {
+  cursor: cell;
+}
+
+[data-mk-et-ring] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--mk-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+[data-mk-editable] td[data-mk-et-dirty] {
+  position: relative;
+  background: color-mix(in srgb, var(--mk-accent) 9%, transparent);
+}
+
+[data-mk-editable] td[data-mk-et-dirty]::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mk-accent);
+}
+
+[data-mk-editable] td[data-mk-et-pop]::after {
+  animation: mk-et-pop 0.4s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+@keyframes mk-et-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+[data-mk-editable] td[data-mk-et-invalid] {
+  background: color-mix(in srgb, var(--mk-error) 9%, transparent);
+  box-shadow: inset 0 0 0 2px var(--mk-error);
+}
+
+[data-mk-editable] td[data-mk-et-saved] {
+  animation: mk-et-saved 1.2s ease-out;
+}
+
+@keyframes mk-et-saved {
+  0%,
+  30% {
+    background: color-mix(in srgb, var(--mk-accent) 30%, transparent);
+  }
+}
+
+[data-mk-editable] tr[data-mk-et-new] td {
+  background: color-mix(in srgb, var(--mk-accent-soft) 45%, transparent);
+}
+
+[data-mk-editable] td[data-mk-et-editing] {
+  padding: 0 0.375rem;
+}
+
+[data-mk-et-editor] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 6rem;
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--mk-accent);
+  border-radius: 8px;
+  outline: none;
+  background: var(--mk-surface-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 22%, transparent);
+  color: var(--mk-text);
+  font: inherit;
+  text-align: inherit;
+}
+
+[data-mk-et-editor][aria-invalid='true'] {
+  border-color: var(--mk-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-error) 22%, transparent);
+}
+
+[data-mk-et-save] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+}
+
+[data-mk-et-save][hidden],
+[data-mk-et-error][hidden] {
+  display: none;
+}
+
+[data-mk-et-save-text] {
+  flex: 1 1 auto;
+  font-weight: 500;
+}
+
+[data-mk-et-save-count] {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+[data-mk-et-error] {
+  flex: 1 1 100%;
+  order: 3;
+  color: var(--mk-error);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+[data-mk-et-save] button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mk-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-mk-et-save] button:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+[data-mk-et-save] button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+[data-mk-et-save] button[data-mk-et-save-button] {
+  background: var(--mk-accent);
+  color: var(--mk-on-accent);
+}
+
+[data-mk-et-save-button][aria-busy='true']::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: mk-et-spin 0.8s linear infinite;
+}
+
+@keyframes mk-et-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-editable-table,
-  mk-editable-table {
+  [data-mk-editable] td:is([data-mk-et-pop], [data-mk-et-saved])::after,
+  [data-mk-editable] td[data-mk-et-saved],
+  [data-mk-et-save-button][aria-busy='true']::before {
+    animation: none;
+  }
+
+  [data-mk-et-ring] {
     transition: none;
   }
 }

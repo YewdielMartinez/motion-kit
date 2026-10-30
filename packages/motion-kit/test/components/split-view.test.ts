@@ -12,7 +12,7 @@ describe('split-view', () => {
   for (const reduced of [false, true]) {
     test(`destroy() leaves the markup as it was${reduced ? ' (reduced)' : ''}`, () => {
       media.reduced = reduced;
-      const root = mount('<div class="mk-split-view"></div>').firstElementChild as HTMLElement;
+      const root = mount('<div class="mk-split-view"><section>a</section><section>b</section></div>').firstElementChild as HTMLElement;
       const before = root.outerHTML;
       const instance = createSplitView(root);
       expect(root.hasAttribute('data-mk-ready')).toBe(true);

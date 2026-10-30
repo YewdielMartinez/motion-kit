@@ -1,4 +1,33 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-rte-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Nueva publicación</h3>
+      <p class="ui-meta">Prueba los atajos de Markdown: escribe «# » al inicio de una línea, «- » para una lista o **así** para negrita.</p>
+    </div>
+    <form data-rte-form>
+      <mk-rich-text-editor class="mk-rich-text-editor" name="cuerpo" max-length="280" placeholder="¿Qué quieres contar?">
+        <h2>Lanzamos la versión 3</h2>
+        <p>Nueva paleta, <strong>componentes más rápidos</strong> y un <a href="https://melonmind.mx">sitio renovado</a>.</p>
+        <ul><li>Tablas editables</li><li>Explorador de archivos</li></ul>
+      </mk-rich-text-editor>
+      <div class="ui-row" style="margin-top: .75rem">
+        <button type="submit" class="mk-button mk-button--primary">Publicar</button>
+        <span class="ui-meta" data-rte-out></span>
+      </div>
+    </form>
+  </article>
+</div>
 
-<mk-rich-text-editor class="mk-rich-text-editor">RichTextEditor</mk-rich-text-editor>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-rte-demo]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-rte-form]')!;
+  const out = root.querySelector<HTMLElement>('[data-rte-out]')!;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const html = String(new FormData(form).get('cuerpo') ?? '');
+    out.textContent = `Se enviarían ${html.length} caracteres de HTML`;
+  });
+</script>

@@ -1,4 +1,60 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-et-demo>
+  <div>
+    <h3 style="margin: 0 0 .25rem">Inventario</h3>
+    <p class="ui-meta">Haz clic en una celda y escribe, o usa Intro y las flechas. Los precios no pueden ser negativos; guarda con Ctrl+S (el primer intento falla a propósito).</p>
+  </div>
+  <div class="mk-editable-table" data-host></div>
+  <p class="ui-out" aria-live="polite" data-et-out>Sin cambios</p>
+</div>
 
-<mk-editable-table class="mk-editable-table">EditableTable</mk-editable-table>
+<script>
+  import { createEditableTable, type EditableColumn } from '@yewdiel21/motion-kit';
+
+  type Product = { id: string; producto: string; sku: string; precio: number; existencias: number; categoria: string; activo: boolean };
+  const CATEGORIES = [
+    { value: 'cocina', label: 'Cocina' },
+    { value: 'hogar', label: 'Hogar' },
+    { value: 'papeleria', label: 'Papelería' },
+  ];
+  const rows: Product[] = [
+    { id: 'p1', producto: 'Taza de cerámica', sku: 'TAZ-01', precio: 189.5, existencias: 42, categoria: 'cocina', activo: true },
+    { id: 'p2', producto: 'Libreta punteada', sku: 'LIB-07', precio: 145, existencias: 120, categoria: 'papeleria', activo: true },
+    { id: 'p3', producto: 'Lámpara de mesa', sku: 'LAM-02', precio: 899, existencias: 8, categoria: 'hogar', activo: true },
+    { id: 'p4', producto: 'Set de plumas', sku: 'PLU-12', precio: 79, existencias: 0, categoria: 'papeleria', activo: false },
+    { id: 'p5', producto: 'Tabla para picar', sku: 'TAB-03', precio: 320, existencias: 15, categoria: 'cocina', activo: true },
+  ];
+  const columns: EditableColumn<Product>[] = [
+    { key: 'producto', label: 'Producto', required: true },
+    { key: 'sku', label: 'SKU', validate: (value) => (/^[A-Z]{3}-\d{2}$/.test(String(value)) ? null : 'SKU: usa tres letras, guion y dos números (TAZ-01)') },
+    { key: 'precio', label: 'Precio', type: 'number', min: 0, format: (value) => `$${Number(value).toFixed(2)}` },
+    { key: 'existencias', label: 'Existencias', type: 'number', min: 0, validate: (value) => (Number.isInteger(value) ? null : 'Existencias: usa un número entero') },
+    { key: 'categoria', label: 'Categoría', type: 'select', options: CATEGORIES },
+    { key: 'activo', label: 'Activo', type: 'boolean' },
+  ];
+  const root = document.querySelector<HTMLElement>('[data-et-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-et-out]')!;
+  let attempts = 0;
+  createEditableTable<Product>(root.querySelector<HTMLElement>('[data-host]')!, {
+    columns,
+    rows,
+    caption: 'Inventario',
+    pageSize: 0,
+    filters: false,
+    newRow: () => ({ producto: '', sku: 'NUE-01', precio: 0, existencias: 0, categoria: 'hogar', activo: true }),
+    onChange: (changes) => {
+      out.textContent = changes.length ? `${changes.length} ${changes.length === 1 ? 'fila con cambios' : 'filas con cambios'}` : 'Sin cambios';
+    },
+    onSave: (changes) =>
+      new Promise((resolve, reject) =>
+        setTimeout(() => {
+          attempts += 1;
+          if (attempts === 1) return reject(new Error('Sin conexión'));
+          out.textContent = `Guardadas ${changes.length} filas`;
+          resolve();
+        }, 900),
+      ),
+  });
+</script>

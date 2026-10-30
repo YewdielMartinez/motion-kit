@@ -1,4 +1,96 @@
 ---
----
+import '../_shared/ui-demo.css';
 
-<mk-split-view class="mk-split-view">SplitView</mk-split-view>
+const TICKETS = [
+  ['#2048', 'No puedo descargar mi factura', 'Alta', 'Hace 5 min'],
+  ['#2047', 'Cambiar el correo de la cuenta', 'Media', 'Hace 22 min'],
+  ['#2046', 'El pago aparece duplicado', 'Alta', 'Hace 1 h'],
+  ['#2045', '¿Tienen API para inventario?', 'Baja', 'Hace 3 h'],
+  ['#2044', 'Error al subir imágenes grandes', 'Media', 'Ayer'],
+];
+---
+<div class="ui-demo">
+  <div>
+    <h3 style="margin: 0 0 .25rem">Soporte</h3>
+    <p class="ui-meta">Arrastra el divisor o usa sus botones para cerrar un lado. Por debajo de 560 px las áreas se apilan.</p>
+  </div>
+  <mk-split-view class="mk-split-view demo-split" ratio="0.4" stack-below="560" labels="Tickets,Conversación">
+    <section>
+      <ul class="demo-tickets">
+        {TICKETS.map(([id, title, priority, when], i) => (
+          <li class:list={{ on: i === 0 }}>
+            <span class="demo-ticket-id">{id}</span>
+            <strong>{title}</strong>
+            <small data-priority={priority}>{priority} · {when}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section>
+      <article class="demo-thread">
+        <h4>#2048 · No puedo descargar mi factura</h4>
+        <p class="demo-bubble">Hola, el botón de descarga me lleva a una página en blanco.</p>
+        <p class="demo-bubble demo-bubble--me">¡Gracias por avisar! Ya lo estamos revisando; mientras tanto te la enviamos por correo.</p>
+      </article>
+    </section>
+  </mk-split-view>
+</div>
+
+<style is:global>
+  .demo-split {
+    height: 22rem;
+  }
+  .demo-tickets {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.75rem;
+    list-style: none;
+  }
+  .demo-tickets li {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+    padding: 0.5rem 0.625rem;
+    border-radius: 8px;
+  }
+  .demo-tickets li.on {
+    background: var(--mk-accent-soft);
+    color: var(--mk-on-accent-soft);
+  }
+  .demo-tickets :is(strong, small) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .demo-ticket-id,
+  .demo-tickets small {
+    color: var(--mk-muted);
+    font-size: 0.75rem;
+  }
+  .demo-tickets li.on :is(.demo-ticket-id, small) {
+    color: inherit;
+  }
+  .demo-thread {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+  .demo-thread h4 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .demo-bubble {
+    max-width: 30rem;
+    margin: 0;
+    padding: 0.625rem 0.875rem;
+    border-radius: 12px;
+    background: var(--mk-surface-3);
+  }
+  .demo-bubble--me {
+    justify-self: end;
+    background: var(--mk-accent-soft);
+    color: var(--mk-on-accent-soft);
+  }
+</style>

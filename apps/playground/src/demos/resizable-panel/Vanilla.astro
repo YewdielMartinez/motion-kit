@@ -1,4 +1,101 @@
 ---
----
+import '../_shared/ui-demo.css';
 
-<mk-resizable-panel class="mk-resizable-panel">ResizablePanel</mk-resizable-panel>
+const FOLDERS = ['Entrada', 'Destacados', 'Enviados', 'Borradores', 'Archivo'];
+const MESSAGES = [
+  ['Ana Gómez', 'Propuesta de paleta', 'Te paso la versión con los verdes más suaves.'],
+  ['Luis Peña', 'Revisión del sprint', '12 tareas cerradas, 3 pasan al siguiente.'],
+  ['Sofía Ruiz', 'Fotos de la sesión', 'Ya están en la carpeta compartida.'],
+  ['Tomás Ibáñez', 'Factura de octubre', 'Adjunto el PDF con el desglose.'],
+];
+---
+<div class="ui-demo" data-rp-demo>
+  <div>
+    <h3 style="margin: 0 0 .25rem">Correo</h3>
+    <p class="ui-meta">Arrastra los divisores (o enfócalos y usa las flechas). Lleva la vista previa más allá de su mínimo para cerrarla; doble clic restablece.</p>
+  </div>
+  <mk-resizable-panel class="mk-resizable-panel demo-mail" sizes="22,46,32" collapsible="0,2" handle-buttons>
+    <aside data-label="Carpetas" data-min="16">
+      <nav class="demo-pane">
+        {FOLDERS.map((folder, i) => <a href="#" class:list={['demo-folder', { on: i === 0 }]}>{folder}</a>)}
+      </nav>
+    </aside>
+    <main data-label="Mensajes" data-min="28">
+      <ul class="demo-pane demo-messages">
+        {MESSAGES.map(([from, subject, preview], i) => (
+          <li class:list={{ on: i === 0 }}><strong>{from}</strong><span>{subject}</span><small>{preview}</small></li>
+        ))}
+      </ul>
+    </main>
+    <section data-label="Vista previa" data-min="22">
+      <article class="demo-pane">
+        <h4>Propuesta de paleta</h4>
+        <p class="ui-meta">Ana Gómez · hoy, 9:12</p>
+        <p>Hola, te paso la versión con los verdes más suaves. Probé el contraste en modo oscuro y pasa AA en todos los textos.</p>
+      </article>
+    </section>
+  </mk-resizable-panel>
+  <p class="ui-out" aria-live="polite" data-rp-out>Tamaños: 22 % · 46 % · 32 %</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-rp-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-rp-out]')!;
+  root.addEventListener('mk:resize', (event) => {
+    const { sizes } = (event as CustomEvent<{ sizes: number[] }>).detail;
+    out.textContent = `Tamaños: ${sizes.map((size) => `${Math.round(size)} %`).join(' · ')}`;
+  });
+</script>
+
+<style is:global>
+  .demo-mail {
+    height: 22rem;
+    border: 1px solid var(--mk-outline-soft);
+    border-radius: 20px;
+    background: var(--mk-surface-1);
+  }
+  .demo-pane {
+    margin: 0;
+    padding: 0.75rem;
+  }
+  .demo-folder {
+    display: block;
+    padding: 0.5rem 0.625rem;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .demo-folder.on {
+    background: var(--mk-accent-soft);
+    color: var(--mk-on-accent-soft);
+  }
+  .demo-messages {
+    display: grid;
+    gap: 0.25rem;
+    list-style: none;
+  }
+  .demo-messages li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .demo-messages li.on {
+    background: var(--mk-surface-3);
+  }
+  .demo-messages :is(strong, span, small) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .demo-messages small {
+    color: var(--mk-muted);
+  }
+  .demo-pane h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+</style>

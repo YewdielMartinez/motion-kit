@@ -5,6 +5,7 @@ import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { fromJson } from '../../core/dates';
 import { checkStates, findNode, isBranch, searchTree, toggleCheck, walk, type CheckState, type TreeNode } from '../../core/tree';
+import { foldText, markText } from '../../core/mark';
 
 /*
  * Tree view (WAI-ARIA tree): nodes that open and close, three-state
@@ -69,28 +70,10 @@ const CHEVRON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 
 const CHECK = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-mk-tree-tick d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path data-mk-tree-dash d="M6 12h12"/></svg>';
 let sequence = 0;
 
-const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const fold = foldText;
 
-/** `text` with the folded matches of `query` in <mark> (accents and case ignored). */
-export function markText(text: string, query: string) {
-  const fragment = document.createDocumentFragment();
-  const needle = fold(query.trim());
-  if (!needle) {
-    fragment.append(text);
-    return fragment;
-  }
-  const hay = fold(text);
-  let at = 0;
-  for (let found = hay.indexOf(needle); found >= 0; found = hay.indexOf(needle, found + needle.length)) {
-    if (found > at) fragment.append(text.slice(at, found));
-    const mark = document.createElement('mark');
-    mark.textContent = text.slice(found, found + needle.length);
-    fragment.append(mark);
-    at = found + needle.length;
-  }
-  if (at < text.length) fragment.append(text.slice(at));
-  return fragment;
-}
+// Kept here too for code that imported it from the tree.
+export { markText };
 
 export function createTreeView(root: HTMLElement | null, options: TreeViewOptions = {}): TreeViewInstance {
   if (!root) return inert({ expand() {}, collapse() {}, toggle() {}, expandAll() {}, collapseAll() {}, reveal() {}, select() {}, setChecked() {}, filter() {}, setNodes() {}, focusItem() {}, selected: null, checked: [], expanded: [], element: null as unknown as HTMLElement });

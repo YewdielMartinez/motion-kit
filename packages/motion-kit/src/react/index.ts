@@ -148,8 +148,11 @@ export { FileExplorer, type FileExplorerProps, type FileExplorerHandle } from '.
 export type { FileEntry, FileView, FileChange } from '../components/file-explorer/engine';
 export { JsonViewer, type JsonViewerProps, type JsonViewerHandle } from '../components/json-viewer/react';
 export { VirtualList, type VirtualListProps, type VirtualListHandle } from '../components/virtual-list/react';
-export { ResizablePanel, type ResizablePanelProps } from '../components/resizable-panel/react';
-export { SplitView, type SplitViewProps } from '../components/split-view/react';
-export { DataTable, type DataTableProps } from '../components/data-table/react';
-export { EditableTable, type EditableTableProps } from '../components/editable-table/react';
-export { RichTextEditor, type RichTextEditorProps } from '../components/rich-text-editor/react';
+export { ResizablePanel, type ResizablePanelProps, type ResizablePanelHandle } from '../components/resizable-panel/react';
+export { SplitView, type SplitViewProps, type SplitViewHandle } from '../components/split-view/react';
+export { DataTable, type DataTableProps, type DataTableHandle } from '../components/data-table/react';
+export type { DataColumn, DataAction, DataRow, DataSort, RowId } from '../components/data-table/engine';
+export { EditableTable, type EditableTableProps, type EditableTableHandle } from '../components/editable-table/react';
+export type { EditableColumn, RowChange, EditorKind } from '../components/editable-table/engine';
+export { RichTextEditor, type RichTextEditorProps, type RichTextEditorHandle } from '../components/rich-text-editor/react';
+export type { RichCommand } from '../components/rich-text-editor/engine';

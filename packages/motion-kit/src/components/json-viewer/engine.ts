@@ -4,7 +4,8 @@ import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { walk, type TreeNode } from '../../core/tree';
 import { press } from '../../motion/micro';
-import { createTreeView, markText } from '../tree-view/engine';
+import { markText } from '../../core/mark';
+import { createTreeView } from '../tree-view/engine';
 
 /*
  * JSON viewer: any JSON value as a tree (tree-view underneath): keys, values

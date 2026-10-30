@@ -1,27 +1,94 @@
 'use client';
+import { forwardRef, useImperativeHandle, useRef, type HTMLAttributes, type ReactElement, type Ref } from 'react';
+import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
+import { createDataTable, type DataRow, type DataTableInstance, type DataTableOptions } from './engine';
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
-import { createDataTable, type DataTableOptions } from './engine';
-
-export interface DataTableProps extends DataTableOptions {
-  className?: string;
-  style?: CSSProperties;
-  unstyled?: boolean;
-  children?: ReactNode;
+export interface DataTableProps<T extends DataRow> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, Omit<DataTableOptions<T>, 'rows'> {
+  rows: T[];
 }
 
-export function DataTable({ className, style, unstyled, children, ...options }: DataTableProps) {
+export type DataTableHandle<T extends DataRow = DataRow> = Pick<
+  DataTableInstance<T>,
+  'sortBy' | 'setPage' | 'setPageSize' | 'setQuery' | 'setFilter' | 'setColumnVisible' | 'select' | 'removeRows' | 'updateRow'
+>;
+
+/**
+ * <DataTable columns={columns} rows={rows} selectable actions={[…]} onAction={(id, row) => …} />.
+ * New rows go in place (sorting, filters and selection stay); cells are text (`format`) or drawn by `render`.
+ */
+function DataTableInner<T extends DataRow>(
+  {
+    columns, rows, rowKey, caption, pageSize, pageSizes, selectable, search, filters, filter, columnsMenu, actions, bulkActions, sort, loading, emptyTitle, emptyDescription, locale,
+    onSortChange, onSelectionChange, onAction, onBulkAction, onPageChange, onFilterChange, onRender, className, ...props
+  }: DataTableProps<T>,
+  handle: Ref<DataTableHandle<T>>,
+) {
   const ref = useRef<HTMLDivElement>(null);
-  useIsomorphicLayoutEffect(() => {
-    const instance = createDataTable(ref.current, options);
-    return () => instance.destroy();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const classes = [unstyled ? null : 'mk-data-table', className].filter(Boolean).join(' ');
-  return (
-    <div ref={ref} className={classes || undefined} style={style}>
-      {children}
-    </div>
+  const instance = useRef<DataTableInstance<T> | null>(null);
+  const shown = useRef(rows);
+  const callbacks = useLatest({ onSortChange, onSelectionChange, onAction, onBulkAction, onPageChange, onFilterChange, onRender });
+  useImperativeHandle(
+    handle,
+    () => ({
+      sortBy: (key, direction) => instance.current?.sortBy(key, direction),
+      setPage: (page) => instance.current?.setPage(page),
+      setPageSize: (size) => instance.current?.setPageSize(size),
+      setQuery: (query) => instance.current?.setQuery(query),
+      setFilter: (next) => instance.current?.setFilter(next),
+      setColumnVisible: (key, visible) => instance.current?.setColumnVisible(key, visible),
+      select: (ids) => instance.current?.select(ids),
+      removeRows: (ids) => instance.current?.removeRows(ids),
+      updateRow: (id, patch) => instance.current?.updateRow(id, patch),
+    }),
+    [],
   );
+  // Columns are compared by what they show (functions in them do not restart the table).
+  const columnsKey = JSON.stringify((columns ?? []).map(({ key, label, type, hidden, sortable, filterable, align, width, options: choices }) => [key, label, type, hidden, sortable, filterable, align, width, choices]));
+  const setupKey = JSON.stringify([columnsKey, rowKey, caption, pageSize, pageSizes, selectable, search, filters, columnsMenu, actions, bulkActions, emptyTitle, emptyDescription, locale]);
+  useIsomorphicLayoutEffect(() => {
+    const created = createDataTable<T>(ref.current, {
+      columns,
+      rows: shown.current,
+      rowKey,
+      caption,
+      pageSize,
+      pageSizes,
+      selectable,
+      search,
+      filters,
+      filter,
+      columnsMenu,
+      actions,
+      bulkActions,
+      sort,
+      loading,
+      emptyTitle,
+      emptyDescription,
+      locale,
+      onSortChange: (next) => callbacks.current.onSortChange?.(next),
+      onSelectionChange: (ids, chosen) => callbacks.current.onSelectionChange?.(ids, chosen),
+      onAction: (action, row) => callbacks.current.onAction?.(action, row),
+      onBulkAction: (action, chosen) => callbacks.current.onBulkAction?.(action, chosen),
+      onPageChange: (page) => callbacks.current.onPageChange?.(page),
+      onFilterChange: (next, query) => callbacks.current.onFilterChange?.(next, query),
+      onRender: (body) => callbacks.current.onRender?.(body),
+    });
+    instance.current = created;
+    return () => {
+      created.destroy();
+      instance.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setupKey]);
+  useIsomorphicLayoutEffect(() => {
+    if (shown.current === rows) return;
+    shown.current = rows;
+    instance.current?.setRows(rows);
+  }, [rows]);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setLoading(Boolean(loading));
+  }, [loading]);
+  return <div {...props} ref={ref} className={['mk-data-table', className].filter(Boolean).join(' ')} />;
 }
+
+export const DataTable = forwardRef(DataTableInner) as <T extends DataRow>(props: DataTableProps<T> & { ref?: Ref<DataTableHandle<T>> }) => ReactElement;
