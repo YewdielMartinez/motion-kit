@@ -216,7 +216,11 @@ Los temas incluidos están en `packages/motion-kit/src/css/themes/`; el generado
 
 Producción: [motion-kit-playground.vercel.app](https://motion-kit-playground.vercel.app).
 
-La portada utiliza OLED y presenta el catálogo con búsqueda, filtros, previews interactivas y vista ampliada. Portfolio enlaza directamente al [sitio de Yewdiel Medina](https://portfolio-14t2.vercel.app/). Las demos se cargan cerca del viewport y se descargan al salir; al ampliar una se pausan las previews de fondo. Las páginas individuales conservan los ejemplos vanilla y React.
+La portada utiliza OLED y presenta el catálogo con búsqueda, filtros, previews interactivas y vista ampliada. Portfolio enlaza directamente al [sitio de Yewdiel Medina](https://portfolio-14t2.vercel.app/). Las páginas individuales conservan los ejemplos vanilla y React.
+
+El catálogo está hecho con piezas del propio kit: las categorías son `tabs`, ⌘K/Ctrl+K o «/» abren `command-search` (crece desde el buscador y abre la demo elegida), las tarjetas cargan con `skeleton`, «Sin resultados» es un `empty-state` y «Ver más» un `loading-button`.
+
+Cada tarjeta muestra un póster WebP (`apps/playground/public/previews/`, ~15 KB cada uno) y la demo en vivo solo se monta al dejar el puntero encima o enfocar la tarjeta (una a la vez) y en la vista ampliada; así la portada no carga ningún iframe al abrirse. Las demos sin póster se previsualizan en vivo, como máximo tres cargando a la vez. Cuando cambie una demo, regenera su póster sobre un build fresco: `pnpm --filter playground build && pnpm --filter playground posters -- --only nombre` (sin `--only` rehace todos; `--missing` solo los que faltan). El script usa Edge o Chrome (o `MK_BROWSER`), espera a que la demo deje de moverse y actualiza `src/lib/posters.json`.
 
 Al pulsar una preview se abre el `Dialog` de Motion Kit desde la tarjeta. Dentro se muestran la demo interactiva y su instalación; los imports de Vanilla, React y CSS se presentan con el `CodeBlock` del kit y se pueden copiar.
 

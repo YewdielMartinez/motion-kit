@@ -21,3 +21,4 @@ research
 /.superpowers/
 scripts
 !apps/playground/src/scripts/
+!apps/playground/scripts/

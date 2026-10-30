@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test test/catalogue.test.mjs"
+    "test": "node --test test/catalogue.test.mjs",
+    "posters": "node scripts/posters.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.5",

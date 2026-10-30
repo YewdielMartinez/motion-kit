@@ -4,22 +4,30 @@
 .catalogue-page .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding-block: 54px 38px; }
 .catalogue-page h1 { font-size: clamp(43px, 5vw, 64px); font-weight: 450; line-height: 1; letter-spacing: -.055em; }
 .catalogue-page .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
-.catalogue-page .filters { display: flex; flex-wrap: wrap; gap: 4px; }
-.catalogue-page .filter { padding: 9px 12px; border: 0; border-radius: 6px; background: none; color: var(--catalogue-muted); font-size: 11px; cursor: pointer; transition: background .18s; }
-.catalogue-page .filter[aria-pressed='true'] { background: #edeaef; color: #111; }
-.catalogue-page .filter:hover:not([aria-pressed='true']) { background: #141216; color: #eee; }
+.catalogue-page .filters.mk-segmented { gap: 2px; padding: 3px; border: 1px solid #1f1e22; border-radius: 9px; background: #09080b; }
+.catalogue-page .filters.mk-segmented > .filter { height: 32px; padding: 0 12px; border-radius: 6px; color: var(--catalogue-muted); font: 11px var(--mk-font); cursor: pointer; transition: color .2s; }
+.catalogue-page .filters.mk-segmented > .filter[aria-selected='true'] { color: #111; }
+.catalogue-page .filters.mk-segmented > .filter:hover:not([aria-selected='true']) { color: #eee; }
+.catalogue-page .filters.mk-segmented > [data-mk-indicator] { border-radius: 6px; background: #edeaef; }
 .catalogue-page .search { display: flex; align-items: center; gap: 9px; width: 230px; padding: 10px 12px; border: 1px solid #252427; border-radius: 7px; color: var(--catalogue-muted); }
 .catalogue-page .search:focus-within { border-color: #807a88; }
 .catalogue-page .search input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: 11px var(--mk-font); }
 .catalogue-page .search svg { flex: none; }
-.catalogue-page .search kbd { color: #6c6673; font: 10px var(--mk-font-mono); }
+.catalogue-page .search-palette { flex: none; padding: 3px 6px; border: 1px solid #2a282e; border-radius: 5px; background: #0d0c10; color: #8e8796; cursor: pointer; transition: color .18s, border-color .18s; }
+.catalogue-page .search-palette:hover { border-color: #5a5462; color: #fff; }
+.catalogue-page .search-palette kbd { font: 10px var(--mk-font-mono); }
 .catalogue-page .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 20px; }
 .catalogue-page .piece { min-width: 0; }
 .catalogue-page .preview { position: relative; height: 260px; overflow: hidden; border: 1px solid #222125; border-radius: 12px; background: #000; transition: border-color .2s; }
 .catalogue-page .piece:hover .preview { border-color: #514b59; }
-.catalogue-page .preview iframe { position: absolute; top: 50%; left: 50%; width: 640px; height: 460px; max-width: none; border: 0; background: #000; transform: translate(-50%, -50%) scale(var(--preview-scale, .56)); transform-origin: center; }
-.catalogue-page .preview-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #77717f; font: 10px var(--mk-font-mono); pointer-events: none; }
-.catalogue-page .preview:has(iframe) .preview-loading { display: none; }
+/* Poster and live demo share one geometry (640 × 460 scaled to the box), so the live frame lands exactly on the poster. */
+.catalogue-page .preview :is(.preview-poster, iframe) { position: absolute; top: 50%; left: 50%; width: 640px; height: 460px; max-width: none; border: 0; background: #000; transform: translate(-50%, -50%) scale(var(--preview-scale, .56)); transform-origin: center; }
+.catalogue-page .preview iframe { opacity: 0; transition: opacity .35s ease; }
+.catalogue-page .preview iframe[data-ready] { opacity: 1; }
+.catalogue-page .preview-skeleton { --mk-skeleton-bone: #0b0a0d; --mk-skeleton-sheen: rgb(255 255 255 / .045); position: absolute; inset: 0; }
+.catalogue-page .preview-skeleton > [data-mk-skeleton-placeholder] { position: absolute; inset: 0; display: block; }
+.catalogue-page .preview-skeleton [data-mk-bone='block'] { position: absolute; inset: 0; height: auto; aspect-ratio: auto; border-radius: 0; }
+.catalogue-page .preview-media { position: absolute; inset: 0; }
 .catalogue-page .preview-open { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; }
 .catalogue-page .preview-open:focus-visible { outline-offset: -4px; }
 .catalogue-page .piece-info { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-top: 13px; }
@@ -32,12 +40,16 @@
 .catalogue-page .more-wrap { display: flex; justify-content: center; margin-top: 35px; }
 .catalogue-page .more { padding: 11px 22px; border: 1px solid #302c35; border-radius: 7px; background: none; font-size: 11px; cursor: pointer; }
 .catalogue-page .more:hover { border-color: #81788e; background: #0f0d12; }
-.catalogue-page .empty { padding: 70px 10px; color: var(--catalogue-muted); font-size: 13px; text-align: center; }
-.catalogue-page .reset { display: block; margin: 10px auto; padding: 10px; border: 0; background: none; color: #fff; text-decoration: underline; cursor: pointer; }
+.catalogue-page .empty { padding: 48px 10px 24px; }
+.catalogue-page .empty .mk-empty-state { margin-inline: auto; }
 .catalogue-page .viewer { --mk-dialog-width: 1120px; height: min(850px, calc(100dvh - 32px)); }
 .catalogue-page .viewer [data-mk-part='body'] { display: flex; padding: 0; overflow: hidden; }
 .catalogue-page .viewer-actions { align-items: center; }
+.catalogue-page .viewer [data-mk-part='body'] { position: relative; }
 .catalogue-page .viewer-frame { flex: 1; width: 100%; height: 100%; min-height: 0; border: 0; background: #000; }
+.catalogue-page .viewer-skeleton { --mk-skeleton-bone: #0b0a0d; --mk-skeleton-sheen: rgb(255 255 255 / .045); position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.catalogue-page .viewer-skeleton > [data-mk-skeleton-placeholder] { position: absolute; inset: 0; display: block; }
+.catalogue-page .viewer-skeleton [data-mk-bone='block'] { position: absolute; inset: 0; height: auto; aspect-ratio: auto; border-radius: 0; }
 .catalogue-page .viewer-note { color: var(--catalogue-muted); font-size: 10px; }
 .catalogue-page .viewer-note a { text-decoration: none; }
 @media (max-width: 1040px) {
@@ -51,7 +63,9 @@
   .catalogue-page h1 { font-size: 46px; }
   .catalogue-page .intro .install { margin-top: 20px; }
   .catalogue-page .toolbar { gap: 14px; margin-bottom: 23px; }
-  .catalogue-page .filter { padding: 8px 10px; font-size: 10px; }
+  /* All six categories fit at 360 px: nothing hides behind the edge. */
+  .catalogue-page .filters.mk-segmented { width: 100%; gap: 0; }
+  .catalogue-page .filters.mk-segmented > .filter { flex: 1 0 auto; height: 30px; padding: 0 5px; font-size: 10px; }
   .catalogue-page .grid { grid-template-columns: 1fr; gap: 26px; }
   .catalogue-page .preview { height: 253px; }
   .catalogue-page .piece-description { font-size: 11px; }
@@ -59,3 +73,5 @@
 }
 @media (max-width: 679px) { .catalogue-page .viewer { height: 100dvh; } }
 @media (prefers-reduced-motion: reduce) { .catalogue-page *, .catalogue-page *::before, .catalogue-page *::after { transition: none !important; animation: none !important; } }
+/* The palette's field shows focus with its own frame: the site's outline would box it in. */
+.catalogue-page [data-mk-command] input:focus-visible { outline: none; }

@@ -9,21 +9,30 @@ import '../styles/catalogue.css';
   <main class="site-wrap catalogue-page" data-catalogue>
     <section class="catalogue" id="componentes" aria-labelledby="catalogue-title">
       <div class="intro"><h1 id="catalogue-title">Componentes.</h1><InstallCommand compact /></div>
-      <div class="toolbar">
-        <div class="filters" aria-label="Categorías">
-          {categories.map(category => <button type="button" class="filter" data-filter={category.id} aria-pressed={category.id === 'all' ? 'true' : 'false'}>{category.label}</button>)}
+      <div class="toolbar" data-palette-host>
+        <div class="filters mk-segmented" data-filters aria-label="Categorías">
+          {categories.map(category => <button type="button" class="filter" data-mk-tab data-filter={category.id} aria-selected={category.id === 'all' ? 'true' : 'false'} aria-controls="catalogue-grid">{category.label}</button>)}
+          <span data-mk-indicator></span>
         </div>
-        <label class="search">
+        <label class="search" data-search-box>
           <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5" /><path d="m12 12 5 5" /></svg>
-          <span class="mk-sr-only">Buscar componentes</span><input type="search" data-search placeholder="Buscar componentes" autocomplete="off" /><kbd aria-hidden="true">/</kbd>
+          <span class="mk-sr-only">Filtrar componentes</span><input type="search" data-search placeholder="Filtrar componentes" autocomplete="off" />
+          <button type="button" class="search-palette" data-palette aria-label="Búsqueda rápida (Ctrl+K o /)" aria-keyshortcuts="Control+K Meta+K /"><kbd>Ctrl K</kbd></button>
         </label>
       </div>
       <p class="mk-sr-only" data-results role="status" aria-live="polite"></p>
-      <div class="grid">
+      <div class="grid" id="catalogue-grid">
         {catalogueEntries.map((entry, index) => (
-          <article class="piece" data-card data-name={entry.name} data-category={entry.category} data-search-text={entry.search} hidden={index >= 12}>
+          <article class="piece" data-card data-poster={entry.poster ? '' : undefined} data-name={entry.name} data-category={entry.category} data-search-text={entry.search} hidden={index >= 12}>
             <div class="preview" data-preview>
-              <span class="preview-loading">Cargando…</span>
+              <div class="mk-skeleton preview-skeleton" data-preview-skeleton data-mk-ssr-loading>
+                <div data-mk-skeleton-placeholder><span data-mk-bone="block"></span></div>
+                {entry.poster && (
+                  <div class="preview-media" data-mk-skeleton-content>
+                    <img class="preview-poster" data-poster data-src={`/previews/${entry.name}.webp`} alt="" width="960" height="690" decoding="async" />
+                  </div>
+                )}
+              </div>
               <button type="button" class="preview-open" data-preview-open aria-label={`Vista previa e instalación de ${entry.name}`}></button>
             </div>
             <div class="piece-info">
@@ -35,8 +44,8 @@ import '../styles/catalogue.css';
           </article>
         ))}
       </div>
-      <div class="empty" data-empty hidden>Sin resultados.<button type="button" class="reset" data-reset>Limpiar búsqueda</button></div>
-      <div class="more-wrap"><button type="button" class="more" data-more>Ver más</button></div>
+      <div class="empty" data-empty hidden><div class="mk-empty-state" data-empty-state></div></div>
+      <div class="more-wrap"><button type="button" class="more mk-loading-button" data-more>Ver más</button></div>
       <noscript><style is:inline>[data-card][hidden]{display:block!important}[data-catalogue] :is(.preview,.toolbar,.more-wrap,.expand){display:none!important}</style></noscript>
     </section>
     <dialog class="mk-dialog mk-dialog--xl viewer" data-viewer aria-labelledby="viewer-title">
@@ -48,6 +57,7 @@ import '../styles/catalogue.css';
         </div>
       </header>
       <div class="viewer-body" data-mk-part="body" data-mk-no-drag>
+        <div class="mk-skeleton viewer-skeleton" data-viewer-skeleton><div data-mk-skeleton-placeholder><span data-mk-bone="block"></span></div></div>
         <iframe class="viewer-frame" data-viewer-frame title="Vista previa e instalación del componente"></iframe>
       </div>
       <footer class="viewer-note" data-mk-part="footer"><a href="https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.14.0" target="_blank" rel="noopener noreferrer">@yewdiel21/motion-kit · 0.14.0 ↗</a></footer>

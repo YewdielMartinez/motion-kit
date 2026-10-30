@@ -1,5 +1,6 @@
 import { recipes, type RecipeInfo } from './recipes';
 import { normalizeSearch } from './search';
+import posters from './posters.json';
 
 export type Category = 'all' | 'interface' | 'motion' | 'data' | 'inputs' | 'webgl';
 export const categories: ReadonlyArray<{ id: Category; label: string }> = [
@@ -11,6 +12,8 @@ const data = new Set(['chart', 'chart-tooltip', 'stat-card', 'timeline', 'activi
 const inputs = new Set(['color-picker', 'color-area', 'color-field', 'color-slider', 'calendar', 'date-range-picker', 'date-time-picker', 'time-field', 'range-calendar', 'input-otp', 'range-slider', 'quantity', 'tag-input', 'multi-select', 'password-strength', 'credit-card', 'slot-picker', 'questionnaire']);
 const featured = ['command-search', 'chart', 'dialog', 'spring-cards', 'color-picker', 'text-roll', 'data-table', 'calendar', 'like-button', 'popover', 'tabs', 'stat-card'];
 const priority = new Map(featured.map((name, index) => [name, index]));
+/** Demos with a poster in public/previews (scripts/posters.mjs); the others preview live. */
+const withPoster = new Set<string>(posters);
 export function categoryOf(entry: RecipeInfo): Category {
   if (entry.webgl) return 'webgl';
   if (entry.kind === 'recipe') return 'motion';
@@ -20,4 +23,4 @@ export function categoryOf(entry: RecipeInfo): Category {
 }
 export const catalogueEntries = [...recipes]
   .sort((a, b) => (priority.get(a.name) ?? 999) - (priority.get(b.name) ?? 999) || a.name.localeCompare(b.name))
-  .map(entry => ({ ...entry, category: categoryOf(entry), search: normalizeSearch(`${entry.name} ${entry.description}`) }));
+  .map(entry => ({ ...entry, category: categoryOf(entry), search: normalizeSearch(`${entry.name} ${entry.description}`), poster: withPoster.has(entry.name) }));
