@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+html { background: #000; -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-height: 100dvh; background: #000; }
+html:not([data-preview-mode='full']) body { overflow: hidden; }
+.preview-root { display: grid; align-content: center; min-height: 100dvh; width: 100%; padding: 28px; }
+[data-preview-mode='full'] .preview-root { max-width: 1000px; margin-inline: auto; padding: 32px; }
+.preview-stage { min-width: 0; }
+.preview-install { display: none; min-width: 0; }
+[data-preview-mode='full'] .preview-root { max-width: none; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 1fr); gap: 28px; align-content: start; align-items: start; }
+[data-preview-mode='full'] .preview-stage { display: grid; align-content: center; min-height: min(460px, 65dvh); overflow-x: auto; }
+[data-preview-mode='full'] .preview-install { display: grid; gap: 18px; }
+.preview-install h2 { margin: 0; font: 500 18px var(--mk-font); letter-spacing: -.02em; }
+@media (max-width: 759px) {
+  [data-preview-mode='full'] .preview-root { grid-template-columns: 1fr; gap: 24px; padding: 20px; }
+  [data-preview-mode='full'] .preview-stage { min-height: 280px; }
+}
+.lead { margin: 0; font-size: clamp(42px, 8vw, 64px); line-height: 1; letter-spacing: -.045em; font-weight: 400; }
+.muted, .preview-message { color: var(--mk-muted); }
+.preview-message { font: 13px var(--mk-font); text-align: center; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.demo-label { color: var(--mk-muted); font-size: 12px; }
+.panel { min-width: 0; position: relative; }
+.ui-card { background: #0b0b0d; }
+html:not([data-preview-mode='full']) :is(.ui-hint, .ui-summary, .out) { display: none; }
+html:not([data-preview-mode='full']) .ui-demo { gap: 12px; }
+html:not([data-preview-mode='full']) .ui-card { padding: 16px; }
+html:not([data-preview-mode='full']) .chat-box { height: 25rem; }
+/* Keep sample scaffolding out of thumbnails; expanded demos retain their scroll scenes. */
+html:not([data-preview-mode='full']) .scroll-gap { display: none; }
+html:not([data-preview-mode='full']) .dock-stage { height: 320px; }
+html[data-preview-name='studio-dock']:not([data-preview-mode='full']) .demo-stack > div { min-height: 320px !important; }
+html[data-preview-name='stretch-footer']:not([data-preview-mode='full']) .page { display: none; }
+html[data-preview-name='stretch-footer']:not([data-preview-mode='full']) .preview-root { padding: 0; }

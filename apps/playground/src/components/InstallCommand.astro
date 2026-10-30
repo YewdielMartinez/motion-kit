@@ -3,17 +3,20 @@
 // (checked against the package's exports at build time).
 import * as kit from '@yewdiel21/motion-kit';
 import * as react from '@yewdiel21/motion-kit/react';
+import { CodeBlock } from '@yewdiel21/motion-kit/react';
+import * as gl from '@yewdiel21/motion-kit/gl';
 import { ELEMENTS } from '@yewdiel21/motion-kit/elements';
 
 interface Props {
   /** Registry entry; omitted, only the command shows. */
   name?: string;
   kind?: 'recipe' | 'component' | 'controls' | 'effects';
+  compact?: boolean;
 }
 
-const { name, kind } = Astro.props;
+const { name, kind, compact = false } = Astro.props;
 const PKG = '@yewdiel21/motion-kit';
-const COMMAND = `npm install ${PKG} gsap`;
+const COMMAND = `${compact ? 'npm i' : 'npm install'} ${PKG} gsap`;
 const pascal = (value: string) => value.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
 
 /** Entries whose exports do not follow create<Name> / <Name> / mk-<name>. */
@@ -29,29 +32,27 @@ if (name) {
   const hook = `use${Pascal}`;
   const tag = alias.tag ?? `mk-${name}`;
   if (factory in kit) lines.push(`// Vanilla / TypeScript`, `import { ${factory} } from '${PKG}';`);
+  else if (factory in gl) lines.push(`// Vanilla / TypeScript · WebGL`, `import { ${factory} } from '${PKG}/gl';`);
   if (kind === 'recipe' && factory in kit) lines.push(`// …o sin JS propio: data-mk="${name}" + autoInit()`, `import { autoInit } from '${PKG}/auto';`);
   if (tag in ELEMENTS) lines.push(`// Custom element <${tag}>`, `import { defineElements } from '${PKG}/elements';`, `defineElements(['${tag}']);`);
   const reactName = alias.react ?? (Pascal in react ? Pascal : hook in react ? hook : null);
   if (reactName) lines.push(`// React`, `import { ${reactName} } from '${PKG}/react';`);
   lines.push(`// CSS: tokens, temas base y todos los estilos`, `import '${PKG}/css';`);
-  if (kind === 'component') lines.push(`// …o sólo este componente (sobre los tokens)`, `import '${PKG}/css/tokens.css';`, `import '${PKG}/css/components/${name}.css';`);
-  if (kind === 'controls' || kind === 'effects') lines.push(`// …o sólo ${kind === 'controls' ? 'los controles' : 'los efectos'}`, `import '${PKG}/css/${kind}.css';`);
+  if (kind === 'component') lines.push(`// …o sólo este componente (sobre los tokens)`, `import '${PKG}/css/tokens';`, `import '${PKG}/css/components/${name}';`);
+  if (kind === 'controls' || kind === 'effects') lines.push(`// …o sólo ${kind === 'controls' ? 'los controles' : 'los efectos'}`, `import '${PKG}/css/${kind}';`);
 }
 const imports = lines.join('\n');
 ---
 
-<section class="install" aria-label={name ? `Instalar y usar ${name}` : 'Instalar motion-kit'}>
+<section class:list={['install', compact && 'install--compact']} aria-label={name ? `Instalar y usar ${name}` : 'Instalar motion-kit'}>
   <div class="install-row">
     <span class="install-prompt" aria-hidden="true">$</span>
     <code class="install-code" data-copy-source>{COMMAND}</code>
-    <button type="button" class="install-copy" data-copy aria-label="Copiar comando de instalación">Copiar</button>
+    <button type="button" class="mk-button mk-button--tonal install-copy" data-copy aria-label="Copiar comando de instalación">{compact ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M15 8V4H4v11h4" /></svg> : 'Copiar'}</button>
   </div>
   {
     imports && (
-      <div class="install-imports">
-        <pre tabindex="0"><code data-copy-source>{imports}</code></pre>
-        <button type="button" class="install-copy" data-copy aria-label={`Copiar imports de ${name}`}>Copiar imports</button>
-      </div>
+      <CodeBlock client:visible code={imports} language="ts" title={name ? `${name}.ts` : 'motion-kit.ts'} copyLabel="Copiar imports" />
     )
   }
   <p class="install-status" role="status" aria-live="polite"></p>
@@ -68,7 +69,7 @@ const imports = lines.join('\n');
   };
   const timers = new WeakMap<HTMLElement, number>();
   for (const button of document.querySelectorAll<HTMLButtonElement>('.install [data-copy]')) {
-    const label = button.textContent;
+    const label = button.innerHTML;
     button.addEventListener('click', async () => {
       const box = button.closest('.install-row, .install-imports')!;
       const source = box.querySelector<HTMLElement>('[data-copy-source]')!;
@@ -82,14 +83,14 @@ const imports = lines.join('\n');
         select(source);
       }
       button.dataset.state = ok ? 'ok' : 'error';
-      button.textContent = ok ? 'Copiado ✓' : 'Sin acceso';
+      button.textContent = ok ? 'Copiado' : 'Sin acceso';
       status.dataset.state = ok ? 'ok' : 'error';
       status.textContent = ok ? 'Copiado al portapapeles.' : 'No se pudo usar el portapapeles: el texto quedó seleccionado, cópialo con Ctrl+C o ⌘C.';
       clearTimeout(timers.get(button));
       timers.set(
         button,
         window.setTimeout(() => {
-          button.textContent = label;
+          button.innerHTML = label;
           delete button.dataset.state;
         }, 2200),
       );
@@ -98,13 +99,20 @@ const imports = lines.join('\n');
 </script>
 
 <style>
+  .install--compact { position: relative; gap: 0 !important; }
+  .install--compact .install-row { padding: 0; border: 0; border-radius: 0; background: none; }
+  .install--compact .install-prompt { display: none; }
+  .install--compact .install-code { font-size: 10px; color: #a39fa8; white-space: normal; }
+  .install--compact .install-copy { display: grid; place-items: center; min-width: 32px; min-height: 32px; padding: 8px; background: none; color: var(--mk-muted); }
+  .install--compact .install-copy:hover { background: #19171c; color: var(--mk-text); }
+  .install--compact .install-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 640px) { .install--compact .install-code { font-size: 9px; } }
   .install {
     display: grid;
     gap: 0.5rem;
     max-width: 46rem;
   }
-  .install-row,
-  .install-imports {
+  .install-row {
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -114,17 +122,12 @@ const imports = lines.join('\n');
     border-radius: var(--mk-radius-sm);
     background: var(--mk-surface-1);
   }
-  .install-imports {
-    align-items: flex-start;
-    padding: 0.75rem 0.75rem 0.75rem 1.1rem;
-  }
   .install-prompt {
     color: var(--mk-muted);
     font-family: var(--mk-font-mono, ui-monospace, monospace);
   }
   /* Long lines wrap instead of scrolling: nothing is cut on a phone (copying uses the text, not the layout). */
-  .install-code,
-  .install pre {
+  .install-code {
     flex: 1;
     min-width: 0;
     font-family: var(--mk-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -133,17 +136,6 @@ const imports = lines.join('\n');
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     user-select: all;
-  }
-  .install pre {
-    margin: 0;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    user-select: text;
-  }
-  .install pre:focus-visible {
-    outline: 2px solid var(--mk-accent);
-    outline-offset: 2px;
-    border-radius: 8px;
   }
   .install-copy {
     flex: none;
@@ -184,16 +176,8 @@ const imports = lines.join('\n');
     color: var(--mk-error);
   }
   @media (max-width: 520px) {
-    .install-code,
-    .install pre {
+    .install-code {
       font-size: 0.75rem;
-    }
-    .install-imports {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .install-imports .install-copy {
-      align-self: flex-end;
     }
   }
   @media (prefers-reduced-motion: reduce) {

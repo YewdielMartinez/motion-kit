@@ -1,0 +1,23 @@
+import { recipes, type RecipeInfo } from './recipes';
+import { normalizeSearch } from './search';
+
+export type Category = 'all' | 'interface' | 'motion' | 'data' | 'inputs' | 'webgl';
+export const categories: ReadonlyArray<{ id: Category; label: string }> = [
+  { id: 'all', label: 'Todos' }, { id: 'interface', label: 'Interfaces' },
+  { id: 'motion', label: 'Movimiento' }, { id: 'data', label: 'Datos' },
+  { id: 'inputs', label: 'Formularios' }, { id: 'webgl', label: 'WebGL' },
+];
+const data = new Set(['chart', 'chart-tooltip', 'stat-card', 'timeline', 'activity-feed', 'tree-view', 'file-explorer', 'json-viewer', 'virtual-list', 'data-table', 'editable-table']);
+const inputs = new Set(['color-picker', 'color-area', 'color-field', 'color-slider', 'calendar', 'date-range-picker', 'date-time-picker', 'time-field', 'range-calendar', 'input-otp', 'range-slider', 'quantity', 'tag-input', 'multi-select', 'password-strength', 'credit-card', 'slot-picker', 'questionnaire']);
+const featured = ['command-search', 'chart', 'dialog', 'spring-cards', 'color-picker', 'text-roll', 'data-table', 'calendar', 'like-button', 'popover', 'tabs', 'stat-card'];
+const priority = new Map(featured.map((name, index) => [name, index]));
+export function categoryOf(entry: RecipeInfo): Category {
+  if (entry.webgl) return 'webgl';
+  if (entry.kind === 'recipe') return 'motion';
+  if (data.has(entry.name)) return 'data';
+  if (inputs.has(entry.name)) return 'inputs';
+  return 'interface';
+}
+export const catalogueEntries = [...recipes]
+  .sort((a, b) => (priority.get(a.name) ?? 999) - (priority.get(b.name) ?? 999) || a.name.localeCompare(b.name))
+  .map(entry => ({ ...entry, category: categoryOf(entry), search: normalizeSearch(`${entry.name} ${entry.description}`) }));

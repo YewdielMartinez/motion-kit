@@ -1,0 +1,27 @@
+---
+interface Props { catalogue?: boolean }
+const { catalogue = false } = Astro.props;
+---
+<header class="site-header site-wrap">
+  <a class="brand" href="/">motion-kit</a>
+  <nav aria-label="Navegación principal">
+    <a href="/#componentes" aria-current={catalogue ? 'page' : undefined}>Componentes</a>
+    <a href="https://portfolio-14t2.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+    <a class="docs" href="https://github.com/YewdielMartinez/motion-kit#readme" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+    <a class="npm" href="https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.14.0" target="_blank" rel="noopener noreferrer">npm ↗</a>
+  </nav>
+</header>
+<style>
+  .site-header { height: 88px; display: flex; justify-content: space-between; align-items: center; gap: 24px; border-bottom: 1px solid #1c1b1e; }
+  .brand { font-size: 22px; font-weight: 550; letter-spacing: -1px; text-decoration: none; }
+  nav { display: flex; gap: 30px; align-items: center; color: var(--mk-muted); font-size: 12px; }
+  nav a { text-decoration: none; }
+  nav a:hover, nav a[aria-current] { color: var(--mk-text); }
+  .npm { color: var(--mk-text); font-family: var(--mk-font-mono); }
+  @media (max-width: 640px) {
+    .site-header { height: 73px; gap: 18px; }
+    .brand { font-size: 20px; }
+    nav { gap: 18px; font-size: 11px; }
+    .docs { display: none; }
+  }
+</style>

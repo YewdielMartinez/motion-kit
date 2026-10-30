@@ -216,6 +216,12 @@ Los temas incluidos están en `packages/motion-kit/src/css/themes/`; el generado
 
 Producción: [motion-kit-playground.vercel.app](https://motion-kit-playground.vercel.app).
 
+La portada utiliza OLED y presenta el catálogo con búsqueda, filtros, previews interactivas y vista ampliada. Portfolio enlaza directamente al [sitio de Yewdiel Medina](https://portfolio-14t2.vercel.app/). Las demos se cargan cerca del viewport y se descargan al salir; al ampliar una se pausan las previews de fondo. Las páginas individuales conservan los ejemplos vanilla y React.
+
+Al pulsar una preview se abre el `Dialog` de Motion Kit desde la tarjeta. Dentro se muestran la demo interactiva y su instalación; los imports de Vanilla, React y CSS se presentan con el `CodeBlock` del kit y se pueden copiar.
+
+El playground consume `@yewdiel21/motion-kit@0.14.0` desde npm para mostrar el paquete publicado. Al publicar una nueva versión de la biblioteca, actualiza también esa dependencia en `apps/playground/package.json` y el lockfile. `pnpm --filter playground test` comprueba la búsqueda, los filtros y el ciclo de vida de las previews.
+
 El proyecto se despliega desde la raíz del workspace. `vercel.json` instala pnpm 11.2.2, construye el paquete y el playground, y publica solo `apps/playground/dist`. `.vercelignore` excluye credenciales, archivos de investigación y artefactos locales de la subida.
 
 ```sh
@@ -226,7 +232,7 @@ npx --yes vercel@64.5.0 deploy --prod
 
 ## Publicar
 
-Versión publicada: [`@yewdiel21/motion-kit@0.10.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit), con documentación centrada en componentes y enlace al playground público. El paquete local está en 0.14.0 (componentes reutilizables de 0.11, microinteracciones de 0.12, componentes de color, fechas y hora de 0.13 y componentes de aplicación de 0.14), pendiente de publicar.
+Versión publicada: [`@yewdiel21/motion-kit@0.14.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.14.0), etiqueta `latest`, publicada el 29 de octubre de 2026. Incluye los componentes reutilizables de 0.11, las microinteracciones de 0.12, los componentes de color, fechas y hora de 0.13 y los componentes de aplicación de 0.14. El [playground público](https://motion-kit-playground.vercel.app) también está actualizado. Registro y verificaciones en [docs/releases/2026-10-29-npm-0.14.0.md](docs/releases/2026-10-29-npm-0.14.0.md).
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 

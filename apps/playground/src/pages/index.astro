@@ -1,54 +1,65 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import InstallCommand from '../components/InstallCommand.astro';
-import { KIND_TITLES, recipes, type EntryKind } from '../lib/recipes';
-
-const kinds = Object.keys(KIND_TITLES) as EntryKind[];
+import { catalogueEntries, categories } from '../lib/catalogue';
+import '../styles/catalogue.css';
 ---
 
-<Layout title="Índice">
-  <main class="index">
-    <h1 class="lead" data-mk="words" data-mk-trigger="load">Componentes <span class="muted">de movimiento.</span></h1>
-    <p class="intro">
-      Explora cada componente en vanilla y React. Cambia el tema y el modo arriba. <a href="/design">Tokens y temas →</a>
-    </p>
-    <div class="install-wrap"><InstallCommand /></div>
-    {kinds.map((kind) => (
-      <section>
-        <h2 class="kind">{KIND_TITLES[kind]}</h2>
-        <ol>
-          {recipes.filter((recipe) => recipe.kind === kind).map((recipe) => (
-            <li>
-              <a href={`/${recipe.name}`}><span class="mk-stretch">{recipe.name}</span></a>
-              <p>{recipe.description} <span class="since">{recipe.since}</span></p>
-            </li>
-          ))}
-          {kind === 'recipe' && (
-            <li>
-              <a href="/stretch-footer/react"><span class="mk-stretch">stretch-footer · React</span></a>
-              <p>La misma receta montada con el hook.</p>
-            </li>
-          )}
-        </ol>
-      </section>
-    ))}
+<Layout title="Componentes" catalogue>
+  <main class="site-wrap catalogue-page" data-catalogue>
+    <section class="catalogue" id="componentes" aria-labelledby="catalogue-title">
+      <div class="intro"><h1 id="catalogue-title">Componentes.</h1><InstallCommand compact /></div>
+      <div class="toolbar">
+        <div class="filters" aria-label="Categorías">
+          {categories.map(category => <button type="button" class="filter" data-filter={category.id} aria-pressed={category.id === 'all' ? 'true' : 'false'}>{category.label}</button>)}
+        </div>
+        <label class="search">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5" /><path d="m12 12 5 5" /></svg>
+          <span class="mk-sr-only">Buscar componentes</span><input type="search" data-search placeholder="Buscar componentes" autocomplete="off" /><kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+      <p class="mk-sr-only" data-results role="status" aria-live="polite"></p>
+      <div class="grid">
+        {catalogueEntries.map((entry, index) => (
+          <article class="piece" data-card data-name={entry.name} data-category={entry.category} data-search-text={entry.search} hidden={index >= 12}>
+            <div class="preview" data-preview>
+              <span class="preview-loading">Cargando…</span>
+              <button type="button" class="preview-open" data-preview-open aria-label={`Vista previa e instalación de ${entry.name}`}></button>
+            </div>
+            <div class="piece-info">
+              <div><a class="piece-title" data-preview-open href={`/${entry.name}/`}>{entry.name}</a><p class="piece-description" title={entry.description}>{entry.description}</p></div>
+              <button type="button" class="expand" data-preview-open aria-label={`Ampliar ${entry.name}`}>
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 4H4v3m9-3h3v3M4 13v3h3m9-3v3h-3" /></svg>
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="empty" data-empty hidden>Sin resultados.<button type="button" class="reset" data-reset>Limpiar búsqueda</button></div>
+      <div class="more-wrap"><button type="button" class="more" data-more>Ver más</button></div>
+      <noscript><style is:inline>[data-card][hidden]{display:block!important}[data-catalogue] :is(.preview,.toolbar,.more-wrap,.expand){display:none!important}</style></noscript>
+    </section>
+    <dialog class="mk-dialog mk-dialog--xl viewer" data-viewer aria-labelledby="viewer-title">
+      <header data-mk-part="header">
+        <h2 id="viewer-title" data-mk-part="title" data-viewer-title></h2>
+        <div class="viewer-actions" data-mk-part="actions">
+          <a class="mk-button mk-button--text" data-viewer-docs target="_blank" rel="noopener noreferrer">Docs ↗</a>
+          <button type="button" data-mk-part="close" data-viewer-close aria-label="Cerrar preview"><span class="mk-icon" aria-hidden="true">close</span></button>
+        </div>
+      </header>
+      <div class="viewer-body" data-mk-part="body" data-mk-no-drag>
+        <iframe class="viewer-frame" data-viewer-frame title="Vista previa e instalación del componente"></iframe>
+      </div>
+      <footer class="viewer-note" data-mk-part="footer"><a href="https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.14.0" target="_blank" rel="noopener noreferrer">@yewdiel21/motion-kit · 0.14.0 ↗</a></footer>
+    </dialog>
   </main>
   <script>
-    import { autoInit } from '@yewdiel21/motion-kit/auto';
-    autoInit();
+    import { initCatalogue } from '../scripts/catalogue';
+    const root = document.querySelector<HTMLElement>('[data-catalogue]');
+    if (root) {
+      let dispose = initCatalogue(root);
+      window.addEventListener('pagehide', () => dispose());
+      window.addEventListener('pageshow', event => { if (event.persisted) dispose = initCatalogue(root); });
+    }
   </script>
 </Layout>
-
-<style>
-  .index { padding: 3rem clamp(1rem, 4vw, 3rem) 6rem; }
-  .intro { margin-top: 1.5rem; color: var(--mk-muted); }
-  .install-wrap { margin-top: 1.5rem; }
-  .intro a { color: var(--mk-accent); font-size: inherit; letter-spacing: normal; text-decoration: underline; }
-  .kind { margin-top: 3rem; font-size: 0.875rem; font-weight: 500; color: var(--mk-muted); text-transform: uppercase; letter-spacing: 0.08em; }
-  ol { list-style: none; padding: 0; margin-top: 1rem; border-top: 1px solid var(--mk-outline-soft); }
-  li { display: grid; gap: 0.25rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--mk-outline-soft); }
-  @media (min-width: 900px) { li { grid-template-columns: 18rem 1fr; } }
-  a { color: inherit; text-decoration: none; font-size: 1.75rem; letter-spacing: -0.03em; }
-  p { color: var(--mk-muted); align-self: end; }
-  .since { font-size: 0.75rem; opacity: 0.7; }
-</style>

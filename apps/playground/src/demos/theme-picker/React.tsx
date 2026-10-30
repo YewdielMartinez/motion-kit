@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ThemePicker } from '@yewdiel21/motion-kit/react';
+import '@yewdiel21/motion-kit/css/themes';
 
 export default function Demo() {
   const [chosen, setChosen] = useState<string | null>(null);
