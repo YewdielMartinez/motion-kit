@@ -1,14 +1,194 @@
-/* virtual-list — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* virtual-list — a 12 px box on surface-1 that scrolls inside (--mk-vl-height, 24rem); the rows sit on a spacer as tall
+   as all of them. Chosen rows take accent-soft and a check that pops; a 2 px accent ring glides between rows for the
+   keyboard; a row reached with scrollToIndex() flashes; the position pill (8 px, inverse glass) rides the right edge
+   while scrolling. */
 .mk-virtual-list,
 mk-virtual-list {
-  --mk-virtual-list-radius: var(--mk-radius-lg);
+  --mk-vl-height: 24rem;
+  position: relative;
   display: block;
-  border-radius: var(--mk-virtual-list-radius);
+  min-width: 0;
+  color: var(--mk-text);
+}
+
+[data-mk-vl-viewport] {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--mk-vl-height);
+  overflow-y: auto;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: 12px;
+  outline: none;
+  background: var(--mk-surface-1);
+  overscroll-behavior: contain;
+}
+
+[data-mk-vl-viewport]:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+}
+
+[data-mk-vl-spacer] {
+  position: relative;
+  width: 100%;
+}
+
+[data-mk-vl-item] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--mk-outline-soft);
+}
+
+[role='listbox'] > [data-mk-vl-spacer] > [data-mk-vl-item] {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+[role='listbox'] > [data-mk-vl-spacer] > [data-mk-vl-item]:hover {
+  background: color-mix(in srgb, var(--mk-text) 5%, transparent);
+}
+
+[data-mk-vl-item][aria-selected='true'],
+[role='listbox'] > [data-mk-vl-spacer] > [data-mk-vl-item][aria-selected='true']:hover {
+  background: var(--mk-accent-soft);
+  color: var(--mk-on-accent-soft, var(--mk-text));
+}
+
+/* The check of a chosen row; it pops only on the row just chosen, not on rows scrolled into view. */
+[role='listbox'] > [data-mk-vl-spacer] > [data-mk-vl-item]::after {
+  content: '';
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: auto;
+  background: var(--mk-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+}
+
+[role='listbox'] > [data-mk-vl-spacer] > [data-mk-vl-item][aria-selected='true']::after {
+  opacity: 1;
+}
+
+[data-mk-vl-item][data-mk-vl-just]::after {
+  animation: mk-vl-check 0.4s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+@keyframes mk-vl-check {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+  }
+}
+
+[data-mk-vl-cursor] {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  left: 4px;
+  z-index: 1;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--mk-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+[data-mk-vl-viewport]:focus-visible [data-mk-vl-cursor] {
+  opacity: 1;
+}
+
+[data-mk-vl-flash] {
+  animation: mk-vl-flash 1.2s cubic-bezier(0.38, 0.49, 0, 1);
+}
+
+@keyframes mk-vl-flash {
+  0%,
+  30% {
+    background-color: color-mix(in srgb, var(--mk-accent) 24%, var(--mk-surface-1));
+  }
+}
+
+[data-mk-vl-foot] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 48px;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+[data-mk-vl-foot][hidden],
+[data-mk-vl-empty][hidden],
+[data-mk-vl-pill][hidden] {
+  display: none;
+}
+
+[data-mk-vl-foot][aria-busy='true']::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: mk-vl-spin 0.8s linear infinite;
+}
+
+@keyframes mk-vl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+[data-mk-vl-empty] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+[data-mk-vl-pill] {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.875rem;
+  z-index: 2;
+  padding: 0.3rem 0.625rem;
+  border-radius: 8px;
+  background: var(--mk-glass-inverse, var(--mk-text));
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--mk-shadow-color, #000) 45%, transparent);
+  color: var(--mk-on-glass-inverse, var(--mk-surface-1));
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-virtual-list,
-  mk-virtual-list {
-    transition: none;
+  [data-mk-vl-item][data-mk-vl-just]::after,
+  [data-mk-vl-flash],
+  [data-mk-vl-foot][aria-busy='true']::before {
+    animation: none;
   }
 }

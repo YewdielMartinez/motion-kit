@@ -1,4 +1,80 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-tl-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Pedido #4821</h3>
+      <p class="ui-meta">Avanza el envío: el paso en curso pasa a hecho y el riel se rellena hasta el siguiente.</p>
+    </div>
+    <div data-host></div>
+    <div class="ui-row">
+      <button type="button" class="ui-pill" data-advance>Avanzar envío</button>
+      <button type="button" class="ui-pill" data-incident>Reportar incidencia</button>
+      <button type="button" class="ui-pill" data-reset>Reiniciar</button>
+    </div>
+  </article>
+</div>
 
-<mk-timeline class="mk-timeline">Timeline</mk-timeline>
+<script>
+  type Status = 'done' | 'current' | 'upcoming' | 'error';
+  type Event = { id: string; title: string; description?: string; time?: string; status?: Status; icon?: string; meta?: string };
+  type Timeline = HTMLElement & { instance: { add(event: Event, at?: 'start' | 'end'): void; update(id: string, patch: Partial<Event>): void; remove(id: string): void; setEvents(events: Event[]): void; events: Event[] } | null };
+
+  const root = document.querySelector<HTMLElement>('[data-tl-demo]')!;
+  const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const start = (): Event[] => [
+    { id: 'recibido', title: 'Pedido recibido', description: '3 artículos · $1,240.00', time: ago(60 * 26), status: 'done', icon: '✓' },
+    { id: 'pago', title: 'Pago confirmado', description: 'Tarjeta terminada en 4417', time: ago(60 * 25), status: 'done', icon: '✓' },
+    { id: 'preparando', title: 'Preparando envío', description: 'Almacén de Monterrey', time: ago(42), status: 'current', icon: '📦' },
+    { id: 'camino', title: 'En camino', status: 'upcoming', meta: 'Paquetería Estrella' },
+    { id: 'entregado', title: 'Entregado', status: 'upcoming', meta: 'Estimado: jueves' },
+  ];
+  const ICONS: Record<string, string> = { camino: '🚚', entregado: '🏠' };
+
+  const timeline = document.createElement('mk-timeline') as Timeline;
+  timeline.className = 'mk-timeline';
+  timeline.setAttribute('events', JSON.stringify(start()));
+  root.querySelector('[data-host]')!.append(timeline);
+
+  const advance = root.querySelector<HTMLButtonElement>('[data-advance]')!;
+  const incident = root.querySelector<HTMLButtonElement>('[data-incident]')!;
+  const sync = () => {
+    const events = timeline.instance?.events ?? [];
+    advance.disabled = !events.some((event) => event.status === 'current');
+    incident.disabled = advance.disabled || events.some((event) => event.status === 'error');
+  };
+
+  advance.addEventListener('click', () => {
+    const instance = timeline.instance;
+    if (!instance) return;
+    const events = instance.events;
+    const current = events.findIndex((event) => event.status === 'current');
+    if (current < 0) return;
+    // The incident, if any, is solved on the way.
+    for (const event of events) if (event.status === 'error') instance.remove(event.id);
+    instance.update(events[current]!.id, { status: 'done', icon: '✓' });
+    const next = events.slice(current + 1).find((event) => event.status === 'upcoming');
+    if (next) instance.update(next.id, { status: 'current', time: new Date().toISOString(), icon: ICONS[next.id], meta: next.id === 'camino' ? 'Paquetería Estrella · guía 7781 0032' : 'Recibió: Ana Gómez' });
+    sync();
+  });
+
+  incident.addEventListener('click', () => {
+    const instance = timeline.instance;
+    if (!instance) return;
+    const events = instance.events;
+    const current = events.findIndex((event) => event.status === 'current');
+    instance.setEvents([
+      ...events.slice(0, current + 1),
+      { id: `incidencia-${Date.now()}`, title: 'Dirección incompleta', description: 'Falta el número interior; te escribimos para confirmarlo.', time: new Date().toISOString(), status: 'error', icon: '!' },
+      ...events.slice(current + 1),
+    ]);
+    sync();
+  });
+
+  root.querySelector('[data-reset]')!.addEventListener('click', () => {
+    timeline.instance?.setEvents(start());
+    sync();
+  });
+  void customElements.whenDefined('mk-timeline').then(sync);
+</script>

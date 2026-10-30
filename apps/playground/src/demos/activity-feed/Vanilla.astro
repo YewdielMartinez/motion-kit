@@ -1,4 +1,61 @@
 ---
+import '../_shared/ui-demo.css';
 ---
+<div class="ui-demo" data-af-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Actividad del equipo</h3>
+      <p class="ui-meta">Simula actividad nueva. Si bajas por la lista, llega como una píldora de novedades en vez de moverte el contenido.</p>
+    </div>
+    <div class="ui-row">
+      <button type="button" class="ui-pill" data-add>Simular actividad</button>
+      <button type="button" class="ui-pill" aria-pressed="false" data-live>En vivo</button>
+    </div>
+    <div data-host></div>
+  </article>
+</div>
 
-<mk-activity-feed class="mk-activity-feed">ActivityFeed</mk-activity-feed>
+<script>
+  type Kind = 'comment' | 'create' | 'update' | 'delete' | 'upload' | 'complete' | 'mention';
+  type Item = { id: string; actor: string; action: string; target?: string; href?: string; time: string; detail?: string; kind?: Kind };
+  type Feed = HTMLElement & { prependItems(items: Item[]): void };
+
+  const root = document.querySelector<HTMLElement>('[data-af-demo]')!;
+  const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const initial: Item[] = [
+    { id: 'a1', actor: 'Ana Gómez', action: 'comentó en', target: 'Rediseño del checkout', href: '#checkout', time: ago(4), kind: 'comment', detail: '¿Probamos el botón de pagar fijo abajo en móvil?' },
+    { id: 'a2', actor: 'Luis Peña', action: 'cerró', target: 'Exportar a CSV', href: '#csv', time: ago(38), kind: 'complete' },
+    { id: 'a3', actor: 'Sofía Ruiz', action: 'subió', target: 'propuesta-final.pdf', time: ago(150), kind: 'upload' },
+    { id: 'a4', actor: 'Tomás Ibáñez', action: 'creó', target: 'Sprint 14', time: ago(60 * 22), kind: 'create' },
+    { id: 'a5', actor: 'Elena Castro', action: 'editó', target: 'Guía de estilo', href: '#guia', time: ago(60 * 27), kind: 'update' },
+    { id: 'a6', actor: 'Diego Mora', action: 'eliminó', target: 'borrador-viejo.fig', time: ago(60 * 50), kind: 'delete' },
+    { id: 'a7', actor: 'María Ibarra', action: 'te mencionó en', target: 'Revisión semanal', href: '#revision', time: ago(60 * 74), kind: 'mention', detail: '@tú ¿puedes revisar los textos legales?' },
+  ];
+  const POOL: Omit<Item, 'id' | 'time'>[] = [
+    { actor: 'Ana Gómez', action: 'aprobó', target: 'Paleta de color', kind: 'complete' },
+    { actor: 'Luis Peña', action: 'comentó en', target: 'Tarea 131', href: '#t131', kind: 'comment', detail: 'Listo, ya quedó en staging.' },
+    { actor: 'Sofía Ruiz', action: 'subió', target: 'iconos-v2.zip', kind: 'upload' },
+    { actor: 'Tomás Ibáñez', action: 'te mencionó en', target: 'Errores de pago', href: '#pagos', kind: 'mention' },
+    { actor: 'Elena Castro', action: 'creó', target: 'Encuesta de satisfacción', kind: 'create' },
+    { actor: 'Diego Mora', action: 'editó', target: 'Precios 2027', kind: 'update' },
+  ];
+  let count = 0;
+  const next = (): Item => ({ ...POOL[count % POOL.length]!, id: `n${++count}`, time: new Date().toISOString() });
+
+  const feed = document.createElement('mk-activity-feed') as Feed;
+  feed.className = 'mk-activity-feed';
+  feed.style.setProperty('--mk-af-height', '26rem');
+  feed.setAttribute('label', 'Actividad del equipo');
+  feed.setAttribute('items', JSON.stringify(initial));
+  root.querySelector('[data-host]')!.append(feed);
+
+  root.querySelector('[data-add]')!.addEventListener('click', () => feed.prependItems([next()]));
+  const live = root.querySelector<HTMLButtonElement>('[data-live]')!;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  live.addEventListener('click', () => {
+    const on = live.getAttribute('aria-pressed') !== 'true';
+    live.setAttribute('aria-pressed', String(on));
+    clearInterval(timer);
+    if (on) timer = setInterval(() => (feed.isConnected ? feed.prependItems([next()]) : clearInterval(timer)), 3200);
+  });
+</script>

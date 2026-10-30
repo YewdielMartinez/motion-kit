@@ -1,4 +1,45 @@
 ---
----
+import '../_shared/ui-demo.css';
 
-<mk-json-viewer class="mk-json-viewer">JsonViewer</mk-json-viewer>
+const ORDER = {
+  id: 'ord_4821',
+  status: 'en_camino',
+  created: '2026-10-28T09:12:00Z',
+  customer: { name: 'Ana Gómez', email: 'ana@melonmind.mx', vip: true, notes: null },
+  items: [
+    { sku: 'TAZ-01', name: 'Taza de cerámica', qty: 2, price: 189.5, color: '#e86a4a' },
+    { sku: 'LIB-07', name: 'Libreta punteada', qty: 1, price: 145, color: '#3a6fd2' },
+  ],
+  shipping: { carrier: 'Paquetería Estrella', tracking: '7781 0032', eta: '2026-11-02' },
+  total: 524,
+};
+---
+<div class="ui-demo" data-jv-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Respuesta de la API</h3>
+      <p class="ui-meta">Abre los nodos, busca «estrella» o copia un valor. «Actualizar» trae datos nuevos: lo que cambió destella.</p>
+    </div>
+    <mk-json-viewer class="mk-json-viewer" data-jv expand-depth="2" search="Buscar clave o valor…" style="--mk-jv-height: 22rem" data={JSON.stringify(ORDER)}></mk-json-viewer>
+    <div class="ui-row">
+      <button type="button" class="ui-pill" data-refresh>Actualizar</button>
+    </div>
+  </article>
+</div>
+
+<script>
+  type Viewer = HTMLElement & { instance: { setData(data: unknown): void; data: unknown } | null };
+  const root = document.querySelector<HTMLElement>('[data-jv-demo]')!;
+  const viewer = root.querySelector<Viewer>('[data-jv]')!;
+  const steps = ['en_camino', 'en_reparto', 'entregado'];
+  root.querySelector('[data-refresh]')!.addEventListener('click', () => {
+    const order = structuredClone(viewer.instance?.data) as { status: string; items: { qty: number; price: number }[]; total: number; shipping: Record<string, string>; delivered?: string };
+    const next = steps[(steps.indexOf(order.status) + 1) % steps.length]!;
+    order.status = next;
+    order.items[0]!.qty += 1;
+    order.total = order.items.reduce((sum, item) => sum + item.qty * item.price, 0);
+    if (next === 'entregado') order.delivered = new Date().toISOString();
+    else delete order.delivered;
+    viewer.instance?.setData(order);
+  });
+</script>

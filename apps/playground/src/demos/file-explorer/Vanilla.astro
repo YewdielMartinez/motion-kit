@@ -1,4 +1,57 @@
 ---
----
+import '../_shared/ui-demo.css';
 
-<mk-file-explorer class="mk-file-explorer">FileExplorer</mk-file-explorer>
+const KB = 1024;
+const MB = 1024 * KB;
+const FILES = [
+  { id: 'clientes', name: 'Clientes', children: [
+    { id: 'melon', name: 'Melon Mind', children: [
+      { id: 'brief', name: 'Brief.pdf', size: 340 * KB, modified: '2026-09-18' },
+      { id: 'paleta', name: 'Paleta final.fig', size: 12.4 * MB, modified: '2026-10-21' },
+      { id: 'contrato', name: 'Contrato firmado.pdf', size: 1.2 * MB, modified: '2026-08-30' },
+    ] },
+    { id: 'estrella', name: 'Paquetería Estrella', children: [
+      { id: 'rutas', name: 'Rutas 2026.xlsx', size: 860 * KB, modified: '2026-10-11' },
+      { id: 'logo', name: 'Logo.svg', size: 18 * KB, modified: '2026-07-02' },
+    ] },
+  ] },
+  { id: 'fotos', name: 'Fotos', children: [
+    { id: 'f1', name: 'Sesión 1.jpg', size: 4.1 * MB, modified: '2026-10-01' },
+    { id: 'f2', name: 'Sesión 2.jpg', size: 3.8 * MB, modified: '2026-10-01' },
+    { id: 'f10', name: 'Sesión 10.jpg', size: 4.4 * MB, modified: '2026-10-03' },
+    { id: 'video', name: 'Detrás de cámaras.mp4', size: 248 * MB, modified: '2026-10-04' },
+  ] },
+  { id: 'codigo', name: 'Código', children: [
+    { id: 'app', name: 'App.tsx', size: 6 * KB, modified: '2026-10-27' },
+    { id: 'estilos', name: 'estilos.css', size: 14 * KB, modified: '2026-10-26' },
+    { id: 'pkg', name: 'package.json', size: 2 * KB, modified: '2026-10-20' },
+  ] },
+  { id: 'presentacion', name: 'Presentación Q4.key', size: 38 * MB, modified: '2026-10-24' },
+  { id: 'respaldo', name: 'Respaldo.zip', size: 512 * MB, modified: '2026-09-30' },
+  { id: 'notas', name: 'Notas de la reunión.md', size: 3 * KB, modified: '2026-10-28' },
+  { id: 'audio', name: 'Entrevista.mp3', size: 22 * MB, modified: '2026-10-15' },
+];
+---
+<div class="ui-demo" data-fx-demo>
+  <div>
+    <h3 style="margin: 0 0 .25rem">Mi unidad</h3>
+    <p class="ui-meta">Arrastra archivos a una carpeta (también a las del árbol o de la ruta), cambia entre lista y cuadrícula, crea una carpeta o renombra con F2.</p>
+  </div>
+  <mk-file-explorer class="mk-file-explorer" root-label="Mi unidad" files={JSON.stringify(FILES)} data-fx></mk-file-explorer>
+  <p class="ui-out" aria-live="polite" data-fx-out>Doble clic en un archivo para abrirlo.</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-fx-demo]')!;
+  const out = root.querySelector<HTMLElement>('[data-fx-out]')!;
+  const explorer = root.querySelector<HTMLElement>('[data-fx]')!;
+  explorer.addEventListener('mk:open', (event) => {
+    const { entry } = (event as CustomEvent<{ entry: { name: string } }>).detail;
+    out.textContent = `Abriendo «${entry.name}»…`;
+  });
+  explorer.addEventListener('mk:change', (event) => {
+    const { change } = (event as CustomEvent<{ change: { type: string; ids?: string[] } }>).detail;
+    const said: Record<string, string> = { create: 'Carpeta creada', rename: 'Nombre guardado', delete: 'Eliminado', move: 'Movido' };
+    out.textContent = `${said[change.type] ?? 'Cambio guardado'} · se guardaría en el servidor`;
+  });
+</script>

@@ -1,4 +1,46 @@
 ---
----
+import '../_shared/ui-demo.css';
 
-<mk-tree-view class="mk-tree-view">TreeView</mk-tree-view>
+const PERMISSIONS = [
+  { id: 'proyectos', label: 'Proyectos', icon: '🗂️', children: [
+    { id: 'p-ver', label: 'Ver proyectos' }, { id: 'p-crear', label: 'Crear proyectos' }, { id: 'p-editar', label: 'Editar proyectos' }, { id: 'p-archivar', label: 'Archivar proyectos' },
+  ] },
+  { id: 'facturacion', label: 'Facturación', icon: '💳', children: [
+    { id: 'f-ver', label: 'Ver facturas' }, { id: 'f-emitir', label: 'Emitir facturas' }, { id: 'f-reembolsos', label: 'Hacer reembolsos' },
+  ] },
+  { id: 'equipo', label: 'Equipo', icon: '👥', children: [
+    { id: 'e-invitar', label: 'Invitar miembros' }, { id: 'e-roles', label: 'Cambiar roles' }, { id: 'e-quitar', label: 'Quitar miembros', disabled: true },
+  ] },
+  { id: 'ajustes', label: 'Ajustes', icon: '⚙️', children: [
+    { id: 'a-marca', label: 'Marca y dominio' },
+    { id: 'a-integraciones', label: 'Integraciones', children: [{ id: 'i-slack', label: 'Slack' }, { id: 'i-github', label: 'GitHub' }, { id: 'i-webhooks', label: 'Webhooks' }] },
+  ] },
+];
+type Node = { id: string; children?: Node[] };
+const leafIds = (nodes: Node[]): string[] => nodes.flatMap((node) => (node.children ? leafIds(node.children) : [node.id]));
+---
+<div class="ui-demo" data-tree-demo>
+  <article class="ui-card">
+    <div>
+      <h3>Permisos del rol «Editor»</h3>
+      <p class="ui-meta">Marca una sección para dar todo lo que tiene dentro; la búsqueda abre lo que coincide.</p>
+    </div>
+    <mk-tree-view class="mk-tree-view" data-tree checkable search="Buscar permiso…" label="Permisos" expanded="proyectos"
+      checked="p-ver,p-editar,f-ver" nodes={JSON.stringify(PERMISSIONS)} data-leaves={leafIds(PERMISSIONS).join(',')}></mk-tree-view>
+    <p class="ui-out" aria-live="polite" data-tree-out></p>
+  </article>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tree-demo]')!;
+  const tree = root.querySelector<HTMLElement & { instance: { checked: string[] } | null }>('[data-tree]')!;
+  const out = root.querySelector<HTMLElement>('[data-tree-out]')!;
+  // Leaves are the permissions; branches only group them.
+  const leaves = new Set(tree.dataset.leaves!.split(','));
+  const say = (checked: string[]) => {
+    const granted = checked.filter((id) => leaves.has(id)).length;
+    out.textContent = `${granted} de ${leaves.size} permisos`;
+  };
+  tree.addEventListener('mk:check', (event) => say((event as CustomEvent<{ checked: string[] }>).detail.checked));
+  void customElements.whenDefined('mk-tree-view').then(() => say(tree.instance?.checked ?? []));
+</script>

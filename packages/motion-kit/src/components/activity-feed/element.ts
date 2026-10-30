@@ -1,12 +1,35 @@
 import { MkElement, defineElement, type OptionType } from '../../elements/base';
-import { createActivityFeed, type ActivityFeedInstance } from './engine';
+import { createActivityFeed, type ActivityFeedInstance, type ActivityItem } from './engine';
 
-/** <mk-activity-feed></mk-activity-feed> */
+/**
+ * <mk-activity-feed class="mk-activity-feed" items='[{"id":"1","actor":"Ana Gómez","action":"comentó en","target":"Tarea 12","time":"2026-11-23T09:12","kind":"comment"}]'>
+ * </mk-activity-feed>. element.prepend([...]) / element.append([...]) for live and older activity.
+ */
 export class MkActivityFeedElement extends MkElement<ActivityFeedInstance> {
-  static options: Record<string, OptionType> = {};
+  static options: Record<string, OptionType> = { items: 'json', locale: 'string', label: 'string', emptyLabel: 'string' };
 
   protected create(options: Record<string, unknown>) {
     return createActivityFeed(this, options);
+  }
+
+  attributeChangedCallback(name: string, previous: string | null, next: string | null) {
+    if (previous === next || !this.instance) return;
+    if (name === 'items') {
+      try {
+        this.instance.setItems(JSON.parse(next ?? '[]') as ActivityItem[]);
+      } catch {
+        // Malformed JSON: keep the current entries.
+      }
+    } else super.attributeChangedCallback(name, previous, next);
+  }
+
+  /** New activity on top (not Element.prepend). */
+  prependItems(items: ActivityItem[]) {
+    this.instance?.prepend(items);
+  }
+
+  appendItems(items: ActivityItem[]) {
+    this.instance?.append(items);
   }
 }
 

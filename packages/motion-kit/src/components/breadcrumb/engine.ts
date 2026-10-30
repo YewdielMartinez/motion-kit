@@ -45,7 +45,8 @@ const readAuthored = (root: HTMLElement): BreadcrumbItem[] =>
     })
     .filter((item) => item.label);
 
-const key = (item: BreadcrumbItem, index: number) => `${index}:${item.label}:${item.href ?? ''}`;
+/** A crumb is the same one at the same place with the same label (a current page that turns into a link stays). */
+const key = (item: BreadcrumbItem, index: number) => `${index}:${item.label}`;
 
 export function createBreadcrumb(root: HTMLElement | null, options: BreadcrumbOptions = {}): BreadcrumbInstance {
   if (!root) return inert({ setItems() {}, items: [] });

@@ -1,14 +1,209 @@
-/* tree-view — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* tree-view — 2.25rem rows indented 1.25rem a level; a chevron that turns, an 18 px check box (accent when checked, a
+   dash when mixed), an icon and the label; the selected row sits on a 10 px accent-soft pill that glides; the search
+   above on surface-3; matches underlined in the accent. */
 .mk-tree-view,
 mk-tree-view {
-  --mk-tree-view-radius: var(--mk-radius-lg);
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  color: var(--mk-text);
+}
+
+[data-mk-tree-search] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+[data-mk-tree-search]:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+}
+
+[data-mk-tree-box] {
+  position: relative;
+  min-width: 0;
+}
+
+[data-mk-tree-pill] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-radius: 10px;
+  background: var(--mk-accent-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-mk-tree],
+[data-mk-tree] [role='group'] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-mk-tree] [role='group'][hidden],
+[data-mk-tree] [role='treeitem'][hidden] {
+  display: none;
+}
+
+[data-mk-tree] [role='treeitem'] {
+  outline: none;
+}
+
+[data-mk-tree-row] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0 0.5rem 0 calc(0.25rem + var(--mk-tree-depth, 0) * 1.25rem);
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+[data-mk-tree-row]:hover {
+  background: color-mix(in srgb, var(--mk-text) 5%, transparent);
+}
+
+[data-mk-tree] [role='treeitem']:focus-visible > [data-mk-tree-row] {
+  box-shadow: inset 0 0 0 2px var(--mk-accent);
+}
+
+[data-mk-tree] [role='treeitem'][aria-selected='true'] > [data-mk-tree-row] {
+  color: var(--mk-on-accent-soft, var(--mk-text));
+  font-weight: 600;
+}
+
+[data-mk-tree] [role='treeitem'][aria-disabled='true'] > [data-mk-tree-row] {
+  color: var(--mk-muted);
+  cursor: not-allowed;
+}
+
+[data-mk-tree-chevron] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 6px;
+  color: var(--mk-muted);
+  transition: rotate 0.3s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+[data-mk-tree] [role='treeitem'][aria-expanded='true'] > [data-mk-tree-row] [data-mk-tree-chevron] {
+  rotate: 90deg;
+}
+
+[data-mk-tree-check] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid var(--mk-outline);
+  border-radius: 5px;
+  color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+[data-mk-tree-check] [data-mk-tree-dash] {
+  display: none;
+}
+
+[data-mk-tree] [role='treeitem'][aria-checked='true'] > [data-mk-tree-row] [data-mk-tree-check],
+[data-mk-tree] [role='treeitem'][aria-checked='mixed'] > [data-mk-tree-row] [data-mk-tree-check] {
+  border-color: var(--mk-accent);
+  background: var(--mk-accent);
+  color: var(--mk-on-accent);
+}
+
+[data-mk-tree] [role='treeitem'][aria-checked='mixed'] > [data-mk-tree-row] [data-mk-tree-tick] {
+  display: none;
+}
+
+[data-mk-tree] [role='treeitem'][aria-checked='mixed'] > [data-mk-tree-row] [data-mk-tree-dash] {
   display: block;
-  border-radius: var(--mk-tree-view-radius);
+}
+
+[data-mk-tree-icon] {
+  flex: none;
+  width: 1.25rem;
+  text-align: center;
+}
+
+[data-mk-tree-label] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-mk-tree-label] mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--mk-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+[data-mk-tree-loading] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding-left: calc(1.75rem + var(--mk-tree-depth, 0) * 1.25rem);
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+[data-mk-tree-loading]::before {
+  content: '';
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: mk-tree-spin 0.8s linear infinite;
+}
+
+@keyframes mk-tree-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+[data-mk-tree-empty] {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+[data-mk-tree-empty][hidden] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-tree-view,
-  mk-tree-view {
+  [data-mk-tree-chevron],
+  [data-mk-tree-check],
+  [data-mk-tree-row] {
     transition: none;
+  }
+
+  [data-mk-tree-loading]::before {
+    animation: none;
   }
 }

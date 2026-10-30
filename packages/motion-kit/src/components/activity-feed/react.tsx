@@ -1,27 +1,32 @@
 'use client';
+import { forwardRef, useImperativeHandle, useRef, type HTMLAttributes } from 'react';
+import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
+import { createActivityFeed, type ActivityFeedInstance, type ActivityFeedOptions, type ActivityItem } from './engine';
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
-import { createActivityFeed, type ActivityFeedOptions } from './engine';
-
-export interface ActivityFeedProps extends ActivityFeedOptions {
-  className?: string;
-  style?: CSSProperties;
-  unstyled?: boolean;
-  children?: ReactNode;
+export interface ActivityFeedProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, Omit<ActivityFeedOptions, 'items'> {
+  /** Initial entries; later activity goes through the handle (prepend / append). */
+  items?: ActivityItem[];
 }
 
-export function ActivityFeed({ className, style, unstyled, children, ...options }: ActivityFeedProps) {
+export interface ActivityFeedHandle {
+  prepend(items: ActivityItem[]): void;
+  append(items: ActivityItem[]): void;
+}
+
+/** <ActivityFeed ref={feed} items={recent} onLoadMore={loadOlder} />, then feed.current.prepend(live). */
+export const ActivityFeed = forwardRef<ActivityFeedHandle, ActivityFeedProps>(function ActivityFeed({ items, locale, label, emptyLabel, onLoadMore, className, ...props }, handle) {
   const ref = useRef<HTMLDivElement>(null);
+  const instance = useRef<ActivityFeedInstance | null>(null);
+  const load = useLatest(onLoadMore);
+  useImperativeHandle(handle, () => ({ prepend: (next) => instance.current?.prepend(next), append: (next) => instance.current?.append(next) }), []);
   useIsomorphicLayoutEffect(() => {
-    const instance = createActivityFeed(ref.current, options);
-    return () => instance.destroy();
+    const created = createActivityFeed(ref.current, { items, locale, label, emptyLabel, onLoadMore: onLoadMore ? () => load.current?.() ?? [] : undefined });
+    instance.current = created;
+    return () => {
+      created.destroy();
+      instance.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const classes = [unstyled ? null : 'mk-activity-feed', className].filter(Boolean).join(' ');
-  return (
-    <div ref={ref} className={classes || undefined} style={style}>
-      {children}
-    </div>
-  );
-}
+  }, [locale, label, emptyLabel, Boolean(onLoadMore)]);
+  return <div {...props} ref={ref} className={['mk-activity-feed', className].filter(Boolean).join(' ')} />;
+});

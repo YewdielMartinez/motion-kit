@@ -254,12 +254,16 @@ export {
   matchesFilter, describeFilter, emptyFilter, hasConditions, OPERATORS,
   type FilterField, type FilterFieldType, type FilterGroup, type FilterRule, type FilterNode, type FilterValue,
 } from './core/filter';
-export { createTimeline, type TimelineOptions, type TimelineInstance } from './components/timeline/engine';
-export { createActivityFeed, type ActivityFeedOptions, type ActivityFeedInstance } from './components/activity-feed/engine';
+export { createTimeline, type TimelineOptions, type TimelineInstance, type TimelineEvent, type TimelineStatus } from './components/timeline/engine';
+export { relativeTime, dayLabel, type TimeInput } from './core/relative-time';
+export { createActivityFeed, type ActivityFeedOptions, type ActivityFeedInstance, type ActivityItem, type ActivityActor, type ActivityKind } from './components/activity-feed/engine';
 export { createTreeView, type TreeViewOptions, type TreeViewInstance } from './components/tree-view/engine';
-export { createFileExplorer, type FileExplorerOptions, type FileExplorerInstance } from './components/file-explorer/engine';
-export { createJsonViewer, type JsonViewerOptions, type JsonViewerInstance } from './components/json-viewer/engine';
-export { createVirtualList, type VirtualListOptions, type VirtualListInstance } from './components/virtual-list/engine';
+export { findNode, checkStates, toggleCheck, searchTree, type TreeNode, type CheckState } from './core/tree';
+export { createFileExplorer, type FileExplorerOptions, type FileExplorerInstance, type FileView, type FileChange } from './components/file-explorer/engine';
+export { formatSize, fileFamily, sortEntries, type FileEntry, type FileFamily, type FileSort } from './core/files';
+export { createJsonViewer, jsonPath, type JsonViewerOptions, type JsonViewerInstance, type JsonType } from './components/json-viewer/engine';
+export { createVirtualList, type VirtualListOptions, type VirtualListInstance, type VirtualKey, type VirtualScrollOptions } from './components/virtual-list/engine';
+export { createSizes, type VirtualSizes, type VirtualRange } from './core/virtual';
 export { createResizablePanel, type ResizablePanelOptions, type ResizablePanelInstance } from './components/resizable-panel/engine';
 export { createSplitView, type SplitViewOptions, type SplitViewInstance } from './components/split-view/engine';
 export { createDataTable, type DataTableOptions, type DataTableInstance } from './components/data-table/engine';
