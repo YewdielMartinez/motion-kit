@@ -44,7 +44,7 @@ menu.update({ label: 'Quick actions', emptyText: 'No available actions' });
 menu.destroy();
 ```
 
-Use `@yewdiel21/motion-kit/css/drilldown-menu` for just this component's styles; theme tokens must already be present. The root needs `mk-drilldown-menu`; the custom element receives the same styles directly.
+Use `@yewdiel21/motion-kit/css/components/drilldown-menu` for just this component's styles; theme tokens must already be present. The root needs `mk-drilldown-menu`; the custom element receives the same styles directly.
 
 ## React
 

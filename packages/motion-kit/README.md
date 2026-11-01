@@ -4,6 +4,27 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.17.0
+
+Five reusable components with vanilla factories, React wrappers, custom elements, individual stylesheets and live examples:
+
+| Component | Behavior |
+| --- | --- |
+| [Signature Pad](https://motion-kit-playground.vercel.app/signature-pad/) | Mouse, pen and touch input; undo/redo; normalized stroke data; transparent SVG/PNG export. |
+| [Waveform Player](https://motion-kit-playground.vercel.app/waveform-player/) | Real audio playback, seek, playback speed and loading/error states. Supply your own waveform peaks. |
+| [Voice Message Bubble](https://motion-kit-playground.vercel.app/voice-message-bubble/) | Incoming/outgoing audio messages with author, timestamp and delivery status. |
+| [Drilldown Menu](https://motion-kit-playground.vercel.app/drilldown-menu/) | Nested actions, animated level changes, breadcrumbs and keyboard navigation. |
+| [Wheel Picker](https://motion-kit-playground.vercel.app/wheel-picker/) | Native touch scrolling, mouse drag, keyboard selection, disabled options and form values. |
+
+The components follow the active theme and respect reduced motion. No new runtime dependencies. Audio demos use an original synthesized test sound; the player does not request microphone access or analyze audio automatically.
+
+```tsx
+import { WheelPicker } from '@yewdiel21/motion-kit/react';
+import '@yewdiel21/motion-kit/css';
+
+<WheelPicker items={['15 min', '25 min', '50 min']} name="duration" />
+```
+
 ## Install
 
 ```sh

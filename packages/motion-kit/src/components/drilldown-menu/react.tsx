@@ -4,7 +4,7 @@ import { forwardRef, useImperativeHandle, useReducer, useRef, type HTMLAttribute
 import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
 import { createDrilldownMenu, type DrilldownMenuInstance, type DrilldownMenuItem, type DrilldownMenuOptions } from './engine';
 
-export interface DrilldownMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect'>, Omit<DrilldownMenuOptions, 'items' | 'path'> {
+export interface DrilldownMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'dangerouslySetInnerHTML' | 'onSelect'>, Omit<DrilldownMenuOptions, 'items' | 'path'> {
   items: DrilldownMenuItem[];
   /** Controlled branch path; pair with onPathChange. */
   path?: string[];
@@ -19,6 +19,7 @@ export const DrilldownMenu = forwardRef<DrilldownMenuHandle, DrilldownMenuProps>
   { items, path, defaultPath, label, backLabel, emptyText, onSelect, onPathChange, className, ...props },
   handle,
 ) {
+  const { children: _children, dangerouslySetInnerHTML: _html, ...rootProps } = props as HTMLAttributes<HTMLDivElement>;
   const ref = useRef<HTMLDivElement>(null);
   const instance = useRef<DrilldownMenuInstance | null>(null);
   const select = useLatest(onSelect);
@@ -71,5 +72,5 @@ export const DrilldownMenu = forwardRef<DrilldownMenuHandle, DrilldownMenuProps>
   useIsomorphicLayoutEffect(() => {
     if (path !== undefined) instance.current?.setPath(path);
   });
-  return <div {...props} ref={ref} className={['mk-drilldown-menu', className].filter(Boolean).join(' ')} />;
+  return <div {...rootProps} ref={ref} className={['mk-drilldown-menu', className].filter(Boolean).join(' ')} />;
 });

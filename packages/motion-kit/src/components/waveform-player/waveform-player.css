@@ -1,6 +1,6 @@
 .mk-waveform-player, mk-waveform-player {
   --mk-wave-color: var(--mk-accent);
-  --mk-wave-track: var(--mk-surface-3);
+  --mk-wave-track: color-mix(in srgb, var(--mk-text) 38%, transparent);
   display: block;
   width: 100%;
   min-width: 0;

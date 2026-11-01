@@ -8,5 +8,5 @@
 [data-mk-voice-message-caption] { margin-inline-start: auto; }
 [data-mk-voice-message-footer] { justify-content: flex-end; }
 [data-mk-voice-message-status] { color: var(--mk-accent); }
-[data-mk-voice-message-content] .mk-waveform-player { --mk-wave-track: color-mix(in srgb, var(--mk-text) 18%, transparent); }
+[data-mk-voice-message-content] .mk-waveform-player { --mk-wave-track: color-mix(in srgb, var(--mk-text) 38%, transparent); }
 @media (forced-colors: active) { [data-mk-voice-message-content] { border-color: CanvasText; } }

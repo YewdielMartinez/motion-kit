@@ -36,6 +36,39 @@ function draw(surface: HTMLElement, offset = 0) {
 }
 
 describe('signature-pad engine', () => {
+  test('form reset restores initial data and history, observes cancellation, and stops after destroy', async () => {
+    const form = document.createElement('form');
+    const root = document.createElement('div');
+    form.append(root); document.body.append(form);
+    const onChange = vi.fn();
+    const instance = createSignaturePad(root, { data: sample(), name: 'signature', onChange });
+    instances.push(instance);
+    instance.clear(); onChange.mockClear();
+    form.reset();
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(instance.data).toEqual(sample());
+    expect(instance.canUndo).toBe(false);
+    expect(instance.canRedo).toBe(false);
+    expect(JSON.parse(String(new FormData(form).get('signature')))).toEqual(sample());
+    expect(onChange).toHaveBeenCalledWith(sample(), expect.objectContaining({ reason: 'reset' }));
+    instance.clear(); onChange.mockClear();
+    form.addEventListener('reset', event => event.preventDefault(), { once: true });
+    form.reset();
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(instance.isEmpty).toBe(true);
+    expect(onChange).not.toHaveBeenCalled();
+    form.reset(); instance.destroy();
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(root.childElementCount).toBe(0);
+  });
+
+  test('throwing canvas implementations resolve PNG exports as unavailable', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => { throw new Error('Unavailable'); });
+    const { instance } = mount({ data: sample() });
+    await expect(instance.exportPNG()).resolves.toBeNull();
+  });
+
   test('is inert without a root', async () => {
     const instance = createSignaturePad(null);
     expect(instance.exportData()).toEqual({ version: 1, strokes: [] });
@@ -190,6 +223,16 @@ describe('signature-pad engine', () => {
 });
 
 describe('SignaturePad React and element', () => {
+  test('runtime children and HTML cannot replace the drawing surface during a React update', () => {
+    const ref = { current: null as SignaturePadInstance | null };
+    const view = render(<SignaturePad {...({ children: 'Caption' } as unknown as import('../../src/components/signature-pad/react').SignaturePadProps)} defaultValue={sample()} instanceRef={ref} />);
+    const surface = view.container.querySelector('[data-mk-signature-surface]');
+    view.rerender(<SignaturePad {...({ dangerouslySetInnerHTML: { __html: '<p>Other caption</p>' } } as unknown as import('../../src/components/signature-pad/react').SignaturePadProps)} instanceRef={ref} />);
+    expect(view.container.querySelector('[data-mk-signature-surface]')).toBe(surface);
+    expect(ref.current!.data).toEqual(sample());
+    expect(view.container.textContent).not.toContain('Other caption');
+  });
+
   test('controlled prop updates do not emit changes and rejected edits restore the value', () => {
     const ref = { current: null as SignaturePadInstance | null };
     const onChange = vi.fn();

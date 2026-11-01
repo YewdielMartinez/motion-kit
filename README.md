@@ -345,6 +345,20 @@ Seis entradas más, con demos vanilla y React:
 
 Las tablas de Melon Mind ya están cubiertas por `animate(el, 'highlight')` y `leave(el, 'collapse')` de efectos.
 
+## Firma, audio y navegación · 0.17.0
+
+Esta tanda añade cinco componentes con motor vanilla, React, custom element, documentación y demos interactivas:
+
+| Componente | Función |
+| --- | --- |
+| [`signature-pad`](https://motion-kit-playground.vercel.app/signature-pad/) | Firma con ratón, lápiz o dedo; deshacer/rehacer; guardar trazos; exportar SVG/PNG transparente. |
+| [`waveform-player`](https://motion-kit-playground.vercel.app/waveform-player/) | Audio real con onda, búsqueda, velocidad y estados de carga/error. Los picos se proporcionan como datos. |
+| [`voice-message-bubble`](https://motion-kit-playground.vercel.app/voice-message-bubble/) | Mensajes entrantes y salientes con reproductor, autor, hora y estado. |
+| [`drilldown-menu`](https://motion-kit-playground.vercel.app/drilldown-menu/) | Acciones por niveles, transiciones, breadcrumbs y teclado. |
+| [`wheel-picker`](https://motion-kit-playground.vercel.app/wheel-picker/) | Selector con scroll táctil, arrastre de ratón, teclado, opciones deshabilitadas y valor de formulario. |
+
+Todos siguen los tokens del tema y respetan movimiento reducido. Las demos de audio reproducen un sonido original sintetizado de seis segundos. No se añaden dependencias de ejecución.
+
 ## Controles y gráficos · 0.15.0
 
 - `pill-button`: el fondo de la píldora se reúne junto al icono; también tiene una variante inversa.

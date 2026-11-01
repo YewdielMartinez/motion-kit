@@ -42,6 +42,27 @@ html:not([data-preview-mode='full']) .commerce-demo__product { min-height: 140px
 html:not([data-preview-mode='full']) .commerce-demo__product img { height: 140px; }
 html:not([data-preview-mode='full']) .commerce-demo__note { min-height: 0; }
 html:not([data-preview-mode='full']) .island-demo { gap: .75rem; padding: 18px; }
+/* The compact card keeps the same live controls inside its 640 × 460 viewport. */
+html[data-preview-name='signature-pad']:not([data-preview-mode='full']) .mk-signature-pad { --mk-signature-height: 150px; }
+html[data-preview-name='signature-pad']:not([data-preview-mode='full']) :is(.ui-meta, .ui-out, [data-mk-signature-hint]) { display: none; }
+html[data-preview-name='signature-pad']:not([data-preview-mode='full']) .ui-demo { gap: 10px; }
+html[data-preview-name='drilldown-menu']:not([data-preview-mode='full']) .ui-card { gap: 10px; padding: 14px; }
+html[data-preview-name='drilldown-menu']:not([data-preview-mode='full']) :is(.ui-meta, .ui-out) { display: none; }
+html[data-preview-name='drilldown-menu']:not([data-preview-mode='full']) [data-mk-drilldown-item] { min-height: 50px; padding-block: 9px; }
+html:not([data-preview-mode='full']) .audio-demo { gap: 12px; padding: 20px; }
+html:not([data-preview-mode='full']) .audio-demo h3 { font-size: 1.35rem; }
+html:not([data-preview-mode='full']) .audio-demo__description { display: none; }
+html:not([data-preview-mode='full']) .audio-demo__messages { gap: 12px; padding: 0; }
+html:not([data-preview-mode='full']) .audio-demo__messages [data-mk-voice-message-content] { gap: 4px; padding: 10px 14px; }
+html:not([data-preview-mode='full']) .audio-demo__foot { padding-top: 8px; font-size: .625rem; }
+html:not([data-preview-mode='full']) .wheel-demo { gap: 10px; padding: 18px; }
+html:not([data-preview-mode='full']) .wheel-demo :is(.mk-showcase__eyebrow, .mk-showcase__hint) { display: none; }
+html:not([data-preview-mode='full']) .wheel-demo h3 { font-size: 1.2rem; }
+html:not([data-preview-mode='full']) .wheel-demo__picker { gap: 4px; }
+html[data-preview-name='wheel-picker']:not([data-preview-mode='full']) .preview-root { padding: 20px; }
+html:not([data-preview-mode='full']) .wheel-demo { gap: 8px; padding: 14px; }
+html:not([data-preview-mode='full']) .wheel-demo__selection { display: none; }
+html[data-preview-name='voice-message-bubble']:not([data-preview-mode='full']) :is(.audio-demo__eyebrow, .audio-demo__foot, [data-mk-voice-message-footer]) { display: none; }
 html:not([data-preview-mode='full']) .island-demo .mk-showcase__eyebrow,
 html:not([data-preview-mode='full']) .island-demo > .mk-showcase__hint { display: none; }
 html:not([data-preview-mode='full']) .island-demo__scroller { height: 250px; }

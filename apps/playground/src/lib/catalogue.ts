@@ -9,8 +9,8 @@ export const categories: ReadonlyArray<{ id: Category; label: string }> = [
   { id: 'inputs', label: 'Formularios' }, { id: 'webgl', label: 'WebGL' },
 ];
 const data = new Set(['chart', 'pie-chart', 'radar-chart', 'radial-chart', 'sankey-chart', 'heatmap-chart', 'chart-tooltip', 'stat-card', 'timeline', 'activity-feed', 'tree-view', 'file-explorer', 'json-viewer', 'virtual-list', 'data-table', 'editable-table']);
-const inputs = new Set(['bidirectional-slider', 'color-picker', 'color-area', 'color-field', 'color-slider', 'calendar', 'date-range-picker', 'date-time-picker', 'time-field', 'range-calendar', 'input-otp', 'range-slider', 'quantity', 'tag-input', 'multi-select', 'password-strength', 'credit-card', 'slot-picker', 'questionnaire']);
-const featured = ['chart', 'add-to-cart', 'scroll-island', 'radial-chart', 'pill-button', 'toolbar', 'voice-dots', 'pie-chart', 'radar-chart', 'sankey-chart', 'heatmap-chart', 'orbit-menu', 'bidirectional-slider', 'command-search', 'dialog', 'spring-cards', 'color-picker', 'text-roll', 'data-table', 'calendar', 'like-button', 'popover', 'tabs', 'stat-card'];
+const inputs = new Set(['signature-pad', 'wheel-picker', 'bidirectional-slider', 'color-picker', 'color-area', 'color-field', 'color-slider', 'calendar', 'date-range-picker', 'date-time-picker', 'time-field', 'range-calendar', 'input-otp', 'range-slider', 'quantity', 'tag-input', 'multi-select', 'password-strength', 'credit-card', 'slot-picker', 'questionnaire']);
+const featured = ['signature-pad', 'waveform-player', 'voice-message-bubble', 'drilldown-menu', 'wheel-picker', 'chart', 'add-to-cart', 'scroll-island', 'radial-chart', 'pill-button', 'toolbar', 'voice-dots', 'pie-chart', 'radar-chart', 'sankey-chart', 'heatmap-chart', 'orbit-menu', 'bidirectional-slider', 'command-search', 'dialog', 'spring-cards', 'color-picker', 'text-roll', 'data-table', 'calendar', 'like-button', 'popover', 'tabs', 'stat-card'];
 const priority = new Map(featured.map((name, index) => [name, index]));
 /** Demos with a poster in public/previews (scripts/posters.mjs); the others preview live. */
 const withPoster = new Set<string>(posters);

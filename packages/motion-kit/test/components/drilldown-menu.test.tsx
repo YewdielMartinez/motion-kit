@@ -8,6 +8,17 @@ import { media } from '../setup';
 const items: DrilldownMenuItem[] = [{ id: 'tools', label: 'Tools', children: [{ id: 'export', label: 'Export', children: [{ id: 'pdf', label: 'PDF' }] }] }];
 afterEach(() => { cleanup(); media.reduced = false; });
 
+test('runtime children and HTML cannot replace the live navigation panel', () => {
+  media.reduced = true;
+  const view = render(<DrilldownMenu items={items} {...({ children: 'Caption' } as unknown as import('../../src/components/drilldown-menu/react').DrilldownMenuProps)} />);
+  const menu = view.container.querySelector('[role="menu"]');
+  view.rerender(<DrilldownMenu items={items} {...({ dangerouslySetInnerHTML: { __html: '<p>Injected</p>' } } as unknown as import('../../src/components/drilldown-menu/react').DrilldownMenuProps)} />);
+  expect(view.container.querySelector('[role="menu"]')).toBe(menu);
+  expect(view.container.textContent).not.toContain('Injected');
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Tools' }));
+  expect(screen.getByRole('menu', { name: 'Tools' })).toBeTruthy();
+});
+
 test('React keeps uncontrolled navigation on updates and uses the latest callback', () => {
   media.reduced = true;
   const first = vi.fn();

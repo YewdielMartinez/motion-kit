@@ -4,7 +4,7 @@
 
 ```ts
 import { createSignaturePad } from '@yewdiel21/motion-kit';
-import '@yewdiel21/motion-kit/css/signature-pad';
+import '@yewdiel21/motion-kit/css/components/signature-pad';
 
 const pad = createSignaturePad(document.querySelector('.mk-signature-pad'), {
   label: 'Firma de entrega',
@@ -74,7 +74,7 @@ Registra `defineSignaturePad()` desde `@yewdiel21/motion-kit/elements`, o usa el
 
 `setDisabled(boolean)` y `setReadOnly(boolean)` actualizan el modo del motor. Las llamadas de API pueden modificar datos incluso en modo deshabilitado o de solo lectura; esos modos bloquean la interacción del usuario. Las llamadas que cambian datos no hacen nada después de `destroy()`.
 
-El evento burbujeante `mk:change` contiene `SignaturePadChangeDetail` en `event.detail`: `{ data, reason, isEmpty, canUndo, canRedo }`. `reason` es `draw`, `undo`, `redo`, `clear` o `import`. Los datos entregados al callback y al evento son copias independientes de la firma interna. No se notifica al montar ni durante el movimiento del puntero.
+El evento burbujeante `mk:change` contiene `SignaturePadChangeDetail` en `event.detail`: `{ data, reason, isEmpty, canUndo, canRedo }`. `reason` es `draw`, `undo`, `redo`, `clear`, `import` o `reset`. El reset nativo de un formulario restaura los datos iniciales y limpia el historial; respeta un evento cancelado. Los datos entregados al callback y al evento son copias independientes de la firma interna. No se notifica al montar ni durante el movimiento del puntero.
 
 ## Datos y exportaciones
 
