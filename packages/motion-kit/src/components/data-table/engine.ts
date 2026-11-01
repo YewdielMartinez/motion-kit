@@ -147,9 +147,11 @@ const ICONS = {
   next: SVG('<path d="M9 6l6 6-6 6"/>'),
   close: SVG('<path d="M7 7l10 10M17 7L7 17"/>', 14),
   arrow: SVG('<path d="M12 19V5M6 11l6-6 6 6"/>', 12),
+  chevron: SVG('<path d="M7 10l5 5 5-5"/>', 14),
+  check: SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16),
 };
 const CHECK =
-  '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path data-mk-dt-tick d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path data-mk-dt-dash d="M6 12h12"/></svg>';
+  '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-mk-dt-tick d="M5.5 12l4 4L18.5 7.5" pathLength="1"/><path data-mk-dt-dash d="M6.5 12h11"/></svg>';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 let sequence = 0;
 
@@ -343,21 +345,18 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
 
   const foot = el('div', 'data-mk-dt-foot');
   const range = el('span', 'data-mk-dt-range');
-  const sizeField = el('label', 'data-mk-dt-size');
+  const sizeField = el('div', 'data-mk-dt-size');
   sizeField.append(el('span', undefined, 'Filas'));
-  const sizeSelect = el('select');
-  for (const size of pageSizes) {
-    const option = el('option', undefined, String(size));
-    option.value = String(size);
-    sizeSelect.append(option);
-  }
-  if (!pageSizes.includes(pageSize) && pageSize) {
-    const option = el('option', undefined, String(pageSize));
-    option.value = String(pageSize);
-    sizeSelect.prepend(option);
-  }
-  sizeSelect.value = String(pageSize);
-  sizeField.append(sizeSelect);
+  const sizeButton = el('button', 'data-mk-dt-size-button');
+  sizeButton.type = 'button';
+  sizeButton.setAttribute('aria-haspopup', 'menu');
+  sizeButton.setAttribute('aria-expanded', 'false');
+  const sizeValue = el('span', 'data-mk-dt-size-value', String(pageSize));
+  sizeButton.append(sizeValue);
+  sizeButton.insertAdjacentHTML('beforeend', ICONS.chevron);
+  sizeButton.setAttribute('aria-label', `Filas por página: ${pageSize}`);
+  sizeField.append(sizeButton);
+  const sizes = pageSize && !pageSizes.includes(pageSize) ? [pageSize, ...pageSizes] : [...pageSizes];
   const pager = el('nav', 'data-mk-dt-pager');
   pager.setAttribute('aria-label', 'Páginas');
   const previous = el('button', 'data-mk-dt-previous');
@@ -400,7 +399,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   const status = el('span');
   status.className = 'mk-sr-only';
   status.setAttribute('role', 'status');
-  root.append(bar, active, scroll, emptyHost, foot, bulk, status);
+  root.append(bar, bulk, active, scroll, emptyHost, foot, status);
   scope.attr(root, 'data-mk-ready', '');
   scope.add(() => {
     for (const effect of effects) effect.kill();
@@ -610,15 +609,17 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     gsap.killTweensOf(bulk);
     if (show) {
       bulk.hidden = false;
-      if (animate && !reduced()) keep(gsap.fromTo(bulk, { opacity: 0, y: 16, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.35, ease: EASE.pop, clearProps: 'opacity,transform,filter' }));
+      if (animate && !reduced()) keep(gsap.fromTo(bulk, { opacity: 0, y: -8, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.35, ease: EASE.pop, clearProps: 'opacity,transform,filter' }));
     } else if (animate && !reduced()) {
-      keep(gsap.to(bulk, { opacity: 0, y: 16, filter: 'blur(6px)', duration: 0.22, ease: 'power2.in', onComplete: () => {
+      keep(gsap.to(bulk, { opacity: 0, y: -8, filter: 'blur(6px)', duration: 0.22, ease: 'power2.in', onComplete: () => {
         bulk.hidden = true;
         gsap.set(bulk, { clearProps: 'opacity,transform,filter' });
       } }));
     } else bulk.hidden = true;
   };
 
+  let slides = 0;
+  scope.add(() => scroll.style.removeProperty('overflow-x'));
   /** Draw the page; `motion`: how the rows change (glide, slide from a side, or nothing). */
   const render = (motion: 'reflow' | 'forward' | 'back' | 'none' = 'none') => {
     const all = loading ? [] : results();
@@ -645,7 +646,19 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
           }),
         );
       } else if (motion === 'forward' || motion === 'back') {
-        keep(gsap.fromTo(fresh, { opacity: 0, x: motion === 'forward' ? 24 : -24 }, { opacity: 1, x: 0, duration: 0.32, stagger: 0.015, ease: 'power2.out', clearProps: 'opacity,transform' }));
+        // Sliding rows stick out past the side: a table that fits its panel hides the overflow while they travel
+        // (no scrollbar blinks); a wider one, which already scrolls, fades them in place instead.
+        const fits = scroll.scrollWidth <= scroll.clientWidth + 1;
+        const token = ++slides;
+        if (fits) scroll.style.overflowX = 'hidden';
+        const release = () => {
+          if (token === slides) scroll.style.removeProperty('overflow-x');
+        };
+        keep(
+          gsap.fromTo(fresh, fits ? { opacity: 0, x: motion === 'forward' ? 24 : -24 } : { opacity: 0, y: 6 }, {
+            opacity: 1, x: 0, y: 0, duration: 0.32, stagger: 0.015, ease: 'power2.out', clearProps: 'opacity,transform', onComplete: release, onInterrupt: release,
+          }),
+        );
       } else if (wasLoading) keep(gsap.fromTo(fresh, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.025, ease: 'power2.out', clearProps: 'opacity,transform' }));
     }
     options.onRender?.(body);
@@ -793,11 +806,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     keep(press(next));
     setPage(page + 1);
   });
-  scope.on(sizeSelect, 'change', () => {
-    pageSize = Number(sizeSelect.value) || 0;
-    page = 0;
-    render('reflow');
-  });
+
   scope.on(clearButton, 'click', clearAll);
   scope.on(bulkClose, 'click', () => setSelection([]));
   scope.on(bulkAll, 'click', () => setSelection(results().map(idOf)));
@@ -821,11 +830,57 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     return dialog;
   };
 
+  const sizeDialog = panelDialog('size', 'Filas por página');
+  sizeDialog.className = 'mk-dialog mk-menu mk-dt-panel mk-dt-menu';
+  const sizeItems = sizes.map((size) => {
+    const item = el('button', 'data-mk-item');
+    item.type = 'button';
+    item.dataset.mkValue = String(size);
+    item.append(el('span', undefined, String(size)));
+    item.insertAdjacentHTML('beforeend', ICONS.check);
+    sizeDialog.append(item);
+    return item;
+  });
+  const paintSize = () => {
+    for (const item of sizeItems) {
+      const on = Number(item.dataset.mkValue) === pageSize;
+      item.setAttribute('role', 'menuitemradio');
+      item.setAttribute('aria-checked', String(on));
+    }
+  };
+  /** A new page size from the menu (animated) or the API. */
+  const changePageSize = (size: number, animate: boolean) => {
+    const next = Math.max(0, Math.floor(size));
+    const text = String(next);
+    if (animate && next !== pageSize && !reduced()) keep(rollDigits(sizeValue, text, next > pageSize ? 1 : -1, 0.3));
+    else sizeValue.textContent = text;
+    sizeButton.setAttribute('aria-label', `Filas por página: ${next}`);
+    pageSize = next;
+    page = 0;
+    paintSize();
+    render('reflow');
+  };
+  const sizeMenu = createMenu(sizeDialog, {
+    triggers: false,
+    // The menu marks every item a plain menuitem when it opens: these are a choice.
+    onOpen: paintSize,
+    onClose: () => sizeButton.setAttribute('aria-expanded', 'false'),
+    onSelect: (value) => changePageSize(Number(value) || 0, true),
+  });
+  paintSize();
+  scope.on(sizeDialog, 'mk:select', (event) => event.stopPropagation());
+  scope.add(() => sizeMenu.destroy());
+  scope.on(sizeButton, 'click', () => {
+    keep(press(sizeButton));
+    sizeButton.setAttribute('aria-expanded', 'true');
+    sizeMenu.open(sizeButton);
+  });
+
   let rowMenu: ReturnType<typeof createMenu> | null = null;
   let menuRow: T | null = null;
   if (options.actions?.length) {
     const dialog = panelDialog('menu', 'Acciones de la fila');
-    dialog.className = 'mk-dialog mk-menu mk-dt-menu';
+    dialog.className = 'mk-dialog mk-menu mk-dt-panel mk-dt-menu';
     for (const action of options.actions) {
       const item = el('button', 'data-mk-item', action.label);
       item.type = 'button';
@@ -1005,10 +1060,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     sortBy,
     setPage,
     setPageSize(size) {
-      pageSize = Math.max(0, Math.floor(size));
-      sizeSelect.value = String(pageSize);
-      page = 0;
-      render('reflow');
+      changePageSize(size, false);
     },
     setQuery(next) {
       query = next;

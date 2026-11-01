@@ -108,11 +108,37 @@ describe('data table', () => {
     expect(root.querySelector<HTMLButtonElement>('[data-mk-dt-next]')!.disabled).toBe(true);
     root.querySelector<HTMLButtonElement>('[data-mk-dt-previous]')!.click();
     expect(ids(root)[0]).toBe(11);
-    const select = root.querySelector<HTMLSelectElement>('[data-mk-dt-size] select')!;
-    select.value = '25';
-    fireEvent.change(select);
+    // Rows per page: a button that opens a menu like the other panels (no native select).
+    expect(root.querySelector('[data-mk-dt-size] select')).toBeNull();
+    const size = root.querySelector<HTMLButtonElement>('[data-mk-dt-size] button[data-mk-dt-size-button]')!;
+    expect(size.textContent).toBe('10');
+    expect(size.getAttribute('aria-haspopup')).toBe('menu');
+    expect(size.getAttribute('aria-label')).toBe('Filas por página: 10');
+    size.click();
+    const menu = root.querySelector<HTMLDialogElement>('dialog[data-mk-dt-panel="size"]')!;
+    expect(menu.open).toBe(true);
+    expect(menu.classList.contains('mk-dt-menu')).toBe(true);
+    expect(menu.querySelector('[data-mk-value="10"]')!.getAttribute('aria-checked')).toBe('true');
+    menu.querySelector<HTMLButtonElement>('[data-mk-value="25"]')!.click();
     expect(root.querySelectorAll('tbody tr').length).toBe(23);
     expect(root.querySelector<HTMLElement>('[data-mk-dt-pager]')!.hidden).toBe(true);
+    expect(size.textContent).toBe('25');
+    expect(menu.querySelector('[data-mk-value="25"]')!.getAttribute('aria-checked')).toBe('true');
+    expect(menu.querySelector('[data-mk-value="10"]')!.getAttribute('aria-checked')).toBe('false');
+  });
+
+  test('a page change slides the rows without a sideways scrollbar, then gives the scroller back', async () => {
+    media.reduced = false;
+    const { gsap } = await import('../../src/core/gsap');
+    const root = host();
+    createDataTable(root, { columns: COLUMNS, rows: ROWS });
+    const scroll = root.querySelector<HTMLElement>('[data-mk-dt-scroll]')!;
+    root.querySelector<HTMLButtonElement>('[data-mk-dt-next]')!.click();
+    expect(scroll.style.overflowX).toBe('hidden');
+    // A second change before the first slide ends keeps it hidden until the last one is done.
+    root.querySelector<HTMLButtonElement>('[data-mk-dt-next]')!.click();
+    for (const tween of gsap.globalTimeline.getChildren(true, true, true)) tween.progress(1);
+    expect(scroll.style.overflowX).toBe('');
   });
 
   test('choosing rows: boxes, the page box, Shift for a range, the bar and its actions', () => {
@@ -130,6 +156,8 @@ describe('data table', () => {
     expect(table.selection).toEqual([2, 3, 4, 5]);
     const bulk = root.querySelector<HTMLElement>('[data-mk-dt-bulk]')!;
     expect(bulk.hidden).toBe(false);
+    // The bar takes the toolbar's place instead of covering the rows: it follows the toolbar in the markup.
+    expect(bulk.previousElementSibling).toBe(root.querySelector('[data-mk-dt-bar]'));
     expect(bulk.querySelector('[data-mk-dt-bulk-label]')!.textContent).toBe('4 seleccionadas');
     headBox.querySelector('input')!.click();
     expect(table.selection.length).toBe(10);
@@ -156,7 +184,8 @@ describe('data table', () => {
     const button = root.querySelector<HTMLButtonElement>('tbody tr[data-id="3"] [data-mk-dt-row-menu]')!;
     expect(button.getAttribute('aria-label')).toBe('Acciones de Sofía Ruiz');
     button.click();
-    const menu = root.querySelector<HTMLDialogElement>('dialog.mk-dt-menu')!;
+    const menu = root.querySelector<HTMLDialogElement>('dialog[data-mk-dt-panel="menu"]')!;
+    expect(menu.classList.contains('mk-dt-menu')).toBe(true);
     expect(menu.open).toBe(true);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     menu.querySelector<HTMLButtonElement>('[data-mk-value="remove"]')!.click();

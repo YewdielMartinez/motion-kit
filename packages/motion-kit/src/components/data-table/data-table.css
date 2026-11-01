@@ -1,9 +1,11 @@
 /* data-table — a toolbar (a 12 px search on surface-3, 12 px tool buttons with an accent count), the filter sentence
    on accent-soft, then the table on a 20 px panel: a sticky muted header with sort buttons whose arrow turns, 3rem
-   rows on hairlines, chosen rows tinted, 18 px checks that draw themselves, an 8 px row menu button and shimmering
-   bones while loading; the foot with the range, rows per page and the pager; the bar of the chosen rows on inverse
-   glass. Panels (columns, filters) are anchored .mk-dialog (dialog.css) surfaces with 20 px corners. The table
-   scrolls sideways inside its panel when it is wider; --mk-dt-max-height lets it scroll down too. */
+   rows on hairlines, chosen rows softly tinted with an accent edge (their data stays readable), 18 px checks that
+   draw themselves, an 8 px row menu button and shimmering bones while loading; the foot with the range, the rows
+   per page menu and the pager; the bar of the chosen rows takes the toolbar's place, so it never covers a row.
+   Panels and menus (columns, filters, rows per page, row actions) are anchored .mk-dialog (dialog.css) surfaces with
+   20 px corners and 8 px items. The table scrolls sideways inside its panel when it is wider; --mk-dt-max-height
+   lets it scroll down too. */
 .mk-data-table,
 mk-data-table {
   --mk-dt-max-height: none;
@@ -17,6 +19,8 @@ mk-data-table {
 
 /* ── The toolbar ─────────────────────────────────────────────────────────── */
 [data-mk-dt-bar] {
+  grid-row: 1;
+  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -86,6 +90,7 @@ mk-data-table {
 }
 
 [data-mk-dt-tool]:focus-visible,
+[data-mk-dt-size-button]:focus-visible,
 [data-mk-dt-sort]:focus-visible,
 [data-mk-dt-row-menu]:focus-visible,
 [data-mk-dt-pager] button:focus-visible,
@@ -223,8 +228,17 @@ mk-data-table {
   background: color-mix(in srgb, var(--mk-text) 3%, transparent);
 }
 
+/* A chosen row: a light tint and an accent edge, never a fill that hides the data (on OLED the accent is white). */
 [data-mk-dt-table] tbody tr[data-selected] {
-  background: color-mix(in srgb, var(--mk-accent-soft) 60%, transparent);
+  background: color-mix(in srgb, var(--mk-accent) 7%, transparent);
+}
+
+[data-mk-dt-table] tbody tr[data-selected]:hover {
+  background: color-mix(in srgb, var(--mk-accent) 11%, transparent);
+}
+
+[data-mk-dt-table] tbody tr[data-selected] > :first-child {
+  box-shadow: inset 3px 0 0 var(--mk-accent);
 }
 
 [data-mk-dt-table] td mark {
@@ -296,7 +310,7 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
   width: 1.125rem;
   height: 1.125rem;
   box-sizing: border-box;
-  border: 1.5px solid var(--mk-outline);
+  border: 2px solid var(--mk-outline);
   border-radius: 5px;
   color: transparent;
   vertical-align: middle;
@@ -317,6 +331,9 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
 }
 
 [data-mk-dt-check] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -422,14 +439,35 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
   margin-left: auto;
 }
 
-[data-mk-dt-size] select {
+[data-mk-dt-size-button] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   height: 2rem;
-  padding: 0 0.5rem;
+  padding: 0 0.375rem 0 0.75rem;
   border: 1px solid var(--mk-outline-soft);
   border-radius: 8px;
   background: var(--mk-surface-1);
   color: var(--mk-text);
   font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+[data-mk-dt-size-button]:hover,
+[data-mk-dt-size-button][aria-expanded='true'] {
+  background: var(--mk-surface-2);
+}
+
+[data-mk-dt-size-button] svg {
+  flex: none;
+  color: var(--mk-muted);
+  transition: transform 0.3s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+[data-mk-dt-size-button][aria-expanded='true'] svg {
+  transform: rotate(180deg);
 }
 
 [data-mk-dt-pager] {
@@ -463,24 +501,28 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
 }
 
 /* ── The bar of the chosen rows ──────────────────────────────────────────── */
+/* It shares the toolbar's grid cell and covers it while rows are chosen: the rows stay in view. */
 [data-mk-dt-bulk] {
-  position: absolute;
-  right: 0;
-  bottom: 3.25rem;
-  left: 0;
-  z-index: 3;
+  position: relative;
+  z-index: 2;
+  grid-row: 1;
+  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-self: stretch;
   gap: 0.25rem 0.5rem;
-  width: max-content;
-  max-width: calc(100% - 1rem);
-  margin-inline: auto;
-  padding: 0.375rem 0.375rem 0.375rem 1rem;
-  border-radius: 20px;
-  background: var(--mk-glass-inverse, var(--mk-text));
-  box-shadow: 0 14px 32px -12px color-mix(in srgb, var(--mk-shadow-color, #000) 45%, transparent);
-  color: var(--mk-on-glass-inverse, var(--mk-surface-1));
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  border-radius: 12px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+}
+
+.mk-data-table:has(> [data-mk-dt-bulk]:not([hidden])) > [data-mk-dt-bar],
+mk-data-table:has(> [data-mk-dt-bulk]:not([hidden])) > [data-mk-dt-bar] {
+  visibility: hidden;
 }
 
 [data-mk-dt-bulk-label] {
@@ -504,12 +546,17 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
   height: 2rem;
   padding: 0 0.75rem;
   border: 0;
-  border-radius: 12px;
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 8px;
+  background: var(--mk-surface-1);
   color: inherit;
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+[data-mk-dt-bulk] button:hover {
+  background: var(--mk-surface-2);
 }
 
 [data-mk-dt-bulk] button[data-danger] {
@@ -517,23 +564,31 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
   color: var(--mk-on-error, #fff);
 }
 
-[data-mk-dt-select-all] {
+[data-mk-dt-bulk] [data-mk-dt-select-all] {
+  background: none;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-[data-mk-dt-bulk-close] {
+/* The close button is a square with its cross in the middle (the bar's button padding must not reach it). */
+[data-mk-dt-bulk] [data-mk-dt-bulk-close] {
   display: inline-grid;
   place-items: center;
   width: 2rem;
+  margin-left: auto;
   padding: 0;
+}
+
+[data-mk-dt-bulk-close] svg {
+  display: block;
 }
 
 /* ── Panels and the row menu ─────────────────────────────────────────────── */
 .mk-dialog.mk-dt-panel {
   --mk-dialog-radius: 20px;
   --mk-dialog-bg: var(--mk-surface-1);
-  --mk-dialog-shadow: 0 16px 48px -12px color-mix(in srgb, var(--mk-shadow-color, #000) 35%, transparent);
+  /* A hairline keeps the panel apart from the table under it (on OLED both are near black). */
+  --mk-dialog-shadow: 0 0 0 1px var(--mk-outline-soft), 0 16px 48px -12px color-mix(in srgb, var(--mk-shadow-color, #000) 35%, transparent);
   gap: 0.5rem;
   width: max-content;
   min-width: min(14rem, calc(100vw - 32px));
@@ -574,6 +629,45 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
   background: var(--mk-surface-2);
 }
 
+/* The row menu and the rows per page menu look like the panels: 20 px surface, 8 px items, the same hover. */
+.mk-dialog.mk-dt-panel.mk-dt-menu {
+  gap: 0.125rem;
+  min-width: 9rem;
+  padding: 0.375rem;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mk-dialog.mk-dt-menu [data-mk-item] {
+  gap: 0.625rem;
+  min-height: 2.25rem;
+  padding: 0 0.625rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.mk-dialog.mk-dt-menu [data-mk-item]:hover,
+.mk-dialog.mk-dt-menu [data-mk-item]:focus-visible {
+  background: var(--mk-surface-2);
+}
+
+.mk-dialog.mk-dt-menu [data-mk-item] svg {
+  flex: none;
+  margin-left: auto;
+  opacity: 0;
+}
+
+.mk-dialog.mk-dt-menu [data-mk-item][aria-checked='true'] {
+  font-weight: 600;
+}
+
+.mk-dialog.mk-dt-menu [data-mk-item][aria-checked='true'] svg {
+  opacity: 1;
+}
+
 .mk-dialog.mk-dt-menu [data-mk-item][data-danger] {
   color: var(--mk-error);
 }
@@ -584,6 +678,7 @@ th[data-direction='desc'] [data-mk-dt-sort] svg {
   }
 
   [data-mk-dt-sort] svg,
+  [data-mk-dt-size-button] svg,
   [data-mk-dt-check] {
     transition: none;
   }

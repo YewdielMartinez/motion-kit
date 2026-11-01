@@ -9,7 +9,9 @@ import { transparentColor } from './surface';
  * a "goo" filter (blur 20, alpha threshold 19·a − 9), so while the surface's
  * blob swings out of the opener on a spring (144/14, kick 2400 px/s) they
  * stretch and merge like a liquid; the content zooms in from twice its size.
- * Each property runs on its own channel, as in the source.
+ * Each property runs on its own channel, as in the source. The goo only works
+ * while the shape leaves the opener: then the filter goes, so the rest of the
+ * travel is drawn sharp, and it settles as soon as the springs rest.
  */
 
 const GOO = 'mk-liquid-goo';
@@ -22,7 +24,7 @@ function ensureGoo() {
   svg.setAttribute('width', '0');
   svg.setAttribute('height', '0');
   svg.style.position = 'absolute';
-  svg.innerHTML = `<defs><filter id="${GOO}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="20"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9"/></filter></defs>`;
+  svg.innerHTML = `<defs><filter id="${GOO}" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="20"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9"/></filter></defs>`;
   document.body.append(svg);
 }
 
@@ -139,7 +141,7 @@ export function liquidOpen(surface: HTMLElement, origin: HTMLElement, parts: HTM
     }
   });
   const L = TIMING.liquid;
-  void motion.animate(
+  const settled = motion.animate(
     { top: box.top, left: box.left, width: box.width, height: box.height, radius: endRadius, scale: 1, blur: 0 },
     {
       top: spring(144, 14, { velocity: 2400, direction: towardY }),
@@ -154,17 +156,25 @@ export function liquidOpen(surface: HTMLElement, origin: HTMLElement, parts: HTM
   gsap.to(shape, { background: surfaceColor, duration: L.color, delay: L.colorDelay, ease: 'power2.out' });
   if (parts.length) gsap.to(parts, { opacity: 1, duration: L.color, delay: L.colorDelay, ease: 'power2.out' });
   gsap.to(originBlob, { opacity: 0, duration: L.ghost, delay: L.ghostDelay, ease: 'power2.out' });
+  // Once the opener's blob has gone there is nothing left to melt into: the thresholded blur would only blur the
+  // shape's edge, so the shape is drawn as it is for the rest of the way.
+  const sharpen = setTimeout(() => {
+    layer.style.filter = 'none';
+    originBlob.remove();
+  }, (L.ghostDelay + L.ghost) * 1000 + 30);
   let done = false;
   const finish = () => {
     if (done) return;
     done = true;
     motion.stop();
     clearTimeout(timer);
+    clearTimeout(sharpen);
     layer.remove();
     restore();
     if (parts.length) gsap.set(parts, { clearProps: 'opacity,transform,transformOrigin,filter' });
   };
-  // The springs settle well within the source's 1.1 s window.
+  // The surface takes over as soon as every channel rests; the source's 1.1 s window stays as a safety net.
+  void settled.then(finish);
   const timer = setTimeout(finish, L.safetyMs);
   return finish;
 }

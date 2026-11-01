@@ -139,6 +139,27 @@ describe('morph', () => {
     settle();
     expect(surface.querySelector('.mk-liquid')).toBeNull();
   });
+
+  test('liquid open melts only while it leaves the opener, then draws a sharp shape', () => {
+    vi.useFakeTimers();
+    try {
+      const host = mount('<button>o</button><div><p>c</p></div>');
+      const origin = host.querySelector<HTMLElement>('button')!;
+      const surface = host.querySelector<HTMLElement>('div')!;
+      box(origin, { left: 40, top: 40, width: 80, height: 40 });
+      box(surface, { left: 300, top: 200, width: 400, height: 300 });
+      const settle = liquidOpen(surface, origin, []);
+      // sRGB keeps the thresholded edge from turning dark (linearRGB darkens it).
+      expect(document.querySelector('#mk-liquid-goo')!.getAttribute('color-interpolation-filters')).toBe('sRGB');
+      const layer = surface.querySelector<HTMLElement>('.mk-liquid')!;
+      expect(layer.style.filter).toContain('mk-liquid-goo');
+      vi.advanceTimersByTime(400);
+      expect(layer.style.filter).toBe('none');
+      settle();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('drag to dismiss', () => {
