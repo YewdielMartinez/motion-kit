@@ -3,7 +3,7 @@ import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { blurIn, rollDigits } from '../../motion/micro';
-import { chartFrame, finite, formatNumber, onWidth, polar, round, slotColor, svg } from '../chart/parts';
+import { arcPath, chartFrame, finite, formatNumber, onWidth, polar, round, slotColor, svg } from '../chart/parts';
 
 /*
  * Radial chart: totals as rings, one inside the other, each filling its track
@@ -33,6 +33,10 @@ export interface RadialChartOptions {
   size?: number;
   /** Ring thickness in px (default: what fits, up to 16). */
   thickness?: number;
+  /** Discrete sectors per ring (0: continuous, default). */
+  segments?: number;
+  /** Show values (default) or progress toward the goals in the middle. */
+  center?: 'value' | 'percent';
   label?: string;
   /** The middle when nothing is chosen (default 'Total'). */
   totalLabel?: string;
@@ -90,6 +94,7 @@ export function createRadialChart(root: HTMLElement | null, initial: RadialChart
   const percent = (ring: { value: number; max: number }) => new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 0 }).format(ring.value / ring.max);
   const sweep = () => (Math.min(360, Math.max(90, finite(options.sweep) ? options.sweep : 360)) * Math.PI) / 180;
   const startAngle = () => -sweep() / 2 + (sweep() >= Math.PI * 2 - 1e-6 ? Math.PI : 0);
+  const segments = () => finite(options.segments) ? Math.max(0, Math.min(80, Math.round(options.segments))) : 0;
 
   let geometry = { size: 240, cx: 120, cy: 120, radii: [] as number[], thickness: 12 };
   let arcs: SVGPathElement[] = [];
@@ -120,6 +125,18 @@ export function createRadialChart(root: HTMLElement | null, initial: RadialChart
     plot.style.removeProperty('--mk-radial-thickness');
   });
 
+  const segmentedPath = (radius: number, share: number) => {
+    const count = segments(), step = sweep() / count, a0 = startAngle();
+    const gap = Math.min(step * 0.3, 4 / Math.max(1, radius));
+    const limit = a0 + sweep() * Math.min(1, Math.max(0, share));
+    const outer = radius + geometry.thickness / 2 - 1, inner = Math.max(0, radius - geometry.thickness / 2 + 1);
+    return Array.from({ length: count }, (_, index) => {
+      const from = a0 + index * step + gap / 2;
+      const to = Math.min(a0 + (index + 1) * step - gap / 2, limit);
+      return to > from ? arcPath(geometry.cx, geometry.cy, outer, inner, from, to) : '';
+    }).join('');
+  };
+
   const build = () => {
     canvas.replaceChildren();
     const { cx, cy, radii } = geometry;
@@ -127,13 +144,14 @@ export function createRadialChart(root: HTMLElement | null, initial: RadialChart
     const back = svg('g', { 'data-mk-part': 'tracks' });
     const front = svg('g', { 'data-mk-part': 'series' });
     tracks = model.map((_, i) => {
-      const track = svg('path', { d: strokeArc(cx, cy, radii[i]!, a0, a0 + sweep()), 'data-mk-index': i });
+      const track = svg('path', { d: segments() ? segmentedPath(radii[i]!, 1) : strokeArc(cx, cy, radii[i]!, a0, a0 + sweep()), 'data-mk-index': i });
       back.append(track);
       return track;
     });
     arcs = model.map((ring, i) => {
       const arc = svg('path', { 'data-mk-index': i, 'data-mk-part': 'ring' });
       arc.style.stroke = ring.color;
+      if (segments()) arc.style.fill = ring.color;
       front.append(arc);
       return arc;
     });
@@ -146,14 +164,16 @@ export function createRadialChart(root: HTMLElement | null, initial: RadialChart
     const a0 = startAngle();
     arcs.forEach((arc, i) => {
       const share = Math.min(1, Math.max(0, (values[i] ?? 0) / model[i]!.max));
-      arc.setAttribute('d', share > 0.001 ? strokeArc(cx, cy, radii[i]!, a0, a0 + sweep() * share) : '');
+      arc.setAttribute('d', share > 0.001 ? segments() ? segmentedPath(radii[i]!, share) : strokeArc(cx, cy, radii[i]!, a0, a0 + sweep() * share) : '');
     });
   };
 
   const paintCenter = (animate: boolean) => {
     center.hidden = !model.length;
     const ring = selected === null ? null : model[selected];
-    const text = ring ? format(ring.value) : format(total());
+    const denominator = ring ? ring.max : model.reduce((sum, each) => sum + each.max, 0);
+    const value = ring ? ring.value : total();
+    const text = options.center === 'percent' ? new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 }).format(value / (denominator || 1)) : format(value);
     const caption = ring ? `${ring.label} · ${percent(ring)}` : (options.totalLabel ?? 'Total');
     const changed = centerLabel.textContent !== caption;
     if (centerValue.textContent !== text) {
@@ -178,6 +198,7 @@ export function createRadialChart(root: HTMLElement | null, initial: RadialChart
 
   const draw = (animate: boolean) => {
     glide?.kill();
+    scope.attr(root, 'data-mk-segmented', segments() ? '' : null);
     const name = options.label ?? 'Gráfica radial';
     canvas.setAttribute('aria-label', model.length ? `${name}. ${model.length} anillos, total ${format(total())}. Usa las flechas para recorrerlos.` : `${name}: ${options.emptyLabel ?? 'sin datos'}`);
     frame.fillTable(name, ['Anillo', 'Valor', 'Meta', 'Avance'], model.map((ring) => [ring.label, format(ring.value), format(ring.max), percent(ring)]));

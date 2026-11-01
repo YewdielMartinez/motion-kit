@@ -23,6 +23,8 @@ export interface ScrollIslandOptions {
   reach?: number;
   /** ms the bar stays after scrolling stops (default 900). */
   idle?: number;
+  /** Keep the thin bar visible while idle (default false). */
+  persistent?: boolean;
   /** Follow the page's scroll (default: when the root is <html> or <body>). */
   page?: boolean;
   /** The current section changed (its heading's text, or null before the first). */
@@ -52,6 +54,7 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   const marked = page ? document.documentElement : root;
   // The scroller's own bar hides (scroll-island.css).
   scope.attr(marked, 'data-mk-scroll-island-host', '');
+  scope.attr(root, 'data-mk-ready', '');
 
   const island = document.createElement('div');
   island.dataset.mkScrollIsland = '';
@@ -158,7 +161,7 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   const settleLater = () => {
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
-      if (state === 'bar' && !dragging) go('hidden');
+      if (state === 'bar' && !dragging && !options.persistent) go('hidden');
     }, idle);
   };
 
@@ -240,7 +243,12 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   });
 
   paintText();
-  go('hidden');
+  go(options.persistent ? 'bar' : 'hidden');
+  if (typeof ResizeObserver === 'function') {
+    const observer = scope.observe(new ResizeObserver(() => { paintText(); go(state, true); }));
+    observer.observe(root);
+    for (const child of root.children) observer.observe(child);
+  }
 
   return {
     refresh: () => {

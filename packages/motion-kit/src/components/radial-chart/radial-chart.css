@@ -32,6 +32,13 @@ mk-radial-chart {
   stroke: var(--mk-chart-grid);
 }
 
+[data-mk-chart-type='radial'][data-mk-segmented] :is([data-mk-part='tracks'], [data-mk-part='series']) path {
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+[data-mk-chart-type='radial'][data-mk-segmented] [data-mk-part='tracks'] path { fill: var(--mk-chart-track); stroke: var(--mk-chart-track); }
+[data-mk-chart-type='radial'][data-mk-segmented] [data-mk-part='series'] path[data-mk-on] { filter: brightness(1.12); stroke-width: 2px; }
+
 [data-mk-chart-type='radial'] :is([data-mk-part='tracks'], [data-mk-part='series']) path[data-mk-on] {
   stroke-width: calc(var(--mk-radial-thickness, 12px) + 4px);
 }

@@ -47,6 +47,16 @@ export interface ChartOptions {
   points?: ChartPoint[];
   /** Bars only: stack the series. */
   stacked?: boolean;
+  /** Rounded ends (default) or a full capsule, including stacked columns. */
+  barStyle?: 'rounded' | 'pill';
+  /** Show the available capacity behind each column. */
+  barTrack?: boolean;
+  /** Solid (default), gradient, or a gradient selection over muted striped columns. */
+  barFill?: 'solid' | 'gradient' | 'spotlight';
+  /** Maximum column width in px (default 24; pill demos use 40). */
+  barWidth?: number;
+  /** Smooth monotone curves preserve the data's extrema (default linear). */
+  curve?: 'linear' | 'smooth';
   formatValue?: (value: number) => string;
   /** Accessible name (and table caption). */
   label?: string;
@@ -100,6 +110,25 @@ function barPath(x: number, width: number, base: number, end: number, rounded: b
   const dir = end < base ? 1 : -1;
   if (!r) return `M${round(x)},${round(base)}V${round(end)}H${round(x + width)}V${round(base)}Z`;
   return `M${round(x)},${round(base)}V${round(end + dir * r)}Q${round(x)},${round(end)} ${round(x + r)},${round(end)}H${round(x + width - r)}Q${round(x + width)},${round(end)} ${round(x + width)},${round(end + dir * r)}V${round(base)}Z`;
+}
+
+function pillPath(x: number, width: number, a: number, b: number) {
+  const top = Math.min(a, b), bottom = Math.max(a, b);
+  const r = Math.min(width / 2, (bottom - top) / 2);
+  return `M${round(x + r)},${round(top)}H${round(x + width - r)}Q${round(x + width)},${round(top)} ${round(x + width)},${round(top + r)}V${round(bottom - r)}Q${round(x + width)},${round(bottom)} ${round(x + width - r)},${round(bottom)}H${round(x + r)}Q${round(x)},${round(bottom)} ${round(x)},${round(bottom - r)}V${round(top + r)}Q${round(x)},${round(top)} ${round(x + r)},${round(top)}Z`;
+}
+
+/** Cubic Hermite interpolation with bounded tangents: no invented peaks between samples. */
+function linePath(points: number[][], smooth: boolean) {
+  if (!points.length) return '';
+  let path = `M${round(points[0][0])},${round(points[0][1])}`;
+  const slopes = points.slice(1).map((point, i) => (point[1] - points[i][1]) / (point[0] - points[i][0] || 1));
+  const tangents = points.map((_, i) => i === 0 ? slopes[0] : i === points.length - 1 ? slopes[i - 1] : slopes[i - 1] * slopes[i] <= 0 ? 0 : 2 * slopes[i - 1] * slopes[i] / (slopes[i - 1] + slopes[i]));
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1], [x, y] = points[i], dx = (x - x0) / 3;
+    path += smooth ? `C${round(x0 + dx)},${round(y0 + tangents[i - 1] * dx)} ${round(x - dx)},${round(y - tangents[i] * dx)} ${round(x)},${round(y)}` : `L${round(x)},${round(y)}`;
+  }
+  return path;
 }
 
 interface Model {
@@ -357,6 +386,7 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     const slot = plotW / n;
     const xs = model.labels.map((_, i) => (bar ? left + slot * (i + 0.5) : n === 1 ? left + plotW / 2 : left + (plotW * i) / (n - 1)));
     geometry = { width, height, top, bottom: top + plotH, left, right: width - right, xs, y, base };
+    shown = { values, lower, lo, hi, type: type(), stacked: stacked() };
 
     // Baseline (and, with `axis`, hairlines with their values).
     const grid = svg('g', { 'data-mk-part': 'grid' });
@@ -401,10 +431,46 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     if (bar) {
       const barIndices = model.series.flatMap((_, index) => seriesType(index) === 'bar' ? [index] : []);
       const groups = stacked() ? 1 : barIndices.length;
-      const barWidth = Math.max(2, Math.min(BAR_MAX, (slot * 0.62 - GAP * (groups - 1)) / groups));
+      const maxWidth = finite(options.barWidth) ? Math.max(2, Math.min(96, options.barWidth)) : BAR_MAX;
+      const barWidth = Math.max(2, Math.min(maxWidth, (slot * 0.62 - GAP * (groups - 1)) / groups));
+      const pill = options.barStyle === 'pill';
+      const trackLayer = svg('g', { 'data-mk-part': 'bar-tracks' });
+      canvas.append(trackLayer);
+      if (options.barFill && options.barFill !== 'solid') {
+        model.series.forEach((series, k) => {
+          const gradient = svg('linearGradient', { id: `${uid}-bar-${k}`, x1: 0, y1: 0, x2: 0, y2: 1 });
+          for (const [offset, opacity] of [['0', '1'], ['1', '0.4']]) {
+            const stop = svg('stop', { offset }); stop.style.stopColor = series.color; stop.style.stopOpacity = opacity; gradient.append(stop);
+          }
+          defs.append(gradient);
+        });
+        const hatch = svg('pattern', { id: `${uid}-hatch`, patternUnits: 'userSpaceOnUse', width: 6, height: 6, patternTransform: 'rotate(35)' });
+        const ground = svg('rect', { width: 6, height: 6 }); ground.style.fill = 'var(--mk-chart-track)';
+        const stripe = svg('line', { x1: 0, x2: 0, y1: 0, y2: 6 }); stripe.style.stroke = 'var(--mk-chart-grid)'; stripe.style.strokeWidth = '2';
+        hatch.append(ground, stripe); defs.append(hatch);
+      }
+      const fillBar = (path: SVGPathElement, k: number, index: number) => {
+        const fill = options.barFill && options.barFill !== 'solid' ? `url(#${uid}-bar-${k})` : model.series[k]!.color;
+        path.style.setProperty('--mk-bar-fill', fill);
+        path.style.fill = options.barFill === 'spotlight' && index !== (selected ?? n - 1) ? `url(#${uid}-hatch)` : fill;
+      };
+      const addTrack = (x: number) => {
+        if (!options.barTrack) return;
+        const path = svg('path', { d: pillPath(x, barWidth, top, base), 'data-mk-part': 'bar-track' });
+        trackLayer.append(path);
+      };
       const totalsLayer = svg('g', { 'data-mk-part': 'totals' });
       model.labels.forEach((_, i) => {
         if (stacked()) {
+          const clipId = `${uid}-stack-${i}`;
+          if (pill) {
+            const sum = totalsOf(values, i);
+            const clip = svg('clipPath', { id: clipId });
+            if (sum.up) clip.append(svg('path', { d: pillPath(xs[i]! - barWidth / 2, barWidth, base, y(sum.up)) }));
+            if (sum.down) clip.append(svg('path', { d: pillPath(xs[i]! - barWidth / 2, barWidth, base, y(sum.down)) }));
+            defs.append(clip);
+          }
+          addTrack(xs[i]! - barWidth / 2);
           let up = 0;
           let down = 0;
           const outer = { up: -1, down: -1 };
@@ -424,8 +490,9 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
             const start = y(from) + (from !== 0 ? (value > 0 ? -GAP : GAP) : 0);
             const end = y(to);
             if ((value > 0 && end >= start) || (value < 0 && end <= start)) return;
-            const path = svg('path', { d: barPath(xs[i]! - barWidth / 2, barWidth, start, end, k === (value > 0 ? outer.up : outer.down)), 'data-mk-index': i, 'data-mk-series': k });
-            path.style.fill = model.series[k]!.color;
+            const path = svg('path', { d: barPath(xs[i]! - barWidth / 2, barWidth, start, end, !pill && k === (value > 0 ? outer.up : outer.down)), 'data-mk-part': 'bar', 'data-mk-index': i, 'data-mk-series': k });
+            if (pill) path.setAttribute('clip-path', `url(#${clipId})`);
+            fillBar(path, k, i);
             marks.append(path);
           });
           // The stack total above it, when the columns have room.
@@ -440,10 +507,11 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
           values.forEach((list, k) => {
             if (seriesType(k) !== 'bar') return;
             const value = list[i];
-            if (!finite(value) || value === 0) return;
             const x = xs[i]! - groupWidth / 2 + barIndices.indexOf(k) * (barWidth + GAP);
-            const path = svg('path', { d: barPath(x, barWidth, base, y(value), true), 'data-mk-index': i, 'data-mk-series': k });
-            path.style.fill = model.series[k]!.color;
+            addTrack(x);
+            if (!finite(value) || value === 0) return;
+            const path = svg('path', { d: pill ? pillPath(x, barWidth, base, y(value)) : barPath(x, barWidth, base, y(value), true), 'data-mk-part': 'bar', 'data-mk-index': i, 'data-mk-series': k });
+            fillBar(path, k, i);
             marks.append(path);
           });
         }
@@ -477,7 +545,9 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
           defs.append(gradient);
           for (const points of runs) {
             if (points.length < 2) continue;
-            const d = `M${points.map(([px, py]) => `${round(px)},${round(py)}`).join('L')}L${[...points].reverse().map(([px, , py]) => `${round(px)},${round(py)}`).join('L')}Z`;
+            const upper = linePath(points, options.curve === 'smooth');
+            const bottom = linePath([...points].reverse().map(([px, , py]) => [px, py]), options.curve === 'smooth');
+            const d = `${upper}${bottom.replace(/^M/, 'L')}Z`;
             const area = svg('path', { d, 'data-mk-part': 'area', 'data-mk-series': k });
             area.style.fill = `url(#${uid}-fill-${k})`;
             marks.append(area);
@@ -491,7 +561,7 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
             marks.append(dot);
             continue;
           }
-          const line = svg('path', { d: `M${points.map(([px, py]) => `${round(px)},${round(py)}`).join('L')}`, 'data-mk-part': 'line' });
+          const line = svg('path', { d: linePath(points, options.curve === 'smooth'), 'data-mk-part': 'line' });
           line.style.stroke = series.color;
           // Dotted patterns (a first dash of 1 or less) draw round dots; dashes stay thin.
           const dotted = Boolean(series.dash) && Number(series.dash!.trim().split(/[\s,]+/)[0]) <= 1;
@@ -531,6 +601,11 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     cursor.replaceChildren();
     if (band) band.style.display = 'none';
     for (const mark of canvas.querySelectorAll('[data-mk-index]')) mark.removeAttribute('data-mk-dim');
+    for (const mark of canvas.querySelectorAll<SVGPathElement>('[data-mk-part="bar"]')) {
+      const index = Number(mark.dataset.mkIndex);
+      mark.toggleAttribute('data-mk-active', index === selected);
+      if (options.barFill === 'spotlight') mark.style.fill = index === (selected ?? model.labels.length - 1) ? mark.style.getPropertyValue('--mk-bar-fill') : `url(#${uid}-hatch)`;
+    }
     if (selected === null || !hasData()) {
       if (!tooltip.hidden && !reduced()) {
         gsap.killTweensOf(tooltip, 'opacity,scale');
@@ -555,6 +630,20 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
       for (const mark of canvas.querySelectorAll<SVGElement>('[data-mk-index]')) if (mark.getAttribute('data-mk-index') !== String(i)) mark.setAttribute('data-mk-dim', '');
       const { up, down } = totals(i);
       anchorY = stacked() ? geometry.y(up || down) : Math.min(...model.series.map((series) => (finite(series.values[i]) ? geometry.y(series.values[i]!) : geometry.bottom)));
+      if (options.barStyle === 'pill') {
+        const amount = stacked() ? up + down : model.series[0]?.values[i];
+        if (finite(amount)) {
+          const label = format(amount), width = Math.max(40, label.length * 7 + 18);
+          const bx = Math.max(0, Math.min(geometry.width - width, x - width / 2));
+          const by = Math.max(0, anchorY - 32);
+          const group = svg('g', { 'data-mk-part': 'bar-value' });
+          group.append(svg('rect', { x: round(bx), y: round(by), width, height: 24, rx: 12 }));
+          const text = svg('text', { x: round(bx + width / 2), y: round(by + 12), 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+          text.textContent = label; group.append(text); cursor.append(group);
+          const marker = svg('circle', { cx: round(x), cy: round(anchorY), r: 4, 'data-mk-part': 'marker' }); marker.style.fill = model.series[0]?.color ?? 'var(--mk-text)'; cursor.append(marker);
+          if (fresh && !reduced()) keep(gsap.fromTo(group, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, ease: EASE.pop }));
+        }
+      }
     } else {
       cursor.append(svg('line', { x1: round(x), x2: round(x), y1: geometry.top, y2: geometry.bottom, 'data-mk-part': 'guide' }));
       model.series.forEach((series) => {
@@ -644,6 +733,7 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     glide?.kill();
     canvas.setAttribute('aria-label', describe());
     scope.attr(root, 'data-mk-chart-type', type());
+    scope.attr(root, 'data-mk-bar-style', options.barStyle ?? 'rounded');
     renderTable();
     renderLegend();
     const ok = hasData();
@@ -700,12 +790,15 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     // First appearance: bars grow from the baseline, lines wipe in from the left.
     finish();
     if (type() === 'bar') {
-      const state = { t: 0 };
+      const stagger = Math.min(0.045, 0.22 / Math.max(1, model.labels.length - 1));
+      const length = 0.7 + stagger * (model.labels.length - 1);
+      const state = { t: 0 }, ease = gsap.parseEase(EASE.swatch);
+      paint(target.map(list => list.map(value => finite(value) ? 0 : null)), domain.lo, domain.hi, domain.step);
       glide = gsap.to(state, {
-        t: 1,
-        duration: 0.7,
-        ease: EASE.swatch,
-        onUpdate: () => paint(target.map((list) => list.map((value) => (finite(value) ? value * state.t : value))), domain.lo, domain.hi, domain.step),
+        t: length,
+        duration: length,
+        ease: 'none',
+        onUpdate: () => paint(target.map((list) => list.map((value, i) => (finite(value) ? value * Math.max(0, ease(Math.min(1, Math.max(0, (state.t - i * stagger) / 0.7)))) : value))), domain.lo, domain.hi, domain.step),
         onComplete: () => {
           finish();
           settle();

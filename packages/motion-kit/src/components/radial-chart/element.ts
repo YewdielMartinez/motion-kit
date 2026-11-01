@@ -7,7 +7,7 @@ import { createRadialChart, type RadialChartInstance, type RadialChartOptions } 
  * sweep="270" draws a gauge. Attribute changes glide in place. Emits mk:select ({index, label, value}).
  */
 export class MkRadialChartElement extends MkElement<RadialChartInstance> {
-  static options: Record<string, OptionType> = { data: 'json', max: 'number', sweep: 'number', size: 'number', thickness: 'number', label: 'string', totalLabel: 'string', legend: 'boolean', emptyLabel: 'string' };
+  static options: Record<string, OptionType> = { data: 'json', max: 'number', sweep: 'number', size: 'number', thickness: 'number', segments: 'number', center: 'string', label: 'string', totalLabel: 'string', legend: 'boolean', emptyLabel: 'string' };
 
   protected create(options: Record<string, unknown>) {
     return createRadialChart(this, options as RadialChartOptions);

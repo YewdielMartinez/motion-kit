@@ -13,6 +13,7 @@ export class MkChartElement extends MkElement<ChartInstance> {
     series: 'json',
     points: 'json',
     stacked: 'boolean',
+    barStyle: 'string', barTrack: 'boolean', barFill: 'string', barWidth: 'number', curve: 'string',
     label: 'string',
     height: 'number',
     emptyLabel: 'string',
