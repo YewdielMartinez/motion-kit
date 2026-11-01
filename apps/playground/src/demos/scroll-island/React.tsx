@@ -1,5 +1,2 @@
-import { ScrollIsland } from '@yewdiel21/motion-kit/react';
-
-export default function Demo() {
-  return <ScrollIsland>ScrollIsland</ScrollIsland>;
-}
+import Demo from '../_shared/ScrollShowcase';
+export default Demo;

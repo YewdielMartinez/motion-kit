@@ -1,28 +1,56 @@
 ---
-import { chartCopy, chartModes, modeLabels, chartOptions, type ChartDemoName } from './chart-data';
+import { chartCopy, chartModes, modeLabels, radialModes, radialLabels, defaultChartMode, chartMetric, chartOptions, type ChartDemoName } from './chart-data';
 import './new-demos.css';
 const { name } = Astro.props as { name: ChartDemoName };
 const Tag = name === 'chart' ? 'mk-chart' : `mk-${name}`;
+const mode = defaultChartMode(name);
 const options = chartOptions(name);
+const metric = name === 'chart' ? chartMetric(options, null) : null;
 const attributes = Object.fromEntries(Object.entries(options).map(([key, value]) => [key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`), typeof value === 'object' ? JSON.stringify(value) : String(value)]));
 ---
-<article class="mk-showcase" data-chart-showcase={name}>
+<article class="mk-showcase chart-demo" data-chart-showcase={name}>
   <header class="mk-showcase__head"><div><p class="mk-showcase__eyebrow">Datos con movimiento</p><h3>{chartCopy[name][0]}</h3></div><button class="mk-showcase__button" data-chart-refresh>Cambiar datos <span aria-hidden="true">↗</span></button></header>
   <p class="mk-showcase__description">{chartCopy[name][1]}</p>
-  {name === 'chart' && <div class="mk-showcase__tabs" aria-label="Tipo de gráfica">{chartModes.map((value, i) => <button data-chart-mode={value} aria-pressed={value === 'composed'}>{modeLabels[i]}</button>)}</div>}
+  {metric && <div class="chart-demo__metric"><div><p class="chart-demo__caption" data-chart-caption>{metric.caption}</p><strong class="chart-demo__number" data-chart-metric>{metric.value}</strong><span class="chart-demo__unit"> min</span></div><div class="chart-demo__period" aria-label="Periodo"><button data-chart-period="week" aria-pressed="true">Semana</button><button data-chart-period="month" aria-pressed="false">Mes</button></div></div>}
+  {name === 'chart' && <div class="mk-showcase__tabs chart-demo__modes" aria-label="Tipo de gráfica">{chartModes.map((value, i) => <button data-chart-mode={value} aria-pressed={value === mode}>{modeLabels[i]}</button>)}</div>}
+  {name === 'radial-chart' && <div class="mk-showcase__tabs" aria-label="Tipo de radial">{radialModes.map((value, i) => <button data-chart-mode={value} aria-pressed={value === mode}>{radialLabels[i]}</button>)}</div>}
   <Tag class={`mk-chart mk-${name}`} {...attributes} data-chart-host />
+  {metric && <div class="chart-demo__footer"><span>Minutos de enfoque</span><span>Máximo <b data-chart-max>{metric.max} min</b></span></div>}
+  {name === 'radial-chart' && <div class="chart-demo__goal" data-chart-goal><div class="chart-demo__footer"><span>Meta del periodo</span><b data-chart-goal-value>70.8 %</b></div><div class="chart-demo__goal-track"><i data-chart-goal-fill style="width:70.8%" /></div></div>}
   <p class="mk-showcase__hint">Explora con el puntero, toca o utiliza las flechas del teclado.</p>
 </article>
 <script>
-  import { chartOptions, type ChartDemoName } from './chart-data';
+  import { createCounter } from '@yewdiel21/motion-kit';
+  import { chartOptions, defaultChartMode, chartMetric, type ChartDemoName } from './chart-data';
   for (const card of document.querySelectorAll<HTMLElement>('[data-chart-showcase]')) {
-    let revision = 0; let mode = 'composed';
-    const host = card.querySelector('[data-chart-host]') as HTMLElement & { update(options: Record<string, unknown>): void };
-    const update = () => host.update(chartOptions(card.dataset.chartShowcase as ChartDemoName, revision, mode));
+    const name = card.dataset.chartShowcase as ChartDemoName;
+    let revision = 0, mode = defaultChartMode(name), period = 'week', selected: number | null = null;
+    const host = card.querySelector('[data-chart-host]') as HTMLElement & { update(options: Record<string, unknown>): void; select(index: null): void };
+    const metricEl = card.querySelector<HTMLElement>('[data-chart-metric]');
+    const counter = metricEl ? createCounter(metricEl, { trigger: 'manual' }) : null;
+    window.addEventListener('pagehide', () => counter?.destroy(), { once: true });
+    const renderMetric = () => {
+      if (!metricEl) return;
+      const metric = chartMetric(chartOptions(name, revision, mode, period), selected);
+      counter?.set(metric.value);
+      card.querySelector('[data-chart-caption]')!.textContent = metric.caption;
+      card.querySelector('[data-chart-max]')!.textContent = `${metric.max} min`;
+    };
+    const update = () => {
+      host.update(chartOptions(name, revision, mode, period)); renderMetric();
+      const goal = card.querySelector<HTMLElement>('[data-chart-goal]');
+      if (goal) { goal.hidden = mode === 'rings'; card.querySelector('[data-chart-goal-value]')!.textContent = `${revision % 2 ? 85.4 : 70.8} %`; card.querySelector<HTMLElement>('[data-chart-goal-fill]')!.style.width = `${revision % 2 ? 85.4 : 70.8}%`; }
+    };
+    if (name === 'chart') host.addEventListener('mk:select', event => { selected = (event as CustomEvent).detail.index; renderMetric(); });
     card.querySelector('[data-chart-refresh]')?.addEventListener('click', () => { revision++; update(); });
     for (const button of card.querySelectorAll<HTMLButtonElement>('[data-chart-mode]')) button.addEventListener('click', () => {
-      mode = button.dataset.chartMode!;
+      mode = button.dataset.chartMode!; selected = null; host.select(null);
       for (const other of card.querySelectorAll('[data-chart-mode]')) other.setAttribute('aria-pressed', String(other === button));
+      update();
+    });
+    for (const button of card.querySelectorAll<HTMLButtonElement>('[data-chart-period]')) button.addEventListener('click', () => {
+      period = button.dataset.chartPeriod!; selected = null; host.select(null);
+      for (const other of card.querySelectorAll('[data-chart-period]')) other.setAttribute('aria-pressed', String(other === button));
       update();
     });
   }

@@ -1,0 +1,21 @@
+---
+import './new-demos.css';
+import './commerce-demo.css';
+---
+<article class="mk-showcase commerce-demo" data-mk-cart-item data-commerce-demo>
+  <header class="mk-showcase__head"><div><p class="mk-showcase__eyebrow">Pequeños placeres</p><h3>Un sonido para tu espacio</h3></div><button type="button" class="commerce-demo__cart" id="vanilla-demo-cart" data-mk-cart-target aria-label="Carrito de la demo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 4 2 1 2 12h12l2-9H6M9 21h.01M18 21h.01" stroke-linecap="round" stroke-linejoin="round" /></svg><span>Carrito</span><span class="commerce-demo__count" data-mk-cart-count>0</span></button></header>
+  <div class="commerce-demo__product"><img src="/demo-speaker.svg" alt="Bocina portátil verde salvia con asa y rejilla circular" data-mk-cart-image /></div>
+  <div class="commerce-demo__details"><div><h3>Nube Mini</h3><p>Audio portátil · Salvia · Edición estudio</p></div><strong class="commerce-demo__price">$1,299</strong></div>
+  <div class="commerce-demo__actions"><mk-add-to-cart target="#vanilla-demo-cart"><button type="button" class="commerce-demo__add">Agregar al carrito <span aria-hidden="true">↗</span></button></mk-add-to-cart><button type="button" class="mk-showcase__button" data-empty-cart>Vaciar</button></div>
+  <p class="mk-showcase__hint commerce-demo__note" role="status" data-cart-message>Agrega un producto y sigue su recorrido hasta el carrito.</p>
+</article>
+<script>
+  import type { MkAddToCartElement } from '@yewdiel21/motion-kit/elements';
+  for (const card of document.querySelectorAll('[data-commerce-demo]')) {
+    const cart = card.querySelector<MkAddToCartElement>('mk-add-to-cart')!;
+    const message = card.querySelector('[data-cart-message]')!;
+    cart.addEventListener('mk:land', event => { const count = (event as CustomEvent).detail.count; message.textContent = `${count} ${count === 1 ? 'producto agregado' : 'productos agregados'}. La caja llegó a tu carrito.`; });
+    card.querySelector('[data-empty-cart]')?.addEventListener('click', () => { cart.instance?.setCount(0); message.textContent = 'Carrito vacío. Puedes probarlo de nuevo.'; });
+    card.querySelector('[data-mk-cart-target]')?.addEventListener('click', () => { message.textContent = `Tienes ${cart.instance?.count ?? 0} productos en el carrito.`; });
+  }
+</script>

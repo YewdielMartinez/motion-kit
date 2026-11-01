@@ -29,7 +29,7 @@ export class MkChartElement extends MkElement<ChartInstance> {
 
   attributeChangedCallback(_name: string, previous: string | null, next: string | null) {
     if (previous === next || !this.instance) return;
-    this.instance.update({ stacked: false, legend: undefined, ...(this.options as ChartOptions) });
+    this.instance.update({ stacked: false, barTrack: false, barStyle: undefined, barFill: undefined, barWidth: undefined, curve: undefined, legend: undefined, ...(this.options as ChartOptions) });
   }
 
   update(options: ChartOptions) {

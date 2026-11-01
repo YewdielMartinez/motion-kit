@@ -793,7 +793,6 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
       const stagger = Math.min(0.045, 0.22 / Math.max(1, model.labels.length - 1));
       const length = 0.7 + stagger * (model.labels.length - 1);
       const state = { t: 0 }, ease = gsap.parseEase(EASE.swatch);
-      paint(target.map(list => list.map(value => finite(value) ? 0 : null)), domain.lo, domain.hi, domain.step);
       glide = gsap.to(state, {
         t: length,
         duration: length,

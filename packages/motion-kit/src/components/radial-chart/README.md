@@ -46,3 +46,13 @@ Los nombres camelCase se escriben como atributos kebab-case. Los arrays y objeto
 Variables: --mk-chart-1…8, --mk-chart-surface.
 
 Respeta los colores del tema, foco visible y `prefers-reduced-motion`. Los gráficos incluyen una tabla accesible y selección con flechas, Home, End y Escape. Heatmap usa arriba/abajo para un día e izquierda/derecha para una semana. Toolbar usa flechas y Home/End; OrbitMenu cierra con Escape y devuelve el foco. Los controles conservan nombres accesibles; VoiceDots anuncia los estados sin leer cada fotograma.
+
+## Medidor segmentado · 0.16
+
+```tsx
+<RadialChart sweep={180} segments={18} thickness={30} center="percent"
+  totalLabel="Crecimiento" legend={false}
+  data={[{ label: 'Ventas', value: 70.8, max: 100 }]} />
+```
+
+`segments` divide cada anillo en sectores (0 conserva el trazo continuo). `center="percent"` muestra el avance hacia la meta; por defecto muestra el valor. En HTML se usan los mismos atributos. Los datos se interpolan sobre los segmentos y conservan los valores exactos en la tabla accesible.

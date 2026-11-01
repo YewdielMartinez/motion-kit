@@ -172,3 +172,7 @@ import { PillButton, Toolbar, VoiceDots, Chart, PieChart } from '@yewdiel21/moti
 ```
 
 Los cambios de 0.15 también incluyen `select`, `add-to-cart` y `scroll-island`, que ya estaban implementados antes de esta continuación.
+
+## New in 0.16.0
+
+Pill bars, capacity tracks, spotlight/gradient fills, stacked capsules and smooth range curves extend Chart. RadialChart gains segmented gauges and percentage centers. AddToCart and ScrollIsland now have complete, interactive Vanilla/React playground demos; ScrollIsland also supports a persistent rail and AddToCart synchronizes controlled counts.

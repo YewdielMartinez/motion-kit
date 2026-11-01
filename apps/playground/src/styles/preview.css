@@ -33,3 +33,18 @@ html:not([data-preview-mode='full']) .dock-stage { height: 320px; }
 html[data-preview-name='studio-dock']:not([data-preview-mode='full']) .demo-stack > div { min-height: 320px !important; }
 html[data-preview-name='stretch-footer']:not([data-preview-mode='full']) .page { display: none; }
 html[data-preview-name='stretch-footer']:not([data-preview-mode='full']) .preview-root { padding: 0; }
+
+/* Catalogue thumbnails must include the actual controls, not just their headings. */
+html:not([data-preview-mode='full']) .commerce-demo { gap: .65rem; padding: 18px; }
+html:not([data-preview-mode='full']) .commerce-demo .mk-showcase__eyebrow { display: none; }
+html:not([data-preview-mode='full']) .commerce-demo h3 { font-size: 1.1rem; }
+html:not([data-preview-mode='full']) .commerce-demo__product { min-height: 140px; }
+html:not([data-preview-mode='full']) .commerce-demo__product img { height: 140px; }
+html:not([data-preview-mode='full']) .commerce-demo__note { min-height: 0; }
+html:not([data-preview-mode='full']) .island-demo { gap: .75rem; padding: 18px; }
+html:not([data-preview-mode='full']) .island-demo .mk-showcase__eyebrow,
+html:not([data-preview-mode='full']) .island-demo > .mk-showcase__hint { display: none; }
+html:not([data-preview-mode='full']) .island-demo__scroller { height: 250px; }
+html[data-preview-name='chart']:not([data-preview-mode='full']) .chart-demo { gap: .6rem; padding: 18px; }
+html[data-preview-name='chart']:not([data-preview-mode='full']) :is(.chart-demo__modes, .chart-demo > .mk-showcase__description, .chart-demo > .mk-showcase__hint, .chart-demo__footer, .chart-demo .mk-showcase__eyebrow) { display: none; }
+html[data-preview-name='chart']:not([data-preview-mode='full']) [data-mk-chart-svg] { max-height: 240px; }

@@ -102,4 +102,18 @@ describe('scroll island', () => {
     pointer(490, 250);
     expect(island().dataset.mkState).toBe('hidden');
   });
+
+  test('dragging temporarily overrides smooth scrolling and restores the authored style', () => {
+    const { root, scrollTo } = scroller();
+    root.style.scrollBehavior = 'smooth';
+    const instance = createScrollIsland(root);
+    scrollTo(100); pointer(490, 250);
+    const thumb = island().querySelector<HTMLElement>('[data-mk-island-thumb]')!;
+    thumb.dispatchEvent(new PointerEvent('pointerdown', { clientX: 490, clientY: 120, button: 0, bubbles: true, pointerId: 1, pointerType: 'mouse' }));
+    expect(root.style.scrollBehavior).toBe('auto');
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, pointerType: 'mouse' }));
+    expect(root.style.scrollBehavior).toBe('smooth');
+    instance.destroy();
+    expect(root.style.scrollBehavior).toBe('smooth');
+  });
 });

@@ -102,6 +102,16 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   let section: string | null | undefined;
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
   let dragging: { id: number; offset: number } | null = null;
+  let scrollBehavior: { value: string; priority: string; hadStyle: boolean } | null = null;
+  const restoreBehavior = () => {
+    if (!scrollBehavior) return;
+    const previous = scrollBehavior;
+    if (previous.value) scroller.style.setProperty('scroll-behavior', previous.value, previous.priority);
+    else scroller.style.removeProperty('scroll-behavior');
+    if (!previous.hadStyle && !scroller.getAttribute('style')) scroller.removeAttribute('style');
+    scrollBehavior = null;
+  };
+  scope.add(restoreBehavior);
   scope.add(() => clearTimeout(hideTimer));
 
   const headings = () => (options.sections === false ? [] : [...(page ? document.body : root).querySelectorAll<HTMLElement>(options.sections ?? 'h2, h3')]);
@@ -119,7 +129,7 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
     const size = as === 'island' ? ISLAND_HEIGHT : Math.max(MIN_BAR, Math.min(height, height * (scroller.clientHeight / Math.max(1, scroller.scrollHeight))));
     const top = (height - size) * progress();
     if (as !== 'island') return { top, height: size, width: BAR_WIDTH, borderRadius: BAR_WIDTH / 2 };
-    return { top, height: size, width: Math.max(ISLAND_HEIGHT, content.scrollWidth + 28), borderRadius: size / 2 };
+    return { top, height: size, width: Math.min(Math.max(ISLAND_HEIGHT, track().right - track().left - INSET * 2), Math.max(ISLAND_HEIGHT, content.scrollWidth + 28)), borderRadius: size / 2 };
   };
 
   const place = () => {
@@ -216,6 +226,9 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
     if (state !== 'island' || down.button !== 0) return;
     down.preventDefault();
     down.stopPropagation();
+    if (!scrollBehavior) scrollBehavior = { value: scroller.style.getPropertyValue('scroll-behavior'), priority: scroller.style.getPropertyPriority('scroll-behavior'), hadStyle: scroller.hasAttribute('style') };
+    // A drag follows the pointer directly even when the app uses smooth scrolling.
+    scroller.style.setProperty('scroll-behavior', 'auto', 'important');
     const box = thumb.getBoundingClientRect();
     dragging = { id: down.pointerId, offset: down.clientY - box.top || ISLAND_HEIGHT / 2 };
     island.setAttribute('data-mk-dragging', '');
@@ -228,6 +241,7 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   const release = (event: Event) => {
     if (!dragging || (event as PointerEvent).pointerId !== dragging.id) return;
     dragging = null;
+    restoreBehavior();
     island.removeAttribute('data-mk-dragging');
   };
   scope.on(window, 'pointerup', release);

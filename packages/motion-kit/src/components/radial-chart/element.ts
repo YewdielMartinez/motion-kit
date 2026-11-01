@@ -15,7 +15,7 @@ export class MkRadialChartElement extends MkElement<RadialChartInstance> {
 
   attributeChangedCallback(_name: string, previous: string | null, next: string | null) {
     if (previous === next || !this.instance) return;
-    this.instance.update({ legend: undefined, max: undefined, ...(this.options as RadialChartOptions) });
+    this.instance.update({ legend: undefined, max: undefined, segments: 0, center: undefined, ...(this.options as RadialChartOptions) });
   }
 
   update(options: RadialChartOptions) {

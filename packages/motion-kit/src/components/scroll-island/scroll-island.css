@@ -73,6 +73,8 @@ mk-scroll-island {
 [data-mk-island-content] {
   display: inline-flex;
   flex: none;
+  max-width: 100%;
+  min-width: 0;
   align-items: center;
   gap: 0.5rem;
   padding: 0 14px;
@@ -91,6 +93,7 @@ mk-scroll-island {
 }
 
 [data-mk-island-section] {
+  min-width: 0;
   max-width: 12rem;
   overflow: hidden;
   color: rgb(255 255 255 / 0.68);

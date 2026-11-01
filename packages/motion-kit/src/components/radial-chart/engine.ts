@@ -114,15 +114,21 @@ export function createRadialChart(root: HTMLElement | null, initial: RadialChart
     const thickness = finite(options.thickness) ? options.thickness : Math.max(4, Math.min(16, fit));
     const spacing = thickness * 1.35;
     geometry = { size, cx: size / 2, cy: size / 2, thickness, radii: model.map((_, i) => outer - thickness / 2 - i * spacing) };
-    canvas.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    const half = sweep() <= Math.PI + 1e-6;
+    const height = half ? size / 2 + 54 : size;
+    canvas.setAttribute('viewBox', `0 0 ${size} ${height}`);
     canvas.setAttribute('width', String(size));
-    canvas.setAttribute('height', String(size));
+    canvas.setAttribute('height', String(height));
     plot.style.setProperty('--mk-radial-size', `${size}px`);
     plot.style.setProperty('--mk-radial-thickness', `${thickness}px`);
+    plot.style.setProperty('--mk-radial-center-y', half ? `${size / 2}px` : '50%');
+    plot.style.setProperty('--mk-radial-center-width', n === 1 ? '0.68' : '0.36');
   };
   scope.add(() => {
     plot.style.removeProperty('--mk-radial-size');
     plot.style.removeProperty('--mk-radial-thickness');
+    plot.style.removeProperty('--mk-radial-center-y');
+    plot.style.removeProperty('--mk-radial-center-width');
   });
 
   const segmentedPath = (radius: number, share: number) => {

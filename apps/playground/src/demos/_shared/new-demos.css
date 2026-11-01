@@ -18,3 +18,23 @@
 .mk-showcase__audio { display: grid; gap: 2rem; padding: 1rem 0; }
 .mk-showcase__voice { display: grid; place-items: center; min-height: 130px; }
 @media (prefers-reduced-motion: reduce) { .mk-showcase__button, .mk-showcase__tabs button { transition: none; } }
+
+.chart-demo { gap: 1.1rem; }
+.chart-demo__metric { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.chart-demo__caption { margin: 0 0 .35rem; color: var(--mk-muted); font-size: .75rem; }
+.chart-demo__number { font-size: clamp(2.5rem, 5vw, 3.25rem); font-weight: 500; letter-spacing: -.065em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.chart-demo__unit { color: var(--mk-muted); font-size: 1rem; }
+.chart-demo__period { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--mk-surface-3); border-radius: 99px; }
+.chart-demo__period button { min-height: 40px; padding: .5rem .8rem; border: 0; border-radius: 99px; font: inherit; font-size: .75rem; color: var(--mk-text); background: transparent; cursor: pointer; }
+.chart-demo__period button[aria-pressed='true'] { color: var(--mk-bg); background: var(--mk-text); }
+.chart-demo__period button:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 2px; }
+.chart-demo__modes { padding-bottom: .75rem; border-bottom: 1px solid var(--mk-outline-soft); }
+.chart-demo__modes button { min-height: 36px; padding: .4rem .75rem; font-size: .75rem; }
+.chart-demo__footer { display: flex; justify-content: space-between; gap: 1rem; color: var(--mk-muted); font-size: .75rem; }
+.chart-demo__footer b { color: var(--mk-text); font-weight: 500; }
+.chart-demo__goal { display: grid; gap: .75rem; }
+.chart-demo__goal[hidden] { display: none; }
+.chart-demo__goal-track { height: 8px; overflow: hidden; border-radius: 99px; background: var(--mk-surface-3); }
+.chart-demo__goal-track i { display: block; height: 100%; border-radius: inherit; background: var(--mk-accent); transition: width .6s var(--mk-ease-swatch); }
+@media (prefers-reduced-motion: reduce) { .chart-demo__goal-track i { transition: none; } }
+@media (max-width: 600px) { .chart-demo__modes button, .chart-demo__period button { min-height: 44px; } }

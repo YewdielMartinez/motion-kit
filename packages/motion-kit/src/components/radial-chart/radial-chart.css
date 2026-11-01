@@ -49,12 +49,12 @@ mk-radial-chart {
 
 [data-mk-radial-center] {
   position: absolute;
-  top: 50%;
+  top: var(--mk-radial-center-y, 50%);
   left: 50%;
   display: grid;
   justify-items: center;
   gap: 0.15rem;
-  max-width: calc(var(--mk-radial-size, 240px) * 0.36);
+  max-width: calc(var(--mk-radial-size, 240px) * var(--mk-radial-center-width, 0.36));
   transform: translate(-50%, -50%);
   text-align: center;
   pointer-events: none;
