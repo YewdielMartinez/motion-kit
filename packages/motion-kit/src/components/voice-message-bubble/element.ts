@@ -10,10 +10,11 @@ export class MkVoiceMessageBubbleElement extends MkElement<VoiceMessageBubbleIns
   update(options: Partial<VoiceMessageBubbleOptions>) { this.instance?.update(options); }
   get state() { return this.instance?.state; }
   get audio() { return this.instance?.audio ?? null; }
-  attributeChangedCallback(_name: string, previous: string | null, next: string | null) {
+  attributeChangedCallback(name: string, previous: string | null, next: string | null) {
     if (previous === next || !this.instance) return;
-    this.instance.update({ src: undefined, peaks: undefined, label: undefined, disabled: undefined, playbackRates: undefined,
-      direction: undefined, author: undefined, timestamp: undefined, dateTime: undefined, status: undefined, ...this.options });
+    const option = name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+    if (!Object.hasOwn(MkVoiceMessageBubbleElement.options, option)) return;
+    this.instance.update({ [option]: this.options[option] });
   }
 }
 export const defineVoiceMessageBubble = () => defineElement('mk-voice-message-bubble', MkVoiceMessageBubbleElement);

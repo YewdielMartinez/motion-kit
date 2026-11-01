@@ -30,7 +30,12 @@ export const DrilldownMenu = forwardRef<DrilldownMenuHandle, DrilldownMenuProps>
     back: () => instance.current?.back() ?? false,
     root: () => instance.current?.root(),
     reset: () => instance.current?.reset(),
-    setPath: (next, notify) => instance.current?.setPath(next, notify),
+    setPath: (next, notify) => {
+      instance.current?.setPath(next, notify);
+      // Silent engine synchronization does not invoke onPathChange. Controlled
+      // refs must still reconcile with the parent's current path on a render.
+      if (controlled.current !== undefined) refresh();
+    },
     focusItem: (id) => instance.current?.focusItem(id),
   }), []);
   const itemsKey = JSON.stringify(items);
@@ -57,7 +62,9 @@ export const DrilldownMenu = forwardRef<DrilldownMenuHandle, DrilldownMenuProps>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useIsomorphicLayoutEffect(() => {
-    instance.current?.update({ items, label, backLabel, emptyText });
+    // Controlled data and its path are one external model. Applying the path in
+    // this update avoids repairing a stale level against replacement items.
+    instance.current?.update({ items, label, backLabel, emptyText, ...(path !== undefined ? { path } : {}) });
     // JSON keys also catch edited data without forcing redraws on equal arrays.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemsKey, label, backLabel, emptyText]);

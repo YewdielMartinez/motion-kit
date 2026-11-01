@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { createRef } from 'react';
 import { createWaveformPlayer, type WaveformPlayerInstance } from '../../src/components/waveform-player/engine';
-import { WaveformPlayer } from '../../src/components/waveform-player/react';
+import { WaveformPlayer, type WaveformPlayerProps } from '../../src/components/waveform-player/react';
 import { defineWaveformPlayer } from '../../src/components/waveform-player/element';
 import { media } from '../setup';
 
@@ -166,6 +166,35 @@ describe('waveform player', () => {
     unmount(); expect(instanceRef.current).toBeNull(); expect(audio.paused).toBe(true);
   });
 
+  test('React rejects descendant props in its public type and filters runtime children/HTML without detaching a playing audio', async () => {
+    expectTypeOf<'children' extends keyof WaveformPlayerProps ? true : false>().toEqualTypeOf<false>();
+    expectTypeOf<'dangerouslySetInnerHTML' extends keyof WaveformPlayerProps ? true : false>().toEqualTypeOf<false>();
+    const instanceRef = createRef<WaveformPlayerInstance | null>();
+    // JS consumers can pass values outside the TS contract; neither may reach React's owned root.
+    const view = render(<WaveformPlayer {...({ children: 'First caption' } as unknown as WaveformPlayerProps)} src="/test.wav" instanceRef={instanceRef} />);
+    const audio = instanceRef.current!.audio!;
+    Object.defineProperty(audio, 'duration', { value: 12, configurable: true }); audio.dispatchEvent(new Event('loadedmetadata'));
+    await act(async () => { await instanceRef.current!.play(); });
+    act(() => instanceRef.current!.seek(4));
+    const toggle = view.container.querySelector('[data-mk-wave-toggle]');
+    const unsupportedProps = [
+      { children: 'Changed caption' },
+      { dangerouslySetInnerHTML: { __html: '<p data-injected>First HTML</p>' } },
+      { dangerouslySetInnerHTML: { __html: '<p data-injected>Changed HTML</p>' } },
+      { children: 'Both', dangerouslySetInnerHTML: { __html: '<p data-injected>Both</p>' } },
+    ];
+    for (const [index, unsupported] of unsupportedProps.entries()) {
+      view.rerender(<WaveformPlayer {...(unsupported as unknown as WaveformPlayerProps)} id={`audio-${index}`} src="/test.wav" instanceRef={instanceRef} />);
+      expect(view.container.querySelector('audio')).toBe(audio);
+      expect(audio.isConnected).toBe(true);
+      expect(view.container.querySelector('[data-mk-wave-toggle]')).toBe(toggle);
+      expect(view.container.querySelector('[data-injected]')).toBeNull();
+      expect(view.container.firstElementChild!.id).toBe(`audio-${index}`);
+      expect(instanceRef.current!.state).toMatchObject({ status: 'playing', currentTime: 4 });
+    }
+    view.unmount(); expect(instanceRef.current).toBeNull(); expect(audio.paused).toBe(true);
+  });
+
   test('custom element attributes update in place and disconnect releases the media', async () => {
     defineWaveformPlayer();
     const element = document.createElement('mk-waveform-player') as import('../../src/components/waveform-player/element').MkWaveformPlayerElement;
@@ -174,5 +203,38 @@ describe('waveform player', () => {
     element.setAttribute('label', 'Nueva etiqueta'); expect(element.audio).toBe(audio); expect(element.state!.status).toBe('playing');
     element.removeAttribute('src'); expect(element.state!.status).toBe('idle');
     element.remove(); expect(element.audio).toBeNull(); expect(audio.paused).toBe(true);
+  });
+
+  test('custom attribute changes preserve imperative options and removals reset only their own option', async () => {
+    defineWaveformPlayer();
+    const element = document.createElement('mk-waveform-player') as import('../../src/components/waveform-player/element').MkWaveformPlayerElement;
+    document.body.append(element);
+    element.update({ src: '/one.wav', peaks: [.1, .8], label: 'Imperativo', playbackRates: false });
+    const audio = element.audio!;
+    Object.defineProperty(audio, 'duration', { value: 12, configurable: true }); audio.dispatchEvent(new Event('loadedmetadata'));
+    await element.play(); element.seek(5);
+    const loaded = vi.mocked(audio.load).mock.calls.length;
+    element.setAttribute('label', 'New');
+    expect(element.audio).toBe(audio); expect(audio.getAttribute('src')).toBe('/one.wav');
+    expect(element.querySelectorAll('[data-mk-wave-bar]')).toHaveLength(2);
+    expect(element.state).toMatchObject({ status: 'playing', currentTime: 5 });
+    expect(audio.load).toHaveBeenCalledTimes(loaded);
+    expect(element.querySelector('input')!.getAttribute('aria-label')).toBe('Posición de New');
+    expect(element.querySelector<HTMLButtonElement>('[data-mk-wave-rate]')!.hidden).toBe(true);
+    element.removeAttribute('label');
+    expect(element.querySelector('input')!.getAttribute('aria-label')).toBe('Posición de audio');
+    expect(element.state).toMatchObject({ status: 'playing', currentTime: 5 });
+    element.setAttribute('disabled', ''); expect(element.state!.status).toBe('paused');
+    element.removeAttribute('disabled'); expect(element.querySelector<HTMLButtonElement>('[data-mk-wave-toggle]')!.disabled).toBe(false);
+    element.setAttribute('playback-rates', '[1,2]');
+    element.removeAttribute('playback-rates');
+    element.querySelector<HTMLButtonElement>('[data-mk-wave-rate]')!.click(); expect(audio.playbackRate).toBe(1.5);
+    element.setAttribute('peaks', '[0.2,0.4,0.6]');
+    expect(element.querySelectorAll('[data-mk-wave-bar]')).toHaveLength(3);
+    element.removeAttribute('peaks'); expect(element.querySelectorAll('[data-mk-wave-bar]')).toHaveLength(48);
+    expect(audio.getAttribute('src')).toBe('/one.wav');
+    element.setAttribute('src', '/two.wav'); expect(element.audio).toBe(audio);
+    element.removeAttribute('src'); expect(element.state!.status).toBe('idle'); expect(audio.hasAttribute('src')).toBe(false);
+    element.remove();
   });
 });

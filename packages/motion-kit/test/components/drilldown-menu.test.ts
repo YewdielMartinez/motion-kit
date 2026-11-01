@@ -61,7 +61,7 @@ describe('drilldown-menu hierarchy and selection', () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(data[0]!.children![0]!.children![0], ['projects', 'design', 'copy']);
     expect((events.mock.calls[0]![0] as CustomEvent).detail).toEqual({ item: data[0]!.children![0]!.children![0], path: ['projects', 'design', 'copy'] });
     expect(onPathChange.mock.calls.map(([path]) => path)).toEqual([['projects'], ['projects', 'design']]);
-    fireEvent.click(getByRole(root, 'button', { name: 'Back', exact: true }));
+    fireEvent.click(getByRole(root, 'button', { name: 'Back' }));
     expect(document.activeElement).toBe(getByRole(root, 'menuitem', { name: 'Design' }));
     fireEvent.click(getByRole(root, 'button', { name: 'Workspace actions' }));
     expect(instance.path).toEqual([]);

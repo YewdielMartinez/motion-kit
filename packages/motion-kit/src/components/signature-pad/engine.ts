@@ -7,7 +7,7 @@ import { inert, type Instance } from '../../core/types';
 export interface SignaturePoint { x: number; y: number }
 export interface SignatureStroke { points: SignaturePoint[]; color: string; width: number }
 export interface SignatureData { version: 1; strokes: SignatureStroke[] }
-export type SignaturePadChangeReason = 'draw' | 'undo' | 'redo' | 'clear' | 'import';
+export type SignaturePadChangeReason = 'draw' | 'undo' | 'redo' | 'clear' | 'import' | 'reset';
 export interface SignaturePadChangeDetail {
   data: SignatureData;
   reason: SignaturePadChangeReason;
@@ -149,6 +149,7 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   registerMotion();
   const scope = createScope();
   let strokes = validatedData(options.data)?.strokes ?? [];
+  const initialStrokes = cloneStrokes(strokes);
   let disabled = Boolean(options.disabled);
   let readOnly = Boolean(options.readOnly);
   let undoStack: SignatureStroke[][] = [];
@@ -291,6 +292,17 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
     remember(); strokes = [];
     render(); update(); emit('clear');
   };
+  const form = hidden?.form;
+  if (form) scope.on(form, 'reset', (event) => {
+    // Native reset runs after dispatch. Waiting also observes preventDefault from later listeners.
+    scope.timeout(() => {
+      if (scope.disposed || event.defaultPrevented || hidden?.form !== form) return;
+      const changed = !sameStrokes(strokes, initialStrokes);
+      cancel(); strokes = cloneStrokes(initialStrokes); undoStack = []; redoStack = [];
+      render(); update();
+      if (changed) emit('reset');
+    }, 0);
+  });
   const pointFrom = (event: PointerEvent): SignaturePoint | null => {
     const rect = surface.getBoundingClientRect();
     if (!rect.width || !rect.height || !finite(event.clientX) || !finite(event.clientY)) return null;
@@ -390,7 +402,9 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
     exportPNG(settings = {}) {
       if (scope.disposed) return Promise.resolve(null);
       const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
+      let context: CanvasRenderingContext2D | null;
+      try { context = canvas.getContext('2d'); }
+      catch { return Promise.resolve(null); }
       if (!context || typeof canvas.toBlob !== 'function') return Promise.resolve(null);
       const scale = finite(settings.scale) ? clamp(settings.scale, 1, 4) : 2;
       canvas.width = Math.round((finite(settings.width) ? clamp(settings.width, 1, 4096) : dimensions.width) * scale);

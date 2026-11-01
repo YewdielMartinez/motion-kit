@@ -3,7 +3,7 @@ import { useReducer, useRef, type HTMLAttributes, type MutableRefObject } from '
 import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
 import { createSignaturePad, type SignatureData, type SignaturePadInstance, type SignaturePadOptions } from './engine';
 
-export interface SignaturePadProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'children' | 'defaultValue'>, Omit<SignaturePadOptions, 'data'> {
+export interface SignaturePadProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'children' | 'dangerouslySetInnerHTML' | 'defaultValue'>, Omit<SignaturePadOptions, 'data'> {
   /** Controlled data. Accept edits through onChange; rejected edits are restored after rendering. */
   value?: SignatureData;
   defaultValue?: SignatureData;
@@ -12,6 +12,8 @@ export interface SignaturePadProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 
 /** <SignaturePad value={signature} onChange={setSignature} name="signature" />. */
 export function SignaturePad({ value, defaultValue, label, hint, placeholder, color, width, disabled, readOnly, toolbar, name, historyLimit, onChange, instanceRef, className, ...props }: SignaturePadProps) {
+  // JavaScript callers can still supply these props; the engine owns all child nodes.
+  const { children: _children, dangerouslySetInnerHTML: _html, ...rootProps } = props as HTMLAttributes<HTMLDivElement>;
   const ref = useRef<HTMLDivElement>(null);
   const instance = useRef<SignaturePadInstance | null>(null);
   const edited = useRef(value ?? defaultValue);
@@ -50,5 +52,5 @@ export function SignaturePad({ value, defaultValue, label, hint, placeholder, co
     if (instanceRef) instanceRef.current = instance.current;
     return () => { if (instanceRef) instanceRef.current = null; };
   }, [instanceRef, label, hint, placeholder, color, width, toolbar, name, historyLimit]);
-  return <div {...props} ref={ref} className={['mk-signature-pad', className].filter(Boolean).join(' ')} />;
+  return <div {...rootProps} ref={ref} className={['mk-signature-pad', className].filter(Boolean).join(' ')} />;
 }

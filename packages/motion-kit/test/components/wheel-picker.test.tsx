@@ -79,6 +79,14 @@ test('a controlled parent can reject a requested value without leaving the form 
   expect(view.container.querySelector<HTMLInputElement>('input[name="choice"]')?.value).toBe('a');
 });
 
+test('swapping instance refs preserves the live wheel and clears the old reference', () => {
+  const first = { current: null as ReturnType<typeof createWheelPicker> | null }, second = { current: null as ReturnType<typeof createWheelPicker> | null };
+  const view = render(<WheelPicker items={items} instanceRef={first} />); const live = first.current;
+  view.rerender(<WheelPicker items={items} instanceRef={second} />);
+  expect(first.current).toBeNull(); expect(second.current).toBe(live);
+  view.unmount(); expect(second.current).toBeNull();
+});
+
 test('custom element reads JSON, updates value in place and tears down on disconnect', () => {
   media.reduced = true; defineWheelPicker();
   const element = document.createElement('mk-wheel-picker') as MkWheelPickerElement; element.setAttribute('items', '["a","b","c"]'); element.setAttribute('value', 'b'); document.body.append(element);

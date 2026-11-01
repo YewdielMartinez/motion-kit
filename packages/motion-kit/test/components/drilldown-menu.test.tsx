@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { createRef, useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DrilldownMenu, type DrilldownMenuHandle } from '../../src/components/drilldown-menu/react';
 import type { DrilldownMenuItem } from '../../src/components/drilldown-menu/engine';
 import { media } from '../setup';
@@ -56,4 +56,61 @@ test('a controlled parent can decline navigation and imperative methods are avai
   expect(ref.current?.reset).toBeTypeOf('function');
   result.rerender(<DrilldownMenu ref={ref} items={items} path={['tools', 'export']} />);
   expect(screen.getByRole('menuitem', { name: 'PDF' })).toBeTruthy();
+});
+
+test.each([undefined, false])('silent ref.setPath reconciles the controlled path (notify=%s)', (notify) => {
+  media.reduced = true;
+  const changed = vi.fn();
+  const ref = createRef<DrilldownMenuHandle>();
+  render(<DrilldownMenu ref={ref} items={items} path={[]} onPathChange={changed} />);
+  act(() => ref.current!.setPath(['tools'], notify));
+  expect(screen.getByRole('menu', { name: 'Actions' })).toBeTruthy();
+  expect(changed).not.toHaveBeenCalled();
+});
+
+test('notifying ref.setPath requests navigation and still respects controlled acceptance', () => {
+  media.reduced = true;
+  const changed = vi.fn();
+  const ref = createRef<DrilldownMenuHandle>();
+  const view = render(<DrilldownMenu ref={ref} items={items} path={[]} onPathChange={changed} />);
+  act(() => ref.current!.setPath(['tools'], true));
+  expect(changed).toHaveBeenCalledExactlyOnceWith(['tools']);
+  expect(screen.getByRole('menu', { name: 'Actions' })).toBeTruthy();
+  view.rerender(<DrilldownMenu ref={ref} items={items} path={['tools']} onPathChange={changed} />);
+  expect(screen.getByRole('menu', { name: 'Tools' })).toBeTruthy();
+  expect(changed).toHaveBeenCalledTimes(1);
+});
+
+test('simultaneous controlled items/path replacement applies atomically without stale path repairs', () => {
+  media.reduced = true;
+  const repaired = vi.fn();
+  const initial = [{ id: 'a', label: 'A', children: [{ id: 'leaf', label: 'Leaf A' }] }];
+  const replacement = [{ id: 'b', label: 'B', children: [{ id: 'leaf', label: 'Leaf B' }] }];
+  function Controlled() {
+    const [model, setModel] = useState({ items: initial, path: ['a'] });
+    return <>
+      <DrilldownMenu items={model.items} path={model.path} onPathChange={(path) => {
+        repaired(path);
+        setModel((current) => ({ ...current, path }));
+      }} />
+      <button onClick={() => setModel({ items: replacement, path: ['b'] })}>Replace model</button>
+      <output data-testid="controlled-path">{model.path.join('/')}</output>
+    </>;
+  }
+  render(<Controlled />);
+  expect(screen.getByRole('menu', { name: 'A' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Replace model' }));
+  expect(screen.getByRole('menu', { name: 'B' })).toBeTruthy();
+  expect(screen.getByRole('menuitem', { name: 'Leaf B' })).toBeTruthy();
+  expect(screen.getByTestId('controlled-path').textContent).toBe('b');
+  expect(repaired).not.toHaveBeenCalled();
+});
+
+test('uncontrolled data replacement still reports its repaired path', () => {
+  media.reduced = true;
+  const changed = vi.fn();
+  const view = render(<DrilldownMenu items={items} defaultPath={['tools']} onPathChange={changed} />);
+  view.rerender(<DrilldownMenu items={[]} defaultPath={['tools']} onPathChange={changed} />);
+  expect(screen.getByRole('menu', { name: 'Actions' })).toBeTruthy();
+  expect(changed).toHaveBeenCalledExactlyOnceWith([]);
 });
