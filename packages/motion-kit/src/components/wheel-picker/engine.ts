@@ -60,7 +60,7 @@ export function createWheelPicker(root: HTMLElement | null, options: WheelPicker
   root.append(label, frame, input, status);
   scope.add(() => { label.remove(); frame.remove(); input.remove(); status.remove(); });
   const enabled = () => items.flatMap((item, index) => item.disabled ? [] : [index]);
-  const find = (value: string | undefined) => items.findIndex(item => item.value === value && !item.disabled);
+  const find = (value: string | undefined) => items.findIndex(item => value !== undefined && item.value === String(value) && !item.disabled);
   let current = find(options.value); if (current < 0) current = enabled()[0] ?? -1;
   const initial = items[current]?.value ?? '';
   let committed = initial;
@@ -195,7 +195,7 @@ export function createWheelPicker(root: HTMLElement | null, options: WheelPicker
   }));
   build(); input.defaultValue = initial;
   return {
-    setValue(value, notify = false) { select(find(value), notify); },
+    setValue(value, notify = false) { const next = find(value); if (next !== current) select(next, notify); },
     setItems(next, notify = false) {
       if (scope.disposed) return;
       clearTimeout(timer); programmatic = null;

@@ -107,9 +107,24 @@ import { createRotator } from '../recipes/rotator/create-rotator';
 import { createDragRuler } from '../recipes/drag-ruler/create-drag-ruler';
 import { createDockPill } from '../recipes/dock-pill/create-dock-pill';
 
+import { createSignaturePad } from '../components/signature-pad/engine';
+
+import { createWaveformPlayer } from '../components/waveform-player/engine';
+
+import { createVoiceMessageBubble } from '../components/voice-message-bubble/engine';
+
+import { createDrilldownMenu } from '../components/drilldown-menu/engine';
+
+import { createWheelPicker } from '../components/wheel-picker/engine';
+
 type Factory = (el: HTMLElement, options: Record<string, unknown>) => Instance;
 
 const factories = {
+  'wheel-picker': createWheelPicker,
+  'drilldown-menu': createDrilldownMenu,
+  'voice-message-bubble': createVoiceMessageBubble,
+  'waveform-player': createWaveformPlayer,
+  'signature-pad': createSignaturePad,
   'joined-cta': createJoinedCta,
   'image-zoom': createImageZoom,
   'font-cycle': createFontCycle,

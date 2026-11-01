@@ -288,3 +288,8 @@ export { createRadialChart, type RadialChartOptions, type RadialChartInstance, t
 export { createSankeyChart, type SankeyChartOptions, type SankeyChartInstance, type SankeyNode, type SankeyLink } from './components/sankey-chart/engine';
 export { createHeatmapChart, type HeatmapChartOptions, type HeatmapChartInstance, type HeatmapDatum } from './components/heatmap-chart/engine';
 export { createOrbitMenu, type OrbitMenuOptions, type OrbitMenuInstance } from './components/orbit-menu/engine';
+export { createSignaturePad, type SignaturePadOptions, type SignaturePadInstance, type SignatureData, type SignaturePoint, type SignatureStroke, type SignaturePadChangeReason, type SignaturePadChangeDetail, type SignatureExportOptions, type SignaturePNGOptions } from './components/signature-pad/engine';
+export { createWaveformPlayer, type WaveformPlayerOptions, type WaveformPlayerInstance, type WaveformPlayerState, type WaveformPlayerStatus } from './components/waveform-player/engine';
+export { createVoiceMessageBubble, type VoiceMessageBubbleOptions, type VoiceMessageBubbleInstance, type VoiceMessageStatus } from './components/voice-message-bubble/engine';
+export { createDrilldownMenu, type DrilldownMenuOptions, type DrilldownMenuInstance, type DrilldownMenuItem } from './components/drilldown-menu/engine';
+export { createWheelPicker, type WheelPickerOptions, type WheelPickerInstance, type WheelPickerItem, type WheelPickerEntry } from './components/wheel-picker/engine';

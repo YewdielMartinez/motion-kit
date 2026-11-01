@@ -4,8 +4,8 @@ Burbuja entrante/saliente con autor, hora y estado de entrega. Compone el reprod
 
 ```tsx
 import { VoiceMessageBubble } from '@yewdiel21/motion-kit/react';
-import '@yewdiel21/motion-kit/css/waveform-player';
-import '@yewdiel21/motion-kit/css/voice-message-bubble';
+import '@yewdiel21/motion-kit/css/components/waveform-player';
+import '@yewdiel21/motion-kit/css/components/voice-message-bubble';
 
 <VoiceMessageBubble src="/mensaje.wav" peaks={[.2, .6, .9, .4]} author="Ana"
   timestamp="10:42" direction="incoming" />

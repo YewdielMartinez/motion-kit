@@ -4,7 +4,7 @@ Reproductor real de `HTMLAudioElement` con onda de barras redondeadas, botón re
 
 ```tsx
 import { WaveformPlayer } from '@yewdiel21/motion-kit/react';
-import '@yewdiel21/motion-kit/css/waveform-player';
+import '@yewdiel21/motion-kit/css/components/waveform-player';
 
 <WaveformPlayer src="/audio/mensaje.wav" peaks={[.2, .5, .9, .4]} label="mensaje de Ana" />
 ```

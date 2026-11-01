@@ -70,6 +70,15 @@ test('React pushes changed items and controlled values without replacing the lis
   expect(view.getByRole('listbox')).toBe(wheel); expect(view.getByRole('option', { selected: true }).textContent).toBe('e');
 });
 
+test('a controlled parent can reject a requested value without leaving the form at the rejected option', () => {
+  media.reduced = true; const change = vi.fn();
+  const view = render(<WheelPicker items={items} value="a" name="choice" onChange={change} />);
+  fireEvent.keyDown(view.getByRole('listbox'), { key: 'End' });
+  expect(change).toHaveBeenCalledExactlyOnceWith('d');
+  expect(view.getByRole('option', { selected: true }).textContent).toBe('Alpha');
+  expect(view.container.querySelector<HTMLInputElement>('input[name="choice"]')?.value).toBe('a');
+});
+
 test('custom element reads JSON, updates value in place and tears down on disconnect', () => {
   media.reduced = true; defineWheelPicker();
   const element = document.createElement('mk-wheel-picker') as MkWheelPickerElement; element.setAttribute('items', '["a","b","c"]'); element.setAttribute('value', 'b'); document.body.append(element);

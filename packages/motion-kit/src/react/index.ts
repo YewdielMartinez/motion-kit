@@ -169,3 +169,8 @@ export { RadialChart, type RadialChartProps } from '../components/radial-chart/r
 export { SankeyChart, type SankeyChartProps } from '../components/sankey-chart/react';
 export { HeatmapChart, type HeatmapChartProps } from '../components/heatmap-chart/react';
 export { OrbitMenu, type OrbitMenuProps } from '../components/orbit-menu/react';
+export { SignaturePad, type SignaturePadProps } from '../components/signature-pad/react';
+export { WaveformPlayer, type WaveformPlayerProps } from '../components/waveform-player/react';
+export { VoiceMessageBubble, type VoiceMessageBubbleProps } from '../components/voice-message-bubble/react';
+export { DrilldownMenu, type DrilldownMenuProps, type DrilldownMenuHandle } from '../components/drilldown-menu/react';
+export { WheelPicker, type WheelPickerProps } from '../components/wheel-picker/react';

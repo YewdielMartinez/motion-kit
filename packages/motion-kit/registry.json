@@ -1091,6 +1091,70 @@
       "element": "components/orbit-menu/element.ts",
       "react": "components/orbit-menu/react.tsx",
       "since": "0.15.0"
+    },
+    "signature-pad": {
+      "kind": "component",
+      "description": "Firma vectorial con dibujo por puntero, deshacer, rehacer y exportación SVG/PNG.",
+      "files": [
+        "components/signature-pad/engine.ts",
+        "components/signature-pad/signature-pad.css",
+        "components/signature-pad/README.md"
+      ],
+      "element": "components/signature-pad/element.ts",
+      "react": "components/signature-pad/react.tsx",
+      "since": "0.17.0"
+    },
+    "waveform-player": {
+      "kind": "component",
+      "description": "Reproductor de audio con waveform, búsqueda de posición, velocidad y estados de carga.",
+      "files": [
+        "components/waveform-player/engine.ts",
+        "components/waveform-player/waveform-player.css",
+        "components/waveform-player/README.md"
+      ],
+      "element": "components/waveform-player/element.ts",
+      "react": "components/waveform-player/react.tsx",
+      "since": "0.17.0"
+    },
+    "voice-message-bubble": {
+      "kind": "component",
+      "description": "Mensaje de voz entrante o saliente con waveform reproducible, autor y estado.",
+      "files": [
+        "components/waveform-player/waveform-player.css",
+        "components/voice-message-bubble/engine.ts",
+        "components/voice-message-bubble/voice-message-bubble.css",
+        "components/voice-message-bubble/README.md"
+      ],
+      "element": "components/voice-message-bubble/element.ts",
+      "react": "components/voice-message-bubble/react.tsx",
+      "since": "0.17.0",
+      "requires": [
+        "waveform-player"
+      ]
+    },
+    "drilldown-menu": {
+      "kind": "component",
+      "description": "Menú jerárquico con transiciones entre niveles, regreso y navegación por teclado.",
+      "files": [
+        "components/drilldown-menu/engine.ts",
+        "components/drilldown-menu/drilldown-menu.css",
+        "components/drilldown-menu/README.md"
+      ],
+      "element": "components/drilldown-menu/element.ts",
+      "react": "components/drilldown-menu/react.tsx",
+      "since": "0.17.0"
+    },
+    "wheel-picker": {
+      "kind": "component",
+      "description": "Selector de rueda con inercia táctil, arrastre, teclado y envío de formularios.",
+      "files": [
+        "components/wheel-picker/engine.ts",
+        "components/wheel-picker/wheel-picker.css",
+        "components/wheel-picker/README.md"
+      ],
+      "element": "components/wheel-picker/element.ts",
+      "react": "components/wheel-picker/react.tsx",
+      "since": "0.17.0"
     }
   }
 }

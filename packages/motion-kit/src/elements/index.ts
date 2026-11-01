@@ -79,6 +79,11 @@ import { MkRadialChartElement } from '../components/radial-chart/element';
 import { MkSankeyChartElement } from '../components/sankey-chart/element';
 import { MkHeatmapChartElement } from '../components/heatmap-chart/element';
 import { MkOrbitMenuElement } from '../components/orbit-menu/element';
+import { MkSignaturePadElement } from '../components/signature-pad/element';
+import { MkWaveformPlayerElement } from '../components/waveform-player/element';
+import { MkVoiceMessageBubbleElement } from '../components/voice-message-bubble/element';
+import { MkDrilldownMenuElement } from '../components/drilldown-menu/element';
+import { MkWheelPickerElement } from '../components/wheel-picker/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -163,6 +168,11 @@ export { MkRadialChartElement } from '../components/radial-chart/element';
 export { MkSankeyChartElement } from '../components/sankey-chart/element';
 export { MkHeatmapChartElement } from '../components/heatmap-chart/element';
 export { MkOrbitMenuElement } from '../components/orbit-menu/element';
+export { MkSignaturePadElement, defineSignaturePad } from '../components/signature-pad/element';
+export { MkWaveformPlayerElement, defineWaveformPlayer } from '../components/waveform-player/element';
+export { MkVoiceMessageBubbleElement, defineVoiceMessageBubble } from '../components/voice-message-bubble/element';
+export { MkDrilldownMenuElement, defineDrilldownMenu } from '../components/drilldown-menu/element';
+export { MkWheelPickerElement, defineWheelPicker } from '../components/wheel-picker/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -247,6 +257,11 @@ export const ELEMENTS = {
   'mk-sankey-chart': MkSankeyChartElement,
   'mk-heatmap-chart': MkHeatmapChartElement,
   'mk-orbit-menu': MkOrbitMenuElement,
+  'mk-signature-pad': MkSignaturePadElement,
+  'mk-waveform-player': MkWaveformPlayerElement,
+  'mk-voice-message-bubble': MkVoiceMessageBubbleElement,
+  'mk-drilldown-menu': MkDrilldownMenuElement,
+  'mk-wheel-picker': MkWheelPickerElement,
   // new-component:entries
 } as const;
 
