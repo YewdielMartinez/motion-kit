@@ -1,0 +1,14 @@
+.rating-demo { display: grid; width: min(100%, 520px); gap: 1.25rem; margin-inline: auto; color: var(--mk-text); font-family: var(--mk-font); }
+.rating-demo small { color: var(--mk-muted); font-size: .6875rem; letter-spacing: .08em; }
+.rating-demo h3 { margin: .35rem 0 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.035em; }
+.rating-demo h4 { margin: 0 0 .75rem; font-size: .875rem; font-weight: 500; }
+.rating-demo .ends { display: flex; justify-content: space-between; margin-top: .5rem; color: var(--mk-muted); font-size: .6875rem; }
+.rating-demo footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.rating-demo footer p { margin: 0; font-size: .75rem; color: var(--mk-muted); }
+.rating-demo button { min-height: 44px; padding: .65rem 1.25rem; border: 0; border-radius: 64px; background: var(--mk-text); color: var(--mk-bg); cursor: pointer; font: 500 .8125rem var(--mk-font); }
+.rating-demo button:disabled { opacity: .35; cursor: default; }
+.rating-demo button:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
+/* Both questions and the submit action stay visible in the playground card. */
+html:not([data-preview-mode='full']) .rating-demo { gap: .875rem; }
+html:not([data-preview-mode='full']) .rating-demo [data-mk-rating-scale-body] { gap: .5rem; }
+html:not([data-preview-mode='full']) .rating-demo h4 { margin-bottom: .5rem; }

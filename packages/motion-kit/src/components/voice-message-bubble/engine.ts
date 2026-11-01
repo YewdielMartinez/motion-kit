@@ -1,6 +1,8 @@
 import { createScope } from '../../core/scope';
 import type { WaveformPlayerInstance, WaveformPlayerOptions } from '../waveform-player/engine';
 import { createWaveformPlayer } from '../waveform-player/engine';
+import { gsap, EASE, registerMotion } from '../../core/gsap';
+import { reduced } from '../../core/reduced';
 
 export type VoiceMessageStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
 export interface VoiceMessageBubbleOptions extends WaveformPlayerOptions {
@@ -20,6 +22,7 @@ const statusLabels: Record<VoiceMessageStatus, string> = { sending: 'Enviando', 
 /** A message presentation around the real waveform audio player. Never records audio. */
 export function createVoiceMessageBubble(root: HTMLElement | null, options: VoiceMessageBubbleOptions = {}): VoiceMessageBubbleInstance {
   if (!root) return createWaveformPlayer(null, options);
+  registerMotion();
   const scope = createScope();
   let opts = { ...options };
   const content = document.createElement('div');
@@ -63,6 +66,14 @@ export function createVoiceMessageBubble(root: HTMLElement | null, options: Voic
     player.update({ ...audio, label: opts.label ?? (opts.author ? `mensaje de voz de ${opts.author}` : 'mensaje de voz') });
   };
   update(options);
+  // The message grows from its conversational edge, matching the shared chat
+  // vocabulary. Its real controls remain available throughout the entrance.
+  let entrance: gsap.core.Tween | null = null;
+  if (!reduced()) {
+    content.style.transformOrigin = opts.direction === 'outgoing' ? 'right bottom' : 'left bottom';
+    entrance = gsap.fromTo(content, { scale: .88, opacity: 0, filter: 'blur(12px)', y: 10 }, { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: .65, ease: EASE.signature, clearProps: 'transform,opacity,filter' });
+  }
+  scope.add(() => entrance?.kill());
   return { play: () => player.play(), pause: () => player.pause(), seek: n => player.seek(n), update,
     get state() { return player.state; }, get audio() { return player.audio; }, destroy: () => scope.dispose() };
 }

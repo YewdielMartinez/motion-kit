@@ -1,0 +1,28 @@
+---
+import './demo.css';
+---
+<section class="temperature-demo" data-temperature-demo>
+  <header><div><small>UN ESPACIO A TU GUSTO</small><h3>Estudio Norte.</h3></div><button type="button" data-unit aria-label="Cambiar a grados Fahrenheit">°C ⇄ °F</button></header>
+  <mk-temperature-slider class="mk-temperature-slider" label="Temperatura deseada" value="22" name="temperature"></mk-temperature-slider>
+  <div class="presets" aria-label="Temperaturas guardadas"><button type="button" data-temp="18" aria-pressed="false">Eco · 18°</button><button type="button" data-temp="22" aria-pressed="true">Confort · 22°</button><button type="button" data-temp="26" aria-pressed="false">Cálido · 26°</button></div>
+  <footer><span>Sensación deseada</span><strong data-feel aria-live="polite">En su punto</strong></footer>
+</section>
+<script>
+  import { press } from '@yewdiel21/motion-kit';
+  const root = document.querySelector<HTMLElement>('[data-temperature-demo]')!;
+  const slider = root.querySelector('mk-temperature-slider') as HTMLElement & { value: number; setValue(value: number): void };
+  let fahrenheit = false; const names = ['Eco', 'Confort', 'Cálido'];
+  const toValue = (n: number) => fahrenheit ? Math.round(n * 9 / 5 + 32) : n;
+  const paint = () => {
+    const celsius = fahrenheit ? (slider.value - 32) * 5 / 9 : slider.value;
+    root.querySelector('[data-feel]')!.textContent = celsius < 20 ? 'Fresco y ligero' : celsius > 24 ? 'Un poco más cálido' : 'En su punto';
+    root.querySelectorAll<HTMLButtonElement>('[data-temp]').forEach((button, i) => { const target = toValue(Number(button.dataset.temp)); button.textContent = `${names[i]} · ${target}°`; button.setAttribute('aria-pressed', String(slider.value === target)); });
+  };
+  root.addEventListener('mk:input', paint);
+  root.querySelectorAll<HTMLButtonElement>('[data-temp]').forEach((button) => button.addEventListener('click', () => { press(button); slider.setValue(toValue(Number(button.dataset.temp))); paint(); }));
+  root.querySelector('[data-unit]')!.addEventListener('click', (event) => {
+    press(event.currentTarget as HTMLElement); const celsius = fahrenheit ? (slider.value - 32) * 5 / 9 : slider.value; fahrenheit = !fahrenheit;
+    slider.setAttribute('unit', fahrenheit ? 'F' : 'C'); slider.setAttribute('min', fahrenheit ? '60' : '16'); slider.setAttribute('max', fahrenheit ? '86' : '30'); slider.setValue(toValue(celsius));
+    (event.currentTarget as HTMLElement).setAttribute('aria-label', fahrenheit ? 'Cambiar a grados Celsius' : 'Cambiar a grados Fahrenheit'); paint();
+  });
+</script>

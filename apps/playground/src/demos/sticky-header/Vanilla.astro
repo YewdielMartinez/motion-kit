@@ -1,0 +1,33 @@
+---
+import './demo.css';
+const sections = [
+  { title: 'Últimos archivos', rows: ['Notas del viernes', 'Una idea nueva'], icon: '↗' },
+  { title: 'En equipo', rows: ['Proyecto compartido', 'Referencias de Ana'], icon: '◎' },
+  { title: 'Para después', rows: ['Lecturas pendientes', 'Pequeñas mejoras'], icon: '＋' },
+];
+---
+<article class="surface-demo sticky-demo" data-sticky-demo>
+  <header><p class="surface-demo__eyebrow">Más contenido, menos ruido</p><h3>Una cabecera que acompaña</h3></header>
+  <div class="surface-demo__controls"><button type="button" class="surface-demo__button" data-explore>Explorar ↓</button><button type="button" class="surface-demo__button" data-reset>Al inicio</button></div>
+  <div class="surface-demo__scroller sticky-demo__scroller" tabindex="0" role="region" aria-label="Archivos del espacio" data-scroller>
+    <div data-header>
+      <div data-mk-sticky-surface><div><h3 data-mk-sticky-title>Mi espacio</h3><p data-mk-sticky-subtitle>Todo lo que estás creando.</p></div><button type="button" class="surface-demo__button" data-new>+ Nuevo</button></div>
+    </div>
+    {sections.map((section) => <section class="sticky-demo__section"><h4>{section.title}</h4>{section.rows.map((row) => <div class="sticky-demo__row"><span aria-hidden="true">{section.icon}</span><span><strong>{row}</strong><small>Actualizado hoy · Espacio personal</small></span></div>)}</section>)}
+  </div>
+  <p class="surface-demo__hint" role="status" data-result>Desplázate dentro del panel. Tu espacio siempre queda a mano.</p>
+</article>
+<script>
+  import { createStickyHeader, press } from '@yewdiel21/motion-kit';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sticky-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const controller = new AbortController(); const { signal } = controller;
+    const scroller = root.querySelector<HTMLElement>('[data-scroller]')!;
+    const header = createStickyHeader(root.querySelector('[data-header]'), { scroller, range: 96 });
+    root.querySelector('[data-explore]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); scroller.scrollTo({ top: 220, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, { signal });
+    root.querySelector('[data-reset]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); scroller.scrollTo({ top: 0, behavior: 'auto' }); }, { signal });
+    root.querySelector('[data-new]')!.addEventListener('click', () => { root.querySelector('[data-result]')!.textContent = 'Borrador creado en esta demostración.'; }, { signal });
+    document.addEventListener('astro:before-swap', () => { controller.abort(); header.destroy(); }, { once: true, signal });
+  }
+</script>

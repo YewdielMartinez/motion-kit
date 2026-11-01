@@ -1,0 +1,15 @@
+.mk-badge-button,
+mk-badge-button { display: inline-flex; }
+[data-mk-badge-button] {
+  display: inline-flex; align-items: center; justify-content: center; gap: .7rem; position: relative;
+  min-height: 48px; padding: .65rem 1rem .65rem 1.25rem; border: 1px solid var(--mk-outline-soft); border-radius: 16px;
+  background: var(--mk-surface-3); color: var(--mk-text); font: 500 .9375rem var(--mk-font); cursor: pointer;
+  transition: background 160ms, border-radius 320ms var(--mk-ease-swatch);
+}
+[data-mk-badge-button]:hover:not(:disabled) { border-radius: 24px; background: var(--mk-surface-4); }
+[data-mk-badge-button]:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 4px; }
+[data-mk-badge-button]:disabled,
+[data-mk-badge-button][aria-disabled='true'] { opacity: .4; cursor: not-allowed; }
+[data-mk-badge-count] { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: var(--mk-accent); color: var(--mk-on-accent); font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+[data-mk-badge-count][hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { [data-mk-badge-button] { transition: none; } }

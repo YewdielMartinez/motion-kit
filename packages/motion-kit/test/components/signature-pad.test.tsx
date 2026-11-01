@@ -94,7 +94,7 @@ describe('signature-pad engine', () => {
     expect(capture).toHaveBeenCalledWith(1);
     expect(release).toHaveBeenCalledWith(1);
     expect(instance.data.strokes[0]!.points).toEqual([{ x: 0.1, y: 0.2 }, { x: 0.25, y: 0.5 }, { x: 0.45, y: 0.3 }, { x: 0.6, y: 0.4 }]);
-    expect(root.querySelector('path')!.getAttribute('d')).toContain(' Q ');
+    expect(root.querySelector('[data-mk-signature-drawing] path')!.getAttribute('d')).toContain(' Q ');
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(events).toEqual([expect.objectContaining({ reason: 'draw', isEmpty: false, canUndo: true })]);
     expect(JSON.parse(root.querySelector<HTMLInputElement>('input[type="hidden"]')!.value)).toEqual(instance.data);
@@ -121,7 +121,7 @@ describe('signature-pad engine', () => {
     const { root, surface, instance } = mount({ name: 'firma' });
     pointer(surface, 'pointerdown', 50, 60);
     pointer(surface, 'lostpointercapture', 50, 60);
-    expect(root.querySelector('path')).toBeNull();
+    expect(root.querySelector('[data-mk-signature-drawing] path')).toBeNull();
     pointer(surface, 'pointerdown', 50, 60);
     instance.setReadOnly(true);
     pointer(window, 'pointerup', 100, 100);
@@ -263,7 +263,7 @@ describe('SignaturePad React and element', () => {
     const undo = view.getByRole('button', { name: 'Deshacer' }) as HTMLButtonElement;
     expect(undo.disabled).toBe(false);
     fireEvent.click(undo);
-    expect(view.container.querySelector('path')).toBeNull();
+    expect(view.container.querySelector('[data-mk-signature-drawing] path')).toBeNull();
     expect((view.getByRole('button', { name: 'Rehacer' }) as HTMLButtonElement).disabled).toBe(false);
   });
 

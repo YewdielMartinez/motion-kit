@@ -1,0 +1,21 @@
+.mk-notification-stack, mk-notification-stack { display: block; width: min(100%, 400px); color: var(--mk-text); font-family: var(--mk-font); }
+.mk-notification-stack__deck { position: relative; width: 100%; perspective: 900px; }
+.mk-notification-stack__card { box-sizing: border-box; position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; gap: 12px; padding: 20px; min-height: 100px; border-radius: 24px; background: var(--mk-surface-2); box-shadow: 0 1px 0 var(--mk-outline-soft) inset, 0 12px 24px -20px var(--mk-shadow-color, rgb(0 0 0 / .4)); transform-origin: center top; }
+.mk-notification-stack__body { min-width: 0; flex: 1; }
+.mk-notification-stack__body strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.mk-notification-stack__body p { margin: 4px 0 0; color: var(--mk-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.mk-notification-stack__mark { flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 12px; background: var(--mk-surface-3, var(--mk-surface)); font-size: 16px; }
+.mk-notification-stack__card[data-mk-tone=success] .mk-notification-stack__mark { background: var(--mk-accent-soft); color: var(--mk-on-accent-soft); }
+.mk-notification-stack__card[data-mk-tone=error] .mk-notification-stack__mark { background: color-mix(in srgb, var(--mk-error, #b3261e) 12%, var(--mk-surface-2)); color: var(--mk-error, #b3261e); }
+.mk-notification-stack button { border: 0; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mk-notification-stack__dismiss { flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px; margin: -6px -6px 0 0; border-radius: 64px; background: transparent; font-size: 20px !important; }
+.mk-notification-stack__action { margin-top: 10px; min-height: 32px; padding: 6px 12px; border-radius: 64px; background: var(--mk-surface-3, var(--mk-surface)); font-size: 12px !important; font-weight: 600 !important; }
+.mk-notification-stack__toggle { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 16px auto 0; padding: 6px 14px; border-radius: 64px; background: var(--mk-surface); font-size: 12px !important; transition: background .2s, padding .4s var(--mk-ease-swatch); }
+.mk-notification-stack__toggle > span:first-child { min-width: 20px; font-variant-numeric: tabular-nums; }
+.mk-notification-stack__empty { padding: 24px; margin: 0; border-radius: 24px; background: var(--mk-surface); text-align: center; font-size: 13px; color: var(--mk-muted); }
+.mk-notification-stack [hidden] { display: none !important; }
+.mk-notification-stack button:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
+.mk-notification-stack button:disabled { opacity: .4; cursor: not-allowed; }
+@media (hover: hover) { .mk-notification-stack button:not(:disabled):hover { background: var(--mk-surface-3, var(--mk-surface)); } .mk-notification-stack__toggle:not(:disabled):hover { padding-inline: 18px; } }
+@media (max-width: 480px) { .mk-notification-stack__card { padding: 16px; gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .mk-notification-stack * { transition: none !important; } }

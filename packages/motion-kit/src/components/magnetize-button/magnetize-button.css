@@ -1,0 +1,17 @@
+.mk-magnetize-button,
+mk-magnetize-button { display: inline-flex; overflow: visible; }
+[data-mk-magnetize-button] {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px;
+  padding: .8rem 1.5rem; border: 1px solid var(--mk-outline-soft); border-radius: 16px; background: var(--mk-surface-3);
+  color: var(--mk-text); font: 500 .9375rem var(--mk-font); cursor: pointer; overflow: visible;
+  transition: background 160ms, border-radius 350ms var(--mk-ease-swatch);
+}
+[data-mk-magnetize-button]:is(:hover, [data-mk-attracted]):not(:disabled) { border-radius: 24px; background: var(--mk-surface-4); }
+[data-mk-magnetize-button]:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 8px; }
+[data-mk-magnetize-button]:disabled,
+[data-mk-magnetize-button][aria-disabled='true'] { opacity: .4; cursor: not-allowed; }
+[data-mk-magnet-particles] { position: absolute; inset: 0; pointer-events: none; }
+[data-mk-magnet-particles][hidden] { display: none; }
+[data-mk-magnet-particles] i { position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 999px; background: var(--mk-muted); }
+[data-mk-magnet-particles] i:nth-child(4n) { width: 5px; height: 5px; background: var(--mk-accent); }
+@media (prefers-reduced-motion: reduce) { [data-mk-magnet-particles] { display: none; } [data-mk-magnetize-button] { transition: none; } }

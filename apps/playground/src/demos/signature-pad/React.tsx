@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { SignaturePad } from '@yewdiel21/motion-kit/react';
 import type { SignatureData, SignaturePadInstance } from '@yewdiel21/motion-kit';
 import '../_shared/ui-demo.css';
+import '../_shared/intent-demos.css';
 
 export default function Demo() {
   const [signature, setSignature] = useState<SignatureData>({ version: 1, strokes: [] });
@@ -17,7 +18,7 @@ export default function Demo() {
     setTimeout(() => URL.revokeObjectURL(url), 1_000);
   };
   return (
-    <div className="ui-demo">
+    <div className="ui-demo signature-demo">
       <div>
         <h3 style={{ margin: '0 0 .35rem', fontSize: '1.2rem', fontWeight: 500 }}>Tu firma, a mano</h3>
         <p className="ui-meta">Dibuja, deshaz un trazo o prueba el modo de solo lectura.</p>

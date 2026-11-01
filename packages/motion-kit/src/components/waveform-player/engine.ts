@@ -2,6 +2,7 @@ import { gsap, EASE, registerMotion } from '../../core/gsap';
 import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
+import { press, rollDigits } from '../../motion/micro';
 
 export type WaveformPlayerStatus = 'idle' | 'loading' | 'ready' | 'playing' | 'paused' | 'ended' | 'error';
 export interface WaveformPlayerState {
@@ -70,10 +71,13 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
   audio.hidden = true;
   const toggle = make('button', 'toggle', container);
   toggle.type = 'button';
+  const icon = make('span', 'icon', toggle);
   const body = make('div', 'body', container);
   const track = make('div', 'track', body);
   const bars = make('div', 'bars', track);
   bars.setAttribute('aria-hidden', 'true');
+  const head = make('span', 'head', track); head.setAttribute('aria-hidden', 'true');
+  const preview = make('span', 'preview', track); preview.setAttribute('aria-hidden', 'true'); preview.hidden = true;
   const range = make('input', 'seek', track);
   range.type = 'range';
   range.min = '0';
@@ -88,8 +92,26 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
   message.setAttribute('aria-live', 'polite');
   scope.attr(root, 'data-mk-ready', '');
   scope.attr(root, 'data-mk-wave-state', 'idle');
+  scope.attr(root, 'data-mk-wave-scrubbing', null);
   let barNodes: HTMLElement[] = [];
-  let effect: gsap.core.Tween | undefined;
+  const effects = new Set<gsap.core.Animation>();
+  const keep = (effect: gsap.core.Animation | null) => {
+    for (const animation of effects) if (animation.totalProgress() === 1) effects.delete(animation);
+    if (effect) effects.add(effect);
+  };
+  let iconMotion: gsap.core.Tween | null = null;
+  let lastPlaying: boolean | undefined;
+  let lastRate = '';
+  let following = false;
+  const paintProgress = (seconds: number) => {
+    const progress = state.duration ? Math.max(0, Math.min(1, seconds / state.duration)) : 0;
+    head.style.left = `${progress * 100}%`;
+    barNodes.forEach((bar, i) => bar.toggleAttribute('data-mk-played', (i + .5) / barNodes.length <= progress));
+  };
+  const followPlayback = () => { if (!scope.disposed && state.status === 'playing') paintProgress(audio.currentTime); };
+  const showPreview = (seconds: number, percent: number) => {
+    preview.textContent = clock(seconds); preview.style.left = `${Math.max(4, Math.min(96, percent))}%`; preview.hidden = false;
+  };
   const snapshot = () => ({ ...state });
   const rates = () => {
     const values = opts.playbackRates === false ? [] : (opts.playbackRates ?? [1, 1.5, 2]);
@@ -97,7 +119,13 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
   };
   const paint = () => {
     const playing = state.status === 'playing';
-    toggle.innerHTML = playing || requested ? pauseIcon : playIcon;
+    const nextPlaying = playing || requested;
+    if (lastPlaying !== nextPlaying) {
+      icon.innerHTML = nextPlaying ? pauseIcon : playIcon;
+      iconMotion?.kill();
+      if (lastPlaying !== undefined && !reduced()) iconMotion = gsap.fromTo(icon, { scale: .55, opacity: .3, filter: 'blur(5px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: .3, ease: EASE.pop, clearProps: 'transform,opacity,filter' });
+      lastPlaying = nextPlaying;
+    }
     toggle.setAttribute('aria-label', `${playing || requested ? 'Pausar' : 'Reproducir'} ${opts.label ?? 'audio'}`);
     toggle.disabled = !!opts.disabled || !source;
     range.disabled = !!opts.disabled || !state.duration;
@@ -108,10 +136,17 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
     time.textContent = `${clock(state.currentTime)} / ${clock(state.duration)}`;
     rate.hidden = rates().length < 2;
     rate.disabled = !!opts.disabled;
-    rate.textContent = `${state.playbackRate}×`;
+    const rateLabel = `${state.playbackRate}×`;
+    if (lastRate !== rateLabel) {
+      if (lastRate) keep(rollDigits(rate, rateLabel, 1, .28));
+      else rate.textContent = rateLabel;
+      lastRate = rateLabel;
+    }
     rate.setAttribute('aria-label', `Velocidad ${state.playbackRate}×. Cambiar velocidad`);
-    const progress = state.duration ? state.currentTime / state.duration : 0;
-    barNodes.forEach((bar, i) => bar.toggleAttribute('data-mk-played', (i + 0.5) / barNodes.length <= progress));
+    paintProgress(state.currentTime);
+    if (document.activeElement === range) showPreview(state.currentTime, state.duration ? state.currentTime / state.duration * 100 : 0);
+    if (playing && !following) { following = true; gsap.ticker.add(followPlayback); }
+    else if (!playing && following) { following = false; gsap.ticker.remove(followPlayback); }
     root.setAttribute('data-mk-wave-state', state.status);
     message.textContent = state.error ?? (state.status === 'loading' ? 'Cargando audio…' : state.status === 'ended' ? 'Audio finalizado' : '');
   };
@@ -131,10 +166,7 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
     if (event) root.dispatchEvent(new CustomEvent(`mk:audio-${event}`, { bubbles: true, detail: snapshot() }));
   };
   const bounce = (target: HTMLElement) => {
-    if (reduced()) return;
-    effect?.progress(1);
-    effect?.kill();
-    effect = gsap.fromTo(target, { scale: 0.88 }, { scale: 1, duration: 0.4, ease: EASE.swatch, clearProps: 'transform' });
+    keep(press(target));
   };
   const fail = (message: string) => { requested = false; emit({ status: 'error', error: message }, 'error'); };
   const pause = () => {
@@ -218,6 +250,19 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
   };
   scope.on(toggle, 'click', () => { bounce(toggle); if (requested || state.status === 'playing') pause(); else void play(); });
   scope.on(range, 'input', () => seek(Number(range.value)));
+  scope.on(range, 'pointermove', event => {
+    if (!state.duration || opts.disabled) return;
+    const rect = range.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, ((event as PointerEvent).clientX - rect.left) / rect.width));
+    showPreview(state.duration * ratio, ratio * 100);
+  });
+  scope.on(range, 'pointerleave', () => { if (document.activeElement !== range) preview.hidden = true; });
+  scope.on(range, 'focus', () => { if (state.duration) showPreview(state.currentTime, state.currentTime / state.duration * 100); });
+  scope.on(range, 'blur', () => { preview.hidden = true; });
+  scope.on(range, 'pointerdown', () => { if (!range.disabled) root.setAttribute('data-mk-wave-scrubbing', ''); });
+  scope.on(window, 'pointerup', () => root.removeAttribute('data-mk-wave-scrubbing'));
+  scope.on(window, 'pointercancel', () => root.removeAttribute('data-mk-wave-scrubbing'));
   scope.on(rate, 'click', () => {
     const available = rates();
     const index = available.indexOf(state.playbackRate);
@@ -251,7 +296,9 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
     request++;
     requested = false;
     pending = null;
-    effect?.kill();
+    iconMotion?.kill();
+    for (const effect of effects) effect.kill();
+    gsap.ticker.remove(followPlayback);
     audio.pause();
     audio.removeAttribute('src');
     audio.load();

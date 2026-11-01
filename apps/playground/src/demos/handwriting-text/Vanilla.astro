@@ -1,0 +1,21 @@
+---
+import './demo.css';
+---
+<div class="handwriting-demo" data-handwriting-demo>
+  <p>Una idea empieza con un trazo</p>
+  <div class="handwriting-demo__line"><span class="mk-handwriting-text" data-handwriting-output>Make it move.</span></div>
+  <div class="handwriting-demo__tools">
+    <label>Tu mensaje<input data-handwriting-input value="Make it move." maxlength="64" /></label>
+    <button type="button" data-handwriting-replay>Repetir trazo ↺</button>
+  </div>
+</div>
+<script>
+  import { createHandwritingText } from '@yewdiel21/motion-kit';
+  const demo = document.querySelector<HTMLElement>('[data-handwriting-demo]')!;
+  const input = demo.querySelector<HTMLInputElement>('input')!;
+  const handwriting = createHandwritingText(demo.querySelector('[data-handwriting-output]'), { duration: 2.4 });
+  input.addEventListener('input', () => handwriting.setText(input.value));
+  demo.querySelector('button')!.addEventListener('click', () => handwriting.replay());
+  document.addEventListener('astro:before-swap', () => handwriting.destroy(), { once: true });
+  window.addEventListener('pagehide', () => handwriting.destroy(), { once: true });
+</script>

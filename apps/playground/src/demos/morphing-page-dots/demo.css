@@ -1,0 +1,10 @@
+.page-dots-demo { display: grid; gap: 1rem; width: min(100%, 31rem); padding: .75rem; font-family: var(--mk-font); color: var(--mk-text); }
+.page-dots-demo figure { margin: 0; display: grid; gap: .85rem; }
+.page-dots-demo img { display: block; width: 100%; height: clamp(140px, 30vw, 210px); object-fit: cover; border-radius: 24px; }
+.page-dots-demo figcaption { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 0 .25rem; }
+.page-dots-demo h3 { margin: 0; font-size: 1rem; font-weight: 500; }
+.page-dots-demo figcaption > span { color: var(--mk-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.page-dots-demo__navigation { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.page-dots-demo__arrow { flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--mk-surface-2); color: var(--mk-text); font: 1rem var(--mk-font); cursor: pointer; }
+.page-dots-demo__arrow:hover { background: var(--mk-surface-3); }
+.page-dots-demo__arrow:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }

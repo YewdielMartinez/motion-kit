@@ -293,3 +293,19 @@ export { createWaveformPlayer, type WaveformPlayerOptions, type WaveformPlayerIn
 export { createVoiceMessageBubble, type VoiceMessageBubbleOptions, type VoiceMessageBubbleInstance, type VoiceMessageStatus } from './components/voice-message-bubble/engine';
 export { createDrilldownMenu, type DrilldownMenuOptions, type DrilldownMenuInstance, type DrilldownMenuItem } from './components/drilldown-menu/engine';
 export { createWheelPicker, type WheelPickerOptions, type WheelPickerInstance, type WheelPickerItem, type WheelPickerEntry } from './components/wheel-picker/engine';
+
+export { createStepper, type StepperItem, type StepperOptions, type StepperInstance } from './components/stepper/engine';
+export { createRadioGroup, type RadioGroupItem, type RadioGroupOptions, type RadioGroupInstance } from './components/radio-group/engine';
+export { createEqualizerSlider, type EqualizerSliderOptions, type EqualizerSliderInstance } from './components/equalizer-slider/engine';
+export { createTemperatureSlider, type TemperatureSliderOptions, type TemperatureSliderInstance } from './components/temperature-slider/engine';
+export { createRatingScale, type RatingScaleOptions, type RatingScaleInstance } from './components/rating-scale/engine';
+export { createNotificationStack, type NotificationStackItem, type NotificationStackOptions, type NotificationStackInstance } from './components/notification-stack/engine';
+export { createBentoGrid, type BentoGridOptions, type BentoGridInstance } from './components/bento-grid/engine';
+export { createScrollPreviewDock, type ScrollPreviewDockItem, type ScrollPreviewDockOptions, type ScrollPreviewDockInstance } from './components/scroll-preview-dock/engine';
+export { createStickyHeader, type StickyHeaderOptions, type StickyHeaderInstance } from './components/sticky-header/engine';
+export { createHandwritingText, type HandwritingTextOptions, type HandwritingTextInstance } from './components/handwriting-text/engine';
+export { createParticleButton, type ParticleButtonOptions, type ParticleButtonInstance } from './components/particle-button/engine';
+export { createMagnetizeButton, type MagnetizeButtonOptions, type MagnetizeButtonInstance } from './components/magnetize-button/engine';
+export { createBadgeButton, type BadgeButtonOptions, type BadgeButtonInstance } from './components/badge-button/engine';
+export { createMorphingPageDots, type MorphingPageDotsOptions, type MorphingPageDotsInstance } from './components/morphing-page-dots/engine';
+export { createNotFound, type NotFoundOptions, type NotFoundInstance } from './components/not-found/engine';

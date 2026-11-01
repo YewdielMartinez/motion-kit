@@ -1,0 +1,37 @@
+---
+import './demo.css';
+---
+<article class="surface-demo notification-demo" data-notification-demo>
+  <header><p class="surface-demo__eyebrow">Sin perder el contexto</p><h3>Un lugar para las novedades</h3></header>
+  <div class="surface-demo__controls">
+    <button type="button" class="surface-demo__button" data-add>+ Añadir aviso</button>
+    <button type="button" class="surface-demo__button" data-clear>Limpiar</button>
+    <button type="button" class="surface-demo__button" data-reset>Restaurar</button>
+  </div>
+  <div class="notification-demo__slot"><div data-stack></div></div>
+  <p class="surface-demo__hint" role="status" data-result>Abre la pila. El tiempo se pausa al pasar el puntero o entrar con Tab.</p>
+</article>
+<script>
+  import { createNotificationStack, press, type NotificationStackItem } from '@yewdiel21/motion-kit';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-notification-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const controller = new AbortController();
+    const { signal } = controller;
+    let serial = 0;
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const items: NotificationStackItem[] = [
+      { id: 'invite', title: 'Tu equipo está listo', description: 'Ana se unió a Espacio personal.', duration: 0, action: { label: 'Ver equipo' } },
+      { id: 'saved', title: 'Cambios guardados', description: 'Todo está sincronizado.', tone: 'success', duration: 0 },
+    ];
+    const stack = createNotificationStack(root.querySelector('[data-stack]'), { items, onAction: () => { result.textContent = 'Vista abierta en esta demostración.'; } });
+    root.querySelector('[data-add]')!.addEventListener('click', (event) => {
+      press(event.currentTarget as Element);
+      stack.push({ id: `new-${++serial}`, title: 'Una nueva versión', description: 'El archivo ya está listo para revisar.', duration: 6500, action: { label: 'Revisar' } });
+      result.textContent = 'Este aviso se retira en 6,5 s. Pasa el puntero o dale foco para pausarlo.';
+    }, { signal });
+    root.querySelector('[data-clear]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); stack.clear(); result.textContent = 'Bandeja vacía. Añade un aviso para empezar de nuevo.'; }, { signal });
+    root.querySelector('[data-reset]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); stack.setOptions({ items }); result.textContent = 'Tus novedades están de vuelta.'; }, { signal });
+    document.addEventListener('astro:before-swap', () => { controller.abort(); stack.destroy(); }, { once: true, signal });
+  }
+</script>

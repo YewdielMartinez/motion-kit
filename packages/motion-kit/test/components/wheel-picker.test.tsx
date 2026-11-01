@@ -9,6 +9,31 @@ afterEach(() => { cleanup(); document.body.replaceChildren(); vi.useRealTimers()
 const items = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta', disabled: true }, { value: 'c', label: 'Charlie' }, { value: 'd', label: 'Delta' }];
 function host() { const root = document.createElement('div'); document.body.append(root); return root; }
 
+test('wheel projects rows onto a cylinder with curved Y positions and real Z depth', () => {
+  media.reduced = false;
+  const root = host();
+  const instance = createWheelPicker(root, { items: ['0', '1', '2', '3', '4', '5', '6'], value: '3' });
+  const selected = root.querySelector<HTMLElement>('[aria-selected="true"]')!;
+  const preceding = root.querySelector<HTMLElement>('[data-mk-wheel-option="2"]')!;
+  expect(selected.style.transform).toContain('translate3d(0, 0.000px, 0.000px)');
+  expect(preceding.style.transform).toMatch(/translate3d\(0, [\d.]+px, -[\d.]+px\) rotateX\(25\.714deg\)/);
+  expect(root.querySelector<HTMLElement>('[data-mk-wheel-option="0"]')!.style.opacity).not.toBe('1');
+  instance.destroy();
+});
+
+test('custom element retains live selection and imperative items when presentation or connection changes', () => {
+  media.reduced = true; defineWheelPicker();
+  const element = document.createElement('mk-wheel-picker') as MkWheelPickerElement;
+  element.setAttribute('items', '["15","25","50"]'); element.setAttribute('value', '25'); document.body.append(element);
+  element.setValue('50'); element.setAttribute('disabled', ''); expect(element.value).toBe('50');
+  element.setAttribute('disabled', 'false'); expect(element.value).toBe('50');
+  element.setItems(['60','75']); element.setValue('75'); element.setAttribute('label','Minutes');
+  expect(element.value).toBe('75');
+  element.remove(); document.body.append(element); expect(element.value).toBe('75');
+  expect(element.querySelectorAll('[role="option"]')).toHaveLength(2);
+  element.remove();
+});
+
 test('wheel keyboard skips disabled options and updates the form value with one change event', () => {
   media.reduced = true;
   const root = host(), change = vi.fn();

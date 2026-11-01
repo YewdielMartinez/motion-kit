@@ -1,6 +1,7 @@
 import { createScope } from '../../core/scope';
 import { reduced } from '../../core/reduced';
 import { inert, type Instance } from '../../core/types';
+import { gsap, EASE, registerMotion } from '../../core/gsap';
 
 export interface WheelPickerItem { value: string; label: string; disabled?: boolean }
 export type WheelPickerEntry = string | WheelPickerItem;
@@ -39,6 +40,7 @@ function normalize(items: WheelPickerEntry[]) {
 /** Native scrolling and inertia with a centred snap row, roving selection and a real form value. */
 export function createWheelPicker(root: HTMLElement | null, options: WheelPickerOptions = {}): WheelPickerInstance {
   if (!root) return inert({ setValue() {}, setItems() {}, value: '' });
+  registerMotion();
   const scope = createScope(), uid = `mk-wheel-${++sequence}`;
   let items = normalize(Array.isArray(options.items) ? options.items : []);
   const rawRows = Number.isFinite(options.visibleItems) ? Math.round(options.visibleItems!) : 5;
@@ -69,15 +71,27 @@ export function createWheelPicker(root: HTMLElement | null, options: WheelPicker
   let typing: ReturnType<typeof setTimeout> | undefined;
   let prefix = '';
   let programmatic: number | null = null;
+  let glide: gsap.core.Tween | null = null;
+  let feedback: gsap.core.Tween | null = null;
   let dragging: { id: number; y: number; top: number; moved: boolean } | null = null;
   let suppressClick = false;
-  scope.add(() => { clearTimeout(timer); clearTimeout(typing); });
+  scope.add(() => { clearTimeout(timer); clearTimeout(typing); glide?.kill(); feedback?.kill(); });
 
   const paint = () => {
     const offset = viewport.scrollTop / height;
     nodes.forEach((node, index) => {
-      const distance = Math.max(-3, Math.min(3, index - offset));
-      node.style.transform = reduced() ? '' : `perspective(600px) rotateX(${-distance * 14}deg) scale(${1 - Math.abs(distance) * 0.055})`;
+      const distance = index - offset;
+      // Project each row onto a cylinder. The ordinary list keeps native scroll,
+      // touch inertia and option semantics; Y/Z and orientation form the wheel.
+      const angle = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, distance * Math.PI / (rows + 2)));
+      const radius = height / Math.sin(Math.PI / (rows + 2));
+      const depth = radius * (Math.cos(angle) - 1);
+      const cameraScale = 560 / (560 - depth);
+      const projectedY = radius * Math.sin(angle) * cameraScale;
+      const shiftY = (projectedY - distance * height) / cameraScale;
+      node.style.transform = reduced() ? '' : `perspective(560px) translate3d(0, ${shiftY.toFixed(3)}px, ${depth.toFixed(3)}px) rotateX(${(-angle * 180 / Math.PI).toFixed(3)}deg)`;
+      node.style.opacity = String((items[index].disabled ? .35 : 1) * (reduced() ? 1 : Math.pow(Math.max(0, Math.cos(angle)), 1.25)));
+      node.style.pointerEvents = Math.abs(distance) > (rows + 2) / 2 ? 'none' : '';
       node.setAttribute('aria-selected', String(index === current));
     });
     input.value = items[current]?.value ?? '';
@@ -87,14 +101,24 @@ export function createWheelPicker(root: HTMLElement | null, options: WheelPicker
   const announce = (kind: 'input' | 'change') => {
     const value = items[current]?.value ?? '';
     if (kind === 'input') options.onInput?.(value);
-    else { options.onChange?.(value); status.textContent = items[current]?.label ?? ''; }
+    else {
+      options.onChange?.(value); status.textContent = items[current]?.label ?? '';
+      feedback?.kill();
+      if (!reduced()) feedback = gsap.fromTo(highlight, { scaleX: .94, scaleY: .82 }, { scaleX: 1, scaleY: 1, duration: .5, ease: EASE.click, clearProps: 'transform' });
+    }
     input.dispatchEvent(new Event(kind, { bubbles: true }));
     root.dispatchEvent(new CustomEvent(`mk:${kind}`, { bubbles: true, detail: { value, item: current >= 0 ? { ...items[current] } : null } }));
   };
   const align = (animate: boolean) => {
+    glide?.kill(); glide = null;
     const top = Math.max(0, current) * height;
-    if (animate && !reduced() && typeof viewport.scrollTo === 'function') {
-      programmatic = top; viewport.scrollTo({ top, behavior: 'smooth' });
+    if (animate && !reduced()) {
+      programmatic = top;
+      const proxy = { top: viewport.scrollTop };
+      glide = gsap.to(proxy, { top, duration: .55, ease: EASE.swatch,
+        onUpdate: () => { viewport.scrollTop = proxy.top; paint(); },
+        onComplete: () => { glide = null; programmatic = null; viewport.scrollTop = top; paint(); },
+      });
     } else { programmatic = null; viewport.scrollTop = top; paint(); }
   };
   const select = (index: number, notify: boolean, animate = true) => {
@@ -111,6 +135,7 @@ export function createWheelPicker(root: HTMLElement | null, options: WheelPicker
   };
   const settle = () => {
     if (scope.disposed || dragging) return;
+    if (glide?.isActive()) return;
     clearTimeout(timer);
     if (programmatic !== null) {
       // Keep controlled changes from notifying as native scrolling passes intermediate rows.
@@ -130,7 +155,7 @@ export function createWheelPicker(root: HTMLElement | null, options: WheelPicker
     align(false); paint();
   };
   const interrupt = () => {
-    if (programmatic !== null && typeof viewport.scrollTo === 'function') viewport.scrollTo({ top: viewport.scrollTop, behavior: 'instant' });
+    glide?.kill(); glide = null;
     programmatic = null;
   };
   scope.on(viewport, 'pointerdown', event => {

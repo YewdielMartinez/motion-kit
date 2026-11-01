@@ -1,0 +1,10 @@
+.particle-demo { display: grid; gap: 1.15rem; justify-items: center; text-align: center; width: min(100%, 25rem); padding: 1.5rem; font-family: var(--mk-font); color: var(--mk-text); }
+.particle-demo p { margin: 0; color: var(--mk-muted); font-size: .8125rem; }
+.particle-demo h3 { margin: 0; font-size: 1.75rem; font-weight: 550; letter-spacing: -.04em; }
+.particle-demo__steps { display: flex; gap: .5rem; margin: .5rem 0 1rem; }
+.particle-demo__steps span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 16px; background: var(--mk-surface-2); color: var(--mk-muted); font-size: .875rem; transition: background 200ms, color 200ms, border-radius 350ms var(--mk-ease-swatch); }
+.particle-demo__steps [data-done='true'] { background: var(--mk-accent-soft); color: var(--mk-on-accent-soft); border-radius: 999px; }
+.particle-demo__reset { min-height: 44px; padding: .5rem .9rem; border: 0; border-radius: 12px; background: transparent; color: var(--mk-muted); font: .8125rem var(--mk-font); cursor: pointer; }
+.particle-demo__reset:hover { background: var(--mk-surface-2); color: var(--mk-text); }
+.particle-demo__reset:focus-visible { outline: 2px solid var(--mk-accent); }
+@media (prefers-reduced-motion: reduce) { .particle-demo__steps span { transition: none; } }

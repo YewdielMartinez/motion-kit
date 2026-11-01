@@ -8,13 +8,13 @@ mk-drilldown-menu {
   width: 100%;
   max-width: 26rem;
   min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--mk-outline-soft);
+  padding: 12px;
+  border: 0;
   border-radius: var(--mk-drilldown-radius);
   background: var(--mk-surface-1);
   color: var(--mk-text);
   font-family: var(--md-sys-typescale-body-large-font, inherit);
-  box-shadow: 0 12px 36px -20px rgb(0 0 0 / 0.25);
+  font-family: var(--mk-font);
 }
 
 [data-mk-drilldown-header] {
@@ -85,8 +85,9 @@ mk-drilldown-menu {
   cursor: pointer;
 }
 
-[data-mk-drilldown-viewport] { overflow: hidden; border-radius: var(--mk-drilldown-item-radius); }
-[data-mk-drilldown-level] { display: grid; gap: 3px; }
+[data-mk-drilldown-viewport] { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--mk-drilldown-item-radius); }
+[data-mk-drilldown-highlight] { position: absolute; top: 0; left: 0; z-index: -1; border-radius: var(--mk-radius-lg); background: var(--mk-surface-3); pointer-events: none; opacity: 0; }
+[data-mk-drilldown-level] { position: relative; display: grid; gap: 6px; }
 [data-mk-drilldown-item] {
   display: flex;
   align-items: center;
@@ -104,16 +105,19 @@ mk-drilldown-menu {
   line-height: 1.4;
   text-align: start;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: color .15s, border-radius .3s var(--mk-ease-playful);
 }
 
 [data-mk-drilldown-item]:enabled:hover,
-[data-mk-drilldown-item]:focus-visible { background: var(--mk-surface-3); }
+[data-mk-drilldown-item]:focus-visible { background: color-mix(in srgb, var(--mk-text) 3%, transparent); border-radius: var(--mk-radius-xl); }
+[data-mk-drilldown-item][data-mk-chosen]::after { content: '✓'; display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; color: var(--mk-on-accent); background: var(--mk-accent); }
 [data-mk-drilldown-item]:disabled { opacity: 0.42; cursor: default; }
 [data-mk-drilldown-text] { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
 [data-mk-drilldown-label] { font-weight: 550; }
 [data-mk-drilldown-description] { color: var(--mk-muted); font-size: 0.8rem; }
 [data-mk-drilldown-arrow] { display: inline-flex; flex: none; color: var(--mk-muted); }
+[data-mk-drilldown-arrow] svg { transition: transform .35s var(--mk-ease-swatch); }
+[data-mk-highlighted] [data-mk-drilldown-arrow] svg { transform: translateX(3px); }
 [data-mk-drilldown-empty] { margin: 0; padding: 24px 16px; color: var(--mk-muted); font-size: 0.875rem; }
 
 [data-mk-drilldown-item]:focus-visible,

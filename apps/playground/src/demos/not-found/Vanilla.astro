@@ -1,0 +1,15 @@
+---
+import './demo.css';
+---
+<div class="not-found-demo" data-not-found-demo>
+  <div class="mk-not-found" data-not-found></div>
+  <button class="not-found-demo__replay" type="button" data-not-found-replay>Repetir entrada ↺</button>
+</div>
+<script>
+  import { createNotFound } from '@yewdiel21/motion-kit';
+  const demo = document.querySelector<HTMLElement>('[data-not-found-demo]')!;
+  const missing = createNotFound(demo.querySelector('[data-not-found]'), { homeHref: '/' });
+  demo.querySelector('[data-not-found-replay]')!.addEventListener('click', () => missing.replay());
+  document.addEventListener('astro:before-swap', () => missing.destroy(), { once: true });
+  window.addEventListener('pagehide', () => missing.destroy(), { once: true });
+</script>

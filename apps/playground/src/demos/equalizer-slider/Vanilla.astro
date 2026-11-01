@@ -1,0 +1,22 @@
+---
+import './demo.css';
+---
+<section class="equalizer-demo" data-equalizer-demo>
+  <header><span class="speaker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z M17 8a6 6 0 0 1 0 8 M20 5a10 10 0 0 1 0 14" /></svg></span><div><small>ENCUENTRA TU NIVEL</small><h3>Todo en equilibrio.</h3></div></header>
+  <mk-equalizer-slider class="mk-equalizer-slider" label="Volumen principal" name="volume" value="60" bars="44"></mk-equalizer-slider>
+  <div class="presets" aria-label="Ajustes de volumen"><button type="button" data-level="30" aria-pressed="false">Suave · 30</button><button type="button" data-level="60" aria-pressed="true">Equilibrado · 60</button><button type="button" data-level="85" aria-pressed="false">Intenso · 85</button></div>
+  <footer><p>Vista previa de nivel · sin reproducción</p><button type="button" data-mute aria-pressed="false">Poner a cero</button></footer>
+</section>
+<script>
+  import { press } from '@yewdiel21/motion-kit';
+  const root = document.querySelector<HTMLElement>('[data-equalizer-demo]')!;
+  const slider = root.querySelector('mk-equalizer-slider') as HTMLElement & { value: number; setValue(value: number): void };
+  let previous = 60;
+  const paint = () => {
+    root.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.level) === slider.value)));
+    const mute = root.querySelector<HTMLButtonElement>('[data-mute]')!; mute.setAttribute('aria-pressed', String(slider.value === 0)); mute.textContent = slider.value === 0 ? 'Restaurar nivel' : 'Poner a cero';
+  };
+  root.addEventListener('mk:input', paint);
+  root.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((button) => button.addEventListener('click', () => { press(button); slider.setValue(Number(button.dataset.level)); paint(); }));
+  root.querySelector<HTMLButtonElement>('[data-mute]')!.addEventListener('click', (event) => { press(event.currentTarget as HTMLElement); if (slider.value) { previous = slider.value; slider.setValue(0); } else slider.setValue(previous); paint(); });
+</script>

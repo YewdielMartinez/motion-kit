@@ -1,3 +1,18 @@
+import { createNotFound } from '../components/not-found/engine';
+import { createMorphingPageDots } from '../components/morphing-page-dots/engine';
+import { createBadgeButton } from '../components/badge-button/engine';
+import { createMagnetizeButton } from '../components/magnetize-button/engine';
+import { createParticleButton } from '../components/particle-button/engine';
+import { createHandwritingText } from '../components/handwriting-text/engine';
+import { createStickyHeader } from '../components/sticky-header/engine';
+import { createScrollPreviewDock } from '../components/scroll-preview-dock/engine';
+import { createBentoGrid } from '../components/bento-grid/engine';
+import { createNotificationStack } from '../components/notification-stack/engine';
+import { createRatingScale } from '../components/rating-scale/engine';
+import { createTemperatureSlider } from '../components/temperature-slider/engine';
+import { createEqualizerSlider } from '../components/equalizer-slider/engine';
+import { createRadioGroup } from '../components/radio-group/engine';
+import { createStepper } from '../components/stepper/engine';
 import { createQuantity } from '../components/quantity/engine';
 import { createPagination } from '../components/pagination/engine';
 import { createHoverCard } from '../components/hover-card/engine';
@@ -120,6 +135,22 @@ import { createWheelPicker } from '../components/wheel-picker/engine';
 type Factory = (el: HTMLElement, options: Record<string, unknown>) => Instance;
 
 const factories = {
+  'stepper': createStepper,
+  'radio-group': createRadioGroup,
+  'equalizer-slider': createEqualizerSlider,
+  'temperature-slider': createTemperatureSlider,
+  'rating-scale': createRatingScale,
+  'notification-stack': createNotificationStack,
+  'bento-grid': createBentoGrid,
+  'scroll-preview-dock': createScrollPreviewDock,
+  'sticky-header': createStickyHeader,
+  'handwriting-text': createHandwritingText,
+  'particle-button': createParticleButton,
+  'magnetize-button': createMagnetizeButton,
+  'badge-button': createBadgeButton,
+  'morphing-page-dots': createMorphingPageDots,
+  'not-found': createNotFound,
+
   'wheel-picker': createWheelPicker,
   'drilldown-menu': createDrilldownMenu,
   'voice-message-bubble': createVoiceMessageBubble,

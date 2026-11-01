@@ -1155,6 +1155,186 @@
       "element": "components/wheel-picker/element.ts",
       "react": "components/wheel-picker/react.tsx",
       "since": "0.17.0"
+    },
+    "stepper": {
+      "kind": "component",
+      "description": "Indicadores de pasos horizontales, verticales, compactos y por puntos con progreso animado.",
+      "files": [
+        "components/stepper/engine.ts",
+        "components/stepper/stepper.css",
+        "components/stepper/README.md"
+      ],
+      "react": "components/stepper/react.tsx",
+      "element": "components/stepper/element.ts",
+      "since": "0.18.0"
+    },
+    "radio-group": {
+      "kind": "component",
+      "description": "Selección única con radios nativos, tarjetas o píldoras y resaltado elástico.",
+      "files": [
+        "components/radio-group/engine.ts",
+        "components/radio-group/radio-group.css",
+        "components/radio-group/README.md"
+      ],
+      "react": "components/radio-group/react.tsx",
+      "element": "components/radio-group/element.ts",
+      "since": "0.18.0"
+    },
+    "equalizer-slider": {
+      "kind": "component",
+      "description": "Control numérico de volumen con barras tipo ecualizador, respuesta al arrastre y cifras animadas.",
+      "files": [
+        "components/equalizer-slider/engine.ts",
+        "components/equalizer-slider/equalizer-slider.css",
+        "components/equalizer-slider/README.md"
+      ],
+      "react": "components/equalizer-slider/react.tsx",
+      "element": "components/equalizer-slider/element.ts",
+      "since": "0.18.0"
+    },
+    "temperature-slider": {
+      "kind": "component",
+      "description": "Temperatura con control nativo, transiciones de estado y cifra que rueda.",
+      "files": [
+        "components/temperature-slider/engine.ts",
+        "components/temperature-slider/temperature-slider.css",
+        "components/temperature-slider/README.md"
+      ],
+      "react": "components/temperature-slider/react.tsx",
+      "element": "components/temperature-slider/element.ts",
+      "since": "0.18.0"
+    },
+    "rating-scale": {
+      "kind": "component",
+      "description": "Escala de valoración numérica o de satisfacción con radios accesibles y selección animada.",
+      "files": [
+        "components/rating-scale/engine.ts",
+        "components/rating-scale/rating-scale.css",
+        "components/rating-scale/README.md"
+      ],
+      "react": "components/rating-scale/react.tsx",
+      "element": "components/rating-scale/element.ts",
+      "since": "0.18.0"
+    },
+    "notification-stack": {
+      "kind": "component",
+      "description": "Notificaciones superpuestas que se expanden, permiten acciones y se descartan con movimiento.",
+      "files": [
+        "components/notification-stack/engine.ts",
+        "components/notification-stack/notification-stack.css",
+        "components/notification-stack/README.md"
+      ],
+      "react": "components/notification-stack/react.tsx",
+      "element": "components/notification-stack/element.ts",
+      "since": "0.18.0"
+    },
+    "bento-grid": {
+      "kind": "component",
+      "description": "Grid adaptable con spans, filtros y reordenamiento animado mediante Flip.",
+      "files": [
+        "components/bento-grid/engine.ts",
+        "components/bento-grid/bento-grid.css",
+        "components/bento-grid/README.md"
+      ],
+      "react": "components/bento-grid/react.tsx",
+      "element": "components/bento-grid/element.ts",
+      "since": "0.18.0"
+    },
+    "scroll-preview-dock": {
+      "kind": "component",
+      "description": "Dock de navegación con vistas previas de secciones y seguimiento del scroll.",
+      "files": [
+        "components/scroll-preview-dock/engine.ts",
+        "components/scroll-preview-dock/scroll-preview-dock.css",
+        "components/scroll-preview-dock/README.md"
+      ],
+      "react": "components/scroll-preview-dock/react.tsx",
+      "element": "components/scroll-preview-dock/element.ts",
+      "since": "0.18.0"
+    },
+    "sticky-header": {
+      "kind": "component",
+      "description": "Cabecera que se compacta al desplazar sin cambiar el espacio del contenido.",
+      "files": [
+        "components/sticky-header/engine.ts",
+        "components/sticky-header/sticky-header.css",
+        "components/sticky-header/README.md"
+      ],
+      "react": "components/sticky-header/react.tsx",
+      "element": "components/sticky-header/element.ts",
+      "since": "0.18.0"
+    },
+    "handwriting-text": {
+      "kind": "component",
+      "description": "Texto trazado con glifos vectoriales originales, animación de escritura y repetición.",
+      "files": [
+        "components/handwriting-text/engine.ts",
+        "components/handwriting-text/handwriting-text.css",
+        "components/handwriting-text/README.md"
+      ],
+      "react": "components/handwriting-text/react.tsx",
+      "element": "components/handwriting-text/element.ts",
+      "since": "0.18.0"
+    },
+    "particle-button": {
+      "kind": "component",
+      "description": "Botón con pulsación elástica y partículas al completar una acción.",
+      "files": [
+        "components/particle-button/engine.ts",
+        "components/particle-button/particle-button.css",
+        "components/particle-button/README.md"
+      ],
+      "react": "components/particle-button/react.tsx",
+      "element": "components/particle-button/element.ts",
+      "since": "0.18.0"
+    },
+    "magnetize-button": {
+      "kind": "component",
+      "description": "Botón que atrae partículas al señalar o enfocar y las libera al salir.",
+      "files": [
+        "components/magnetize-button/engine.ts",
+        "components/magnetize-button/magnetize-button.css",
+        "components/magnetize-button/README.md"
+      ],
+      "react": "components/magnetize-button/react.tsx",
+      "element": "components/magnetize-button/element.ts",
+      "since": "0.18.0"
+    },
+    "badge-button": {
+      "kind": "component",
+      "description": "Botón con insignia, contador que rueda y respuesta al añadir o quitar.",
+      "files": [
+        "components/badge-button/engine.ts",
+        "components/badge-button/badge-button.css",
+        "components/badge-button/README.md"
+      ],
+      "react": "components/badge-button/react.tsx",
+      "element": "components/badge-button/element.ts",
+      "since": "0.18.0"
+    },
+    "morphing-page-dots": {
+      "kind": "component",
+      "description": "Paginación de carrusel con indicador que se estira entre páginas y teclado.",
+      "files": [
+        "components/morphing-page-dots/engine.ts",
+        "components/morphing-page-dots/morphing-page-dots.css",
+        "components/morphing-page-dots/README.md"
+      ],
+      "react": "components/morphing-page-dots/react.tsx",
+      "element": "components/morphing-page-dots/element.ts",
+      "since": "0.18.0"
+    },
+    "not-found": {
+      "kind": "component",
+      "description": "Estado 404 reutilizable con ilustración animada, regreso y enlace al inicio.",
+      "files": [
+        "components/not-found/engine.ts",
+        "components/not-found/not-found.css",
+        "components/not-found/README.md"
+      ],
+      "react": "components/not-found/react.tsx",
+      "element": "components/not-found/element.ts",
+      "since": "0.18.0"
     }
   }
 }

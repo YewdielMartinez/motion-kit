@@ -1,0 +1,14 @@
+---
+import '@yewdiel21/motion-kit/css';
+import '@yewdiel21/motion-kit/css/themes/oled';
+import '@yewdiel21/motion-kit/css/fonts';
+---
+<!doctype html>
+<html lang="es" data-mk-theme="oled" data-mk-mode="dark">
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><link rel="icon" href="/favicon.svg" /><title>Página no encontrada · motion-kit</title></head>
+  <body class="mk-app">
+    <main><h1 class="mk-sr-only">Página no encontrada</h1><mk-not-found brand="motion kit" title="Esta ruta se perdió." description="El componente que buscas puede estar en el catálogo. Volvamos a un lugar conocido." home-href="/" home-label="Explorar componentes"><p>Esta página no existe. <a href="/">Volver al catálogo</a></p></mk-not-found></main>
+    <script>import { defineNotFound } from '@yewdiel21/motion-kit/elements'; defineNotFound();</script>
+  </body>
+</html>
+<style>body { margin: 0; min-height: 100dvh; background: var(--mk-bg); color: var(--mk-text); font-family: var(--mk-font); } main { min-height: 100dvh; display: grid; place-content: center; padding: 24px; } mk-not-found { width: min(100%, 38rem); margin-inline: auto; }</style>

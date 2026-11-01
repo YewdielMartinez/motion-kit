@@ -2,6 +2,7 @@ import { gsap, EASE, registerMotion } from '../../core/gsap';
 import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
+import { press, ringPulse } from '../../motion/micro';
 
 export interface DrilldownMenuItem {
   /** Unique among siblings; IDs form the navigation path. */
@@ -66,6 +67,12 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
   let focused: string | null = null;
   const remembered = new Map<string, string>();
   let animation: gsap.core.Timeline | null = null;
+  let hoverMotion: gsap.core.Tween | null = null;
+  const effects = new Set<gsap.core.Animation>();
+  const keep = (effect: gsap.core.Animation | null) => {
+    for (const animation of effects) if (animation.totalProgress() === 1) effects.delete(animation);
+    if (effect) effects.add(effect);
+  };
 
   const header = document.createElement('div');
   header.dataset.mkDrilldownHeader = '';
@@ -91,7 +98,9 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
   const empty = document.createElement('p');
   empty.dataset.mkDrilldownEmpty = '';
   empty.setAttribute('role', 'status');
-  viewport.append(menu, empty);
+  const highlight = document.createElement('span');
+  highlight.dataset.mkDrilldownHighlight = ''; highlight.setAttribute('aria-hidden', 'true');
+  viewport.append(highlight, menu, empty);
   backButton.setAttribute('aria-controls', menu.id);
   root.append(header, breadcrumb, viewport);
   scope.attr(root, 'data-mk-ready', '');
@@ -112,10 +121,19 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
   const level = () => levelAt(path);
   const enabled = () => [...menu.querySelectorAll<HTMLButtonElement>('[data-mk-drilldown-item]')].filter((item) => !item.disabled);
   const buttonOf = (id: string) => enabled().find((item) => item.dataset.mkDrilldownItem === id);
+  const highlightItem = (button?: HTMLButtonElement | null) => {
+    hoverMotion?.kill();
+    for (const item of enabled()) item.toggleAttribute('data-mk-highlighted', item === button);
+    if (!button) { highlight.style.opacity = '0'; return; }
+    const geometry = { x: button.offsetLeft + menu.offsetLeft, y: button.offsetTop + menu.offsetTop, width: button.offsetWidth, height: button.offsetHeight, opacity: 1 };
+    if (reduced()) gsap.set(highlight, geometry);
+    else hoverMotion = gsap.to(highlight, { ...geometry, duration: .35, ease: EASE.swatch });
+  };
   const cancelMotion = () => {
     animation?.kill();
+    hoverMotion?.kill();
     animation = null;
-    gsap.set(menu, { clearProps: 'transform,opacity,filter' });
+    gsap.set([menu, heading, breadcrumb, ...menu.children], { clearProps: 'transform,opacity,filter' });
     gsap.set(viewport, { clearProps: 'height' });
   };
   const roving = (id: string | null, focus = false) => {
@@ -127,6 +145,7 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
     menu.tabIndex = target ? -1 : 0;
     if (focused) remembered.set(JSON.stringify(path), focused);
     if (focus) (target ?? menu).focus({ preventScroll: true });
+    if (focus) highlightItem(target);
   };
   const notifyPath = () => {
     const next = [...path];
@@ -137,6 +156,7 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
   const render = (direction: number, focus: boolean, preferred?: string | null) => {
     const oldHeight = viewport.getBoundingClientRect().height;
     cancelMotion();
+    highlightItem(null);
     const current = level();
     const label = config.label ?? 'Actions';
     const title = current.ancestors.at(-1)?.label ?? label;
@@ -203,6 +223,8 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
       // duplicated menuitems and allows rapid navigation without stale callbacks.
       animation = gsap.timeline({ onComplete: () => { animation = null; } })
         .fromTo(menu, { x: 28 * direction, opacity: 0, filter: 'blur(6px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.36, ease: EASE.signature, clearProps: 'transform,opacity,filter' });
+      animation.fromTo([heading, breadcrumb], { y: -6, opacity: .3, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: .3, ease: EASE.pop, clearProps: 'transform,opacity,filter' }, 0)
+        .fromTo([...menu.children], { x: 12 * direction, opacity: 0 }, { x: 0, opacity: 1, duration: .3, stagger: .035, ease: EASE.swatchLight, clearProps: 'transform,opacity' }, .04);
       const nextHeight = viewport.getBoundingClientRect().height;
       if (oldHeight > 0 && nextHeight > 0 && oldHeight !== nextHeight) {
         animation.fromTo(viewport, { height: oldHeight }, { height: nextHeight, duration: 0.36, ease: EASE.signature, clearProps: 'height' }, 0);
@@ -237,6 +259,11 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
     const item = level().items.find((entry) => entry.id === id);
     if (!item || item.disabled) return;
     if (branch(item)) return void open(id);
+    const button = buttonOf(id);
+    if (button) {
+      for (const row of enabled()) row.toggleAttribute('data-mk-chosen', row === button);
+      keep(press(button)); keep(ringPulse(button));
+    }
     const selected = copyItems([item])[0]!;
     const selectedPath = [...path, item.id];
     root.dispatchEvent(new CustomEvent('mk:select', { bubbles: true, detail: { item: selected, path: [...selectedPath] } }));
@@ -251,8 +278,17 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
   });
   scope.on(menu, 'focusin', (event) => {
     const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mk-drilldown-item]');
-    if (button && !button.disabled) roving(button.dataset.mkDrilldownItem!, false);
+    if (button && !button.disabled) { roving(button.dataset.mkDrilldownItem!, false); highlightItem(button); }
   });
+  scope.on(menu, 'pointerover', event => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mk-drilldown-item]');
+    if (button && !button.disabled) highlightItem(button);
+  });
+  scope.on(menu, 'pointerleave', () => highlightItem(menu.contains(document.activeElement) ? buttonOf(focused ?? '') : null));
+  if (typeof ResizeObserver === 'function') scope.observe(new ResizeObserver(() => {
+    const current = menu.querySelector<HTMLButtonElement>('[data-mk-highlighted]');
+    if (current) highlightItem(current);
+  })).observe(menu);
   scope.on(root, 'keydown', (event) => {
     const key = (event as KeyboardEvent).key;
     if ((key === 'ArrowLeft' || key === 'Escape') && path.length) {
@@ -279,7 +315,7 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
       activate(button.dataset.mkDrilldownItem!);
     }
   });
-  scope.on(backButton, 'click', () => back());
+  scope.on(backButton, 'click', () => { keep(press(backButton)); back(); });
   scope.on(breadcrumb, 'click', (event) => {
     const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mk-drilldown-crumb]');
     if (!button || !breadcrumb.contains(button)) return;
@@ -288,6 +324,8 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
   });
   scope.add(() => {
     cancelMotion();
+    for (const effect of effects) effect.kill();
+    gsap.killTweensOf([heading, breadcrumb, highlight]);
     remembered.clear();
     header.remove();
     breadcrumb.remove();

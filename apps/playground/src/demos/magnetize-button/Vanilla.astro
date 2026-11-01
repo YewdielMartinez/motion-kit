@@ -1,0 +1,20 @@
+---
+import './demo.css';
+---
+<div class="magnet-demo" data-magnet-demo data-gathered="false">
+  <p>De ideas sueltas a un comienzo</p><h3>Todo empieza por conectar.</h3>
+  <div class="magnet-demo__ideas"><span>Una pregunta</span><span>Un boceto</span><span>Una intuición</span></div>
+  <div class="magnet-demo__control"><button class="mk-magnetize-button" type="button" data-magnet-action>Reunir ideas <span aria-hidden="true">↘</span></button></div>
+  <p data-magnet-status aria-live="polite">Acerca el puntero o usa Tab para atraer las partículas.</p>
+  <button class="magnet-demo__reset" type="button" data-magnet-reset>Soltar las ideas</button>
+</div>
+<script>
+  import { createMagnetizeButton } from '@yewdiel21/motion-kit';
+  const demo = document.querySelector<HTMLElement>('[data-magnet-demo]')!;
+  const magnet = createMagnetizeButton(demo.querySelector('[data-magnet-action]'), { onAction: () => {
+    demo.dataset.gathered = 'true'; demo.querySelector('[data-magnet-status]')!.textContent = 'Tres ideas reunidas. Ya tienes un punto de partida.';
+  } });
+  demo.querySelector('[data-magnet-reset]')!.addEventListener('click', () => { demo.dataset.gathered = 'false'; magnet.release(); demo.querySelector('[data-magnet-status]')!.textContent = 'Acerca el puntero o usa Tab para atraer las partículas.'; });
+  document.addEventListener('astro:before-swap', () => magnet.destroy(), { once: true });
+  window.addEventListener('pagehide', () => magnet.destroy(), { once: true });
+</script>

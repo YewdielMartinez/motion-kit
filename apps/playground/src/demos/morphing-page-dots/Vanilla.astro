@@ -1,0 +1,28 @@
+---
+import { SCENES } from '../_shared/scenes';
+import './demo.css';
+const scenes = SCENES.slice(0, 4);
+---
+<div class="page-dots-demo" data-page-dots-demo role="region" aria-roledescription="carrusel" aria-label="Lugares para desconectar">
+  <figure id="page-dots-slide" aria-live="polite"><img src={scenes[0]!.src} alt={scenes[0]!.alt} /><figcaption><h3>{scenes[0]!.caption}</h3><span data-page-number>01 / 04</span></figcaption></figure>
+  <div class="page-dots-demo__navigation">
+    <button class="page-dots-demo__arrow" type="button" aria-label="Imagen anterior" data-page-prev>←</button>
+    <div class="mk-morphing-page-dots" data-page-dots></div>
+    <button class="page-dots-demo__arrow" type="button" aria-label="Imagen siguiente" data-page-next>→</button>
+  </div>
+</div>
+<script>
+  import { createMorphingPageDots } from '@yewdiel21/motion-kit';
+  import { SCENES } from '../_shared/scenes';
+  const scenes = SCENES.slice(0, 4);
+  const demo = document.querySelector<HTMLElement>('[data-page-dots-demo]')!;
+  const dots = createMorphingPageDots(demo.querySelector('[data-page-dots]'), { count: 4, labels: scenes.map((scene) => scene.caption), pageIds: scenes.map(() => 'page-dots-slide'), onChange: (index) => {
+    const scene = scenes[index]!; const image = demo.querySelector('img')!;
+    image.src = scene.src; image.alt = scene.alt; demo.querySelector('h3')!.textContent = scene.caption;
+    demo.querySelector('[data-page-number]')!.textContent = `0${index + 1} / 04`;
+  } });
+  demo.querySelector('[data-page-prev]')!.addEventListener('click', () => dots.setValue((dots.value + 3) % 4, true));
+  demo.querySelector('[data-page-next]')!.addEventListener('click', () => dots.setValue((dots.value + 1) % 4, true));
+  document.addEventListener('astro:before-swap', () => dots.destroy(), { once: true });
+  window.addEventListener('pagehide', () => dots.destroy(), { once: true });
+</script>

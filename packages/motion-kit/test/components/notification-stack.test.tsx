@@ -1,0 +1,107 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { createElement } from 'react';
+import { cleanup, render } from '@testing-library/react';
+import { media } from '../setup';
+import { createNotificationStack, type NotificationStackInstance } from '../../src/components/notification-stack/engine';
+import { NotificationStack, type NotificationStackProps } from '../../src/components/notification-stack/react';
+import { defineNotificationStack, type MkNotificationStackElement } from '../../src/components/notification-stack/element';
+
+const instances: NotificationStackInstance[] = [];
+const host = () => { const node = document.createElement('div'); document.body.append(node); return node; };
+const create = (root: HTMLElement, options: Parameters<typeof createNotificationStack>[1] = {}) => { const instance = createNotificationStack(root, options); instances.push(instance); return instance; };
+beforeEach(() => { media.reduced = true; vi.useFakeTimers(); Object.defineProperty(document, 'hidden', { configurable: true, value: false }); });
+afterEach(() => { cleanup(); instances.splice(0).forEach((instance) => instance.destroy()); document.body.replaceChildren(); vi.useRealTimers(); media.reduced = false; });
+
+describe('notification stack', () => {
+  test('overlapping cards expose only the newest controls until expanded; collapse restores safe focus', () => {
+    const root = host();
+    const stack = create(root, { items: [{ id: 'a', title: 'Older', duration: 0 }, { id: 'b', title: 'Latest', duration: 0 }] });
+    const older = root.querySelector<HTMLElement>('[data-mk-notification=a]')!;
+    expect(older.inert).toBe(true);
+    expect(older.getAttribute('aria-hidden')).toBe('true');
+    const toggle = root.querySelector<HTMLButtonElement>('.mk-notification-stack__toggle')!;
+    toggle.click();
+    expect(stack.expanded).toBe(true);
+    expect(older.inert).toBe(false);
+    older.querySelector('button')!.focus();
+    stack.collapse();
+    expect(document.activeElement).toBe(toggle);
+    expect(older.inert).toBe(true);
+  });
+  test('timed duration pauses for overlapping hover and focus, then resumes with the remaining time', () => {
+    const root = host();
+    const stack = create(root, { items: [{ id: 'a', title: 'Timed', duration: 1000 }] });
+    vi.advanceTimersByTime(350);
+    root.dispatchEvent(new Event('pointerenter'));
+    vi.advanceTimersByTime(2000);
+    root.querySelector('button')!.focus();
+    root.dispatchEvent(new Event('pointerleave'));
+    vi.advanceTimersByTime(2000);
+    expect(stack.items).toHaveLength(1);
+    const outside = document.createElement('button'); document.body.append(outside); outside.focus();
+    vi.advanceTimersByTime(649);
+    expect(stack.items).toHaveLength(1);
+    vi.advanceTimersByTime(2);
+    expect(stack.items).toHaveLength(0);
+  });
+  test('updates preserve lifetime, disabled pauses it, and actions dismiss without leaving focus on a removed card', () => {
+    const root = host(); const action = vi.fn(); const dismissed = vi.fn();
+    const stack = create(root, { items: [{ id: 'a', title: 'Original', duration: 1000 }], onDismiss: dismissed });
+    vi.advanceTimersByTime(400);
+    stack.setOptions({ items: [{ id: 'a', title: 'Updated', duration: 1000, action: { label: 'Open', onClick: action } }], disabled: true });
+    vi.advanceTimersByTime(2000);
+    expect(stack.items).toHaveLength(1);
+    expect(root.querySelector<HTMLButtonElement>('[data-mk-notification-action]')!.disabled).toBe(true);
+    stack.setOptions({ disabled: false });
+    const button = root.querySelector<HTMLButtonElement>('[data-mk-notification-action]')!;
+    button.focus(); button.click();
+    expect(action).toHaveBeenCalledOnce();
+    expect(dismissed).toHaveBeenCalledWith('a');
+    expect(root.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement?.isConnected).toBe(true);
+  });
+  test('explicit expanded options apply while disabled without enabling user interaction or restarting timers', () => {
+    const root = host(); const changed = vi.fn();
+    const stack = create(root, { items: [{ id: 'a', title: 'Older', duration: 1000 }, { id: 'b', title: 'Latest', duration: 1000 }], onExpandedChange: changed });
+    stack.setOptions({ disabled: true, expanded: true });
+    expect(stack.expanded).toBe(true);
+    expect(root.querySelector('.mk-notification-stack__toggle')?.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector<HTMLElement>('[data-mk-notification=a]')!.inert).toBe(true);
+    vi.advanceTimersByTime(2000);
+    expect(stack.items).toHaveLength(2);
+    stack.collapse();
+    expect(stack.expanded).toBe(true);
+    stack.setOptions({ expanded: false });
+    expect(stack.expanded).toBe(false);
+    expect(changed).not.toHaveBeenCalled();
+    stack.setOptions({ disabled: false });
+    vi.advanceTimersByTime(1001);
+    expect(stack.items).toHaveLength(0);
+  });
+  test('destroy stops timers and restores authored nodes and attributes; other instances stay isolated', () => {
+    const root = host(); const original = document.createElement('p'); original.textContent = 'Fallback'; root.append(original);
+    const before = root.outerHTML; const dismissed = vi.fn();
+    const stack = create(root, { items: [{ id: 'one', title: 'One', duration: 1000 }], onDismiss: dismissed });
+    const other = create(host(), { items: [{ id: 'two', title: 'Two', duration: 0 }] });
+    stack.destroy(); vi.advanceTimersByTime(2000);
+    expect(dismissed).not.toHaveBeenCalled();
+    expect(root.outerHTML).toBe(before);
+    expect(root.firstChild).toBe(original);
+    expect(other.items.map((item) => item.id)).toEqual(['two']);
+  });
+  test('React filters runtime children/html and custom element option changes retain pushed notifications', () => {
+    const view = render(createElement(NotificationStack, { items: [{ id: 'safe', title: 'Safe', duration: 0 }], children: 'Do not reconcile', dangerouslySetInnerHTML: { __html: '<button>Unsafe</button>' } } as unknown as NotificationStackProps));
+    expect(view.container.textContent).toContain('Safe');
+    expect(view.container.textContent).not.toContain('Unsafe');
+    expect(view.container.textContent).not.toContain('Do not reconcile');
+    defineNotificationStack();
+    const element = document.createElement('mk-notification-stack') as MkNotificationStackElement;
+    document.body.append(element); const engine = element.instance;
+    element.push({ id: 'local', title: 'Keep me', duration: 0 });
+    element.setAttribute('label', 'Inbox'); element.setAttribute('expanded', 'true');
+    expect(element.instance).toBe(engine);
+    expect(element.items.map((item) => item.id)).toEqual(['local']);
+    expect(element.expanded).toBe(true);
+    element.remove();
+  });
+});

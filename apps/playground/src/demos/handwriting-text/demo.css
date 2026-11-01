@@ -1,0 +1,8 @@
+.handwriting-demo { display: grid; justify-items: center; gap: 1.5rem; width: min(100%, 30rem); padding: 1rem; font-family: var(--mk-font); color: var(--mk-text); }
+.handwriting-demo > p { margin: 0; font-size: .75rem; color: var(--mk-muted); letter-spacing: .08em; text-transform: uppercase; }
+.handwriting-demo__line { display: grid; align-items: center; min-height: 7.5rem; width: 100%; border-bottom: 1px solid var(--mk-outline-soft); }
+.handwriting-demo__tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: .75rem; width: 100%; }
+.handwriting-demo label { display: grid; gap: .4rem; min-width: 0; color: var(--mk-muted); font-size: .75rem; }
+.handwriting-demo input { width: min(17rem, 100%); min-height: 44px; box-sizing: border-box; padding: .6rem .85rem; border: 1px solid var(--mk-outline-soft); border-radius: 12px; background: var(--mk-surface-2); color: var(--mk-text); font: 1rem var(--mk-font); }
+.handwriting-demo button { min-height: 44px; border: 0; border-radius: 12px; padding: .7rem 1rem; background: var(--mk-surface-3); color: var(--mk-text); font: 500 .875rem var(--mk-font); cursor: pointer; }
+.handwriting-demo :is(input, button):focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }

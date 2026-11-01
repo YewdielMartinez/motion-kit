@@ -174,3 +174,19 @@ export { WaveformPlayer, type WaveformPlayerProps } from '../components/waveform
 export { VoiceMessageBubble, type VoiceMessageBubbleProps } from '../components/voice-message-bubble/react';
 export { DrilldownMenu, type DrilldownMenuProps, type DrilldownMenuHandle } from '../components/drilldown-menu/react';
 export { WheelPicker, type WheelPickerProps } from '../components/wheel-picker/react';
+
+export { Stepper, type StepperProps } from '../components/stepper/react';
+export { RadioGroup, type RadioGroupProps } from '../components/radio-group/react';
+export { EqualizerSlider, type EqualizerSliderProps } from '../components/equalizer-slider/react';
+export { TemperatureSlider, type TemperatureSliderProps } from '../components/temperature-slider/react';
+export { RatingScale, type RatingScaleProps } from '../components/rating-scale/react';
+export { NotificationStack, type NotificationStackProps } from '../components/notification-stack/react';
+export { BentoGrid, type BentoGridProps } from '../components/bento-grid/react';
+export { ScrollPreviewDock, type ScrollPreviewDockProps } from '../components/scroll-preview-dock/react';
+export { StickyHeader, type StickyHeaderProps } from '../components/sticky-header/react';
+export { HandwritingText, type HandwritingTextProps } from '../components/handwriting-text/react';
+export { ParticleButton, type ParticleButtonProps } from '../components/particle-button/react';
+export { MagnetizeButton, type MagnetizeButtonProps } from '../components/magnetize-button/react';
+export { BadgeButton, type BadgeButtonProps } from '../components/badge-button/react';
+export { MorphingPageDots, type MorphingPageDotsProps } from '../components/morphing-page-dots/react';
+export { NotFound, type NotFoundProps } from '../components/not-found/react';

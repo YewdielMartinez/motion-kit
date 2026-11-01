@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { DrilldownMenu, type DrilldownMenuHandle } from '@yewdiel21/motion-kit/react';
 import type { DrilldownMenuItem } from '@yewdiel21/motion-kit';
 import '../_shared/ui-demo.css';
+import '../_shared/intent-demos.css';
 
 const ACTIONS: DrilldownMenuItem[] = [
   { id: 'project', label: 'Proyecto', description: 'Compartir, exportar y organizar', children: [
@@ -30,7 +31,7 @@ export default function Demo() {
   const menu = useRef<DrilldownMenuHandle>(null);
   const [path, setPath] = useState<string[]>([]);
   const [status, setStatus] = useState('Elige una acción. Proyecto → Compartir tiene tres niveles.');
-  return <div className="ui-demo">
+  return <div className="ui-demo actions-demo">
     <article className="ui-card" style={{ maxWidth: '30rem', width: '100%' }}>
       <div><h3>Acciones del proyecto</h3><p className="ui-meta">Entra en un grupo y vuelve con la flecha, la ruta o Escape.</p></div>
       <DrilldownMenu

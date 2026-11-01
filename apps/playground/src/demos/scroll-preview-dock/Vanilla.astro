@@ -1,0 +1,31 @@
+---
+import { chapters, cover } from './data';
+import './demo.css';
+---
+<article class="surface-demo preview-dock-demo" data-preview-dock-demo>
+  <header><p class="surface-demo__eyebrow">Un mapa, siempre a mano</p><h3>Recorre la historia</h3></header>
+  <div class="surface-demo__scroller preview-dock-demo__scroller" data-scroller role="region" aria-label="Historia desplazable" tabindex="0">
+    {chapters.map((part, index) => <section class="preview-dock-demo__section" data-section={part.key}><div><strong>{part.label}</strong><p>{part.text}</p></div><img src={cover(index)} alt="" /></section>)}
+  </div>
+  <div data-dock></div>
+  <div class="surface-demo__controls"><button type="button" class="surface-demo__button" data-reset>Volver al inicio</button><p class="surface-demo__hint">Desliza el panel o elige una miniatura.</p></div>
+</article>
+<script>
+  import { createScrollPreviewDock, press } from '@yewdiel21/motion-kit';
+  import { chapters, cover } from './data';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-preview-dock-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const controller = new AbortController(); const { signal } = controller;
+    const id = `dock-${crypto.randomUUID()}`;
+    const scroller = root.querySelector<HTMLElement>('[data-scroller]')!;
+    const items = chapters.map((part, index) => {
+      const section = scroller.querySelector<HTMLElement>(`[data-section="${part.key}"]`)!;
+      section.id = `${id}-${part.key}`;
+      return { id: section.id, section, label: part.label, description: part.description, thumbnail: cover(index) };
+    });
+    const dock = createScrollPreviewDock(root.querySelector('[data-dock]'), { items, scroller, offset: 10 });
+    root.querySelector('[data-reset]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); scroller.scrollTo({ top: 0, behavior: 'auto' }); }, { signal });
+    document.addEventListener('astro:before-swap', () => { controller.abort(); dock.destroy(); }, { once: true, signal });
+  }
+</script>

@@ -1,0 +1,14 @@
+.mk-handwriting-text,
+mk-handwriting-text {
+  --mk-handwriting-width: 28rem;
+  display: inline-block;
+  width: min(100%, var(--mk-handwriting-width));
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+  line-height: 1;
+}
+[data-mk-handwriting] [data-mk-handwriting-drawing] { display: block; width: 100%; height: auto; overflow: visible; }
+[data-mk-handwriting] path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[data-mk-handwriting-fallback] { fill: currentColor; stroke: none; font: 30px var(--mk-font); }
+[data-mk-handwriting][data-mk-empty] { min-height: 1rem; }
+@media (prefers-reduced-motion: reduce) { [data-mk-handwriting] path { stroke-dashoffset: 0 !important; } }

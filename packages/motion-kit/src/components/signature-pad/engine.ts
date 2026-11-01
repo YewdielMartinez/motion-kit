@@ -1,7 +1,7 @@
-import { gsap, EASE, registerMotion } from '../../core/gsap';
-import { reduced } from '../../core/reduced';
+import { gsap, registerMotion } from '../../core/gsap';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
+import { press, blurIn, ringPulse } from '../../motion/micro';
 
 /** Coordinates are fractions of the drawing area, independent of its size. */
 export interface SignaturePoint { x: number; y: number }
@@ -170,7 +170,9 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   placeholder.dataset.mkSignaturePlaceholder = '';
   placeholder.setAttribute('aria-hidden', 'true');
   placeholder.textContent = options.placeholder ?? 'Firma aquí';
-  surface.append(svg, placeholder);
+  const pen = document.createElement('span');
+  pen.dataset.mkSignatureCursor = ''; pen.setAttribute('aria-hidden', 'true');
+  surface.append(svg, placeholder, pen);
   const footer = document.createElement('div');
   footer.dataset.mkSignatureFooter = '';
   const toolbar = document.createElement('div');
@@ -181,7 +183,9 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.mkSignatureAction = action;
-    button.textContent = text;
+    const paths: Record<string, string> = { undo: 'M9 5 4 10l5 5M4 10h9a6 6 0 0 1 6 6', redo: 'm15 5 5 5-5 5m5-5h-9a6 6 0 0 0-6 6', clear: 'm9 5 1-2h4l1 2M4 6h16M7 6l1 15h8l1-15M10 10v7m4-7v7' };
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[action]}"/></svg>`;
+    const caption = document.createElement('span'); caption.textContent = text; button.append(caption);
     toolbar.append(button);
     return button;
   };
@@ -193,13 +197,15 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   status.dataset.mkSignatureStatus = '';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  footer.append(status);
+  const heading = document.createElement('div'); heading.dataset.mkSignatureHeader = '';
+  const title = document.createElement('span'); title.textContent = options.label ?? 'Tu firma';
+  heading.append(title, status);
   const hint = document.createElement('p');
   hint.dataset.mkSignatureHint = '';
   hint.id = `mk-signature-hint-${++nextId}`;
   hint.textContent = options.hint ?? 'Dibuja con el ratón, el dedo o un lápiz. Puedes deshacer cada trazo.';
   svg.setAttribute('aria-describedby', hint.id);
-  wrapper.append(surface, footer, hint);
+  wrapper.append(heading, surface, footer, hint);
   let hidden: HTMLInputElement | null = null;
   if (options.name) {
     hidden = document.createElement('input');
@@ -209,11 +215,17 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   }
   root.append(wrapper);
   scope.add(() => wrapper.remove());
-  for (const name of ['data-mk-disabled', 'data-mk-readonly', 'data-mk-drawing', 'data-mk-empty']) scope.attr(root, name, null);
+  for (const name of ['data-mk-disabled', 'data-mk-readonly', 'data-mk-drawing', 'data-mk-empty', 'data-mk-pen-visible']) scope.attr(root, name, null);
   scope.attr(root, 'data-mk-ready', '');
   let dimensions = { width: 640, height: 240 };
   let active: { pointerId: number; stroke: SignatureStroke; path: SVGPathElement } | null = null;
-  let feedback: gsap.core.Tween | null = null;
+  const effects = new Set<gsap.core.Animation>();
+  let inkFeedback: gsap.core.Animation | null = null;
+  let statusFeedback: gsap.core.Animation | null = null;
+  const keep = (effect: gsap.core.Animation | null) => {
+    for (const animation of effects) if (animation.totalProgress() === 1) effects.delete(animation);
+    if (effect) effects.add(effect);
+  };
   const locked = () => disabled || readOnly;
 
   const update = () => {
@@ -265,9 +277,7 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
     redoStack = [];
   };
   const pulse = (button: HTMLButtonElement) => {
-    feedback?.progress(1).kill();
-    if (reduced()) return;
-    feedback = gsap.fromTo(button, { scale: 0.95 }, { scale: 1, duration: 0.24, ease: EASE.click });
+    keep(press(button));
   };
   const undo = () => {
     if (scope.disposed) return;
@@ -355,6 +365,15 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
     if (active?.pointerId === (event as PointerEvent).pointerId) cancel();
   });
   scope.on(window, 'blur', cancel);
+  const movePen = (event: Event) => {
+    const pointer = event as PointerEvent;
+    const rect = surface.getBoundingClientRect();
+    root.toggleAttribute('data-mk-pen-visible', pointer.pointerType !== 'touch' && !locked());
+    pen.style.left = `${pointer.clientX - rect.left}px`; pen.style.top = `${pointer.clientY - rect.top}px`;
+  };
+  scope.on(surface, 'pointerenter', movePen);
+  scope.on(surface, 'pointermove', movePen);
+  scope.on(surface, 'pointerleave', () => root.removeAttribute('data-mk-pen-visible'));
   scope.on(document, 'visibilitychange', () => { if (document.hidden) cancel(); });
   for (const [button, action] of [[undoButton, undo], [redoButton, redo], [clearButton, clear]] as const) scope.on(button, 'click', () => {
     if (locked() || button.disabled) return;
@@ -362,7 +381,12 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   });
   if (typeof ResizeObserver === 'function') scope.observe(new ResizeObserver(render)).observe(surface);
   scope.on(window, 'resize', render);
-  scope.add(() => { cancel(); feedback?.kill(); });
+  scope.on(root, 'mk:change', () => {
+    inkFeedback?.kill(); statusFeedback?.progress(1).kill();
+    statusFeedback = blurIn(status, { from: 'soft', duration: .2 }); inkFeedback = ringPulse(surface);
+    keep(statusFeedback); keep(inkFeedback);
+  });
+  scope.add(() => { cancel(); for (const effect of effects) effect.kill(); });
   render(); update();
 
   const exportSVG = (settings: SignatureExportOptions = {}) => {

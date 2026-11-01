@@ -1,0 +1,25 @@
+---
+import './demo.css';
+---
+<div class="particle-demo" data-particle-demo>
+  <p>Tu primer prototipo</p><h3>Un paso más cerca.</h3>
+  <div class="particle-demo__steps" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+  <button class="mk-particle-button" type="button" data-particle-action>Completar un paso <span aria-hidden="true">↗</span></button>
+  <p data-particle-status aria-live="polite">0 de 3 pasos completados</p>
+  <button class="particle-demo__reset" type="button" data-particle-reset>Empezar de nuevo</button>
+</div>
+<script>
+  import { createParticleButton } from '@yewdiel21/motion-kit';
+  const demo = document.querySelector<HTMLElement>('[data-particle-demo]')!;
+  const button = demo.querySelector<HTMLButtonElement>('[data-particle-action]')!;
+  let done = 0;
+  const paint = () => {
+    demo.querySelectorAll<HTMLElement>('.particle-demo__steps span').forEach((step, i) => { step.dataset.done = String(i < done); step.textContent = i < done ? '✓' : String(i + 1); });
+    demo.querySelector('[data-particle-status]')!.textContent = `${done} de 3 pasos completados`;
+    button.disabled = done === 3;
+  };
+  const particles = createParticleButton(button, { onAction: () => { done = Math.min(3, done + 1); paint(); } });
+  demo.querySelector('[data-particle-reset]')!.addEventListener('click', () => { done = 0; paint(); });
+  document.addEventListener('astro:before-swap', () => particles.destroy(), { once: true });
+  window.addEventListener('pagehide', () => particles.destroy(), { once: true });
+</script>

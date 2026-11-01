@@ -84,6 +84,21 @@ import { MkWaveformPlayerElement } from '../components/waveform-player/element';
 import { MkVoiceMessageBubbleElement } from '../components/voice-message-bubble/element';
 import { MkDrilldownMenuElement } from '../components/drilldown-menu/element';
 import { MkWheelPickerElement } from '../components/wheel-picker/element';
+import { MkStepperElement } from '../components/stepper/element';
+import { MkRadioGroupElement } from '../components/radio-group/element';
+import { MkEqualizerSliderElement } from '../components/equalizer-slider/element';
+import { MkTemperatureSliderElement } from '../components/temperature-slider/element';
+import { MkRatingScaleElement } from '../components/rating-scale/element';
+import { MkNotificationStackElement } from '../components/notification-stack/element';
+import { MkBentoGridElement } from '../components/bento-grid/element';
+import { MkScrollPreviewDockElement } from '../components/scroll-preview-dock/element';
+import { MkStickyHeaderElement } from '../components/sticky-header/element';
+import { MkHandwritingTextElement } from '../components/handwriting-text/element';
+import { MkParticleButtonElement } from '../components/particle-button/element';
+import { MkMagnetizeButtonElement } from '../components/magnetize-button/element';
+import { MkBadgeButtonElement } from '../components/badge-button/element';
+import { MkMorphingPageDotsElement } from '../components/morphing-page-dots/element';
+import { MkNotFoundElement } from '../components/not-found/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -173,6 +188,21 @@ export { MkWaveformPlayerElement, defineWaveformPlayer } from '../components/wav
 export { MkVoiceMessageBubbleElement, defineVoiceMessageBubble } from '../components/voice-message-bubble/element';
 export { MkDrilldownMenuElement, defineDrilldownMenu } from '../components/drilldown-menu/element';
 export { MkWheelPickerElement, defineWheelPicker } from '../components/wheel-picker/element';
+export { MkStepperElement, defineStepper } from '../components/stepper/element';
+export { MkRadioGroupElement, defineRadioGroup } from '../components/radio-group/element';
+export { MkEqualizerSliderElement, defineEqualizerSlider } from '../components/equalizer-slider/element';
+export { MkTemperatureSliderElement, defineTemperatureSlider } from '../components/temperature-slider/element';
+export { MkRatingScaleElement, defineRatingScale } from '../components/rating-scale/element';
+export { MkNotificationStackElement, defineNotificationStack } from '../components/notification-stack/element';
+export { MkBentoGridElement, defineBentoGrid } from '../components/bento-grid/element';
+export { MkScrollPreviewDockElement, defineScrollPreviewDock } from '../components/scroll-preview-dock/element';
+export { MkStickyHeaderElement, defineStickyHeader } from '../components/sticky-header/element';
+export { MkHandwritingTextElement, defineHandwritingText } from '../components/handwriting-text/element';
+export { MkParticleButtonElement, defineParticleButton } from '../components/particle-button/element';
+export { MkMagnetizeButtonElement, defineMagnetizeButton } from '../components/magnetize-button/element';
+export { MkBadgeButtonElement, defineBadgeButton } from '../components/badge-button/element';
+export { MkMorphingPageDotsElement, defineMorphingPageDots } from '../components/morphing-page-dots/element';
+export { MkNotFoundElement, defineNotFound } from '../components/not-found/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -262,6 +292,21 @@ export const ELEMENTS = {
   'mk-voice-message-bubble': MkVoiceMessageBubbleElement,
   'mk-drilldown-menu': MkDrilldownMenuElement,
   'mk-wheel-picker': MkWheelPickerElement,
+  'mk-stepper': MkStepperElement,
+  'mk-radio-group': MkRadioGroupElement,
+  'mk-equalizer-slider': MkEqualizerSliderElement,
+  'mk-temperature-slider': MkTemperatureSliderElement,
+  'mk-rating-scale': MkRatingScaleElement,
+  'mk-notification-stack': MkNotificationStackElement,
+  'mk-bento-grid': MkBentoGridElement,
+  'mk-scroll-preview-dock': MkScrollPreviewDockElement,
+  'mk-sticky-header': MkStickyHeaderElement,
+  'mk-handwriting-text': MkHandwritingTextElement,
+  'mk-particle-button': MkParticleButtonElement,
+  'mk-magnetize-button': MkMagnetizeButtonElement,
+  'mk-badge-button': MkBadgeButtonElement,
+  'mk-morphing-page-dots': MkMorphingPageDotsElement,
+  'mk-not-found': MkNotFoundElement,
   // new-component:entries
 } as const;
 

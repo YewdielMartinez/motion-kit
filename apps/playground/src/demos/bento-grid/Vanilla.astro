@@ -1,0 +1,55 @@
+---
+import './demo.css';
+const items = [
+  { id: 'week', category: 'actividad', label: 'Esta semana', title: 'Un buen ritmo', value: '24', span: 2 },
+  { id: 'notes', category: 'archivos', label: 'Notas', title: 'Ideas sueltas', value: '08', span: 1 },
+  { id: 'team', category: 'actividad', label: 'Equipo', title: 'Trabajo en común', value: '05', span: 1 },
+  { id: 'project', category: 'archivos', label: 'Proyecto', title: 'Lo que viene', value: '↗', span: 2 },
+];
+---
+<article class="surface-demo bento-demo" data-bento-demo>
+  <header><p class="surface-demo__eyebrow">Cada pieza encuentra su sitio</p><h3>Tu espacio, a tu manera</h3></header>
+  <div class="surface-demo__controls">
+    <button class="surface-demo__button" type="button" aria-pressed="true" data-filter="">Todo</button>
+    <button class="surface-demo__button" type="button" aria-pressed="false" data-filter="archivos">Archivos</button>
+    <button class="surface-demo__button" type="button" aria-pressed="false" data-filter="actividad">Actividad</button>
+    <button class="surface-demo__button" type="button" data-reorder>Reordenar</button>
+    <button class="surface-demo__button" type="button" data-add>+ Añadir</button>
+  </div>
+  <div data-grid aria-label="Resumen del espacio">
+    {items.map((item) => <article data-mk-bento-item={item.id} data-mk-category={item.category} data-mk-col-span={item.span}>
+      <span class="bento-demo__item-label">{item.label}</span><strong class="bento-demo__number">{item.value}</strong><span class="bento-demo__item-title">{item.title}</span>
+    </article>)}
+  </div>
+  <p class="surface-demo__hint">Filtra, añade una tarjeta o cambia el orden. El espacio se adapta contigo.</p>
+</article>
+<script>
+  import { createBentoGrid, press } from '@yewdiel21/motion-kit';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bento-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const controller = new AbortController();
+    const { signal } = controller;
+    const host = root.querySelector<HTMLElement>('[data-grid]')!;
+    const grid = createBentoGrid(host, { columns: 3, gap: 10 });
+    let serial = 0;
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-filter]')) button.addEventListener('click', () => {
+      press(button); grid.setFilter(button.dataset.filter || null);
+      root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((candidate) => candidate.setAttribute('aria-pressed', String(candidate === button)));
+    }, { signal });
+    root.querySelector('[data-reorder]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); grid.reorder([...host.querySelectorAll<HTMLElement>('[data-mk-bento-item]')].map((item) => item.dataset.mkBentoItem!).reverse()); }, { signal });
+    root.querySelector<HTMLButtonElement>('[data-add]')!.addEventListener('click', (event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      press(button);
+      grid.mutate(() => {
+        const item = document.createElement('article'); item.dataset.mkBentoItem = `new-${++serial}`; item.dataset.mkCategory = 'archivos';
+        const label = document.createElement('span'); label.className = 'bento-demo__item-label'; label.textContent = 'Nuevo';
+        const value = document.createElement('strong'); value.className = 'bento-demo__number'; value.textContent = '＋';
+        const title = document.createElement('span'); title.className = 'bento-demo__item-title'; title.textContent = `Borrador ${serial}`;
+        item.append(label, value, title); host.append(item);
+      });
+      button.disabled = host.children.length >= 6;
+    }, { signal });
+    document.addEventListener('astro:before-swap', () => { controller.abort(); grid.destroy(); }, { once: true, signal });
+  }
+</script>

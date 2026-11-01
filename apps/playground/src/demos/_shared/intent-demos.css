@@ -1,0 +1,15 @@
+/* Context around the controls follows the same quiet, tonal product surfaces. */
+.signature-demo, .actions-demo { width: min(100%, 34rem); margin-inline: auto; gap: 1.25rem; }
+.signature-demo > div:first-child, .actions-demo .ui-card > div:first-child { padding-inline: .5rem; }
+.signature-demo h3, .actions-demo h3 { margin: 0 0 .4rem !important; font-size: 1.5rem !important; letter-spacing: -.045em; font-weight: 500; }
+.signature-demo > .ui-row { gap: .5rem; }
+.signature-demo > .ui-row .ui-pill { flex: 1 1 40%; min-height: 44px; }
+.signature-demo > label { justify-self: end; min-height: 44px; }
+.signature-demo .ui-out { padding-inline: .5rem; font-size: .75rem; line-height: 1.5; }
+.actions-demo .ui-card { padding: 0; border: 0; border-radius: 0; background: transparent; max-width: none !important; }
+.actions-demo .mk-drilldown-menu, .actions-demo mk-drilldown-menu { max-width: none; }
+.actions-demo .ui-row { padding-inline: .5rem; }
+.actions-demo .ui-out { padding-inline: .5rem; font-size: .75rem; min-height: 2.25rem; line-height: 1.5; }
+html:not([data-preview-mode='full']) .signature-demo > .ui-row .ui-pill { flex: 1 1 0; padding-inline: .65rem; font-size: .75rem; }
+html:not([data-preview-mode='full']) .signature-demo h3, html:not([data-preview-mode='full']) .actions-demo h3 { font-size: 1.2rem !important; }
+html:not([data-preview-mode='full']) .signature-demo > label { display: none; }

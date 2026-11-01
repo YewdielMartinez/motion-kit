@@ -1,0 +1,13 @@
+.mk-particle-button,
+mk-particle-button { display: inline-flex; overflow: visible; }
+[data-mk-particle-button] {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+  min-height: 48px; padding: .8rem 1.45rem; border: 1px solid var(--mk-outline-soft); border-radius: 16px;
+  background: var(--mk-surface-3); color: var(--mk-text); font: 500 .9375rem var(--mk-font); cursor: pointer;
+  transition: background 160ms, border-radius 320ms var(--mk-ease-swatch);
+}
+[data-mk-particle-button]:hover:not(:disabled) { background: var(--mk-surface-4); border-radius: 24px; }
+[data-mk-particle-button]:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 4px; }
+[data-mk-particle-button]:disabled,
+[data-mk-particle-button][aria-disabled='true'] { opacity: .4; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { [data-mk-particle-button] { transition: none; } }

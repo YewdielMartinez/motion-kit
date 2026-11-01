@@ -2,10 +2,10 @@
 import { demoAudio, demoPeaks } from './audio';
 import './demo.css';
 ---
-<article class="audio-demo"><header><p class="audio-demo__eyebrow">Audio · 01</p><h3>Escucha cada pequeño detalle</h3><p class="audio-demo__description">Reproduce, pausa o recorre la onda con el puntero y las flechas. Cambia el ritmo con el control de velocidad.</p></header>
+<article class="audio-demo"><header><p class="audio-demo__eyebrow">Audio · 01</p><h3>Un momento para ti</h3><p class="audio-demo__description">Una pausa breve. Recorre el sonido, cambia el ritmo y vuelve a escucharlo.</p></header>
   <div class="audio-demo__player"><mk-waveform-player src={demoAudio} peaks={JSON.stringify(demoPeaks)} label="sonido de prueba sintetizado"></mk-waveform-player></div>
   <footer class="audio-demo__foot"><span>Sonido de prueba original sintetizado · sin voz humana</span><span>PCM · 6 segundos</span></footer>
-  <p class="audio-demo__description">Los picos vienen preparados para este archivo local; el componente no analiza el audio automáticamente.</p>
+
 </article>
 <script>
   import { defineWaveformPlayer } from '@yewdiel21/motion-kit/elements';

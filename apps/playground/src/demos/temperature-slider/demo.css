@@ -1,0 +1,13 @@
+.temperature-demo { width: min(100%, 440px); display: grid; gap: 1.5rem; margin-inline: auto; color: var(--mk-text); font-family: var(--mk-font); }
+.temperature-demo header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.temperature-demo small { color: var(--mk-muted); font-size: .6875rem; letter-spacing: .08em; }
+.temperature-demo h3 { margin: .25rem 0 0; font-size: 1.5rem; letter-spacing: -.035em; font-weight: 500; }
+.temperature-demo button { min-height: 44px; padding: .65rem 1rem; border: 0; border-radius: 16px; background: var(--mk-surface-2); color: var(--mk-text); font: 500 .8125rem var(--mk-font); cursor: pointer; transition: border-radius .35s var(--mk-ease-swatch), background .2s; }
+.temperature-demo button:hover { border-radius: 24px; background: var(--mk-surface-3); }
+.temperature-demo button[aria-pressed='true'] { border-radius: 64px; background: var(--mk-text); color: var(--mk-bg); }
+.temperature-demo .presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.temperature-demo footer { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--mk-outline-soft); font-size: .8125rem; }
+.temperature-demo footer span { color: var(--mk-muted); }
+.temperature-demo footer strong { font-weight: 500; }
+.temperature-demo button:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .temperature-demo button { transition: none; } }

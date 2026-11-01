@@ -2,11 +2,25 @@
 import { demoAudio, demoPeaks } from '../waveform-player/audio';
 import '../waveform-player/demo.css';
 ---
-<article class="audio-demo"><header><p class="audio-demo__eyebrow">Conversación · 02</p><h3>Un mensaje que puedes escuchar</h3><p class="audio-demo__description">Dos direcciones, el mismo control: reproduce y busca un momento sin salir de la conversación.</p></header>
+<article class="audio-demo" data-voice-demo><header><p class="audio-demo__eyebrow">Conversación · 02</p><h3>Un mensaje que puedes escuchar</h3><p class="audio-demo__description">Dos direcciones, el mismo control: reproduce y busca un momento sin salir de la conversación.</p></header>
   <div class="audio-demo__messages"><mk-voice-message-bubble src={demoAudio} peaks={JSON.stringify(demoPeaks)} author="Estudio" timestamp="10:42" direction="incoming" label="prueba de sonido entrante"></mk-voice-message-bubble><mk-voice-message-bubble src={demoAudio} peaks={JSON.stringify(demoPeaks)} author="Tú" timestamp="10:43" direction="outgoing" status="read" label="prueba de sonido saliente"></mk-voice-message-bubble></div>
+  <button type="button" class="audio-demo__action" data-voice-replay>Volver a mostrar mensajes ↗</button>
   <footer class="audio-demo__foot"><span>Ambos mensajes usan un sonido de prueba sintetizado · sin voz humana</span><span>Archivo local · 6 s</span></footer>
 </article>
 <script>
   import { defineVoiceMessageBubble } from '@yewdiel21/motion-kit/elements';
   defineVoiceMessageBubble();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-voice-demo]')) {
+    const messages = root.querySelector<HTMLElement>('.audio-demo__messages')!;
+    const button = root.querySelector<HTMLButtonElement>('[data-voice-replay]')!;
+    const nodes = [...messages.children];
+    const controller = new AbortController();
+    let frame = 0;
+    button.addEventListener('click', () => {
+      cancelAnimationFrame(frame);
+      nodes.forEach(node => node.remove());
+      frame = requestAnimationFrame(() => messages.append(...nodes));
+    }, { signal: controller.signal });
+    document.addEventListener('astro:before-swap', () => { controller.abort(); cancelAnimationFrame(frame); }, { once: true, signal: controller.signal });
+  }
 </script>

@@ -1,0 +1,16 @@
+.surface-demo { box-sizing: border-box; display: grid; gap: 12px; width: min(100%, 500px); min-width: 0; padding: 4px; color: var(--mk-text); font-family: var(--mk-font); }
+.surface-demo h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }
+.surface-demo__eyebrow { margin: 0 0 5px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mk-muted); }
+.surface-demo__controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.surface-demo__button { min-height: 34px; padding: 8px 14px; border: 0; border-radius: 64px; background: var(--mk-surface-3); color: var(--mk-text); cursor: pointer; font: 500 11px var(--mk-font); transition: background .2s, padding .4s var(--mk-ease-swatch); }
+.surface-demo__button[aria-pressed=true] { background: var(--mk-text); color: var(--mk-bg); }
+.surface-demo__button:disabled { opacity: .4; cursor: not-allowed; }
+.surface-demo__button:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
+.surface-demo__hint { margin: 0; color: var(--mk-muted); font-size: 11px; line-height: 1.5; min-height: 1.5em; }
+.surface-demo__scroller { box-sizing: border-box; overflow: auto; overscroll-behavior: contain; border-radius: 24px; background: var(--mk-surface-1); scrollbar-width: thin; scrollbar-color: var(--mk-outline-soft) transparent; }
+.surface-demo__scroller:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
+@media (hover: hover) { .surface-demo__button:not(:disabled):hover { background: var(--mk-surface-4); padding-inline: 17px; } .surface-demo__button[aria-pressed=true]:hover { background: var(--mk-text); } }
+@media (prefers-reduced-motion: reduce) { .surface-demo * { transition: none !important; } }
+.notification-demo__slot { max-height: 270px; overflow: auto; padding: 8px 10px 12px; overscroll-behavior: contain; scrollbar-width: thin; }
+.notification-demo .mk-notification-stack { margin-inline: auto; }
+.notification-demo__count { margin-left: auto; color: var(--mk-muted); font-size: 10px; }

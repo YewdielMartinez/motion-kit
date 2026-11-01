@@ -1,0 +1,10 @@
+.radio-demo { width: min(100%, 520px); display: grid; gap: 1.1rem; margin-inline: auto; color: var(--mk-text); font-family: var(--mk-font); }
+.radio-demo header { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+.radio-demo h3 { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.04em; }
+.radio-demo p { margin: .35rem 0 0; color: var(--mk-muted); font-size: .8125rem; }
+.radio-demo select { max-width: 110px; min-height: 42px; padding: .5rem .75rem; border: 1px solid var(--mk-outline-soft); border-radius: 12px; background: var(--mk-surface-1); color: var(--mk-text); font: inherit; font-size: .8125rem; }
+.radio-demo footer { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding-top: .75rem; border-top: 1px solid var(--mk-outline-soft); }
+.radio-demo output { font-size: 2.25rem; font-weight: 500; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.radio-demo output small { font-size: .8125rem; color: var(--mk-muted); letter-spacing: 0; }
+.radio-demo button { min-height: 44px; padding: .75rem 1.25rem; border: 0; border-radius: 64px; background: var(--mk-text); color: var(--mk-bg); font: 500 .875rem var(--mk-font); cursor: pointer; }
+.radio-demo :is(button, select):focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
