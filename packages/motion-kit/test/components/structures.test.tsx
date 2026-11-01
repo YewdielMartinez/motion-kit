@@ -141,6 +141,60 @@ describe('tree view', () => {
   ];
   const item = (root: Element, id: string) => root.querySelector<HTMLElement>(`[role="treeitem"][data-id="${id}"]`)!;
 
+  test('icons: folders whose lid opens with the branch, pages for leaves', () => {
+    const root = host('<div class="mk-tree-view"></div>');
+    createTreeView(root, { nodes: NODES, icons: true, expanded: ['docs'] });
+    expect(item(root, 'docs').querySelector(':scope > [data-mk-tree-row] [data-mk-tree-folder]')).not.toBeNull();
+    expect(item(root, 'cv').querySelector(':scope > [data-mk-tree-row] [data-mk-tree-page]')).not.toBeNull();
+    expect(item(root, 'docs').querySelector('[data-mk-tree-folder] svg')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  test('dragging a node lifts a card; over a branch it marks it; dropping moves the node inside it', () => {
+    const root = host('<div class="mk-tree-view"></div>');
+    const onMove = vi.fn();
+    const tree = createTreeView(root, { nodes: NODES, draggable: true, expanded: ['docs'], onMove });
+    const source = item(root, 'cv').querySelector<HTMLElement>(':scope > [data-mk-tree-row]')!;
+    const target = item(root, 'fotos').querySelector<HTMLElement>(':scope > [data-mk-tree-row]')!;
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => target;
+    try {
+      const at = (type: string, x: number, y: number, on: EventTarget = window) => on.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y, bubbles: true, cancelable: true, pointerType: 'mouse' }));
+      at('pointerdown', 10, 10, source);
+      at('pointermove', 30, 40);
+      const card = document.querySelector<HTMLElement>('[data-mk-tree-drag]')!;
+      expect(card.textContent).toContain('Currículum.pdf');
+      expect(card.getAttribute('aria-hidden')).toBe('true');
+      expect(item(root, 'fotos').hasAttribute('data-mk-tree-over')).toBe(true);
+      at('pointerup', 30, 40);
+      expect(onMove).toHaveBeenCalledWith(expect.objectContaining({ id: 'cv' }), expect.objectContaining({ id: 'fotos' }));
+      expect(item(root, 'cv').parentElement!.closest('[role="treeitem"]')!.getAttribute('data-id')).toBe('fotos');
+      expect(tree.expanded).toContain('fotos');
+      expect(document.querySelector('[data-mk-tree-drag]')).toBeNull();
+    } finally {
+      document.elementFromPoint = original;
+    }
+  });
+
+  test('a node cannot go into itself or one of its own branches', () => {
+    const root = host('<div class="mk-tree-view"></div>');
+    const onMove = vi.fn();
+    createTreeView(root, { nodes: NODES, draggable: true, expanded: ['docs'], onMove });
+    const source = item(root, 'docs').querySelector<HTMLElement>(':scope > [data-mk-tree-row]')!;
+    const inside = item(root, 'facturas').querySelector<HTMLElement>(':scope > [data-mk-tree-row]')!;
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => inside;
+    try {
+      const at = (type: string, x: number, y: number, on: EventTarget = window) => on.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y, bubbles: true, cancelable: true, pointerType: 'mouse' }));
+      at('pointerdown', 10, 10, source);
+      at('pointermove', 40, 60);
+      expect(item(root, 'facturas').hasAttribute('data-mk-tree-over')).toBe(false);
+      at('pointerup', 40, 60);
+      expect(onMove).not.toHaveBeenCalled();
+    } finally {
+      document.elementFromPoint = original;
+    }
+  });
+
   test('tree semantics: levels, positions, expanded state, one tabbable item', () => {
     const root = host('<div class="mk-tree-view"></div>');
     createTreeView(root, { nodes: NODES, expanded: ['docs'] });

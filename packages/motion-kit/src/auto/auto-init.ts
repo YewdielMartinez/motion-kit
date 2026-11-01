@@ -66,6 +66,9 @@ import { createSplitView } from '../components/split-view/engine';
 import { createDataTable } from '../components/data-table/engine';
 import { createEditableTable } from '../components/editable-table/engine';
 import { createRichTextEditor } from '../components/rich-text-editor/engine';
+import { createSelect } from '../components/select/engine';
+import { createAddToCart } from '../components/add-to-cart/engine';
+import { createScrollIsland } from '../components/scroll-island/engine';
 import { ScrollTrigger } from '../core/gsap';
 import { warnOnce, type Instance } from '../core/types';
 import { createSpringCards } from '../recipes/spring-cards/create-spring-cards';
@@ -171,6 +174,9 @@ const factories = {
   'data-table': createDataTable,
   'editable-table': createEditableTable,
   'rich-text-editor': createRichTextEditor,
+  'select': createSelect,
+  'add-to-cart': createAddToCart,
+  'scroll-island': createScrollIsland,
   'weight-hover': createWeightHover,
   'sticker': createSticker,
   'scroll-dock': createScrollDock,

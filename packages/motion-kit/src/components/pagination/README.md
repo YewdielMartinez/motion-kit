@@ -1,6 +1,6 @@
 # pagination
 
-Paginación con ventana acotada de números, extremos, elipsis y respuesta de elevación/presión.
+Paginación con ventana acotada de números, extremos y elipsis. Una píldora de acento se desliza bajo la página actual (.4 s, curva swing); cuando la ventana se mueve, los números que siguen se deslizan a su sitio nuevo y los nuevos entran con un pop desde un blur; las flechas hacen el press y se inclinan hacia su lado; al pasar, los botones se elevan.
 
 ```html
 <mk-pagination class="mk-pagination" total-pages="30" page="4" role="navigation" aria-label="Artículos">

@@ -3,6 +3,8 @@ import { fireEvent } from '@testing-library/dom';
 import { cleanup, render } from '@testing-library/react';
 import { createElement } from 'react';
 import { mount } from '../helpers';
+import { media } from '../setup';
+import { gsap } from '../../src/core/gsap';
 import { createPagination } from '../../src/components/pagination/engine';
 import { Pagination } from '../../src/components/pagination/react';
 
@@ -14,6 +16,35 @@ const setup = () => {
 };
 
 describe('pagination', () => {
+  test('a pill glides under the current page; numbers that stay move to their new place and new ones pop in', () => {
+    const { root, pages } = setup();
+    const instance = createPagination(root, { totalPages: 20, page: 5 });
+    const indicator = pages.querySelector<HTMLElement>('[data-mk-pagination-indicator]')!;
+    expect(indicator.getAttribute('aria-hidden')).toBe('true');
+    expect(root.hasAttribute('data-mk-glide')).toBe(true);
+    instance.setPage(6);
+    // One pill, kept across renders (it glides from where it was).
+    expect(pages.querySelectorAll('[data-mk-pagination-indicator]')).toHaveLength(1);
+    expect(pages.querySelector('[data-mk-pagination-indicator]')).toBe(indicator);
+    instance.destroy();
+    expect(pages.innerHTML).toBe('<i>Fallback</i>');
+  });
+
+  test('with motion, a new number enters with a pop and the arrows nudge', () => {
+    media.reduced = false;
+    try {
+      const { root, pages, next } = setup();
+      const instance = createPagination(root, { totalPages: 20, page: 5 });
+      next.click();
+      const entering = pages.querySelector<HTMLElement>('[data-mk-page="7"]')!;
+      expect(gsap.getTweensOf(entering).length).toBeGreaterThan(0);
+      expect(gsap.getTweensOf(next).length).toBeGreaterThan(0);
+      instance.destroy();
+    } finally {
+      media.reduced = false;
+    }
+  });
+
   test('renders bounded ellipsis windows and native page buttons for large totals', () => {
     const { root, pages } = setup();
     const instance = createPagination(root, { totalPages: 1000000, page: 500, siblings: 1, pageLabel: (page) => 'Go to ' + page });

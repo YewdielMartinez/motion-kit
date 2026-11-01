@@ -1,4 +1,5 @@
 import { requestFrame } from '../../core/frame';
+import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 
@@ -20,12 +21,16 @@ let sequence = 0;
 /** Distance kept from the viewport edges. */
 const EDGE = 12;
 const GAP = 12;
+/** Longest fold back into the trigger (the CSS one is .22 s); then it hides anyway. */
+const FOLD_MS = 400;
 
 /**
  * Nonmodal preview: pointer, keyboard focus and tap all reveal the same panel.
  * The panel stays inside the viewport: it flips to the other side when its own
  * has no room and shifts sideways (--mk-hover-shift) away from the edges, again
  * on scroll and resize. Opened from the keyboard it appears without the entrance.
+ * It grows out of the trigger's centre (--mk-hover-origin-x) and, when the
+ * pointer leaves, folds back into it (data-mk-closing, .22 s) before hiding.
  */
 export function createHoverCard(root: HTMLElement | null, options: HoverCardOptions = {}): HoverCardInstance {
   const trigger = root?.querySelector<HTMLElement>('[data-mk-hover-trigger]');
@@ -68,6 +73,9 @@ export function createHoverCard(root: HTMLElement | null, options: HoverCardOpti
     if (left + box.width > view.width - EDGE) shift = view.width - EDGE - box.width - left;
     if (left + shift < EDGE) shift = EDGE - left;
     if (shift) root.style.setProperty('--mk-hover-shift', `${Math.round(shift)}px`);
+    // The panel grows from (and folds back into) the trigger's centre.
+    const target = trigger.getBoundingClientRect();
+    root.style.setProperty('--mk-hover-origin-x', `${Math.round(target.left + target.width / 2 - (left + shift))}px`);
   };
   let pending: (() => void) | null = null;
   const schedulePlace = () => {
@@ -80,13 +88,34 @@ export function createHoverCard(root: HTMLElement | null, options: HoverCardOpti
   scope.add(() => pending?.());
 
   const cancel = () => { clearTimeout(timer); timer = undefined; };
+  // The fold back into the trigger: the panel stays until its animation ends (or FOLD_MS passes).
+  let folding: ReturnType<typeof setTimeout> | undefined;
+  const settleFold = () => {
+    clearTimeout(folding);
+    folding = undefined;
+    panel.removeEventListener('animationend', settleFold);
+    if (scope.disposed) return;
+    scope.attr(root, 'data-mk-closing', null);
+    if (!opened) scope.attr(panel, 'hidden', '');
+  };
+  scope.add(() => {
+    clearTimeout(folding);
+    panel.removeEventListener('animationend', settleFold);
+  });
   const set = (value: boolean) => {
     cancel();
     if (scope.disposed) return;
     const changed = value !== opened;
     opened = value;
     scope.attr(trigger, 'aria-expanded', String(value));
-    scope.attr(panel, 'hidden', value ? null : '');
+    if (value) {
+      if (folding !== undefined) settleFold();
+      scope.attr(panel, 'hidden', null);
+    } else if (changed && !reduced() && root.dataset.mkInput !== 'keyboard' && !panel.hidden) {
+      scope.attr(root, 'data-mk-closing', '');
+      panel.addEventListener('animationend', settleFold);
+      folding = setTimeout(settleFold, FOLD_MS);
+    } else if (folding === undefined) scope.attr(panel, 'hidden', '');
     scope.attr(root, 'data-mk-open', value ? '' : null);
     if (value && changed) {
       scope.attr(root, 'data-mk-input', pointerInput ? 'pointer' : 'keyboard');

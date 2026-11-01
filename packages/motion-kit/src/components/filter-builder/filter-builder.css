@@ -88,7 +88,13 @@ mk-filter-builder {
   min-width: 0;
 }
 
-[data-mk-fb-rule] :is(select, input) {
+/* Choices are the kit's select (select.css draws the button); inputs share its look. */
+[data-mk-fb-rule] .mk-select {
+  min-width: 8rem;
+  max-width: 100%;
+}
+
+[data-mk-fb-rule] input {
   box-sizing: border-box;
   min-width: 0;
   height: 2.5rem;
@@ -103,22 +109,11 @@ mk-filter-builder {
   transition: box-shadow 0.2s ease;
 }
 
-[data-mk-fb-rule] select {
-  max-width: 100%;
-  padding-right: 1.9rem;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-position: right 0.55rem center;
-  background-repeat: no-repeat;
-  background-size: 1rem;
-  cursor: pointer;
-}
-
 [data-mk-fb-rule] input {
   width: 9rem;
 }
 
-[data-mk-fb-rule] :is(select, input):focus-visible {
+[data-mk-fb-rule] input:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
 }
 
@@ -217,7 +212,7 @@ mk-filter-builder {
 }
 
 @media (max-width: 480px) {
-  [data-mk-fb-rule] :is(select, input) {
+  [data-mk-fb-rule] :is(.mk-select, input) {
     flex: 1 1 8rem;
   }
 }
@@ -225,7 +220,7 @@ mk-filter-builder {
 @media (prefers-reduced-motion: reduce) {
   [data-mk-fb-combinator] [role='radio'],
   [data-mk-fb-actions] button,
-  [data-mk-fb-rule] :is(select, input) {
+  [data-mk-fb-rule] input {
     transition: none;
   }
 }

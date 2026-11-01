@@ -19,6 +19,11 @@ import { foldText, markText } from '../../core/mark';
  * the first time it opens (a spinner row meanwhile). Keyboard: ↑ ↓ move, → opens
  * or enters, ← closes or goes up, Home, End, * opens the siblings, Enter
  * selects, Space checks (or selects), and typing jumps to a label.
+ * Like the file explorer: with `icons`, branches are folders whose lid opens
+ * with them and leaves are pages; nodes that arrive (setNodes, a move) come in
+ * out of a blur; with `draggable`, a dragged row lifts a card that follows the
+ * pointer and tilts with its speed, the folder under it opens its lid (and the
+ * branch after a moment), and dropping flies the card into it.
  */
 
 export type { TreeNode } from '../../core/tree';
@@ -44,6 +49,12 @@ export interface TreeViewOptions {
   onSelect?: (node: TreeNode) => void;
   onCheck?: (checked: string[]) => void;
   onExpand?: (node: TreeNode, expanded: boolean) => void;
+  /** Folder and page icons (default false); a node's own `icon` still wins. */
+  icons?: boolean;
+  /** Rows can be dragged into another branch (default false). */
+  draggable?: boolean;
+  /** A node was dropped into a branch (the tree has moved it). */
+  onMove?: (node: TreeNode, into: TreeNode) => void;
 }
 
 export interface TreeViewInstance extends Instance {
@@ -64,6 +75,30 @@ export interface TreeViewInstance extends Instance {
   readonly expanded: string[];
   /** The tree element (role="tree"). */
   readonly element: HTMLElement;
+}
+
+const FOLDER =
+  '<svg aria-hidden="true" viewBox="0 0 48 40"><path data-mk-tree-folder-back d="M2 6a4 4 0 0 1 4-4h11.6a4 4 0 0 1 2.9 1.2L23.4 6H42a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path data-mk-tree-folder-front d="M2 14a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/></svg>';
+const PAGE =
+  '<svg aria-hidden="true" viewBox="0 0 40 48"><path data-mk-tree-sheet d="M7 2h18.5L37 13.5V42a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z"/><path data-mk-tree-fold d="M25.5 2v8.5a3 3 0 0 0 3 3H37z"/></svg>';
+
+/** `nodes` with the node `id` moved to the end of `into`'s children (a new tree: the given one is not changed). */
+export function moveTreeNode(nodes: TreeNode[], id: string, into: string): TreeNode[] {
+  let taken: TreeNode | null = null;
+  const without = (list: TreeNode[]): TreeNode[] =>
+    list
+      .filter((node) => {
+        if (node.id !== id) return true;
+        taken = node;
+        return false;
+      })
+      .map((node) => (node.children ? { ...node, children: without(node.children) } : node));
+  const rest = without(nodes);
+  const moved = taken as TreeNode | null;
+  if (!moved) return nodes;
+  const put = (list: TreeNode[]): TreeNode[] =>
+    list.map((node) => (node.id === into ? { ...node, children: [...(node.children ?? []), moved] } : node.children ? { ...node, children: put(node.children) } : node));
+  return put(rest);
 }
 
 const CHEVRON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
@@ -201,6 +236,12 @@ export function createTreeView(root: HTMLElement | null, options: TreeViewOption
       icon.setAttribute('aria-hidden', 'true');
       icon.textContent = node.icon;
       line.append(icon);
+    } else if (options.icons) {
+      const icon = document.createElement('span');
+      if (branch) icon.dataset.mkTreeFolder = '';
+      else icon.dataset.mkTreePage = '';
+      icon.innerHTML = branch ? FOLDER : PAGE;
+      line.append(icon);
     }
     const label = document.createElement('span');
     label.dataset.mkTreeLabel = '';
@@ -244,12 +285,30 @@ export function createTreeView(root: HTMLElement | null, options: TreeViewOption
     for (const item of tree.querySelectorAll<HTMLElement>('[role="treeitem"]')) item.tabIndex = item === target ? 0 : -1;
   };
 
+  let known: Set<string> | null = null;
+  const allIds = (list: TreeNode[], into = new Set<string>()) => {
+    for (const node of list) {
+      into.add(node.id);
+      if (node.children) allIds(node.children, into);
+    }
+    return into;
+  };
+  /** Rows of nodes that just arrived come in out of a blur (not on the first drawing). */
+  const welcome = () => {
+    const now = allIds(nodes);
+    const fresh = known ? [...now].filter((id) => !known!.has(id)) : [];
+    known = now;
+    if (reduced() || !fresh.length) return;
+    const rows = fresh.map((id) => itemOf(id)?.querySelector<HTMLElement>(':scope > [data-mk-tree-row]')).filter((line): line is HTMLElement => !!line && visibleItems().includes(line.parentElement!));
+    if (rows.length) keep(gsap.fromTo(rows, { opacity: 0, x: -8, filter: 'blur(6px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.35, stagger: 0.03, ease: 'power2.out', clearProps: 'opacity,transform,filter' }));
+  };
   const render = () => {
     tree.replaceChildren(...nodes.map((node, i) => row(node, 0, i, nodes.length)));
     paintChecks(false);
     applySearch(false);
     roving();
     placePill(false);
+    welcome();
   };
 
   // ── Opening and closing ──────────────────────────────────────────────────
@@ -398,6 +457,121 @@ export function createTreeView(root: HTMLElement | null, options: TreeViewOption
         event.preventDefault();
         visibleItems()[0]?.focus();
       }
+    });
+  }
+
+  // ── Dragging into another branch ─────────────────────────────────────────
+  if (options.draggable) {
+    let drag: { id: string; x: number; y: number; pointer: number; card: HTMLElement | null; over: HTMLElement | null; lastX: number; lastT: number } | null = null;
+    let opening: ReturnType<typeof setTimeout> | undefined;
+    const clearOver = () => {
+      clearTimeout(opening);
+      drag?.over?.removeAttribute('data-mk-tree-over');
+      if (drag) drag.over = null;
+    };
+    /** The branch a node may go into under the pointer (a leaf counts as its branch), or null. */
+    const branchAt = (x: number, y: number) => {
+      const under = document.elementFromPoint(x, y)?.closest<HTMLElement>('[role="treeitem"]');
+      if (!under || !tree.contains(under) || !drag) return null;
+      const node = nodeOf(under.dataset.id!);
+      const candidate = node && isBranch(node) ? under : under.parentElement?.closest<HTMLElement>('[role="treeitem"]') ?? null;
+      if (!candidate) return null;
+      const path = findNode(nodes, candidate.dataset.id!)?.path.map((each) => each.id) ?? [];
+      // Not into itself, one of its own branches, or where it already is.
+      const parent = findNode(nodes, drag.id)?.path.at(-2)?.id;
+      if (path.includes(drag.id) || candidate.dataset.id === parent) return null;
+      return candidate;
+    };
+    const lift = (id: string, x: number, y: number) => {
+      const node = nodeOf(id)!;
+      const card = document.createElement('div');
+      card.dataset.mkTreeDrag = '';
+      card.setAttribute('aria-hidden', 'true');
+      if (options.icons) {
+        const icon = document.createElement('span');
+        if (isBranch(node)) icon.dataset.mkTreeFolder = '';
+        else icon.dataset.mkTreePage = '';
+        icon.innerHTML = isBranch(node) ? FOLDER : PAGE;
+        card.append(icon);
+      }
+      const text = document.createElement('span');
+      text.textContent = node.label;
+      card.append(text);
+      Object.assign(card.style, { left: '0px', top: '0px' });
+      root.append(card);
+      gsap.set(card, { x: x + 14, y: y + 10 });
+      if (!reduced()) keep(gsap.fromTo(card, { scale: 0.85, opacity: 0 }, { scale: 1.04, opacity: 1, duration: 0.3, ease: EASE.pop }));
+      itemOf(id)?.setAttribute('data-mk-tree-dragging', '');
+      return card;
+    };
+    const end = (drop: boolean) => {
+      if (!drag) return;
+      const { id, card, over } = drag;
+      clearOver();
+      drag = null;
+      itemOf(id)?.removeAttribute('data-mk-tree-dragging');
+      if (!card) return;
+      const into = drop && over ? over.dataset.id! : null;
+      const fly = (to: HTMLElement | null) => {
+        const box = to?.querySelector<HTMLElement>(':scope > [data-mk-tree-row]')?.getBoundingClientRect();
+        if (reduced() || !box || !box.width) return card.remove();
+        keep(gsap.to(card, { x: box.left + 24, y: box.top + box.height / 2 - 14, scale: 0.4, opacity: 0, duration: 0.32, ease: 'power2.in', onComplete: () => card.remove() }));
+      };
+      if (!into) return fly(itemOf(id));
+      fly(over);
+      const node = nodeOf(id)!;
+      nodes = moveTreeNode(nodes, id, into);
+      expanded.add(into);
+      render();
+      const target = nodeOf(into)!;
+      options.onMove?.(nodeOf(id)!, target);
+      root.dispatchEvent(new CustomEvent('mk:move', { bubbles: true, detail: { node, into: target } }));
+    };
+    scope.on(tree, 'pointerdown', (event) => {
+      const down = event as PointerEvent;
+      const target = down.target as Element;
+      const line = target.closest<HTMLElement>('[data-mk-tree-row]');
+      const item = line?.parentElement;
+      if (!line || !item || down.button !== 0 || target.closest('[data-mk-tree-chevron], [data-mk-tree-check]') || item.getAttribute('aria-disabled') === 'true') return;
+      drag = { id: item.dataset.id!, x: down.clientX, y: down.clientY, pointer: down.pointerId, card: null, over: null, lastX: down.clientX, lastT: performance.now() };
+    });
+    scope.on(window, 'pointermove', (event) => {
+      const move = event as PointerEvent;
+      if (!drag || move.pointerId !== drag.pointer) return;
+      if (!drag.card) {
+        if (Math.hypot(move.clientX - drag.x, move.clientY - drag.y) < 6) return;
+        drag.card = lift(drag.id, move.clientX, move.clientY);
+      }
+      // The card follows and leans with the pointer's speed.
+      const now = performance.now();
+      const speed = (move.clientX - drag.lastX) / Math.max(1, now - drag.lastT);
+      drag.lastX = move.clientX;
+      drag.lastT = now;
+      gsap.set(drag.card, { x: move.clientX + 14, y: move.clientY + 10 });
+      if (!reduced()) keep(gsap.to(drag.card, { rotation: Math.max(-10, Math.min(10, speed * 12)), duration: 0.25, ease: 'power2.out' }));
+      const over = branchAt(move.clientX, move.clientY);
+      if (over === drag.over) return;
+      clearOver();
+      if (!over) return;
+      drag.over = over;
+      over.setAttribute('data-mk-tree-over', '');
+      // A closed branch opens after a moment under the card.
+      if (over.getAttribute('aria-expanded') === 'false') opening = setTimeout(() => void setOpen(over.dataset.id!, true), 600);
+    });
+    scope.on(window, 'pointerup', (event) => {
+      if (drag && (event as PointerEvent).pointerId === drag.pointer) end(true);
+    });
+    scope.on(window, 'pointercancel', () => end(false));
+    scope.on(document, 'keydown', (event) => {
+      if ((event as KeyboardEvent).key === 'Escape' && drag?.card) end(false);
+    });
+    // A drag is not a click: the row under the pointer keeps its selection.
+    scope.on(tree, 'click', (event) => {
+      if (drag?.card) event.stopImmediatePropagation();
+    }, true);
+    scope.add(() => {
+      clearTimeout(opening);
+      drag?.card?.remove();
     });
   }
 

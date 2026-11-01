@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { mount } from '../helpers';
 import { media } from '../setup';
-import { NAV_STYLES, createNav } from '../../src';
+import { NAV_STYLES, NAV_STYLE_ALIASES, createNav, type NavStyleAlias } from '../../src';
 import { defineElements, type MkNavElement } from '../../src/elements';
 import { Nav } from '../../src/react';
 
@@ -13,7 +13,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const markup = (attrs = 'class="mk-nav mk-nav--tasks"') => `<div class="mk-shell">
+const markup = (attrs = 'class="mk-nav mk-nav--rail"') => `<div class="mk-shell">
   <main class="mk-shell__view">vista</main>
   <nav ${attrs}>
     <button class="mk-nav__button mk-nav__button--first" type="button">Cuenta</button>
@@ -30,7 +30,7 @@ describe('nav engine', () => {
     const host = mount(markup());
     const root = host.querySelector('nav')!;
     const nav = createNav(root);
-    expect(nav.style).toBe('tasks');
+    expect(nav.style).toBe('rail');
     expect(nav.index).toBe(0);
     expect(root.getAttribute('aria-label')).toBe('Principal');
     nav.setStyle('dock');
@@ -70,21 +70,21 @@ describe('nav engine', () => {
     nav.destroy();
   });
 
-  test('defaults to bonita, remembers the style and ignores unknown ones', () => {
+  test('defaults to pills, remembers the style and ignores unknown ones', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const host = mount(markup('class="mk-nav"'));
     const root = host.querySelector('nav')!;
     const nav = createNav(root, { storageKey: 'test-nav' });
-    expect(nav.style).toBe('bonita');
-    nav.setStyle('melon');
-    expect(localStorage.getItem('test-nav')).toBe('melon');
+    expect(nav.style).toBe('pills');
+    nav.setStyle('wash');
+    expect(localStorage.getItem('test-nav')).toBe('wash');
     nav.setStyle('nope' as never);
-    expect(nav.style).toBe('melon');
+    expect(nav.style).toBe('wash');
     expect(warn).toHaveBeenCalled();
     nav.destroy();
     expect(root.className).toBe('mk-nav');
     const again = createNav(root, { storageKey: 'test-nav' });
-    expect(again.style).toBe('melon');
+    expect(again.style).toBe('wash');
     again.destroy();
     expect(NAV_STYLES).toHaveLength(7);
     warn.mockRestore();
@@ -107,21 +107,21 @@ describe('nav engine', () => {
 describe('<mk-nav>', () => {
   test('nav-style and accent change in place; the element is a navigation landmark', () => {
     defineElements(['mk-nav']);
-    const host = mount(`<mk-nav class="mk-nav mk-nav--bonita" nav-style="guapa">
+    const host = mount(`<mk-nav class="mk-nav mk-nav--pills" nav-style="card">
       <div class="mk-nav__buttons"><button class="mk-nav__button" data-mk-value="a">A</button></div>
     </mk-nav>`);
     const element = host.firstElementChild as MkNavElement;
     const instance = element.instance;
     expect(element.getAttribute('role')).toBe('navigation');
-    expect(element.classList.contains('mk-nav--guapa')).toBe(true);
-    element.setAttribute('nav-style', 'tunnel');
+    expect(element.classList.contains('mk-nav--card')).toBe(true);
+    element.setAttribute('nav-style', 'magnify');
     element.setAttribute('accent', '');
     expect(element.instance).toBe(instance);
-    expect(element.className).toBe('mk-nav mk-nav--tunnel mk-nav--accent');
+    expect(element.className).toBe('mk-nav mk-nav--magnify mk-nav--accent');
     element.select('a');
     expect(element.querySelector('[aria-current="page"]')).not.toBeNull();
     element.remove();
-    expect(element.className).toBe('mk-nav mk-nav--bonita');
+    expect(element.className).toBe('mk-nav mk-nav--pills');
     expect(element.hasAttribute('role')).toBe(false);
   });
 });
@@ -150,8 +150,24 @@ describe('React <Nav>', () => {
     expect(docs!.hasAttribute('data-mk-hide-mobile')).toBe(true);
     fireEvent.click(docs!);
     expect(onSelect).toHaveBeenCalledWith('docs', expect.anything());
-    rerender(<Nav navStyle="tunnel" items={[{ value: 'home', label: 'Inicio' }]} active="none" />);
-    expect(nav.className).toBe('mk-nav mk-nav--tunnel');
+    rerender(<Nav navStyle="magnify" items={[{ value: 'home', label: 'Inicio' }]} active="none" />);
+    expect(nav.className).toBe('mk-nav mk-nav--magnify');
     expect(nav.querySelector('[aria-current]')).toBeNull();
   });
 });
+
+describe('nav style names', () => {
+  test('the old names still work and turn into the new ones', () => {
+    const root = mount(markup('class="mk-nav mk-nav--clasica"')).querySelector<HTMLElement>('.mk-nav')!;
+    const nav = createNav(root);
+    expect(nav.style).toBe('sidebar');
+    expect(root.classList.contains('mk-nav--sidebar')).toBe(true);
+    expect(root.classList.contains('mk-nav--clasica')).toBe(false);
+    for (const [old, now] of Object.entries(NAV_STYLE_ALIASES)) {
+      nav.setStyle(old as NavStyleAlias);
+      expect(nav.style).toBe(now);
+    }
+    nav.destroy();
+  });
+});
+

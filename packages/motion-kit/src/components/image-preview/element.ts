@@ -8,7 +8,7 @@ import { createImagePreview, type ImagePreviewInstance } from './engine';
  * Emits mk:open, mk:change ({index, previous}) and mk:close.
  */
 export class MkImagePreviewElement extends MkElement<ImagePreviewInstance> {
-  static options: Record<string, OptionType> = { loop: 'boolean', labels: 'json' };
+  static options: Record<string, OptionType> = { loop: 'boolean', strip: 'boolean', labels: 'json' };
 
   protected create(options: Record<string, unknown>) {
     return createImagePreview(this, options);

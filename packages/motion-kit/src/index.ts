@@ -153,9 +153,12 @@ export {
   createNav,
   revealShell,
   NAV_STYLES,
+  NAV_STYLE_ALIASES,
+  toNavStyle,
   type NavOptions,
   type NavInstance,
   type NavStyle,
+  type NavStyleAlias,
   type NavigateDetail,
 } from './components/nav/engine';
 export { createSteps, type StepsOptions, type StepsInstance, type StepDetail } from './components/steps/engine';
@@ -272,3 +275,16 @@ export {
 } from './components/data-table/engine';
 export { createEditableTable, type EditableTableOptions, type EditableTableInstance, type EditableColumn, type RowChange, type EditorKind } from './components/editable-table/engine';
 export { createRichTextEditor, sanitizeHtml, type RichTextEditorOptions, type RichTextEditorInstance, type RichCommand } from './components/rich-text-editor/engine';
+export { createSelect, type SelectOptions, type SelectInstance, type SelectOption } from './components/select/engine';
+export { createAddToCart, type AddToCartOptions, type AddToCartInstance } from './components/add-to-cart/engine';
+export { createScrollIsland, type ScrollIslandOptions, type ScrollIslandInstance } from './components/scroll-island/engine';
+export { createPillButton, type PillButtonOptions, type PillButtonInstance } from './components/pill-button/engine';
+export { createToolbar, type ToolbarOptions, type ToolbarInstance } from './components/toolbar/engine';
+export { createBidirectionalSlider, type BidirectionalSliderOptions, type BidirectionalSliderInstance } from './components/bidirectional-slider/engine';
+export { createVoiceDots, type VoiceDotsOptions, type VoiceDotsInstance } from './components/voice-dots/engine';
+export { createPieChart, type PieChartOptions, type PieChartInstance } from './components/pie-chart/engine';
+export { createRadarChart, type RadarChartOptions, type RadarChartInstance } from './components/radar-chart/engine';
+export { createRadialChart, type RadialChartOptions, type RadialChartInstance } from './components/radial-chart/engine';
+export { createSankeyChart, type SankeyChartOptions, type SankeyChartInstance } from './components/sankey-chart/engine';
+export { createHeatmapChart, type HeatmapChartOptions, type HeatmapChartInstance } from './components/heatmap-chart/engine';
+export { createOrbitMenu, type OrbitMenuOptions, type OrbitMenuInstance } from './components/orbit-menu/engine';

@@ -561,7 +561,9 @@
       "files": ["components/questionnaire/engine.ts", "components/questionnaire/questionnaire.css", "components/questionnaire/README.md"],
       "element": "components/questionnaire/element.ts",
       "react": "components/questionnaire/react.tsx",
-      "requires": ["steps"],
+      "requires": [
+        "steps"
+      ],
       "since": "0.11.0"
     },
     "code-block": {
@@ -578,7 +580,9 @@
       "files": ["components/context-menu/engine.ts", "components/context-menu/context-menu.css", "components/context-menu/README.md"],
       "element": "components/context-menu/element.ts",
       "react": "components/context-menu/react.tsx",
-      "requires": ["menu"],
+      "requires": [
+        "menu"
+      ],
       "since": "0.11.0"
     },
     "drawer": {
@@ -587,7 +591,9 @@
       "files": ["components/drawer/engine.ts", "components/drawer/drawer.css", "components/drawer/README.md"],
       "element": "components/drawer/element.ts",
       "react": "components/drawer/react.tsx",
-      "requires": ["dialog"],
+      "requires": [
+        "dialog"
+      ],
       "since": "0.11.0"
     },
     "link-preview": {
@@ -596,7 +602,9 @@
       "files": ["components/link-preview/engine.ts", "components/link-preview/link-preview.css", "components/link-preview/README.md"],
       "element": "components/link-preview/element.ts",
       "react": "components/link-preview/react.tsx",
-      "requires": ["hover-card"],
+      "requires": [
+        "hover-card"
+      ],
       "since": "0.11.0"
     },
     "progress": {
@@ -733,7 +741,12 @@
       "files": ["components/color-picker/engine.ts", "components/color-picker/color-picker.css", "components/color-picker/README.md"],
       "element": "components/color-picker/element.ts",
       "react": "components/color-picker/react.tsx",
-      "requires": ["dialog", "color-area", "color-slider", "color-field"],
+      "requires": [
+        "dialog",
+        "color-area",
+        "color-slider",
+        "color-field"
+      ],
       "since": "0.13.0"
     },
     "time-field": {
@@ -758,7 +771,10 @@
       "files": ["components/date-range-picker/engine.ts", "components/date-range-picker/date-range-picker.css", "components/date-range-picker/README.md"],
       "element": "components/date-range-picker/element.ts",
       "react": "components/date-range-picker/react.tsx",
-      "requires": ["dialog", "range-calendar"],
+      "requires": [
+        "dialog",
+        "range-calendar"
+      ],
       "since": "0.13.0"
     },
     "tooltip": {
@@ -775,7 +791,9 @@
       "files": ["components/popover/engine.ts", "components/popover/popover.css", "components/popover/README.md"],
       "element": "components/popover/element.ts",
       "react": "components/popover/react.tsx",
-      "requires": ["dialog"],
+      "requires": [
+        "dialog"
+      ],
       "since": "0.14.0"
     },
     "loading-button": {
@@ -840,7 +858,11 @@
       "files": ["components/date-time-picker/engine.ts", "components/date-time-picker/date-time-picker.css", "components/date-time-picker/README.md"],
       "element": "components/date-time-picker/element.ts",
       "react": "components/date-time-picker/react.tsx",
-      "requires": ["dialog", "range-calendar", "time-field"],
+      "requires": [
+        "dialog",
+        "range-calendar",
+        "time-field"
+      ],
       "since": "0.14.0"
     },
     "filter-builder": {
@@ -849,6 +871,9 @@
       "files": ["components/filter-builder/engine.ts", "components/filter-builder/filter-builder.css", "components/filter-builder/README.md"],
       "element": "components/filter-builder/element.ts",
       "react": "components/filter-builder/react.tsx",
+      "requires": [
+        "select"
+      ],
       "since": "0.14.0"
     },
     "timeline": {
@@ -881,7 +906,10 @@
       "files": ["components/file-explorer/engine.ts", "components/file-explorer/file-explorer.css", "components/file-explorer/README.md"],
       "element": "components/file-explorer/element.ts",
       "react": "components/file-explorer/react.tsx",
-      "requires": ["tree-view", "breadcrumb"],
+      "requires": [
+        "tree-view",
+        "breadcrumb"
+      ],
       "since": "0.14.0"
     },
     "json-viewer": {
@@ -890,7 +918,9 @@
       "files": ["components/json-viewer/engine.ts", "components/json-viewer/json-viewer.css", "components/json-viewer/README.md"],
       "element": "components/json-viewer/element.ts",
       "react": "components/json-viewer/react.tsx",
-      "requires": ["tree-view"],
+      "requires": [
+        "tree-view"
+      ],
       "since": "0.14.0"
     },
     "virtual-list": {
@@ -915,7 +945,9 @@
       "files": ["components/split-view/engine.ts", "components/split-view/split-view.css", "components/split-view/README.md"],
       "element": "components/split-view/element.ts",
       "react": "components/split-view/react.tsx",
-      "requires": ["resizable-panel"],
+      "requires": [
+        "resizable-panel"
+      ],
       "since": "0.14.0"
     },
     "data-table": {
@@ -924,7 +956,12 @@
       "files": ["components/data-table/engine.ts", "components/data-table/data-table.css", "components/data-table/README.md"],
       "element": "components/data-table/element.ts",
       "react": "components/data-table/react.tsx",
-      "requires": ["pagination", "menu", "popover", "empty-state"],
+      "requires": [
+        "pagination",
+        "menu",
+        "popover",
+        "empty-state"
+      ],
       "since": "0.14.0"
     },
     "editable-table": {
@@ -933,7 +970,11 @@
       "files": ["components/editable-table/engine.ts", "components/editable-table/editable-table.css", "components/editable-table/README.md"],
       "element": "components/editable-table/element.ts",
       "react": "components/editable-table/react.tsx",
-      "requires": ["data-table"],
+      "requires": [
+        "data-table",
+        "menu",
+        "select"
+      ],
       "since": "0.14.0"
     },
     "rich-text-editor": {
@@ -943,6 +984,113 @@
       "element": "components/rich-text-editor/element.ts",
       "react": "components/rich-text-editor/react.tsx",
       "since": "0.14.0"
+    },
+    "select": {
+      "kind": "component",
+      "description": "Selector que abre el menú del kit desde su botón en vez de la lista del sistema; mejora un <select> y lo mantiene sincronizado.",
+      "files": ["components/select/engine.ts", "components/select/select.css", "components/select/README.md"],
+      "element": "components/select/element.ts",
+      "react": "components/select/react.tsx",
+      "requires": [
+        "menu"
+      ],
+      "since": "0.15.0"
+    },
+    "add-to-cart": {
+      "kind": "component",
+      "description": "Agregar al carrito: el producto se empaca en una caja que vuela en arco hasta el carrito, que rebota y cuenta.",
+      "files": ["components/add-to-cart/engine.ts", "components/add-to-cart/add-to-cart.css", "components/add-to-cart/README.md"],
+      "element": "components/add-to-cart/element.ts",
+      "react": "components/add-to-cart/react.tsx",
+      "since": "0.15.0"
+    },
+    "scroll-island": {
+      "kind": "component",
+      "description": "Barra de desplazamiento tipo isla: fina al desplazarse y, al acercar el puntero, una píldora con la posición y la sección que se arrastra.",
+      "files": ["components/scroll-island/engine.ts", "components/scroll-island/scroll-island.css", "components/scroll-island/README.md"],
+      "element": "components/scroll-island/element.ts",
+      "react": "components/scroll-island/react.tsx",
+      "since": "0.15.0"
+    },
+    "pill-button": {
+      "kind": "component",
+      "description": "PillButton component (describe it).",
+      "files": ["components/pill-button/engine.ts", "components/pill-button/pill-button.css", "components/pill-button/README.md"],
+      "element": "components/pill-button/element.ts",
+      "react": "components/pill-button/react.tsx",
+      "since": "0.15.0"
+    },
+    "toolbar": {
+      "kind": "component",
+      "description": "Toolbar component (describe it).",
+      "files": ["components/toolbar/engine.ts", "components/toolbar/toolbar.css", "components/toolbar/README.md"],
+      "element": "components/toolbar/element.ts",
+      "react": "components/toolbar/react.tsx",
+      "since": "0.15.0"
+    },
+    "bidirectional-slider": {
+      "kind": "component",
+      "description": "BidirectionalSlider component (describe it).",
+      "files": ["components/bidirectional-slider/engine.ts", "components/bidirectional-slider/bidirectional-slider.css", "components/bidirectional-slider/README.md"],
+      "element": "components/bidirectional-slider/element.ts",
+      "react": "components/bidirectional-slider/react.tsx",
+      "since": "0.15.0"
+    },
+    "voice-dots": {
+      "kind": "component",
+      "description": "VoiceDots component (describe it).",
+      "files": ["components/voice-dots/engine.ts", "components/voice-dots/voice-dots.css", "components/voice-dots/README.md"],
+      "element": "components/voice-dots/element.ts",
+      "react": "components/voice-dots/react.tsx",
+      "since": "0.15.0"
+    },
+    "pie-chart": {
+      "kind": "component",
+      "description": "PieChart component (describe it).",
+      "files": ["components/pie-chart/engine.ts", "components/pie-chart/pie-chart.css", "components/pie-chart/README.md"],
+      "element": "components/pie-chart/element.ts",
+      "react": "components/pie-chart/react.tsx",
+      "since": "0.15.0"
+    },
+    "radar-chart": {
+      "kind": "component",
+      "description": "RadarChart component (describe it).",
+      "files": ["components/radar-chart/engine.ts", "components/radar-chart/radar-chart.css", "components/radar-chart/README.md"],
+      "element": "components/radar-chart/element.ts",
+      "react": "components/radar-chart/react.tsx",
+      "since": "0.15.0"
+    },
+    "radial-chart": {
+      "kind": "component",
+      "description": "RadialChart component (describe it).",
+      "files": ["components/radial-chart/engine.ts", "components/radial-chart/radial-chart.css", "components/radial-chart/README.md"],
+      "element": "components/radial-chart/element.ts",
+      "react": "components/radial-chart/react.tsx",
+      "since": "0.15.0"
+    },
+    "sankey-chart": {
+      "kind": "component",
+      "description": "SankeyChart component (describe it).",
+      "files": ["components/sankey-chart/engine.ts", "components/sankey-chart/sankey-chart.css", "components/sankey-chart/README.md"],
+      "element": "components/sankey-chart/element.ts",
+      "react": "components/sankey-chart/react.tsx",
+      "since": "0.15.0"
+    },
+    "heatmap-chart": {
+      "kind": "component",
+      "description": "HeatmapChart component (describe it).",
+      "files": ["components/heatmap-chart/engine.ts", "components/heatmap-chart/heatmap-chart.css", "components/heatmap-chart/README.md"],
+      "element": "components/heatmap-chart/element.ts",
+      "react": "components/heatmap-chart/react.tsx",
+      "since": "0.15.0"
+    },
+    "orbit-menu": {
+      "kind": "component",
+      "description": "OrbitMenu component (describe it).",
+      "files": ["components/orbit-menu/engine.ts", "components/orbit-menu/orbit-menu.css", "components/orbit-menu/README.md"],
+      "element": "components/orbit-menu/element.ts",
+      "react": "components/orbit-menu/react.tsx",
+      "since": "0.15.0"
     }
   }
 }

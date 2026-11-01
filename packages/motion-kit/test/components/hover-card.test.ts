@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent } from '@testing-library/dom';
 import { mount } from '../helpers';
+import { media } from '../setup';
 import { createHoverCard } from '../../src/components/hover-card/engine';
 
 beforeEach(() => { vi.useFakeTimers(); });
@@ -11,6 +12,56 @@ const setup = () => {
 };
 
 describe('hover-card', () => {
+  const rect = (left: number, width: number) => () => ({ left, width, right: left + width, top: 300, bottom: 340, height: 40, x: left, y: 300, toJSON: () => ({}) }) as DOMRect;
+
+  test('it grows out of its trigger and, when the pointer leaves, folds back into it before hiding', () => {
+    const { root, trigger, panel } = setup();
+    root.getBoundingClientRect = rect(100, 200);
+    trigger.getBoundingClientRect = rect(100, 80);
+    panel.getBoundingClientRect = rect(100, 240);
+    const instance = createHoverCard(root, { openDelay: 0, closeDelay: 0 });
+    fireEvent.pointerEnter(root);
+    vi.advanceTimersByTime(0);
+    // The panel scales about the trigger's centre (140 − 100 = 40 px from its left edge).
+    expect(root.style.getPropertyValue('--mk-hover-origin-x')).toBe('40px');
+    fireEvent.pointerLeave(root);
+    vi.advanceTimersByTime(0);
+    expect(instance.isOpen).toBe(false);
+    expect(root.hasAttribute('data-mk-closing')).toBe(true);
+    expect(panel.hidden).toBe(false);
+    vi.advanceTimersByTime(400);
+    expect(panel.hidden).toBe(true);
+    expect(root.hasAttribute('data-mk-closing')).toBe(false);
+    // Back in before the fold ends: it opens again without hiding.
+    fireEvent.pointerEnter(root);
+    vi.advanceTimersByTime(0);
+    fireEvent.pointerLeave(root);
+    vi.advanceTimersByTime(0);
+    fireEvent.pointerEnter(root);
+    vi.advanceTimersByTime(0);
+    vi.advanceTimersByTime(400);
+    expect(panel.hidden).toBe(false);
+    expect(root.hasAttribute('data-mk-closing')).toBe(false);
+    instance.destroy();
+  });
+
+  test('with reduced motion it hides at once', () => {
+    media.reduced = true;
+    try {
+      const { root, panel } = setup();
+      const instance = createHoverCard(root, { openDelay: 0, closeDelay: 0 });
+      fireEvent.pointerEnter(root);
+      vi.advanceTimersByTime(0);
+      fireEvent.pointerLeave(root);
+      vi.advanceTimersByTime(0);
+      expect(panel.hidden).toBe(true);
+      expect(root.hasAttribute('data-mk-closing')).toBe(false);
+      instance.destroy();
+    } finally {
+      media.reduced = false;
+    }
+  });
+
   test('honors hover delays and allows crossing from trigger to interactive panel', () => {
     const { root, trigger, panel, link } = setup();
     const onOpenChange = vi.fn();

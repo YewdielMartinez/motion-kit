@@ -7,7 +7,7 @@ import { createTreeView, type TreeNode, type TreeViewInstance } from './engine';
  * Emits mk:select ({id, node}), mk:check ({checked}), mk:expand ({id, expanded}).
  */
 export class MkTreeViewElement extends MkElement<TreeViewInstance> {
-  static options: Record<string, OptionType> = { nodes: 'json', checkable: 'boolean', checked: 'list', expanded: 'list', selected: 'string', search: 'string', label: 'string' };
+  static options: Record<string, OptionType> = { nodes: 'json', checkable: 'boolean', checked: 'list', expanded: 'list', selected: 'string', search: 'string', label: 'string', icons: 'boolean', draggable: 'boolean' };
 
   protected create(options: Record<string, unknown>) {
     // search="" (present without text) turns the field on with its default placeholder.

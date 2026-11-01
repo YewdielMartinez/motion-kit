@@ -306,11 +306,22 @@ describe('editable table', () => {
     const table = createEditableTable(root, { columns: EDITABLE, rows: ITEMS });
     cell(root, 2, 'categoria').focus();
     fireEvent.keyDown(cell(root, 2, 'categoria'), { key: 'F2' });
-    const select = editor(root);
-    expect(select.tagName).toBe('SELECT');
-    select.value = 'hogar';
-    fireEvent.keyDown(select, { key: 'Tab' });
+    // A choice opens the kit's menu on the cell (no system list): the current value is marked.
+    const menu = root.querySelector<HTMLDialogElement>('dialog[data-mk-et-choices]')!;
+    expect(menu.open).toBe(true);
+    expect(menu.classList.contains('mk-select-menu')).toBe(true);
+    expect(menu.querySelector('[data-mk-value="papeleria"]')!.getAttribute('aria-checked')).toBe('true');
+    menu.querySelector<HTMLButtonElement>('[data-mk-value="hogar"]')!.click();
+    expect(menu.open).toBe(false);
     expect(cell(root, 2, 'categoria').textContent).toBe('Hogar');
+    expect(document.activeElement).toBe(cell(root, 2, 'categoria'));
+    // Escape leaves it as it was.
+    fireEvent.keyDown(cell(root, 2, 'categoria'), { key: 'Enter' });
+    expect(menu.open).toBe(true);
+    menu.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(menu.open).toBe(false);
+    expect(cell(root, 2, 'categoria').textContent).toBe('Hogar');
+    fireEvent.keyDown(cell(root, 2, 'categoria'), { key: 'ArrowRight' });
     expect(document.activeElement).toBe(cell(root, 2, 'activo'));
     fireEvent.keyDown(cell(root, 2, 'activo'), { key: ' ' });
     expect(cell(root, 2, 'activo').textContent).toBe('Sí');

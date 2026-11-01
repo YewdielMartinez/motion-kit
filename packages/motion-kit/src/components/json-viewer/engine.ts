@@ -3,7 +3,7 @@ import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { walk, type TreeNode } from '../../core/tree';
-import { press } from '../../motion/micro';
+import { blurIn, press } from '../../motion/micro';
 import { markText } from '../../core/mark';
 import { createTreeView } from '../tree-view/engine';
 
@@ -16,7 +16,10 @@ import { createTreeView } from '../tree-view/engine';
  * pop; Ctrl/⌘+C copies the focused value. The search marks keys and values and
  * opens what holds them. setData() keeps what was open and flashes the values
  * that changed (and the keys that are new) in the accent for a moment. The
- * selected row's path ($.user.roles[0]) shows below, ready to copy.
+ * selected row's path ($.user.roles[0]) shows below, ready to copy: it rises
+ * out of a blur the first time and slides in on each new choice. On hover the
+ * copy button slides in and the value sits on a faint pill of its colour; an
+ * open branch lets its summary ("4 claves") step back.
  */
 
 export type JsonType = 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null';
@@ -336,8 +339,14 @@ export function createJsonViewer(root: HTMLElement | null, options: JsonViewerOp
     },
     onSelect: (node) => {
       const meta = node.data as JsonMeta;
+      const appearing = foot.hidden;
+      const moved = pathText.textContent !== meta.path;
       foot.hidden = false;
       pathText.textContent = meta.path;
+      if (!reduced()) {
+        if (appearing) keep(blurIn(foot, { from: 'rise', duration: 0.32 }));
+        else if (moved) keep(blurIn(pathText, { from: 'soft', duration: 0.28 }));
+      }
       options.onSelect?.(meta.path, meta.value);
       root.dispatchEvent(new CustomEvent('mk:select', { bubbles: true, detail: { path: meta.path, value: meta.value } }));
     },

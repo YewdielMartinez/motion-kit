@@ -69,7 +69,7 @@ export {
   type ChatComposerProps,
 } from '../components/chat/react';
 export { Nav, type NavProps, type NavItem } from '../components/nav/react';
-export { NAV_STYLES, type NavStyle } from '../components/nav/engine';
+export { NAV_STYLES, NAV_STYLE_ALIASES, toNavStyle, type NavStyle, type NavStyleAlias } from '../components/nav/engine';
 export { Steps, type StepsProps } from '../components/steps/react';
 export { Cursor, type CursorProps } from '../components/cursor/react';
 export { Frost, type FrostProps } from './frost';
@@ -156,3 +156,16 @@ export { EditableTable, type EditableTableProps, type EditableTableHandle } from
 export type { EditableColumn, RowChange, EditorKind } from '../components/editable-table/engine';
 export { RichTextEditor, type RichTextEditorProps, type RichTextEditorHandle } from '../components/rich-text-editor/react';
 export type { RichCommand } from '../components/rich-text-editor/engine';
+export { Select, type SelectProps } from '../components/select/react';
+export { AddToCart, type AddToCartProps } from '../components/add-to-cart/react';
+export { ScrollIsland, type ScrollIslandProps } from '../components/scroll-island/react';
+export { PillButton, type PillButtonProps } from '../components/pill-button/react';
+export { Toolbar, type ToolbarProps } from '../components/toolbar/react';
+export { BidirectionalSlider, type BidirectionalSliderProps } from '../components/bidirectional-slider/react';
+export { VoiceDots, type VoiceDotsProps } from '../components/voice-dots/react';
+export { PieChart, type PieChartProps } from '../components/pie-chart/react';
+export { RadarChart, type RadarChartProps } from '../components/radar-chart/react';
+export { RadialChart, type RadialChartProps } from '../components/radial-chart/react';
+export { SankeyChart, type SankeyChartProps } from '../components/sankey-chart/react';
+export { HeatmapChart, type HeatmapChartProps } from '../components/heatmap-chart/react';
+export { OrbitMenu, type OrbitMenuProps } from '../components/orbit-menu/react';

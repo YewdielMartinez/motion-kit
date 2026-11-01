@@ -17,20 +17,20 @@ export interface ImagePreviewProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 }
 
 /** <ImagePreview images={[{ src, thumb, alt, caption }]} />: a grid of thumbnails that open a viewer. */
-export function ImagePreview({ images, labels, loop, onChange, onOpenChange, instanceRef, className, ...props }: ImagePreviewProps) {
+export function ImagePreview({ images, labels, loop, strip, onChange, onOpenChange, instanceRef, className, ...props }: ImagePreviewProps) {
   const ref = useRef<HTMLDivElement>(null);
   const change = useLatest(onChange);
   const openChange = useLatest(onOpenChange);
   const key = JSON.stringify(labels ?? {});
   useIsomorphicLayoutEffect(() => {
-    const created = createImagePreview(ref.current, { labels, loop, onChange: (i) => change.current?.(i), onOpenChange: (open) => openChange.current?.(open) });
+    const created = createImagePreview(ref.current, { labels, loop, strip, onChange: (i) => change.current?.(i), onOpenChange: (open) => openChange.current?.(open) });
     if (instanceRef) instanceRef.current = created;
     return () => {
       created.destroy();
       if (instanceRef) instanceRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, loop]);
+  }, [key, loop, strip]);
   return (
     <div {...props} ref={ref} className={['mk-image-preview', className].filter(Boolean).join(' ')}>
       {images.map((image, i) => (

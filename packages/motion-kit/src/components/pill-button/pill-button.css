@@ -1,0 +1,134 @@
+/* pill-button — a dark pill whose fill gathers into a circle around the icon on hover (and spreads back on leave).
+   The fill is one layer clipped with inset(); the label and icon sit above it. `expand` starts as the circle. */
+.mk-pill-button:is(button, a),
+[data-mk-pill] {
+  --mk-pill-height: 3rem;
+  --mk-pill-dot: 2.25rem;
+  --mk-pill-ink: var(--mk-text);
+  --mk-pill-on-ink: var(--mk-bg);
+  --mk-pill-gap: calc((var(--mk-pill-height) - var(--mk-pill-dot)) / 2);
+  --mk-pill-gathered: inset(var(--mk-pill-gap) var(--mk-pill-gap) var(--mk-pill-gap) calc(100% - var(--mk-pill-gap) - var(--mk-pill-dot)) round var(--mk-radius-full));
+  --mk-pill-spread: inset(0 0 0 0 round var(--mk-radius-full));
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: var(--mk-pill-height);
+  padding: 0 calc(var(--mk-pill-gap) + (var(--mk-pill-dot) - 1.125rem) / 2) 0 1.5rem;
+  border: 0;
+  border-radius: var(--mk-radius-full);
+  background: transparent;
+  color: var(--mk-pill-on-ink);
+  font: 500 1rem/1 var(--mk-font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+mk-pill-button {
+  display: inline-flex;
+}
+
+[data-mk-pill-fill] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--mk-pill-ink);
+  clip-path: var(--mk-pill-spread);
+  transition: clip-path 0.5s var(--mk-ease-swatch);
+}
+
+[data-mk-pill-label] {
+  display: inline-block;
+  color: var(--mk-pill-on-ink);
+  transition:
+    transform 0.45s var(--mk-ease-swatch),
+    color 0.2s ease 0.05s;
+}
+
+[data-mk-pill-icon] {
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--mk-pill-on-ink);
+  transition: transform 0.45s var(--mk-ease-swatch);
+}
+
+[data-mk-pill-icon] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Gathered: on hover, keyboard focus or a tap. */
+@media (hover: hover) {
+  :is([data-mk-pill=''], .mk-pill-button:is(button, a):not([data-mk-pill])):hover [data-mk-pill-fill] {
+    clip-path: var(--mk-pill-gathered);
+  }
+  :is([data-mk-pill=''], .mk-pill-button:is(button, a):not([data-mk-pill])):hover [data-mk-pill-label] {
+    color: var(--mk-pill-ink);
+    transform: translateX(-0.5rem);
+  }
+  :is([data-mk-pill], .mk-pill-button:is(button, a)):hover [data-mk-pill-icon] {
+    transform: translateX(2px);
+  }
+}
+[data-mk-pill='']:is(:focus-visible, [data-mk-active]) [data-mk-pill-fill] {
+  clip-path: var(--mk-pill-gathered);
+}
+[data-mk-pill='']:is(:focus-visible, [data-mk-active]) [data-mk-pill-label] {
+  color: var(--mk-pill-ink);
+  transform: translateX(-0.5rem);
+}
+
+/* expand: the circle spreads into the pill. */
+[data-mk-pill='expand'] [data-mk-pill-fill] {
+  clip-path: var(--mk-pill-gathered);
+}
+[data-mk-pill='expand'] [data-mk-pill-label] {
+  color: var(--mk-pill-ink);
+}
+@media (hover: hover) {
+  [data-mk-pill='expand']:hover [data-mk-pill-fill] {
+    clip-path: var(--mk-pill-spread);
+  }
+  [data-mk-pill='expand']:hover [data-mk-pill-label] {
+    color: var(--mk-pill-on-ink);
+    transform: translateX(0.25rem);
+  }
+}
+[data-mk-pill='expand']:is(:focus-visible, [data-mk-active]) [data-mk-pill-fill] {
+  clip-path: var(--mk-pill-spread);
+}
+[data-mk-pill='expand']:is(:focus-visible, [data-mk-active]) [data-mk-pill-label] {
+  color: var(--mk-pill-on-ink);
+  transform: translateX(0.25rem);
+}
+
+:is([data-mk-pill], .mk-pill-button:is(button, a)):focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+:is([data-mk-pill], .mk-pill-button:is(button, a)):is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mk-pill-fill],
+  [data-mk-pill-label],
+  [data-mk-pill-icon] {
+    transition-duration: 0.01s;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-pill] {
+    border: 1px solid ButtonText;
+  }
+}

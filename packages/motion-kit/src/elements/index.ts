@@ -66,6 +66,19 @@ import { MkSplitViewElement } from '../components/split-view/element';
 import { MkDataTableElement } from '../components/data-table/element';
 import { MkEditableTableElement } from '../components/editable-table/element';
 import { MkRichTextEditorElement } from '../components/rich-text-editor/element';
+import { MkSelectElement } from '../components/select/element';
+import { MkAddToCartElement } from '../components/add-to-cart/element';
+import { MkScrollIslandElement } from '../components/scroll-island/element';
+import { MkPillButtonElement } from '../components/pill-button/element';
+import { MkToolbarElement } from '../components/toolbar/element';
+import { MkBidirectionalSliderElement } from '../components/bidirectional-slider/element';
+import { MkVoiceDotsElement } from '../components/voice-dots/element';
+import { MkPieChartElement } from '../components/pie-chart/element';
+import { MkRadarChartElement } from '../components/radar-chart/element';
+import { MkRadialChartElement } from '../components/radial-chart/element';
+import { MkSankeyChartElement } from '../components/sankey-chart/element';
+import { MkHeatmapChartElement } from '../components/heatmap-chart/element';
+import { MkOrbitMenuElement } from '../components/orbit-menu/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -137,6 +150,19 @@ export { MkSplitViewElement } from '../components/split-view/element';
 export { MkDataTableElement } from '../components/data-table/element';
 export { MkEditableTableElement } from '../components/editable-table/element';
 export { MkRichTextEditorElement } from '../components/rich-text-editor/element';
+export { MkSelectElement } from '../components/select/element';
+export { MkAddToCartElement } from '../components/add-to-cart/element';
+export { MkScrollIslandElement } from '../components/scroll-island/element';
+export { MkPillButtonElement } from '../components/pill-button/element';
+export { MkToolbarElement } from '../components/toolbar/element';
+export { MkBidirectionalSliderElement } from '../components/bidirectional-slider/element';
+export { MkVoiceDotsElement } from '../components/voice-dots/element';
+export { MkPieChartElement } from '../components/pie-chart/element';
+export { MkRadarChartElement } from '../components/radar-chart/element';
+export { MkRadialChartElement } from '../components/radial-chart/element';
+export { MkSankeyChartElement } from '../components/sankey-chart/element';
+export { MkHeatmapChartElement } from '../components/heatmap-chart/element';
+export { MkOrbitMenuElement } from '../components/orbit-menu/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -208,6 +234,19 @@ export const ELEMENTS = {
   'mk-data-table': MkDataTableElement,
   'mk-editable-table': MkEditableTableElement,
   'mk-rich-text-editor': MkRichTextEditorElement,
+  'mk-select': MkSelectElement,
+  'mk-add-to-cart': MkAddToCartElement,
+  'mk-scroll-island': MkScrollIslandElement,
+  'mk-pill-button': MkPillButtonElement,
+  'mk-toolbar': MkToolbarElement,
+  'mk-bidirectional-slider': MkBidirectionalSliderElement,
+  'mk-voice-dots': MkVoiceDotsElement,
+  'mk-pie-chart': MkPieChartElement,
+  'mk-radar-chart': MkRadarChartElement,
+  'mk-radial-chart': MkRadialChartElement,
+  'mk-sankey-chart': MkSankeyChartElement,
+  'mk-heatmap-chart': MkHeatmapChartElement,
+  'mk-orbit-menu': MkOrbitMenuElement,
   // new-component:entries
 } as const;
 

@@ -1,0 +1,14 @@
+/* toolbar — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+.mk-toolbar,
+mk-toolbar {
+  --mk-toolbar-radius: var(--mk-radius-lg);
+  display: block;
+  border-radius: var(--mk-toolbar-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-toolbar,
+  mk-toolbar {
+    transition: none;
+  }
+}

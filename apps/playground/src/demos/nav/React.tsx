@@ -9,7 +9,7 @@ const PAGES = [
 ];
 
 export default function Demo() {
-  const [style, setStyle] = useState<NavStyle>('tasks');
+  const [style, setStyle] = useState<NavStyle>('rail');
   const [accent, setAccent] = useState(false);
   const [page, setPage] = useState('home');
   const tabs = useRef<HTMLDivElement>(null);
@@ -18,7 +18,7 @@ export default function Demo() {
     <div className="demo-stack">
       <div className="mk-segmented" ref={tabs}>
         {NAV_STYLES.map((name) => (
-          <button key={name} type="button" data-mk-tab="" aria-selected={name === 'tasks'}>
+          <button key={name} type="button" data-mk-tab="" aria-selected={name === 'rail'}>
             {name}
           </button>
         ))}

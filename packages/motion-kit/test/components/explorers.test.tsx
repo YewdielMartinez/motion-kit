@@ -233,6 +233,22 @@ describe('json viewer', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
   });
 
+  test('the path below appears out of a blur and slides when the selection changes', async () => {
+    media.reduced = false;
+    const { gsap } = await import('../../src/core/gsap');
+    const root = host('<div class="mk-json-viewer"></div>');
+    createJsonViewer(root, { data: DATA, expandDepth: 2 });
+    const foot = root.querySelector<HTMLElement>('[data-mk-jv-path]')!.parentElement!;
+    row(root, '$.total').click();
+    expect(foot.hidden).toBe(false);
+    expect(gsap.getTweensOf(foot).length).toBeGreaterThan(0);
+    for (const tween of gsap.globalTimeline.getChildren(true, true, true)) tween.progress(1);
+    row(root, '$.user').click();
+    const path = root.querySelector<HTMLElement>('[data-mk-jv-path]')!;
+    expect(path.textContent).toBe('$.user');
+    expect(gsap.getTweensOf(path).length).toBeGreaterThan(0);
+  });
+
   test('paths', () => {
     expect([jsonPath('$', 'user'), jsonPath('$.user', 'roles'), jsonPath('$.user.roles', 0), jsonPath('$', 'con espacio')]).toEqual(['$.user', '$.user.roles', '$.user.roles[0]', '$["con espacio"]']);
   });

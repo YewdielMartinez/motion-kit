@@ -287,7 +287,11 @@ describe('filter builder', () => {
     expect(root.querySelector('[data-mk-fb-summary]')!.textContent).toBe('Sin filtros: se muestra todo.');
     root.querySelector<HTMLButtonElement>('[data-mk-fb-add-rule]')!.click();
     const row = root.querySelector<HTMLElement>('[data-mk-fb-rule]')!;
-    expect(document.activeElement).toBe(row.querySelector('[data-mk-fb-field]'));
+    // The field is the kit's select: its button takes the focus (the <select> stays hidden, in step).
+    const fieldTrigger = row.querySelector('[data-mk-fb-field]')!.parentElement!.querySelector<HTMLButtonElement>('[data-mk-select-trigger]')!;
+    expect(document.activeElement).toBe(fieldTrigger);
+    expect(fieldTrigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(row.querySelectorAll('select:not([hidden])')).toHaveLength(0);
     change(row.querySelector<HTMLElement>('[data-mk-fb-field]')!, 'monto');
     change(row.querySelector<HTMLElement>('[data-mk-fb-operator]')!, 'between');
     const [from, to] = [...row.querySelectorAll<HTMLInputElement>('[data-mk-fb-value]')];
@@ -300,6 +304,26 @@ describe('filter builder', () => {
     from!.value = 'mucho';
     fireEvent.input(from!);
     expect(from!.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('choosing from the menus: field, then a value of a select field', () => {
+    const root = host('<div class="mk-filter-builder"></div>');
+    const builder = createFilterBuilder(root, { fields: FIELDS });
+    root.querySelector<HTMLButtonElement>('[data-mk-fb-add-rule]')!.click();
+    const row = root.querySelector<HTMLElement>('[data-mk-fb-rule]')!;
+    const pick = (selector: string, value: string) => {
+      const box = row.querySelector(selector)!.parentElement!;
+      box.querySelector<HTMLButtonElement>('[data-mk-select-trigger]')!.click();
+      const menu = box.querySelector<HTMLDialogElement>('dialog[data-mk-select-menu]')!;
+      expect(menu.open).toBe(true);
+      menu.querySelector<HTMLButtonElement>(`[data-mk-value="${value}"]`)!.click();
+    };
+    pick('[data-mk-fb-field]', 'estado');
+    expect(builder.value.rules[0]).toMatchObject({ field: 'estado' });
+    pick('select[data-mk-fb-value]', 'pausado');
+    expect(builder.summary).toBe('Estado es Pausado');
+    builder.destroy();
+    expect(root.querySelector('dialog')).toBeNull();
   });
 
   test('Y / O switch, connectors, nested groups up to maxDepth, removal', () => {

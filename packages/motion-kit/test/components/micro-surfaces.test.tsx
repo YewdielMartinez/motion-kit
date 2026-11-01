@@ -158,6 +158,44 @@ describe('image preview', () => {
     expect(thumbs[2]!.hasAttribute('tabindex')).toBe(false);
   });
 
+  test('a strip of thumbnails marks the current picture and jumps to another', () => {
+    const root = gallery();
+    const preview = createImagePreview(root);
+    root.querySelectorAll<HTMLElement>('[data-mk-image]')[0]!.click();
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>('[data-mk-lightbox-thumb]')];
+    expect(thumbs.length).toBe(3);
+    expect(thumbs.map((thumb) => thumb.getAttribute('aria-current'))).toEqual(['true', null, null]);
+    expect(thumbs[1]!.getAttribute('aria-label')).toBe('Imagen 2 de 3');
+    expect(thumbs[0]!.querySelector('img')!.getAttribute('src')).toBe('/a.jpg');
+    thumbs[2]!.click();
+    expect(preview.index).toBe(2);
+    expect(thumbs.map((thumb) => thumb.getAttribute('aria-current'))).toEqual([null, null, 'true']);
+    // One picture: no strip.
+    preview.destroy();
+    const single = mount('<div><img data-mk-image src="/solo.jpg" alt="S"></div>').firstElementChild as HTMLElement;
+    const alone = createImagePreview(single);
+    single.querySelector<HTMLElement>('[data-mk-image]')!.click();
+    expect(single.querySelector<HTMLElement>('[data-mk-lightbox="strip"]')!.hidden).toBe(true);
+    alone.destroy();
+  });
+
+  test('with motion, the old picture leaves as a copy while the new one comes in', async () => {
+    media.reduced = false;
+    const { gsap } = await import('../../src/core/gsap');
+    const root = gallery();
+    const preview = createImagePreview(root);
+    root.querySelectorAll<HTMLElement>('[data-mk-image]')[0]!.click();
+    for (const tween of gsap.globalTimeline.getChildren(true, true, true)) tween.progress(1);
+    preview.next();
+    const ghost = root.querySelector<HTMLImageElement>('[data-mk-lightbox="ghost"]')!;
+    expect(ghost.getAttribute('src')).toBe('/a-big.jpg');
+    expect(ghost.getAttribute('aria-hidden')).toBe('true');
+    expect(root.querySelector('[data-mk-lightbox="image"]')!.getAttribute('src')).toBe('/b-big.jpg');
+    for (const tween of gsap.globalTimeline.getChildren(true, true, true)) tween.progress(1);
+    expect(root.querySelector('[data-mk-lightbox="ghost"]')).toBeNull();
+    preview.destroy();
+  });
+
   test('Enter on a non-button thumbnail opens it; React renders thumbnails that open', () => {
     const root = gallery();
     const preview = createImagePreview(root);

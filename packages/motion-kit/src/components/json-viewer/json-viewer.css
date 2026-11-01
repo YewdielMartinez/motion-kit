@@ -79,7 +79,8 @@ mk-json-viewer {
   transition:
     background-color 0.15s,
     color 0.15s,
-    opacity 0.15s;
+    opacity 0.15s,
+    translate 0.2s ease;
 }
 
 [data-mk-jv-tool]:hover,
@@ -189,6 +190,27 @@ mk-json-viewer {
   color: var(--mk-muted);
   font-size: 0.75rem;
   text-overflow: ellipsis;
+  transition:
+    opacity 0.25s ease,
+    translate 0.3s cubic-bezier(0.38, 0.49, 0, 1.5);
+}
+
+/* An open branch shows its content: the count steps back. */
+[role='treeitem'][aria-expanded='true'] > [data-mk-tree-row] [data-mk-jv-summary] {
+  opacity: 0.45;
+  translate: -3px 0;
+}
+
+/* Hovered values sit on a faint pill of their own colour. */
+[data-mk-jv-value] {
+  margin: 0 -0.2rem;
+  padding: 0 0.2rem;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+[data-mk-tree-row]:hover [data-mk-jv-value] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 [data-mk-jv-copy] {
@@ -197,11 +219,14 @@ mk-json-viewer {
   margin-left: auto;
   border-radius: 6px;
   opacity: 0;
+  translate: 4px 0;
 }
 
+/* The copy button slides in on hover (or focus). */
 [data-mk-tree-row]:hover [data-mk-jv-copy],
 [role='treeitem']:focus-visible > [data-mk-tree-row] [data-mk-jv-copy] {
   opacity: 1;
+  translate: 0 0;
 }
 
 @media (hover: none) {
@@ -267,5 +292,12 @@ mk-json-viewer {
   [data-mk-jv-changed],
   [data-mk-jv-added] {
     animation: none;
+  }
+
+  [data-mk-jv-copy],
+  [data-mk-jv-summary],
+  [data-mk-jv-value] {
+    transition: none;
+    translate: none;
   }
 }

@@ -2,7 +2,7 @@
 
 import { useRef, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
-import { revealShell, type NavStyle } from './engine';
+import { revealShell, toNavStyle, type NavStyle, type NavStyleAlias } from './engine';
 
 export interface NavItem {
   value: string;
@@ -19,7 +19,7 @@ export interface NavProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelect'> 
   /** Value of the current page. */
   active?: string;
   onSelect?: (value: string, event: MouseEvent<HTMLElement>) => void;
-  navStyle?: NavStyle;
+  navStyle?: NavStyle | NavStyleAlias;
   accent?: boolean;
   /** Reveal the surrounding .mk-shell from the first button on mount. */
   reveal?: boolean;
@@ -34,7 +34,7 @@ export function Nav({
   items,
   active,
   onSelect,
-  navStyle = 'bonita',
+  navStyle = 'pills',
   accent = false,
   reveal = false,
   first,
@@ -50,7 +50,7 @@ export function Nav({
     // Only on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const classes = ['mk-nav', `mk-nav--${navStyle}`, accent && 'mk-nav--accent', className].filter(Boolean).join(' ');
+  const classes = ['mk-nav', `mk-nav--${toNavStyle(navStyle) ?? 'pills'}`, accent && 'mk-nav--accent', className].filter(Boolean).join(' ');
   return (
     <nav ref={ref} aria-label="Principal" {...props} className={classes}>
       {first}

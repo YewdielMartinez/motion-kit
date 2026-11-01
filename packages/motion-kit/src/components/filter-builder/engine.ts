@@ -7,6 +7,7 @@ import {
   type FilterField, type FilterGroup, type FilterNode, type FilterRule,
 } from '../../core/filter';
 import { blurIn, collapse, press, rollDigits, shake } from '../../motion/micro';
+import { createSelect, type SelectInstance } from '../select/engine';
 import { slideIndicator } from '../../motion/indicator';
 
 /*
@@ -102,6 +103,28 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
     root.dispatchEvent(new CustomEvent('mk:change', { bubbles: true, detail: { value: cloneFilter(model), summary: describeFilter(model, fields) } }));
   };
 
+  // ── Choices: every <select> is the kit's select (it opens the kit's menu), kept in step with the select itself, so
+  // the change handlers below read it as always. Each one lives as long as its row.
+  const selects = new Map<HTMLElement, SelectInstance>();
+  const choice = (select: HTMLSelectElement, label: string) => {
+    const box = el('span', { class: 'mk-select', 'data-mk-fb-select': '' });
+    box.append(select);
+    selects.set(box, createSelect(box, { label }));
+    return box;
+  };
+  /** The selects inside `container` go (before it is emptied or removed). */
+  const dropChoices = (container: Element) => {
+    for (const [box, select] of selects) {
+      if (!container.contains(box)) continue;
+      select.destroy();
+      selects.delete(box);
+    }
+  };
+  scope.add(() => {
+    for (const select of selects.values()) select.destroy();
+    selects.clear();
+  });
+
   // ── Value controls ───────────────────────────────────────────────────────
   const valueControl = (rule: FilterRule, index: 0 | 1) => {
     const field = fieldOf(rule.field);
@@ -111,6 +134,9 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
     if (type === 'select') {
       control = el('select');
       control.append(el('option', { value: '' }, 'Elige…'), ...(field?.options ?? []).map((option) => el('option', { value: option.value }, option.label)));
+      control.dataset.mkFbValue = String(index);
+      control.value = current === null || current === undefined ? '' : String(current);
+      return choice(control, index === 1 ? 'Hasta' : operatorOf(field, rule.operator).arity === 2 ? 'Desde' : 'Valor');
     } else {
       control = el('input');
       control.type = type === 'number' ? 'text' : type === 'date' ? 'date' : 'text';
@@ -126,6 +152,7 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
   const fillValues = (row: HTMLElement, rule: FilterRule) => {
     const host = row.querySelector<HTMLElement>('[data-mk-fb-values]')!;
     const { arity } = operatorOf(fieldOf(rule.field), rule.operator);
+    dropChoices(host);
     host.replaceChildren();
     if (arity === 0) return;
     host.append(valueControl(rule, 0));
@@ -147,7 +174,7 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
     const values = el('span', { 'data-mk-fb-values': '' });
     const remove = el('button', { type: 'button', 'data-mk-fb-remove': '', 'aria-label': 'Quitar condición' });
     remove.innerHTML = CLOSE;
-    row.append(field, operator, values, remove);
+    row.append(choice(field, 'Campo'), choice(operator, 'Operador'), values, remove);
     fillOperators(row, rule);
     fillValues(row, rule);
     return row;
@@ -195,6 +222,7 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
   };
 
   const render = () => {
+    dropChoices(tree);
     tree.replaceChildren(groupBox(model, 0));
     placeIndicators(true);
     describe();
@@ -220,7 +248,7 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
     parts.push(element);
     if (isGroup(node)) placeIndicators(true);
     keep(blurIn(parts, { from: 'rise', stagger: 0.04 }));
-    element.querySelector<HTMLElement>('select, input')?.focus();
+    element.querySelector<HTMLElement>('[data-mk-select-trigger], input')?.focus();
     emit();
   };
 
@@ -236,6 +264,7 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
     const box = boxOf(parent.id)!;
     const focusAfter = box.querySelector<HTMLElement>(':scope > [data-mk-fb-actions] button');
     const gone = () => {
+      dropChoices(element);
       element.remove();
       link?.remove();
     };
@@ -292,6 +321,8 @@ export function createFilterBuilder(root: HTMLElement | null, options: FilterBui
     setCombinator(group, next);
     option.parentElement!.querySelector<HTMLElement>(`[data-combinator="${next}"]`)!.focus();
   });
+  // The selects' own events stay inside: listeners on the builder hear the builder's mk:change.
+  scope.on(tree, 'mk:change', (event) => event.stopPropagation());
   scope.on(tree, 'change', (event) => {
     const target = event.target as HTMLElement;
     const row = target.closest<HTMLElement>('[data-mk-fb-rule]');

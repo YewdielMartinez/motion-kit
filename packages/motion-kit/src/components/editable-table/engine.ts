@@ -2,6 +2,7 @@ import { gsap, EASE, registerMotion } from '../../core/gsap';
 import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
+import { createMenu, type MenuInstance } from '../menu/engine';
 import { fromJson } from '../../core/dates';
 import { toTime } from '../../core/relative-time';
 import { press, rollDigits, shake } from '../../motion/micro';
@@ -395,18 +396,13 @@ export function createEditableTable<T extends DataRow = DataRow>(root: HTMLEleme
       setValue(id, column!.key, !value);
       return;
     }
-    let editor: HTMLInputElement | HTMLSelectElement;
+    // A choice opens the kit's menu on the cell (like every other select of the kit), not a system list.
     if (kind === 'select') {
-      const select = document.createElement('select');
-      for (const option of column!.options ?? []) {
-        const element = document.createElement('option');
-        element.value = option.value;
-        element.textContent = option.label;
-        select.append(element);
-      }
-      select.value = String(value ?? '');
-      editor = select;
-    } else {
+      openChoices(cell, id, column!, String(value ?? ''));
+      return;
+    }
+    let editor: HTMLInputElement | HTMLSelectElement;
+    {
       const input = document.createElement('input');
       input.type = kind === 'number' ? 'text' : kind === 'date' ? 'date' : 'text';
       if (kind === 'number') input.inputMode = 'decimal';
@@ -478,6 +474,66 @@ export function createEditableTable<T extends DataRow = DataRow>(root: HTMLEleme
     });
   };
   const finishEdit = (save: boolean) => editing?.done(save);
+
+  // ── Choices: one menu, filled with the column's options when a choice cell is edited ──────────────
+  const CHECK = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  let choices: { menu: MenuInstance; dialog: HTMLDialogElement } | null = null;
+  let choosing: { id: RowId; key: string; value: string } | null = null;
+  const markChoices = (dialog: HTMLElement) => {
+    for (const item of dialog.querySelectorAll<HTMLElement>('[data-mk-item]')) {
+      item.setAttribute('role', 'menuitemradio');
+      item.setAttribute('aria-checked', String(item.dataset.mkValue === choosing?.value));
+    }
+  };
+  const choiceMenu = () => {
+    if (choices) return choices;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'mk-dialog mk-menu mk-select-menu';
+    dialog.dataset.mkEtChoices = '';
+    root.append(dialog);
+    scope.add(() => dialog.remove());
+    const menu = createMenu(dialog, {
+      triggers: false,
+      onOpen: () => markChoices(dialog),
+      onSelect: (value) => {
+        const target = choosing;
+        if (target && value !== target.value) setValue(target.id, target.key, value);
+      },
+      onClose: () => {
+        const target = choosing;
+        choosing = null;
+        // Focus comes back to the cell (drawn again after a change).
+        const fresh = target ? cellOf(target.id, target.key) : null;
+        if (fresh) focusCell(fresh, false);
+      },
+    });
+    // The menu's selection stays inside: listeners on the table hear the table's events.
+    scope.on(dialog, 'mk:select', (event) => event.stopPropagation());
+    scope.add(() => menu.destroy());
+    choices = { menu, dialog };
+    return choices;
+  };
+  const openChoices = (cell: HTMLTableCellElement, id: RowId, column: EditableColumn<T>, value: string) => {
+    const { menu, dialog } = choiceMenu();
+    dialog.setAttribute('aria-label', column.label);
+    dialog.replaceChildren(
+      ...(column.options ?? []).map((option) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.dataset.mkItem = '';
+        item.dataset.mkValue = option.value;
+        const text = document.createElement('span');
+        text.textContent = option.label;
+        item.append(text);
+        item.insertAdjacentHTML('beforeend', CHECK);
+        return item;
+      }),
+    );
+    choosing = { id, key: column.key, value };
+    markChoices(dialog);
+    dialog.style.setProperty('--mk-select-width', `${cell.offsetWidth}px`);
+    menu.open(cell);
+  };
 
   const moveFrom = (cell: HTMLTableCellElement, move: 'down' | 'right' | 'left' | 'up') => {
     const { row, column, rows, cells } = positionOf(cell);

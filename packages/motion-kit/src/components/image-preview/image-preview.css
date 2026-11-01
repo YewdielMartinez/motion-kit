@@ -1,5 +1,6 @@
 /* image-preview — thumbnails in Melonmind cards (16 px radius) and a full-screen dialog: a blurred dark backdrop, the
-   picture at 16 px radius, round glass buttons and a counter pill. */
+   picture at 16 px radius, round glass buttons, a counter pill and a glass strip of 8 px thumbnails with a ring that
+   glides to the current one. */
 .mk-image-preview,
 mk-image-preview {
   display: grid;
@@ -86,6 +87,83 @@ mk-image-preview {
   pointer-events: auto;
   touch-action: none;
   user-select: none;
+}
+
+/* The picture that leaves while the next one comes in (the engine places it over the old one). */
+[data-mk-lightbox='ghost'] {
+  border-radius: 16px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+[data-mk-lightbox-dialog][data-mk-strip] [data-mk-lightbox='image'] {
+  max-height: min(78dvh, calc(100dvh - 11rem));
+}
+
+[data-mk-lightbox='strip'] {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  display: flex;
+  gap: 0.375rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 0.12),
+    inset -1px -1px 1px rgb(255 255 255 / 0.05);
+  backdrop-filter: blur(16px);
+  scrollbar-width: none;
+  translate: -50% 0;
+}
+
+[data-mk-lightbox='strip'][hidden] {
+  display: none;
+}
+
+[data-mk-lightbox-thumb] {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+[data-mk-lightbox-thumb]:hover,
+[data-mk-lightbox-thumb][aria-current='true'] {
+  opacity: 1;
+}
+
+[data-mk-lightbox-thumb]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+[data-mk-lightbox-thumb] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-mk-lightbox-ring] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
 }
 
 [data-mk-lightbox-dialog][data-mk-zoomed] [data-mk-lightbox='image'] {
@@ -177,6 +255,15 @@ mk-image-preview {
 }
 
 @media (max-width: 680px) {
+  /* Phones swipe; the arrows take the bottom. */
+  [data-mk-lightbox='strip'] {
+    display: none;
+  }
+
+  [data-mk-lightbox-dialog][data-mk-strip] [data-mk-lightbox='image'] {
+    max-height: 78dvh;
+  }
+
   [data-mk-lightbox='prev'],
   [data-mk-lightbox='next'] {
     top: auto;
@@ -187,7 +274,8 @@ mk-image-preview {
 
 @media (prefers-reduced-motion: reduce) {
   :is(.mk-image-preview, mk-image-preview) [data-mk-image],
-  [data-mk-lightbox-dialog] button[data-mk-lightbox] {
+  [data-mk-lightbox-dialog] button[data-mk-lightbox],
+  [data-mk-lightbox-thumb] {
     transition: none;
     scale: none !important;
   }

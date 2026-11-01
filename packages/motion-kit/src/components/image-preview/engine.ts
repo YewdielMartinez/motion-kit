@@ -8,14 +8,19 @@ import { rollDigits } from '../../motion/micro';
  * Image preview: thumbnails ([data-mk-image]) open a modal <dialog> where the
  * picture grows out of its thumbnail (0.7 s on the signature curve, the
  * thumbnail's radius easing to 24 px) over a blurred backdrop. Previous/next
- * (buttons, arrow keys, a swipe) slide the next picture in out of a blur; the
+ * (buttons, arrow keys, a swipe, the strip of thumbnails) move both pictures at
+ * once: the old one leaves as a copy that slides away, shrinking into a blur,
+ * while the new one (decoded first) comes in from the side it goes to; a ring
+ * glides along the strip to the current thumbnail; the
  * counter rolls. A double click or tap zooms ×2 where you point and a drag pans
  * it. Dragging down, Escape or the close button send the picture back to its
  * thumbnail, and focus returns to it.
  */
 
 export interface ImagePreviewOptions {
-  labels?: { close?: string; prev?: string; next?: string; dialog?: string };
+  labels?: { close?: string; prev?: string; next?: string; dialog?: string; strip?: string; picture?: string };
+  /** A strip of thumbnails under the picture (default true; hidden on phones and with one picture). */
+  strip?: boolean;
   /** Loop from the last picture to the first (default true). */
   loop?: boolean;
   onChange?: (index: number) => void;
@@ -52,7 +57,7 @@ export function createImagePreview(root: HTMLElement | null, options: ImagePrevi
   registerMotion();
   const scope = createScope();
   const loop = options.loop ?? true;
-  const labels = { close: 'Cerrar', prev: 'Imagen anterior', next: 'Imagen siguiente', dialog: 'Vista de imagen', ...options.labels };
+  const labels = { close: 'Cerrar', prev: 'Imagen anterior', next: 'Imagen siguiente', dialog: 'Vista de imagen', strip: 'Miniaturas', picture: 'Imagen', ...options.labels };
 
   const pictures = (): Picture[] =>
     [...root.querySelectorAll<HTMLElement>('[data-mk-image]')].map((thumb) => {
@@ -84,7 +89,15 @@ export function createImagePreview(root: HTMLElement | null, options: ImagePrevi
   const counter = document.createElement('span');
   counter.dataset.mkLightbox = 'count';
   counter.setAttribute('aria-live', 'polite');
-  dialog.append(backdrop, stage, prev, next, close, counter);
+  const strip = document.createElement('div');
+  strip.dataset.mkLightbox = 'strip';
+  strip.setAttribute('role', 'group');
+  strip.setAttribute('aria-label', labels.strip);
+  strip.hidden = true;
+  const ring = document.createElement('span');
+  ring.dataset.mkLightboxRing = '';
+  ring.setAttribute('aria-hidden', 'true');
+  dialog.append(backdrop, stage, prev, next, close, counter, strip);
   root.append(dialog);
   scope.add(() => dialog.remove());
   scope.attr(root, 'data-mk-ready', '');
@@ -128,6 +141,44 @@ export function createImagePreview(root: HTMLElement | null, options: ImagePrevi
     prev.hidden = next.hidden = list.length < 2;
   };
 
+  let ringShown = false;
+  const buildStrip = () => {
+    const show = options.strip !== false && list.length > 1;
+    strip.hidden = !show;
+    dialog.toggleAttribute('data-mk-strip', show);
+    ringShown = false;
+    if (!show) return strip.replaceChildren();
+    strip.replaceChildren(
+      ring,
+      ...list.map((picture, i) => {
+        const thumb = document.createElement('button');
+        thumb.type = 'button';
+        thumb.dataset.mkLightboxThumb = String(i);
+        thumb.setAttribute('aria-label', `${labels.picture} ${i + 1} de ${list.length}`);
+        const small = thumbImg(picture);
+        const img = document.createElement('img');
+        img.src = (small instanceof HTMLImageElement ? small.getAttribute('src') || small.currentSrc : '') || picture.src;
+        img.alt = '';
+        img.draggable = false;
+        thumb.append(img);
+        return thumb;
+      }),
+    );
+  };
+  const paintStrip = () => {
+    if (strip.hidden) return;
+    const thumbs = [...strip.querySelectorAll<HTMLElement>('[data-mk-lightbox-thumb]')];
+    thumbs.forEach((thumb, i) => (i === index ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
+    const active = thumbs[index];
+    if (!active) return;
+    const box = { x: active.offsetLeft, y: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight };
+    if (!ringShown || reduced()) gsap.set(ring, box);
+    else keep(gsap.to(ring, { ...box, duration: 0.35, ease: EASE.swatch }));
+    ringShown = true;
+    // A long strip keeps the current thumbnail in its middle (the page behind never scrolls).
+    if (typeof strip.scrollTo === 'function') strip.scrollTo({ left: active.offsetLeft + active.offsetWidth / 2 - strip.clientWidth / 2, behavior: reduced() ? 'auto' : 'smooth' });
+  };
+
   /** Transform that puts the big image over the thumbnail. */
   const fromThumb = (picture: Picture) => {
     const small = thumbImg(picture)!.getBoundingClientRect();
@@ -158,16 +209,18 @@ export function createImagePreview(root: HTMLElement | null, options: ImagePrevi
     isOpen = true;
     index = target;
     counter.textContent = '';
+    buildStrip();
     write(target);
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
+    paintStrip();
     close.focus({ preventScroll: true });
     const picture = list[target]!;
     options.onOpenChange?.(true);
     root.dispatchEvent(new CustomEvent('mk:open', { bubbles: true, detail: { index } }));
     if (reduced()) return;
     keep(gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out', clearProps: 'opacity' }));
-    keep(gsap.fromTo([prev, next, close, counter, caption], { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.3, clearProps: 'opacity' }));
+    keep(gsap.fromTo([prev, next, close, counter, caption, strip], { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.3, clearProps: 'opacity' }));
     const grow = () => {
       const start = fromThumb(picture);
       if (!start) return void keep(gsap.fromTo(image, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.35, ease: EASE.pop, clearProps: 'opacity,scale,transform' }));
@@ -201,11 +254,11 @@ export function createImagePreview(root: HTMLElement | null, options: ImagePrevi
     gsap.set(image, { scale: 1, x: 0, y: 0 });
     const end = fromThumb(picture);
     keep(gsap.to(backdrop, { opacity: 0, duration: 0.35, ease: 'power2.in' }));
-    keep(gsap.to([prev, next, close, counter, caption], { opacity: 0, duration: 0.15 }));
+    keep(gsap.to([prev, next, close, counter, caption, strip], { opacity: 0, duration: 0.15 }));
     if (!end) return void keep(gsap.to(image, { opacity: 0, scale: 0.92, duration: 0.25, ease: 'power2.in', onComplete: finish }));
     thumbImg(picture)!.style.visibility = 'hidden';
     keep(gsap.to(image, { ...end, duration: 0.5, ease: EASE.signature, onComplete: () => {
-      gsap.set([prev, next, close, counter, caption], { clearProps: 'opacity' });
+      gsap.set([prev, next, close, counter, caption, strip], { clearProps: 'opacity' });
       finish();
     } }));
   };
@@ -222,16 +275,43 @@ export function createImagePreview(root: HTMLElement | null, options: ImagePrevi
     index = target;
     options.onChange?.(index);
     root!.dispatchEvent(new CustomEvent('mk:change', { bubbles: true, detail: { index, previous: before } }));
-    if (reduced()) return write(target);
+    if (reduced()) {
+      write(target);
+      paintStrip();
+      return;
+    }
     gsap.killTweensOf(image);
-    keep(
-      gsap
-        .timeline()
-        .to(image, { x: -60 * direction, opacity: 0, filter: 'blur(12px)', duration: 0.18, ease: 'power2.in' })
-        .call(() => write(target))
-        .fromTo(image, { x: 60 * direction, opacity: 0, filter: 'blur(12px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.4, ease: EASE.signature, clearProps: 'transform,opacity,filter' }),
-    );
+    ghost?.remove();
+    // The picture that leaves is a copy over the old one (where a swipe left it), so the new one can come in at once.
+    const leaving = image.cloneNode() as HTMLImageElement;
+    leaving.dataset.mkLightbox = 'ghost';
+    leaving.alt = '';
+    leaving.setAttribute('aria-hidden', 'true');
+    Object.assign(leaving.style, { position: 'absolute', left: `${image.offsetLeft}px`, top: `${image.offsetTop}px`, width: `${image.offsetWidth}px`, height: `${image.offsetHeight}px`, margin: '0' });
+    stage.append(leaving);
+    ghost = leaving;
+    write(target);
+    paintStrip();
+    gsap.set(image, { opacity: 0, x: 0, y: 0 });
+    keep(gsap.to(leaving, { xPercent: -28 * direction, scale: 0.86, opacity: 0, filter: 'blur(10px)', duration: 0.45, ease: EASE.signature, onComplete: () => {
+      leaving.remove();
+      if (ghost === leaving) ghost = null;
+    } }));
+    const enter = () => {
+      if (!isOpen || index !== target) return;
+      keep(gsap.fromTo(image, { xPercent: 24 * direction, scale: 1.04, opacity: 0, filter: 'blur(10px)' }, { xPercent: 0, scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: EASE.signature, clearProps: 'transform,opacity,filter' }));
+    };
+    // The new picture enters decoded (never blank), waiting at most 250 ms for it.
+    const decoded = typeof image.decode === 'function' ? image.decode().catch(() => undefined) : Promise.resolve();
+    if (image.complete && image.naturalWidth) enter();
+    else void Promise.race([decoded, new Promise((done) => setTimeout(done, 250))]).then(enter);
   }
+  let ghost: HTMLImageElement | null = null;
+  scope.add(() => ghost?.remove());
+  scope.on(strip, 'click', (event) => {
+    const thumb = (event.target as Element | null)?.closest<HTMLElement>('[data-mk-lightbox-thumb]');
+    if (thumb) go(Number(thumb.dataset.mkLightboxThumb));
+  });
 
   scope.on(root, 'click', (event) => {
     const thumb = (event.target as Element | null)?.closest<HTMLElement>('[data-mk-image]');
