@@ -3,33 +3,42 @@ import './demo.css';
 const items = [{label:'Espacio', description:'Ponle nombre'}, {label:'Equipo', description:'A tu medida'}, {label:'Listo', description:'Revisa y comienza'}];
 ---
 <section class="stepper-demo" data-stepper-demo>
-  <header><small>CREA TU ESPACIO</small><select aria-label="Variante del stepper" data-variant><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="compact">Compacto</option><option value="dots">Puntos</option></select></header>
+  <header><small>CREA TU ESPACIO</small><mk-select class="mk-select" label="Variante del stepper" data-variant><select><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="compact">Compacto</option><option value="dots">Puntos</option></select></mk-select></header>
   <mk-stepper class="mk-stepper" items={JSON.stringify(items)} label="Crear espacio" value="0"></mk-stepper>
   <main><h3 data-title>Empieza por un nombre.</h3><p data-copy>Un lugar para tus ideas y los pequeños avances.</p><label data-field>Nombre del espacio<input data-name placeholder="Mi estudio" value="Estudio Norte" /></label><p data-summary hidden></p></main>
   <footer><button type="button" data-action="back" disabled>Atrás</button><button type="button" data-action="next">Continuar →</button></footer>
 </section>
 <script>
-  import { press } from '@yewdiel21/motion-kit';
+  import { createSelect, press, type SelectInstance } from '@yewdiel21/motion-kit';
   const root = document.querySelector<HTMLElement>('[data-stepper-demo]')!;
   const stepper = root.querySelector('mk-stepper') as HTMLElement & { value: number; setValue(value: number): void };
   const titles = ['Empieza por un nombre.', '¿Cómo trabajas?', 'Todo tiene su lugar.'];
   const copies = ['Un lugar para tus ideas y los pequeños avances.', 'Elige el tamaño de tu equipo. Puedes cambiarlo después.', 'Tu espacio está listo en esta vista previa.'];
-  let name = 'Estudio Norte'; let team = 'Solo yo';
+  let name = 'Estudio Norte'; let team = 'Solo yo'; let teamSelect: SelectInstance | null = null;
   const paint = () => {
     const value = stepper.value;
     root.querySelector('[data-title]')!.textContent = titles[value]!;
     root.querySelector('[data-copy]')!.textContent = copies[value]!;
     const field = root.querySelector<HTMLElement>('[data-field]')!;
     if (value === 0) { field.replaceChildren(document.createTextNode('Nombre del espacio')); const input = document.createElement('input'); input.value = name; input.placeholder = 'Mi estudio'; input.oninput = () => { name = input.value; }; field.append(input); }
-    if (value === 1) { field.replaceChildren(document.createTextNode('Tamaño del equipo')); const select = document.createElement('select'); for (const text of ['Solo yo', '2–5 personas', '6–20 personas']) { const option = document.createElement('option'); option.textContent = text; select.append(option); } select.value = team; select.onchange = () => { team = select.value; }; field.append(select); }
+    teamSelect?.destroy(); teamSelect = null;
+    if (value === 1) {
+      // The team size uses the kit's Select: the kit's menu, kept in step with a real <select>.
+      field.replaceChildren(document.createTextNode('Tamaño del equipo'));
+      const host = document.createElement('div'); host.className = 'mk-select';
+      const select = document.createElement('select');
+      for (const text of ['Solo yo', '2–5 personas', '6–20 personas']) select.append(new Option(text, text));
+      host.append(select); field.append(host);
+      teamSelect = createSelect(host, { value: team, label: 'Tamaño del equipo', onChange: (next) => { team = next; } });
+    }
     field.hidden = value === 2;
     const summary = root.querySelector<HTMLElement>('[data-summary]')!; summary.hidden = value !== 2; summary.textContent = `${name || 'Mi estudio'} · ${team}`;
     root.querySelector<HTMLButtonElement>('[data-action="back"]')!.disabled = value === 0;
     root.querySelector<HTMLButtonElement>('[data-action="next"]')!.textContent = value === 2 ? 'Empezar de nuevo ↺' : 'Continuar →';
   };
-  root.addEventListener('mk:change', paint);
+  stepper.addEventListener('mk:change', paint);
   root.querySelector('[data-action="next"]')!.addEventListener('click', (event) => { press(event.currentTarget as HTMLElement); stepper.setValue(stepper.value === 2 ? 0 : stepper.value + 1); paint(); });
   root.querySelector('[data-action="back"]')!.addEventListener('click', () => { stepper.setValue(stepper.value - 1); paint(); });
-  root.querySelector('[data-variant]')!.addEventListener('change', (event) => { stepper.setAttribute('variant', (event.target as HTMLSelectElement).value); });
+  root.querySelector('[data-variant] select')!.addEventListener('change', (event) => { stepper.setAttribute('variant', (event.target as HTMLSelectElement).value); });
   root.querySelector<HTMLInputElement>('[data-name]')!.addEventListener('input', (event) => { name = (event.target as HTMLInputElement).value; });
 </script>

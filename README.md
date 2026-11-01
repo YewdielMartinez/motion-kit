@@ -345,6 +345,18 @@ Seis entradas más, con demos vanilla y React:
 
 Las tablas de Melon Mind ya están cubiertas por `animate(el, 'highlight')` y `leave(el, 'collapse')` de efectos.
 
+## Línea visual y nuevos componentes · 0.18.0
+
+Se rediseñan los cinco componentes de 0.17 con las referencias locales Melonmind/Stepbro y la capa de microinteracciones compartida. La rueda usa un cilindro 3D con proyección curva, profundidad e inercia táctil. Firma, audio, mensajes y menú incorporan respuesta de pulsación, foco, selección y transiciones. Las reglas permanentes de diseño están en [AGENTS.md](AGENTS.md).
+
+Quince componentes nuevos, con motor vanilla, React, custom element, CSS y demos funcionales:
+
+- Formularios: `stepper` (cuatro variantes), `radio-group` (tres variantes), `equalizer-slider`, `temperature-slider` y `rating-scale`.
+- Superficies: `notification-stack`, `bento-grid`, `scroll-preview-dock` y `sticky-header`.
+- Movimiento y acciones: `handwriting-text`, `particle-button`, `magnetize-button`, `badge-button`, `morphing-page-dots` y `not-found`. El playground también utiliza el nuevo estado 404 en rutas inexistentes.
+
+Se mantienen los temas, los controles nativos de formulario, teclado/tacto y movimiento reducido. No se añaden dependencias de ejecución.
+
 ## Firma, audio y navegación · 0.17.0
 
 Esta tanda añade cinco componentes con motor vanilla, React, custom element, documentación y demos interactivas:

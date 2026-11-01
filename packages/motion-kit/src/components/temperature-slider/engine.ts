@@ -1,12 +1,21 @@
 import { createNumericRange, type NumericOptions, type NumericInstance } from '../equalizer-slider/shared';
 
-export interface TemperatureSliderOptions extends NumericOptions { unit?: 'C' | 'F' }
-export interface TemperatureSliderInstance extends NumericInstance {}
+export type TemperatureUnit = 'C' | 'F';
+export interface TemperatureSliderOptions extends NumericOptions { unit?: TemperatureUnit }
+export interface TemperatureSliderInstance extends NumericInstance {
+  readonly unit: TemperatureUnit;
+  /** Converts the value into `unit` and glides to it. `min`/`max` default to the unit's comfort range. */
+  setUnit(unit: TemperatureUnit, range?: { min?: number; max?: number; step?: number }, notify?: boolean): void;
+}
+const RANGE = { C: { min: 16, max: 30, value: 22 }, F: { min: 60, max: 86, value: 72 } } as const;
+const convert = (value: number, from: TemperatureUnit, to: TemperatureUnit) => from === to ? value : to === 'F' ? value * 9 / 5 + 32 : (value - 32) * 5 / 9;
+
 export function createTemperatureSlider(root: HTMLElement | null, options: TemperatureSliderOptions = {}): TemperatureSliderInstance {
-  const fahrenheit = options.unit === 'F';
-  return createNumericRange(root, options, {
-    prefix: 'temperature', label: 'Temperatura', min: fahrenheit ? 60 : 16, max: fahrenheit ? 86 : 30, value: fahrenheit ? 72 : 22,
-    format: (n) => `${n}°${fahrenheit ? 'F' : 'C'}`,
+  let unit: TemperatureUnit = options.unit === 'F' ? 'F' : 'C';
+  const formatFor = (next: TemperatureUnit) => (n: number) => `${n}°${next}`;
+  const range = createNumericRange(root, options, {
+    prefix: 'temperature', label: 'Temperatura', ...RANGE[unit],
+    format: formatFor(unit),
     decorate({ track, thumb }) {
       const rail = document.createElement('span'); rail.dataset.mkTemperatureRail = ''; rail.setAttribute('aria-hidden', 'true'); track.prepend(rail);
       const fill = document.createElement('span'); fill.dataset.mkTemperatureFill = ''; rail.append(fill);
@@ -19,4 +28,17 @@ export function createTemperatureSlider(root: HTMLElement | null, options: Tempe
       };
     },
   });
+  return {
+    get value() { return range.value; },
+    get unit() { return unit; },
+    setValue: range.setValue,
+    reset: range.reset,
+    setUnit(next, limits = {}, notify = false) {
+      const target: TemperatureUnit = next === 'F' ? 'F' : 'C';
+      const value = Math.round(convert(range.value, unit, target));
+      unit = target;
+      range.configure({ min: limits.min ?? RANGE[target].min, max: limits.max ?? RANGE[target].max, step: limits.step, format: options.formatValue ?? formatFor(target), value }, notify);
+    },
+    destroy: range.destroy,
+  };
 }

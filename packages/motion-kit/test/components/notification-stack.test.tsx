@@ -28,6 +28,29 @@ describe('notification stack', () => {
     expect(document.activeElement).toBe(toggle);
     expect(older.inert).toBe(true);
   });
+  test('collapsed peeks take the front outline and show their content only when expanded', () => {
+    const root = host();
+    const stack = create(root, { items: [{ id: 'a', title: 'Older', duration: 0 }, { id: 'b', title: 'Latest', duration: 0 }] });
+    const older = root.querySelector<HTMLElement>('[data-mk-notification=a]')!;
+    const latest = root.querySelector<HTMLElement>('[data-mk-notification=b]')!;
+    expect(older.hasAttribute('data-mk-peek')).toBe(true);
+    expect(latest.hasAttribute('data-mk-peek')).toBe(false);
+    expect(root.querySelector<HTMLElement>('.mk-notification-stack__deck')!.style.getPropertyValue('--mk-stack-front')).toMatch(/px$/);
+    stack.expand();
+    expect(older.hasAttribute('data-mk-peek')).toBe(false);
+  });
+  test('opening fans the deck out card by card behind a turning chevron', () => {
+    media.reduced = false;
+    const root = host();
+    const stack = create(root, { items: [{ id: 'a', title: 'A', duration: 0 }, { id: 'b', title: 'B', duration: 0 }, { id: 'c', title: 'C', duration: 0 }] });
+    expect(root.querySelector('.mk-notification-stack__chevron svg')).not.toBeNull();
+    stack.expand();
+    const delay = (id: string) => parseFloat(root.querySelector<HTMLElement>(`[data-mk-notification=${id}]`)!.style.getPropertyValue('--mk-stack-delay'));
+    expect(delay('c')).toBe(0);
+    expect(delay('b')).toBeGreaterThan(0);
+    expect(delay('a')).toBeGreaterThan(delay('b'));
+    expect(root.getAttribute('data-mk-expanded')).toBe('true');
+  });
   test('timed duration pauses for overlapping hover and focus, then resumes with the remaining time', () => {
     const root = host();
     const stack = create(root, { items: [{ id: 'a', title: 'Timed', duration: 1000 }] });
@@ -103,5 +126,26 @@ describe('notification stack', () => {
     expect(element.items.map((item) => item.id)).toEqual(['local']);
     expect(element.expanded).toBe(true);
     element.remove();
+  });
+  test('a click on the closed deck opens it; its own buttons keep their actions', () => {
+    const root = host();
+    const dismissed = vi.fn();
+    create(root, { items: [{ id: 'a', title: 'A', duration: 0 }, { id: 'b', title: 'B', duration: 0 }], onDismiss: dismissed });
+    expect(root.hasAttribute('data-mk-expandable')).toBe(true);
+    root.querySelector<HTMLElement>('[data-mk-notification=b] .mk-notification-stack__body')!.click();
+    expect(root.getAttribute('data-mk-expanded')).toBe('true');
+    expect(root.hasAttribute('data-mk-expandable')).toBe(false);
+    root.querySelector<HTMLButtonElement>('[data-mk-notification-dismiss=b]')!.click();
+    expect(dismissed).toHaveBeenCalledWith('b');
+  });
+  test('direction places peeks and the open deck above or to the side', () => {
+    const root = host();
+    const stack = create(root, { direction: 'up', items: [{ id: 'a', title: 'A', duration: 0 }, { id: 'b', title: 'B', duration: 0 }] });
+    expect(root.getAttribute('data-mk-direction')).toBe('up');
+    const older = root.querySelector<HTMLElement>('[data-mk-notification=a]')!;
+    expect(older.style.transform).toContain('-12px');
+    stack.setOptions({ direction: 'side' });
+    expect(root.getAttribute('data-mk-direction')).toBe('side');
+    expect(older.style.transform).toMatch(/translate\(12px, 0px\)/);
   });
 });

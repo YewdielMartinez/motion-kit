@@ -7,12 +7,13 @@ import './demo.css';
     <button type="button" class="surface-demo__button" data-add>+ Añadir aviso</button>
     <button type="button" class="surface-demo__button" data-clear>Limpiar</button>
     <button type="button" class="surface-demo__button" data-reset>Restaurar</button>
+    <mk-select class="mk-select notification-demo__direction" label="Abrir hacia"><select data-direction><option value="down">Hacia abajo</option><option value="up">Hacia arriba</option><option value="side">Hacia el lado</option></select></mk-select>
   </div>
   <div class="notification-demo__slot"><div data-stack></div></div>
-  <p class="surface-demo__hint" role="status" data-result>Abre la pila. El tiempo se pausa al pasar el puntero o entrar con Tab.</p>
+  <p class="surface-demo__hint" role="status" data-result>Toca la pila para abrirla. El tiempo se pausa al pasar el puntero o entrar con Tab.</p>
 </article>
 <script>
-  import { createNotificationStack, press, type NotificationStackItem } from '@yewdiel21/motion-kit';
+  import { createNotificationStack, press, type NotificationStackDirection, type NotificationStackItem } from '@yewdiel21/motion-kit';
   for (const root of document.querySelectorAll<HTMLElement>('[data-notification-demo]')) {
     if (root.dataset.initialized) continue;
     root.dataset.initialized = '';
@@ -31,6 +32,11 @@ import './demo.css';
       result.textContent = 'Este aviso se retira en 6,5 s. Pasa el puntero o dale foco para pausarlo.';
     }, { signal });
     root.querySelector('[data-clear]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); stack.clear(); result.textContent = 'Bandeja vacía. Añade un aviso para empezar de nuevo.'; }, { signal });
+    const directions: Record<NotificationStackDirection, string> = { down: 'La pila se abre hacia abajo.', up: 'La pila crece hacia arriba desde su base.', side: 'La pila se reparte hacia el lado; desliza para ver más.' };
+    root.querySelector<HTMLSelectElement>('[data-direction]')!.addEventListener('change', (event) => {
+      const direction = (event.currentTarget as HTMLSelectElement).value as NotificationStackDirection;
+      stack.setOptions({ direction }); root.dataset.direction = direction; result.textContent = directions[direction];
+    }, { signal });
     root.querySelector('[data-reset]')!.addEventListener('click', (event) => { press(event.currentTarget as Element); stack.setOptions({ items }); result.textContent = 'Tus novedades están de vuelta.'; }, { signal });
     document.addEventListener('astro:before-swap', () => { controller.abort(); stack.destroy(); }, { once: true, signal });
   }

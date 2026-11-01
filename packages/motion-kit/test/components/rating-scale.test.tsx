@@ -52,3 +52,14 @@ test('React form reset preserves a controlled zero instead of the original basel
   container.querySelector('form')!.reset(); act(() => { vi.runAllTimers(); });
   expect(container.querySelectorAll('input')[0]!.checked).toBe(true);
 });
+test('numbers fill up to the answer; faces never fill', () => {
+  const { root, inputs } = make();
+  fireEvent.click(inputs[7]!);
+  const options = [...root.querySelectorAll('[data-mk-rating-scale-option]')];
+  expect(options.filter((option) => option.hasAttribute('data-mk-in-range'))).toEqual(options.slice(0, 7));
+  fireEvent.click(inputs[2]!);
+  expect(root.querySelectorAll('[data-mk-in-range]')).toHaveLength(2);
+  const faces = make({ variant: 'sentiment' });
+  fireEvent.click(faces.inputs[4]!);
+  expect(faces.root.querySelector('[data-mk-in-range]')).toBeNull();
+});

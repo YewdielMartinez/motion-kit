@@ -3,7 +3,7 @@
 .audio-demo p { margin: 0; line-height: 1.6; }
 .audio-demo__eyebrow { color: var(--mk-accent); text-transform: uppercase; letter-spacing: .12em; font-size: .625rem; font-weight: 600; }
 .audio-demo__description { max-width: 40rem; color: var(--mk-muted); font-size: .8125rem; }
-.audio-demo__player { padding: 1.5rem; background: var(--mk-surface-2); border-radius: 2rem; }
+.audio-demo__player { min-width: 0; }
 .audio-demo__foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-top: 1rem; border-top: 1px solid var(--mk-outline-soft); color: var(--mk-muted); font-size: .6875rem; }
 .audio-demo__foot span:last-child { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 .audio-demo__messages { display: grid; gap: 1.25rem; padding-block: .75rem; }

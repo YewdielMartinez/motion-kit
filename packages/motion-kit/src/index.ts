@@ -297,9 +297,9 @@ export { createWheelPicker, type WheelPickerOptions, type WheelPickerInstance, t
 export { createStepper, type StepperItem, type StepperOptions, type StepperInstance } from './components/stepper/engine';
 export { createRadioGroup, type RadioGroupItem, type RadioGroupOptions, type RadioGroupInstance } from './components/radio-group/engine';
 export { createEqualizerSlider, type EqualizerSliderOptions, type EqualizerSliderInstance } from './components/equalizer-slider/engine';
-export { createTemperatureSlider, type TemperatureSliderOptions, type TemperatureSliderInstance } from './components/temperature-slider/engine';
+export { createTemperatureSlider, type TemperatureSliderOptions, type TemperatureSliderInstance, type TemperatureUnit } from './components/temperature-slider/engine';
 export { createRatingScale, type RatingScaleOptions, type RatingScaleInstance } from './components/rating-scale/engine';
-export { createNotificationStack, type NotificationStackItem, type NotificationStackOptions, type NotificationStackInstance } from './components/notification-stack/engine';
+export { createNotificationStack, type NotificationStackItem, type NotificationStackOptions, type NotificationStackInstance, type NotificationStackDirection } from './components/notification-stack/engine';
 export { createBentoGrid, type BentoGridOptions, type BentoGridInstance } from './components/bento-grid/engine';
 export { createScrollPreviewDock, type ScrollPreviewDockItem, type ScrollPreviewDockOptions, type ScrollPreviewDockInstance } from './components/scroll-preview-dock/engine';
 export { createStickyHeader, type StickyHeaderOptions, type StickyHeaderInstance } from './components/sticky-header/engine';

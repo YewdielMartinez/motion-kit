@@ -1,6 +1,9 @@
+/* Shares the equalizer's vocabulary: tonal track, pill bars, a cut-out head that grows when held. */
 .mk-waveform-player, mk-waveform-player {
-  --mk-wave-color: var(--mk-accent);
-  --mk-wave-track: color-mix(in srgb, var(--mk-text) 38%, transparent);
+  --mk-wave-color: var(--mk-text);
+  --mk-wave-track: var(--mk-outline-soft);
+  --mk-wave-surface: var(--mk-surface-2);
+  --mk-wave-inset: 14px;
   display: block;
   width: 100%;
   min-width: 0;
@@ -8,37 +11,40 @@
   font-family: var(--mk-font);
 }
 [data-mk-wave-content] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .875rem; }
-[data-mk-wave-toggle] { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 0; border-radius: 50%; background: var(--mk-text); color: var(--mk-bg); cursor: pointer; transition: border-radius .4s var(--mk-ease-playful), background .2s, color .2s; }
-[data-mk-wave-toggle]:hover:enabled { border-radius: 22px; background: var(--mk-wave-color); color: var(--mk-on-accent, var(--mk-bg)); }
+[data-mk-wave-toggle] { display: grid; place-items: center; align-self: start; width: 3.5rem; height: 3.5rem; margin-top: .25rem; border: 0; border-radius: 50%; background: var(--mk-text); color: var(--mk-bg); cursor: pointer; transition: border-radius .4s var(--mk-ease-playful); }
+[data-mk-wave-toggle]:hover:enabled { border-radius: 22px; }
 [data-mk-wave-icon] { display: grid; place-items: center; width: 24px; height: 24px; }
-[data-mk-wave-state='playing'] [data-mk-wave-toggle] { border-radius: 20px; background: var(--mk-wave-color); color: var(--mk-on-accent, var(--mk-bg)); }
+[data-mk-wave-state='playing'] [data-mk-wave-toggle] { border-radius: 20px; }
 [data-mk-wave-toggle] svg { width: 1.4rem; height: 1.4rem; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-[data-mk-wave-body] { min-width: 0; }
-[data-mk-wave-track] { position: relative; height: 3.5rem; border-radius: .75rem; }
-[data-mk-wave-bars] { display: flex; align-items: center; gap: 3px; height: 100%; pointer-events: none; overflow: hidden; }
-[data-mk-wave-bar] { display: block; flex: 1 1 0; min-width: 1px; border-radius: 999px; background: var(--mk-wave-track); transition: background-color .16s, opacity .2s; }
+[data-mk-wave-body] { display: grid; gap: .5rem; min-width: 0; }
+[data-mk-wave-track] { position: relative; height: 4rem; min-width: 0; border-radius: 24px; background: var(--mk-wave-surface); }
+[data-mk-wave-bars] { position: absolute; inset: 12px var(--mk-wave-inset); display: flex; align-items: center; gap: 3px; pointer-events: none; }
+[data-mk-wave-bar] { display: block; flex: 1 1 0; min-width: 1px; min-height: 4px; border-radius: 64px; background: var(--mk-wave-track); transform-origin: center; transition: background-color .16s; }
 [data-mk-wave-bar][data-mk-played] { background: var(--mk-wave-color); }
-[data-mk-wave-head] { position: absolute; top: -3px; bottom: -3px; left: 0; width: 2px; border-radius: 99px; background: var(--mk-text); transform: translateX(-50%) scaleY(.7); opacity: 0; pointer-events: none; transition: opacity .18s, transform .3s var(--mk-ease-click); }
-[data-mk-wave-track]:hover [data-mk-wave-head], [data-mk-wave-track]:focus-within [data-mk-wave-head], [data-mk-wave-state='playing'] [data-mk-wave-head] { opacity: .7; transform: translateX(-50%) scaleY(1); }
-[data-mk-wave-scrubbing] [data-mk-wave-head] { width: 4px; transform: translateX(-50%) scaleY(1.12); }
-[data-mk-wave-preview] { position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 2; padding: .4rem .7rem; border-radius: 99px; background: var(--mk-glass-inverse); color: var(--mk-bg); backdrop-filter: blur(16px); box-shadow: inset 1px 1px 1px color-mix(in srgb, var(--mk-bg) 20%, transparent); font-size: .6875rem; font-variant-numeric: tabular-nums; transform: translateX(-50%); pointer-events: none; }
+[data-mk-wave-head] { position: absolute; z-index: 2; top: 50%; left: calc(var(--mk-wave-inset) + (100% - 2 * var(--mk-wave-inset)) * var(--mk-wave-progress, 0)); box-sizing: content-box; width: 4px; height: calc(100% - 20px); border: 3px solid var(--mk-wave-surface); border-radius: 64px; background: var(--mk-wave-color); translate: -50% -50%; pointer-events: none; transition: height .35s var(--mk-ease-swatch), border-width .35s var(--mk-ease-swatch); }
+[data-mk-wave-scrubbing] [data-mk-wave-head] { height: calc(100% - 10px); border-width: 5px; }
+@media (hover: hover) { [data-mk-wave-track]:has(input:enabled:hover) [data-mk-wave-head] { height: calc(100% - 14px); } }
+[data-mk-wave-preview] { position: absolute; bottom: calc(100% + 10px); left: calc(var(--mk-wave-inset) + (100% - 2 * var(--mk-wave-inset)) * var(--mk-wave-at, 0)); z-index: 3; padding: .4rem .7rem; border-radius: 99px; background: var(--mk-glass-inverse); color: var(--mk-bg); backdrop-filter: blur(16px); box-shadow: inset 1px 1px 1px color-mix(in srgb, var(--mk-bg) 20%, transparent); font-size: .6875rem; font-variant-numeric: tabular-nums; translate: -50% 0; pointer-events: none; }
 [data-mk-wave-preview][hidden] { display: none; }
-[data-mk-wave-seek] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-[data-mk-wave-track]:has(input:focus-visible) { outline: 2px solid var(--mk-wave-color); outline-offset: 4px; }
+[data-mk-wave-seek] { position: absolute; z-index: 4; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; opacity: 0; cursor: ew-resize; }
+[data-mk-wave-seek]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: calc(2 * var(--mk-wave-inset)); height: 4rem; background: transparent; }
+[data-mk-wave-seek]::-moz-range-thumb { width: calc(2 * var(--mk-wave-inset)); height: 4rem; border: 0; background: transparent; }
+[data-mk-wave-track]:has(input:focus-visible) { outline: 2px solid var(--mk-accent); outline-offset: 4px; }
 [data-mk-wave-footer] { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 2rem; }
 [data-mk-wave-time] { color: var(--mk-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
-[data-mk-wave-rate] { min-width: 44px; min-height: 44px; padding: .25rem .65rem; border: 0; border-radius: 12px; color: var(--mk-text); background: var(--mk-surface-3); font: 600 .75rem var(--mk-font); cursor: pointer; transition: border-radius .3s var(--mk-ease-playful), background .15s; }
-[data-mk-wave-rate]:hover:enabled { border-radius: 99px; background: var(--mk-surface-4); }
+[data-mk-wave-rate] { min-width: 44px; min-height: 36px; padding: .375rem .75rem; border: 0; border-radius: 64px; color: var(--mk-text); background: var(--mk-wave-surface); font: 600 .75rem var(--mk-font); font-variant-numeric: tabular-nums; cursor: pointer; transition: padding .35s var(--mk-ease-swatch), background .15s; }
+[data-mk-wave-rate]:hover:enabled { padding-inline: 1rem; background: color-mix(in srgb, var(--mk-text) 8%, var(--mk-wave-surface)); }
 [data-mk-wave-rate][hidden] { display: none; }
 [data-mk-wave-message] { grid-column: 2; color: var(--mk-muted); font-size: .75rem; line-height: 1.5; }
 [data-mk-wave-message]:empty { display: none; }
-[data-mk-wave-toggle]:focus-visible, [data-mk-wave-rate]:focus-visible { outline: 2px solid var(--mk-wave-color); outline-offset: 3px; }
+[data-mk-wave-toggle]:focus-visible, [data-mk-wave-rate]:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
 [data-mk-wave-toggle]:disabled, [data-mk-wave-rate]:disabled { opacity: .5; cursor: default; }
 [data-mk-wave-track]:has(input:disabled) { opacity: .55; }
+[data-mk-wave-track]:has(input:disabled) [data-mk-wave-seek] { cursor: default; }
 [data-mk-wave-state='error'] [data-mk-wave-message] { color: var(--mk-error, var(--mk-text)); }
 @media (prefers-reduced-motion: reduce) { [data-mk-wave-bar], [data-mk-wave-toggle], [data-mk-wave-head], [data-mk-wave-rate] { transition: none; } }
 @media (forced-colors: active) {
   [data-mk-wave-toggle], [data-mk-wave-rate] { border: 1px solid ButtonText; }
   [data-mk-wave-bar] { background: GrayText; }
-  [data-mk-wave-bar][data-mk-played] { background: Highlight; }
+  [data-mk-wave-bar][data-mk-played], [data-mk-wave-head] { background: Highlight; }
 }

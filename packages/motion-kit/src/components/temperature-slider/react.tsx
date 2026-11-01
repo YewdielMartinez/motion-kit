@@ -46,7 +46,13 @@ export function TemperatureSlider({ value, defaultValue, min, max, step, label, 
     };
     // Callbacks and controlled value are read through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [min, max, step, label, name, disabled, error, formatValue, unit]);
+  }, [min, max, step, label, name, disabled, error, formatValue]);
+  // A unit change converts and glides in place instead of remounting the slider.
+  useIsomorphicLayoutEffect(() => {
+    const next = unit === 'F' ? 'F' : 'C';
+    if (engine.current && engine.current.unit !== next) engine.current.setUnit(next, { min, max, step });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unit]);
   useIsomorphicLayoutEffect(() => {
     if (value !== undefined) engine.current?.setValue(value, false);
   });
@@ -54,7 +60,7 @@ export function TemperatureSlider({ value, defaultValue, min, max, step, label, 
     if (!instanceRef) return;
     instanceRef.current = engine.current;
     return () => { instanceRef.current = null; };
-  }, [instanceRef, min, max, step, label, name, disabled, error, formatValue, unit]);
+  }, [instanceRef, min, max, step, label, name, disabled, error, formatValue]);
   return <div {...props} ref={root} className={['mk-temperature-slider', className].filter(Boolean).join(' ')} />;
 }
 

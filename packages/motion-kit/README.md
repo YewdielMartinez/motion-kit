@@ -4,6 +4,29 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.18.0
+
+Fifteen components join the Melonmind/Stepbro visual language: tonal surfaces, restrained accent, elastic press feedback, moving selections, short blur transitions and rolling values. Every entry includes a vanilla factory, React adapter, custom element, individual CSS and working examples.
+
+| Family | Components |
+| --- | --- |
+| Forms | `stepper` (horizontal, vertical, compact, dots), `radio-group` (pill, card, list), `equalizer-slider`, `temperature-slider`, `rating-scale` (numbered, sentiment) |
+| Surfaces | `notification-stack`, `bento-grid`, `scroll-preview-dock`, `sticky-header` |
+| Motion and actions | `handwriting-text`, `particle-button`, `magnetize-button`, `badge-button`, `morphing-page-dots`, `not-found` |
+
+The five 0.17 components were redesigned: Wheel Picker now projects rows around a 3D cylinder with real Y/Z depth and native touch inertia; Signature Pad, Drilldown Menu and the audio components share the kit's press, highlight and transition vocabulary. Waveform progress follows the actual media time; it does not fabricate audio analysis. No new runtime dependencies.
+
+```tsx
+import { Stepper, RadioGroup, TemperatureSlider } from '@yewdiel21/motion-kit/react';
+import '@yewdiel21/motion-kit/css';
+
+<Stepper items={[{ label: 'Details' }, { label: 'Review' }]} variant="compact" />
+<RadioGroup name="plan" items={[{ value: 'solo', label: 'Personal' }, { value: 'team', label: 'Team' }]} />
+<TemperatureSlider name="temperature" defaultValue={22} min={16} max={30} />
+```
+
+Explore the [playground](https://motion-kit-playground.vercel.app), or copy an implementation with `npx @yewdiel21/motion-kit add stepper --react --elements`. Keep `destroy()`/React cleanup when replacing a component. Reduced motion retains every action; native form inputs provide keyboard, validation and submission.
+
 ## New in 0.17.0
 
 Five reusable components with vanilla factories, React wrappers, custom elements, individual stylesheets and live examples:

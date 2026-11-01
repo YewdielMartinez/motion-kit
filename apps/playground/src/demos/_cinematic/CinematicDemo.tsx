@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { useActionButton, useDetails, useFilmHero, useTrailer } from '@yewdiel21/motion-kit/react';
+import { Select, useActionButton, useDetails, useFilmHero, useTrailer } from '@yewdiel21/motion-kit/react';
 import './cinematic.css';
 
 function FilmButton({ trailerId }: { trailerId: string }) {
@@ -41,7 +41,7 @@ export default function CinematicDemo() {
       </section>
       <section className="cinema-demo__next" id={`${id}-next`}>
         <p>Up next / A new point of view</p><h3>{titles[next]}</h3><div className="cinema-demo__disc" aria-hidden="true"><span>Motion<br />Pictures</span></div>
-        <label className="sr-only" htmlFor={`${id}-select`}>Siguiente producción</label><select id={`${id}-select`} value={next} onChange={event => setNext(Number(event.target.value))}>{titles.map((title, index) => <option key={title} value={index}>{title}</option>)}</select><br />
+        <Select label="Siguiente producción" options={titles.map((title, index) => ({ value: String(index), label: title }))} value={String(next)} onChange={(value) => setNext(Number(value))} /><br />
         <button className="mk-action-button" type="button" ref={nextButton} onClick={() => setNext(index => (index + 1) % titles.length)}>Next production ↗</button><p className="cinema-demo__status" role="status">0{next + 1} / 03</p>
       </section>
     </div>

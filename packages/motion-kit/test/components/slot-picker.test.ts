@@ -6,6 +6,7 @@ import { createSlotPicker } from '../../src/components/slot-picker/engine';
 afterEach(() => {
   document.body.innerHTML = '';
   media.reduced = false;
+  vi.useRealTimers();
 });
 
 const MARKUP = `<form><div class="mk-slot-picker">
@@ -58,6 +59,9 @@ describe('slot-picker', () => {
   });
 
   test('a day shows its times as radios; a time completes the value', () => {
+    // This scenario starts without a selected date, so its month follows today.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 20, 12));
     media.reduced = true;
     const onChange = vi.fn();
     const { root, days, times } = setup({ date: undefined, onChange });

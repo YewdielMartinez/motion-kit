@@ -8,5 +8,7 @@
 [data-mk-voice-message-caption] { margin-inline-start: auto; }
 [data-mk-voice-message-footer] { justify-content: flex-end; }
 [data-mk-voice-message-status] { color: var(--mk-accent); }
-[data-mk-voice-message-content] .mk-waveform-player { --mk-wave-track: color-mix(in srgb, var(--mk-text) 38%, transparent); }
+/* The track steps one tonal level above its bubble, like the equalizer above the page. */
+[data-mk-voice-message-content] .mk-waveform-player { --mk-wave-surface: var(--mk-surface-3); }
+:is(.mk-voice-message-bubble, mk-voice-message-bubble)[data-mk-direction='outgoing'] .mk-waveform-player { --mk-wave-surface: var(--mk-surface-4); }
 @media (forced-colors: active) { [data-mk-voice-message-content] { border-color: CanvasText; } }

@@ -12,14 +12,16 @@ import '../_shared/ui-demo.css';
 
 <mk-drawer id="demo-drawer-filtros" side="left" heading="Filtros" description="Acota los movimientos">
   <form class="ui-form" data-filters>
-    <label class="mk-field">
+    <div class="mk-field">
       <span class="mk-field__label">Estado</span>
-      <select name="estado">
-        <option value="">Todos</option>
-        <option>Pagado</option>
-        <option>Pendiente</option>
-      </select>
-    </label>
+      <mk-select class="mk-select" label="Estado">
+        <select name="estado">
+          <option value="">Todos</option>
+          <option>Pagado</option>
+          <option>Pendiente</option>
+        </select>
+      </mk-select>
+    </div>
     <div>
       <p class="ui-meta" style="margin-bottom: 0.5rem">Importe</p>
       <mk-range-slider class="mk-range-slider" min="0" max="500" step="10" name="importe" label="Importe">

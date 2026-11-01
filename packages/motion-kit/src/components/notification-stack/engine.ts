@@ -14,9 +14,12 @@ export interface NotificationStackItem {
   dismissible?: boolean;
   action?: { label: string; onClick?: () => void };
 }
+export type NotificationStackDirection = 'down' | 'up' | 'side';
 export interface NotificationStackOptions {
   items?: NotificationStackItem[];
   expanded?: boolean;
+  /** Where the deck opens: below its front card (default), above it, or into a sideways strip. */
+  direction?: NotificationStackDirection;
   duration?: number;
   disabled?: boolean;
   label?: string;
@@ -48,6 +51,7 @@ export function createNotificationStack(root: HTMLElement | null, options: Notif
   let expanded = options.expanded ?? false;
   let hovered = false;
   let focused = false;
+  let inviting = false;
   let resize: ResizeObserver | null = null;
   const heights = new WeakMap<HTMLElement, number>();
   const original = [...root.childNodes];
@@ -69,7 +73,11 @@ export function createNotificationStack(root: HTMLElement | null, options: Notif
   toggle.setAttribute('aria-controls', deck.id);
   const count = document.createElement('span');
   const toggleText = document.createElement('span');
-  toggle.append(count, toggleText);
+  const chevron = document.createElement('span');
+  chevron.className = 'mk-notification-stack__chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.innerHTML = '<svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>';
+  toggle.append(count, toggleText, chevron);
   const live = document.createElement('span');
   live.className = 'mk-sr-only';
   live.setAttribute('role', 'status');
@@ -96,28 +104,57 @@ export function createNotificationStack(root: HTMLElement | null, options: Notif
     const ms = item.duration ?? opts.duration ?? 6000;
     return Number.isFinite(ms) && ms > 0 ? ms : Infinity;
   };
-  const layout = () => {
+  // `motion` marks an explicit open/close: the deck fans out card by card, newly
+  // revealed cards clear their blur and their content follows the same cadence.
+  const layout = (motion?: 'expand' | 'collapse') => {
     if (scope.disposed) return;
     const cards = [...entries.values()].reverse();
-    let y = 0;
+    const direction: NotificationStackDirection = opts.direction === 'up' || opts.direction === 'side' ? opts.direction : 'down';
+    // Set first: the direction changes card anchoring and width before they are measured.
+    scope.attr(root, 'data-mk-direction', direction);
+    scope.attr(root, 'data-mk-expandable', !expanded && cards.length > 1 && !opts.disabled ? '' : null);
+    // Hovering a closed deck spreads its peeks a little, inviting the click that opens it.
+    const peek = inviting && !expanded && !reduced() ? 18 : 12;
     cards.forEach((entry, index) => {
       const visible = expanded || index === 0;
       // Covered cards are decorative peeks; their controls are never focusable.
       entry.card.inert = !visible || !!opts.disabled;
       entry.card.setAttribute('aria-hidden', String(!visible));
-      entry.card.style.zIndex = String(cards.length - index);
-      const target = expanded ? y : Math.min(index, 3) * 12;
-      y += entry.card.offsetHeight + 8;
-      track(gsap.to(entry.card, { y: target, scale: expanded ? 1 : Math.max(.84, 1 - index * .045), opacity: expanded || index < 3 ? 1 : 0, duration: reduced() ? 0 : .45, ease: EASE.swatch, overwrite: 'auto' }));
+      entry.card.toggleAttribute('data-mk-peek', !visible);
     });
-    const height = cards.length ? expanded ? y - 8 : (cards[0]!.card.offsetHeight || 100) + Math.min(cards.length - 1, 2) * 12 : 0;
+    // Peeks take the front card's outline, so only their surface shows beneath it.
+    if (cards[0]) deck.style.setProperty('--mk-stack-front', `${cards[0].card.offsetHeight}px`);
+    let offset = 0;
+    let tallest = 0;
+    cards.forEach((entry, index) => {
+      entry.card.style.zIndex = String(cards.length - index);
+      const layer = Math.min(index, 3);
+      let x = 0, y = 0;
+      if (expanded) {
+        if (direction === 'side') x = offset; else y = direction === 'up' ? -offset : offset;
+        offset += direction === 'side' ? entry.card.offsetWidth + 12 : entry.card.offsetHeight + 8;
+      } else if (direction === 'side') x = layer * peek;
+      else y = (direction === 'up' ? -1 : 1) * layer * peek;
+      tallest = Math.max(tallest, entry.card.offsetHeight);
+      const delay = reduced() ? 0 : motion === 'expand' ? index * .05 : motion === 'collapse' ? Math.max(0, cards.length - 1 - index) * .03 : 0;
+      entry.card.style.setProperty('--mk-stack-delay', `${delay}s`);
+      track(gsap.to(entry.card, { x, y, scale: expanded ? 1 : Math.max(.84, 1 - index * .045), opacity: expanded || index < 3 ? 1 : 0, duration: reduced() ? 0 : .45, delay, ease: EASE.swatch, overwrite: 'auto' }));
+      if (motion === 'expand' && index > 0 && !reduced()) track(gsap.fromTo(entry.card, { filter: 'blur(6px)' }, { filter: 'blur(0px)', duration: .4, delay, ease: 'power2.out', clearProps: 'filter' }));
+    });
+    const front = cards[0]?.card.offsetHeight || 100;
+    const height = !cards.length ? 0 : direction === 'side' ? expanded ? tallest : front : expanded ? offset - 8 : front + Math.min(cards.length - 1, 2) * peek;
+    if (!expanded && direction === 'side' && deck.scrollLeft) deck.scrollTo({ left: 0, behavior: reduced() ? 'auto' : 'smooth' });
     track(gsap.to(deck, { height, duration: reduced() ? 0 : .4, ease: EASE.signature, overwrite: 'auto' }));
     empty.hidden = cards.length > 0;
     empty.textContent = opts.labels?.empty ?? 'Todo al día. No hay notificaciones.';
     toggle.hidden = cards.length < 2;
     toggle.disabled = !!opts.disabled;
     toggle.setAttribute('aria-expanded', String(expanded));
-    toggleText.textContent = expanded ? opts.labels?.collapse ?? 'Recoger' : opts.labels?.expand ?? 'Ver todas';
+    const toggleLabel = expanded ? opts.labels?.collapse ?? 'Recoger' : opts.labels?.expand ?? 'Ver todas';
+    if (toggleText.textContent !== toggleLabel) {
+      toggleText.textContent = toggleLabel;
+      if (motion) track(blurIn(toggleText, { from: 'soft', duration: .25 }));
+    }
     track(rollDigits(count, String(cards.length)));
     scope.attr(root, 'aria-label', opts.label ?? 'Notificaciones');
     scope.attr(root, 'data-mk-expanded', String(expanded));
@@ -202,7 +239,7 @@ export function createNotificationStack(root: HTMLElement | null, options: Notif
       else toggle.focus();
     }
     expanded = next;
-    layout();
+    layout(next ? 'expand' : 'collapse');
     if (notify) {
       opts.onExpandedChange?.(expanded);
       root.dispatchEvent(new CustomEvent('mk:change', { bubbles: true, detail: { expanded } }));
@@ -214,8 +251,12 @@ export function createNotificationStack(root: HTMLElement | null, options: Notif
   scope.on(root, 'focusin', () => { focused = true; syncTimers(); });
   scope.on(root, 'focusout', (event) => { focused = root.contains(event.relatedTarget as Node | null); syncTimers(); });
   scope.on(document, 'visibilitychange', syncTimers);
+  scope.on(deck, 'pointerenter', () => { inviting = true; if (!expanded && entries.size > 1) layout(); });
+  scope.on(deck, 'pointerleave', () => { inviting = false; if (!expanded && entries.size > 1) layout(); });
   scope.on(root, 'click', (event) => {
     if (opts.disabled) return;
+    // The closed deck is itself a way in; the toggle stays the keyboard path.
+    if (!expanded && entries.size > 1 && deck.contains(event.target as Node) && !(event.target as Element).closest('button')) { setExpanded(true); return; }
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || !root.contains(button) || button.disabled) return;
     track(press(button));
@@ -239,7 +280,7 @@ export function createNotificationStack(root: HTMLElement | null, options: Notif
     }));
   }
   // Card heights, rather than deck height, trigger reflow on responsive changes.
-  scope.on(window, 'resize', layout, { passive: true });
+  scope.on(window, 'resize', () => layout(), { passive: true });
   const setOptions = (next: Partial<NotificationStackOptions>) => {
     if (scope.disposed) return;
     opts = { ...opts, ...next };

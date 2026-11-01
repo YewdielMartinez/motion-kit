@@ -77,21 +77,25 @@ export function createWheelPicker(root: HTMLElement | null, options: WheelPicker
   let suppressClick = false;
   scope.add(() => { clearTimeout(timer); clearTimeout(typing); glide?.kill(); feedback?.kill(); });
 
+  // The drum's radius is half the frame, so 90° lands on its edge and each row keeps
+  // its arc length: rows compress, narrow and recede towards the rims like iOS.
+  const radius = height * rows / 2, step = height / radius, camera = radius * 3;
   const paint = () => {
-    const offset = viewport.scrollTop / height;
+    const offset = viewport.scrollTop / height, flat = reduced();
     nodes.forEach((node, index) => {
       const distance = index - offset;
       // Project each row onto a cylinder. The ordinary list keeps native scroll,
       // touch inertia and option semantics; Y/Z and orientation form the wheel.
-      const angle = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, distance * Math.PI / (rows + 2)));
-      const radius = height / Math.sin(Math.PI / (rows + 2));
+      const angle = distance * step, hidden = Math.abs(angle) >= Math.PI / 2;
       const depth = radius * (Math.cos(angle) - 1);
-      const cameraScale = 560 / (560 - depth);
-      const projectedY = radius * Math.sin(angle) * cameraScale;
-      const shiftY = (projectedY - distance * height) / cameraScale;
-      node.style.transform = reduced() ? '' : `perspective(560px) translate3d(0, ${shiftY.toFixed(3)}px, ${depth.toFixed(3)}px) rotateX(${(-angle * 180 / Math.PI).toFixed(3)}deg)`;
-      node.style.opacity = String((items[index].disabled ? .35 : 1) * (reduced() ? 1 : Math.pow(Math.max(0, Math.cos(angle)), 1.25)));
-      node.style.pointerEvents = Math.abs(distance) > (rows + 2) / 2 ? 'none' : '';
+      // Depth narrows and shrinks the row; its centre stays on the drum's silhouette
+      // so the rims meet the frame instead of floating inside it.
+      const cameraScale = camera / (camera - depth);
+      const shiftY = (radius * Math.sin(angle) - distance * height) / cameraScale;
+      node.style.transform = flat || hidden ? '' : `perspective(${camera.toFixed(0)}px) translate3d(0, ${shiftY.toFixed(3)}px, ${depth.toFixed(3)}px) rotateX(${(-angle * 180 / Math.PI).toFixed(3)}deg)`;
+      node.style.opacity = String((items[index].disabled ? .32 : 1) * (flat ? 1 : hidden ? 0 : Math.pow(Math.cos(angle), 1.6)));
+      node.style.visibility = !flat && hidden ? 'hidden' : '';
+      node.style.pointerEvents = !flat && Math.abs(angle) > 1.2 ? 'none' : '';
       node.setAttribute('aria-selected', String(index === current));
     });
     input.value = items[current]?.value ?? '';

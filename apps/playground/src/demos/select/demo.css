@@ -1,0 +1,9 @@
+.select-demo { width: min(100%, 440px); display: grid; gap: 1.25rem; margin-inline: auto; color: var(--mk-text); font-family: var(--mk-font); }
+.select-demo small { color: var(--mk-muted); font-size: .6875rem; letter-spacing: .08em; }
+.select-demo h3 { margin: .25rem 0 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.035em; }
+.select-demo__row { display: grid; grid-template-columns: 1.4fr 1fr; gap: .75rem; }
+.select-demo__field { display: grid; gap: .5rem; min-width: 0; font-size: .8125rem; color: var(--mk-muted); }
+.select-demo__field .mk-select { display: flex; }
+.select-demo p { margin: 0; padding-top: 1rem; border-top: 1px solid var(--mk-outline-soft); font-size: .8125rem; color: var(--mk-muted); }
+.select-demo p strong { color: var(--mk-text); font-weight: 500; }
+@media (max-width: 420px) { .select-demo__row { grid-template-columns: 1fr; } }

@@ -1,4 +1,27 @@
 ---
+import './demo.css';
 ---
-
-<mk-select class="mk-select">Select</mk-select>
+<section class="select-demo" data-select-demo>
+  <header><small>NUEVA TAREA</small><h3>¿Quién la lleva?</h3></header>
+  <div class="select-demo__row">
+    <div class="select-demo__field"><span>Responsable</span>
+      <mk-select class="mk-select" label="Responsable"><select name="owner"><option value="">Elige a alguien</option><optgroup label="Diseño"><option value="ana">Ana Gómez</option><option value="luis">Luis Peña</option></optgroup><optgroup label="Código"><option value="mar">Mar Ibarra</option><option value="leo">Leo Ruiz</option></optgroup></select></mk-select>
+    </div>
+    <div class="select-demo__field"><span>Prioridad</span>
+      <mk-select class="mk-select" label="Prioridad"><select name="priority"><option value="low">Baja</option><option value="normal" selected>Normal</option><option value="high">Alta</option></select></mk-select>
+    </div>
+  </div>
+  <p data-out aria-live="polite">Sin responsable todavía · prioridad <strong>Normal</strong>.</p>
+</section>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-select-demo]')) {
+    const owner = root.querySelector<HTMLSelectElement>('select[name="owner"]')!;
+    const priority = root.querySelector<HTMLSelectElement>('select[name="priority"]')!;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const paint = () => {
+      const who = owner.value ? owner.selectedOptions[0]!.text : 'Sin responsable todavía';
+      out.replaceChildren(`${who} · prioridad `, Object.assign(document.createElement('strong'), { textContent: priority.selectedOptions[0]!.text }), '.');
+    };
+    owner.addEventListener('change', paint); priority.addEventListener('change', paint);
+  }
+</script>

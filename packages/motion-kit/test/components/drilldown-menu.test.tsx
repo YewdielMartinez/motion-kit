@@ -19,6 +19,15 @@ test('runtime children and HTML cannot replace the live navigation panel', () =>
   expect(screen.getByRole('menu', { name: 'Tools' })).toBeTruthy();
 });
 
+test('the breadcrumb appears below the root, where the heading already names the level', () => {
+  media.reduced = true;
+  const view = render(<DrilldownMenu items={items} />);
+  const breadcrumb = view.container.querySelector<HTMLElement>('[data-mk-drilldown-breadcrumb]')!;
+  expect(breadcrumb.hidden).toBe(true);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Tools' }));
+  expect(breadcrumb.hidden).toBe(false);
+});
+
 test('React keeps uncontrolled navigation on updates and uses the latest callback', () => {
   media.reduced = true;
   const first = vi.fn();

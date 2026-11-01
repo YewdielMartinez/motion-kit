@@ -133,3 +133,19 @@ mk-select {
     transition: none;
   }
 }
+
+/* Inside a kit field the trigger takes the field's height, radius, fill and type. */
+.mk-field :is(.mk-select, mk-select) {
+  display: flex;
+  width: 100%;
+}
+
+.mk-field [data-mk-select-trigger] {
+  height: auto;
+  min-height: 56px;
+  padding: 0 14px 0 16px;
+  border-radius: var(--mk-field-radius);
+  background: var(--mk-field-bg);
+  font-family: var(--md-sys-typescale-body-large-font);
+  font-size: var(--md-sys-typescale-body-large-size);
+}

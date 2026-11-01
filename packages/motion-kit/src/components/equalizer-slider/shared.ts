@@ -10,6 +10,8 @@ export interface NumericOptions {
   onInput?: (value: number) => void; onChange?: (value: number) => void;
 }
 export interface NumericInstance extends Instance { readonly value: number; setValue(value: number, notify?: boolean): void; reset(notify?: boolean): void }
+/** Private: changes the range or format in place, so the change can glide instead of remounting. */
+export interface NumericRange extends NumericInstance { configure(next: { min?: number; max?: number; step?: number; format?: (value: number) => string; value?: number }, notify?: boolean): void }
 export interface NumericParts { root: HTMLElement; track: HTMLElement; thumb: HTMLElement; scope: Scope; keep(effect: gsap.core.Animation | null): void }
 export interface NumericDesign {
   prefix: string; label: string; min: number; max: number; value: number;
@@ -20,8 +22,8 @@ const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFi
 let sequence = 0;
 
 /** Private renderer: transparent native range over an immediate visual track. */
-export function createNumericRange(root: HTMLElement | null, options: NumericOptions, design: NumericDesign): NumericInstance {
-  if (!root) return inert({ value: design.value, setValue() {}, reset() {} });
+export function createNumericRange(root: HTMLElement | null, options: NumericOptions, design: NumericDesign): NumericRange {
+  if (!root) return inert({ value: design.value, setValue() {}, reset() {}, configure() {} });
   registerMotion();
   const scope = createScope();
   const effects = new Set<gsap.core.Animation>();
@@ -30,10 +32,11 @@ export function createNumericRange(root: HTMLElement | null, options: NumericOpt
     if (effect) effects.add(effect);
   };
   scope.add(() => { effects.forEach((effect) => effect.kill()); effects.clear(); });
-  const min = finite(options.min) ? options.min : design.min;
-  const max = finite(options.max) && options.max > min ? options.max : Math.max(min + 1, design.max);
-  const step = finite(options.step) && options.step > 0 ? options.step : 1;
-  const lastStep = Math.max(0, Math.floor((max - min) / step + 1e-8));
+  let min = finite(options.min) ? options.min : design.min;
+  let max = finite(options.max) && options.max > min ? options.max : Math.max(min + 1, design.max);
+  let step = finite(options.step) && options.step > 0 ? options.step : 1;
+  let lastStep = Math.max(0, Math.floor((max - min) / step + 1e-8));
+  let format = options.formatValue ?? design.format;
   const snap = (n: number) => Number((min + Math.max(0, Math.min(lastStep, Math.round((n - min) / step))) * step).toFixed(8));
   const initial = snap(finite(options.defaultValue) ? options.defaultValue : finite(options.value) ? options.value : design.value);
   let value = snap(finite(options.value) ? options.value : initial); let committed = value; let held = false;
@@ -64,22 +67,35 @@ export function createNumericRange(root: HTMLElement | null, options: NumericOpt
   }
   const ends = part('div', shell, 'ends');
   ends.setAttribute('aria-hidden', 'true');
-  part('span', ends, 'min').textContent = (options.formatValue ?? design.format)(min);
-  part('span', ends, 'max').textContent = (options.formatValue ?? design.format)(max);
+  const minEnd = part('span', ends, 'min'); minEnd.textContent = format(min);
+  const maxEnd = part('span', ends, 'max'); maxEnd.textContent = format(max);
   scope.attr(root, 'data-mk-ready', '');
   scope.attr(root, 'data-mk-disabled', options.disabled ? '' : null);
   scope.attr(root, 'data-mk-error', options.error ? '' : null);
   scope.attr(root, 'data-mk-held', null);
   scope.attr(root, 'style', root.getAttribute('style'));
   const decorate = design.decorate?.({ root, track, thumb, scope, keep });
+  let shown: number | null = null;
+  let glide: gsap.core.Tween | null = null;
+  scope.add(() => glide?.kill());
+  const show = (ratio: number, animate: boolean) => {
+    shown = ratio;
+    root.style.setProperty(`--mk-${prefix}-ratio`, String(ratio));
+    decorate?.(ratio, value, animate);
+  };
   const paint = (animate: boolean, before: number) => {
     const ratio = (value - min) / (max - min);
-    const text = (options.formatValue ?? design.format)(value);
+    const text = format(value);
     input.value = String(value); input.setAttribute('aria-valuetext', text);
-    root.style.setProperty(`--mk-${prefix}-ratio`, String(ratio));
     if (animate && !held && !reduced()) keep(rollDigits(output, text, value >= before ? 1 : -1, 0.3));
     else { const roll = rollDigits(output, text, value >= before ? 1 : -1, 0); roll?.progress(1).kill(); output.textContent = text; }
-    decorate?.(ratio, value, animate && !held);
+    glide?.kill(); glide = null;
+    // Presets, keys and range changes glide on the kit's swatch spring; a held
+    // thumb follows the pointer exactly. The value itself is already final.
+    if (animate && !held && !reduced() && shown !== null && Math.abs(ratio - shown) > 1e-4) {
+      const proxy = { ratio: shown };
+      glide = gsap.to(proxy, { ratio, duration: 0.5, ease: EASE.swatch, onUpdate: () => show(Math.max(0, Math.min(1, proxy.ratio)), true) });
+    } else show(ratio, animate && !held);
   };
   const emit = (type: 'input' | 'change') => {
     if (scope.disposed) return;
@@ -119,6 +135,27 @@ export function createNumericRange(root: HTMLElement | null, options: NumericOpt
   if (input.form) scope.on(input.form, 'reset', (event) => scope.timeout(() => {
     if (!scope.disposed && !event.defaultPrevented) set(initial);
   }, 0));
+  const configure: NumericRange['configure'] = (next, notify = false) => {
+    if (scope.disposed) return;
+    const before = value;
+    if (finite(next.min)) min = next.min;
+    if (finite(next.max)) max = next.max > min ? next.max : min + 1;
+    if (finite(next.step) && next.step > 0) step = next.step;
+    if (next.format) format = next.format;
+    lastStep = Math.max(0, Math.floor((max - min) / step + 1e-8));
+    input.min = String(min); input.max = String(max); input.step = String(step);
+    const ends = [[minEnd, format(min)], [maxEnd, format(max)]] as const;
+    for (const [end, text] of ends) {
+      if (reduced()) end.textContent = text;
+      else keep(rollDigits(end, text, 1, 0.3));
+    }
+    value = snap(finite(next.value) ? next.value : value);
+    paint(true, before);
+    if (value !== before) {
+      committed = value;
+      if (notify) { emit('input'); emit('change'); }
+    }
+  };
   paint(false, value);
-  return { get value() { return value; }, setValue: set, reset: (notify = false) => set(initial, notify), destroy: () => scope.dispose() };
+  return { get value() { return value; }, setValue: set, reset: (notify = false) => set(initial, notify), configure, destroy: () => scope.dispose() };
 }

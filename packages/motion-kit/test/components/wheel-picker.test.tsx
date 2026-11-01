@@ -12,12 +12,14 @@ function host() { const root = document.createElement('div'); document.body.appe
 test('wheel projects rows onto a cylinder with curved Y positions and real Z depth', () => {
   media.reduced = false;
   const root = host();
-  const instance = createWheelPicker(root, { items: ['0', '1', '2', '3', '4', '5', '6'], value: '3' });
-  const selected = root.querySelector<HTMLElement>('[aria-selected="true"]')!;
-  const preceding = root.querySelector<HTMLElement>('[data-mk-wheel-option="2"]')!;
-  expect(selected.style.transform).toContain('translate3d(0, 0.000px, 0.000px)');
-  expect(preceding.style.transform).toMatch(/translate3d\(0, [\d.]+px, -[\d.]+px\) rotateX\(25\.714deg\)/);
-  expect(root.querySelector<HTMLElement>('[data-mk-wheel-option="0"]')!.style.opacity).not.toBe('1');
+  const instance = createWheelPicker(root, { items: ['0', '1', '2', '3', '4', '5', '6', '7', '8'], value: '4' });
+  const option = (index: number) => root.querySelector<HTMLElement>(`[data-mk-wheel-option="${index}"]`)!;
+  expect(option(4).style.transform).toContain('translate3d(0, 0.000px, 0.000px)');
+  // Five 44px rows: the radius is half the frame, so each row turns 2/5 rad.
+  expect(option(3).style.transform).toMatch(/translate3d\(0, [\d.]+px, -[\d.]+px\) rotateX\(22\.918deg\)/);
+  expect(Number(option(1).style.opacity)).toBeLessThan(Number(option(3).style.opacity));
+  expect(option(1).style.visibility).toBe('');
+  expect(option(0).style.visibility).toBe('hidden');
   instance.destroy();
 });
 

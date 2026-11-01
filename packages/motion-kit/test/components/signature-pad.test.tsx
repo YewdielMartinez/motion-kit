@@ -100,6 +100,26 @@ describe('signature-pad engine', () => {
     expect(JSON.parse(root.querySelector<HTMLInputElement>('input[type="hidden"]')!.value)).toEqual(instance.data);
   });
 
+  test('undone and cleared ink leaves through an aria-hidden overlay while the value changes at once', () => {
+    media.reduced = false;
+    const { root, surface, instance } = mount();
+    draw(surface); draw(surface, 20);
+    const ghost = root.querySelector('[data-mk-signature-ghost]')!;
+    expect(ghost.getAttribute('aria-hidden')).toBe('true');
+    instance.undo();
+    expect(instance.data.strokes).toHaveLength(1);
+    expect(root.querySelectorAll('[data-mk-signature-drawing] path')).toHaveLength(1);
+    expect(ghost.querySelectorAll('path')).toHaveLength(1);
+    instance.clear();
+    expect(instance.isEmpty).toBe(true);
+    expect(ghost.querySelectorAll('path')).toHaveLength(2);
+    instance.destroy();
+  });
+  test('reduced motion removes ink without an overlay', () => {
+    const { root, surface, instance } = mount();
+    draw(surface); instance.undo();
+    expect(root.querySelector('[data-mk-signature-ghost] path')).toBeNull();
+  });
   test('undo, redo, clear and a new branch retain the expected history', () => {
     const { root, surface, instance } = mount();
     draw(surface); draw(surface, 10);

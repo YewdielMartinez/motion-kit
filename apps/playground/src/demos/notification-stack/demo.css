@@ -1,4 +1,4 @@
-.surface-demo { box-sizing: border-box; display: grid; gap: 12px; width: min(100%, 500px); min-width: 0; padding: 4px; color: var(--mk-text); font-family: var(--mk-font); }
+.surface-demo { box-sizing: border-box; display: grid; gap: 12px; width: min(100%, 500px); min-width: 0; margin-inline: auto; padding: 4px; color: var(--mk-text); font-family: var(--mk-font); }
 .surface-demo h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }
 .surface-demo__eyebrow { margin: 0 0 5px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mk-muted); }
 .surface-demo__controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -11,6 +11,14 @@
 .surface-demo__scroller:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
 @media (hover: hover) { .surface-demo__button:not(:disabled):hover { background: var(--mk-surface-4); padding-inline: 17px; } .surface-demo__button[aria-pressed=true]:hover { background: var(--mk-text); } }
 @media (prefers-reduced-motion: reduce) { .surface-demo * { transition: none !important; } }
-.notification-demo__slot { max-height: 270px; overflow: auto; padding: 8px 10px 12px; overscroll-behavior: contain; scrollbar-width: thin; }
+.notification-demo__slot { display: flex; flex-direction: column; height: 330px; overflow: auto; padding: 8px 10px 12px; overscroll-behavior: contain; scrollbar-width: thin; }
 .notification-demo .mk-notification-stack { margin-inline: auto; }
+/* In the scrolling slot the disclosure stays reachable while the open deck scrolls under it. */
+.notification-demo .mk-notification-stack__toggle { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 0 0 6px var(--mk-bg); }
+/* Opening upward, the slot stays anchored to its floor and the deck grows into the space above. */
+.notification-demo[data-direction='up'] .notification-demo__slot { flex-direction: column-reverse; }
+.notification-demo .mk-notification-stack[data-mk-direction='up'] .mk-notification-stack__toggle { top: 0; bottom: auto; }
+.notification-demo__direction { margin-left: auto; }
 .notification-demo__count { margin-left: auto; color: var(--mk-muted); font-size: 10px; }
+/* The 640 × 460 catalogue card keeps its controls in view with a shorter slot. */
+html:not([data-preview-mode='full']) .preview-stage .notification-demo__slot { height: 270px; }

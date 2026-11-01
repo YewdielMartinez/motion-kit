@@ -3,9 +3,8 @@ import './demo.css';
 ---
 <div class="badge-demo" data-badge-demo>
   <p>Tu lista de esta sesión</p><h3>Que no se te escape.</h3>
-  <div class="badge-demo__notes" aria-hidden="true"><span>≡</span><span>≡</span><span>≡</span></div>
   <button class="mk-badge-button" type="button" data-badge-action>Añadir pendiente</button>
-  <p data-badge-status aria-live="polite">La lista está vacía.</p>
+  <p data-badge-status aria-live="polite">2 pendientes en tu lista local.</p>
   <div class="badge-demo__tools"><button type="button" data-badge-ten>Añadir 10</button><button type="button" data-badge-clear>Vaciar lista</button></div>
 </div>
 <script>
@@ -13,7 +12,7 @@ import './demo.css';
   const demo = document.querySelector<HTMLElement>('[data-badge-demo]')!;
   const status = demo.querySelector('[data-badge-status]')!;
   const paint = (count: number) => { status.textContent = count ? `${count} pendientes en tu lista local.` : 'La lista está vacía.'; };
-  const badge = createBadgeButton(demo.querySelector('[data-badge-action]'), { onChange: paint });
+  const badge = createBadgeButton(demo.querySelector('[data-badge-action]'), { count: 2, onChange: paint });
   demo.querySelector('[data-badge-ten]')!.addEventListener('click', () => badge.setCount(badge.count + 10, true));
   demo.querySelector('[data-badge-clear]')!.addEventListener('click', () => badge.setCount(0, true));
   document.addEventListener('astro:before-swap', () => badge.destroy(), { once: true });

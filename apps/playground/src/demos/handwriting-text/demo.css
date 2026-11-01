@@ -1,4 +1,4 @@
-.handwriting-demo { display: grid; justify-items: center; gap: 1.5rem; width: min(100%, 30rem); padding: 1rem; font-family: var(--mk-font); color: var(--mk-text); }
+.handwriting-demo { display: grid; justify-items: center; gap: 1.5rem; width: min(100%, 30rem); margin-inline: auto; padding: 1rem; font-family: var(--mk-font); color: var(--mk-text); }
 .handwriting-demo > p { margin: 0; font-size: .75rem; color: var(--mk-muted); letter-spacing: .08em; text-transform: uppercase; }
 .handwriting-demo__line { display: grid; align-items: center; min-height: 7.5rem; width: 100%; border-bottom: 1px solid var(--mk-outline-soft); }
 .handwriting-demo__tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: .75rem; width: 100%; }

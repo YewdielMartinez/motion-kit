@@ -14,7 +14,8 @@ mk-signature-pad {
 [data-mk-signature-header] { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: 1rem 1.25rem; font-size: .8125rem; font-weight: 500; }
 [data-mk-signature-header] [data-mk-signature-status] { display: inline-flex; gap: .4rem; align-items: center; }
 [data-mk-signature-status]::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--mk-muted); transition: background .2s; }
-:is(.mk-signature-pad, mk-signature-pad):not([data-mk-empty]) [data-mk-signature-status]::before { background: var(--mk-accent); }
+:is(.mk-signature-pad, mk-signature-pad):not([data-mk-empty]) [data-mk-signature-status]::before { background: var(--mk-accent); animation: mk-signature-dot .45s var(--mk-ease-swatch); }
+@keyframes mk-signature-dot { from { scale: .2; } }
 
 :is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-surface] {
   position: relative;
@@ -41,9 +42,12 @@ mk-signature-pad {
   border-bottom: 1px dashed var(--mk-outline-soft);
   content: '';
   pointer-events: none;
+  transition: border-color .25s;
 }
+/* The line you sign on wakes while the pen is down. */
+:is(.mk-signature-pad, mk-signature-pad)[data-mk-drawing] [data-mk-signature-surface]::after { border-bottom-color: color-mix(in srgb, var(--mk-text) 40%, transparent); }
 
-:is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-drawing] {
+:is(.mk-signature-pad, mk-signature-pad) :is([data-mk-signature-drawing], [data-mk-signature-ghost]) {
   position: absolute;
   inset: 0;
   display: block;
@@ -62,9 +66,11 @@ mk-signature-pad {
   font-style: italic;
   font-weight: 400;
   pointer-events: none;
+  /* Returning waits for leaving ink, so the prompt never sits on top of it. */
+  transition: opacity .3s ease .3s, filter .3s ease .3s, scale .45s var(--mk-ease-swatch) .3s;
 }
 
-:is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-placeholder][hidden] { display: none; }
+:is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-placeholder][hidden] { display: grid; opacity: 0; filter: blur(6px); scale: .96; transition-duration: .16s; transition-delay: 0s; }
 
 :is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-footer] {
   display: flex;
@@ -96,7 +102,7 @@ mk-signature-pad {
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background .15s, border-radius .3s var(--mk-ease-playful);
+  transition: background .15s, border-radius .3s var(--mk-ease-playful), opacity .2s;
 }
 [data-mk-signature-action] svg { width: 17px; height: 17px; }
 
@@ -116,4 +122,9 @@ mk-signature-pad {
 :is(.mk-signature-pad, mk-signature-pad)[data-mk-readonly] [data-mk-signature-surface],
 :is(.mk-signature-pad, mk-signature-pad)[data-mk-disabled] [data-mk-signature-surface] { cursor: default; touch-action: auto; }
 :is(.mk-signature-pad, mk-signature-pad)[data-mk-disabled] [data-mk-signature-surface] { opacity: 0.55; }
-@media (prefers-reduced-motion: reduce) { [data-mk-signature-cursor], [data-mk-signature-action] { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-mk-signature-cursor], [data-mk-signature-action], [data-mk-signature-placeholder], [data-mk-signature-surface]::after { transition: none !important; }
+  [data-mk-signature-status]::before { animation: none !important; }
+}
+
+:is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-ghost] { pointer-events: none; }

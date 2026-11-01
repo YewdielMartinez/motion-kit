@@ -1,4 +1,4 @@
-.surface-demo { box-sizing: border-box; display: grid; gap: 12px; width: min(100%, 500px); min-width: 0; padding: 4px; color: var(--mk-text); font-family: var(--mk-font); }
+.surface-demo { box-sizing: border-box; display: grid; gap: 12px; width: min(100%, 500px); min-width: 0; margin-inline: auto; padding: 4px; color: var(--mk-text); font-family: var(--mk-font); }
 .surface-demo h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }
 .surface-demo__eyebrow { margin: 0 0 5px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mk-muted); }
 .surface-demo__controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

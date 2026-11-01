@@ -2,6 +2,9 @@
 .mk-notification-stack__deck { position: relative; width: 100%; perspective: 900px; }
 .mk-notification-stack__card { box-sizing: border-box; position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; gap: 12px; padding: 20px; min-height: 100px; border-radius: 24px; background: var(--mk-surface-2); box-shadow: 0 1px 0 var(--mk-outline-soft) inset, 0 12px 24px -20px var(--mk-shadow-color, rgb(0 0 0 / .4)); transform-origin: center top; }
 .mk-notification-stack__body { min-width: 0; flex: 1; }
+.mk-notification-stack__card > * { transition: opacity .25s ease var(--mk-stack-delay, 0s); }
+.mk-notification-stack__card[data-mk-peek] { max-height: var(--mk-stack-front, 100px); overflow: hidden; }
+.mk-notification-stack__card[data-mk-peek] > * { opacity: 0; }
 .mk-notification-stack__body strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .mk-notification-stack__body p { margin: 4px 0 0; color: var(--mk-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .mk-notification-stack__mark { flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 12px; background: var(--mk-surface-3, var(--mk-surface)); font-size: 16px; }
@@ -12,8 +15,25 @@
 .mk-notification-stack__action { margin-top: 10px; min-height: 32px; padding: 6px 12px; border-radius: 64px; background: var(--mk-surface-3, var(--mk-surface)); font-size: 12px !important; font-weight: 600 !important; }
 .mk-notification-stack__toggle { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 16px auto 0; padding: 6px 14px; border-radius: 64px; background: var(--mk-surface); font-size: 12px !important; transition: background .2s, padding .4s var(--mk-ease-swatch); }
 .mk-notification-stack__toggle > span:first-child { min-width: 20px; font-variant-numeric: tabular-nums; }
+.mk-notification-stack__chevron { display: grid; place-items: center; width: 16px; height: 16px; transition: rotate .45s var(--mk-ease-swatch); }
+.mk-notification-stack__chevron svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mk-notification-stack[data-mk-expanded='true'] .mk-notification-stack__chevron { rotate: 180deg; }
 .mk-notification-stack__empty { padding: 24px; margin: 0; border-radius: 24px; background: var(--mk-surface); text-align: center; font-size: 13px; color: var(--mk-muted); }
 .mk-notification-stack [hidden] { display: none !important; }
+/* A closed deck with more than one card opens on click. */
+.mk-notification-stack[data-mk-expandable] .mk-notification-stack__deck { cursor: pointer; }
+/* Up: cards rest on the deck's floor and rise above the front one; the disclosure sits on top. */
+.mk-notification-stack[data-mk-direction='up'] { display: flex; flex-direction: column-reverse; }
+.mk-notification-stack[data-mk-direction='up'] .mk-notification-stack__card { inset: auto 0 0; transform-origin: center bottom; }
+.mk-notification-stack[data-mk-direction='up'] .mk-notification-stack__toggle { margin: 0 auto 16px; }
+.mk-notification-stack[data-mk-direction='up'] .mk-notification-stack__chevron { rotate: 180deg; }
+.mk-notification-stack[data-mk-direction='up'][data-mk-expanded='true'] .mk-notification-stack__chevron { rotate: 0deg; }
+/* Side: peeks show at the right edge; open, the cards become a strip that scrolls sideways. */
+.mk-notification-stack[data-mk-direction='side'] .mk-notification-stack__card { right: auto; width: min(86%, 340px); transform-origin: right center; }
+.mk-notification-stack[data-mk-direction='side'][data-mk-expanded='true'] .mk-notification-stack__deck { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.mk-notification-stack[data-mk-direction='side'][data-mk-expanded='true'] .mk-notification-stack__deck::-webkit-scrollbar { display: none; }
+.mk-notification-stack[data-mk-direction='side'] .mk-notification-stack__chevron { rotate: -90deg; }
+.mk-notification-stack[data-mk-direction='side'][data-mk-expanded='true'] .mk-notification-stack__chevron { rotate: 90deg; }
 .mk-notification-stack button:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
 .mk-notification-stack button:disabled { opacity: .4; cursor: not-allowed; }
 @media (hover: hover) { .mk-notification-stack button:not(:disabled):hover { background: var(--mk-surface-3, var(--mk-surface)); } .mk-notification-stack__toggle:not(:disabled):hover { padding-inline: 18px; } }

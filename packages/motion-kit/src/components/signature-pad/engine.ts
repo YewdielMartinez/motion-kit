@@ -1,7 +1,8 @@
-import { gsap, registerMotion } from '../../core/gsap';
+import { gsap, EASE, registerMotion } from '../../core/gsap';
+import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
-import { press, blurIn, ringPulse } from '../../motion/micro';
+import { press, blurIn, rollDigits } from '../../motion/micro';
 
 /** Coordinates are fractions of the drawing area, independent of its size. */
 export interface SignaturePoint { x: number; y: number }
@@ -172,7 +173,12 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   placeholder.textContent = options.placeholder ?? 'Firma aquí';
   const pen = document.createElement('span');
   pen.dataset.mkSignatureCursor = ''; pen.setAttribute('aria-hidden', 'true');
-  surface.append(svg, placeholder, pen);
+  // Removed ink leaves through this overlay, so the drawing always holds the current value.
+  const ghost = document.createElementNS(SVG_NS, 'svg');
+  ghost.setAttribute('data-mk-signature-ghost', '');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.setAttribute('preserveAspectRatio', 'none');
+  surface.append(svg, ghost, placeholder, pen);
   const footer = document.createElement('div');
   footer.dataset.mkSignatureFooter = '';
   const toolbar = document.createElement('div');
@@ -220,8 +226,30 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   let dimensions = { width: 640, height: 240 };
   let active: { pointerId: number; stroke: SignatureStroke; path: SVGPathElement } | null = null;
   const effects = new Set<gsap.core.Animation>();
-  let inkFeedback: gsap.core.Animation | null = null;
-  let statusFeedback: gsap.core.Animation | null = null;
+  // Only the stroke count rolls; the status line is rewritten in full when the pad
+  // turns empty or signed, so repeated strokes never blur the whole label.
+  const statusCount = document.createElement('span');
+  const statusLabel = document.createElement('span');
+  let shown: { count: number; readOnly: boolean } | null = null;
+  const paintStatus = () => {
+    const count = strokes.length;
+    if (shown && shown.count === count && shown.readOnly === readOnly) return;
+    const before = shown;
+    shown = { count, readOnly };
+    const animate = before !== null && !reduced();
+    if (!count) {
+      status.textContent = 'Sin firma';
+      if (animate && before.count) keep(blurIn(status, { from: 'soft', duration: .25 }));
+      return;
+    }
+    statusLabel.replaceChildren(statusCount, ` ${count === 1 ? 'trazo' : 'trazos'} · ${readOnly ? 'Solo lectura' : 'Firma capturada'}`);
+    status.replaceChildren(statusLabel);
+    if (animate && before.count) keep(rollDigits(statusCount, String(count), count > before.count ? 1 : -1, .3));
+    else {
+      statusCount.textContent = String(count);
+      if (animate) keep(blurIn(status, { from: 'soft', duration: .25 }));
+    }
+  };
   const keep = (effect: gsap.core.Animation | null) => {
     for (const animation of effects) if (animation.totalProgress() === 1) effects.delete(animation);
     if (effect) effects.add(effect);
@@ -237,7 +265,7 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
     undoButton.disabled = locked() || !undoStack.length;
     redoButton.disabled = locked() || !redoStack.length;
     clearButton.disabled = locked() || !strokes.length;
-    status.textContent = strokes.length ? `${strokes.length} ${strokes.length === 1 ? 'trazo' : 'trazos'} · ${readOnly ? 'Solo lectura' : 'Firma capturada'}` : 'Sin firma';
+    paintStatus();
     if (hidden) {
       hidden.disabled = disabled;
       hidden.value = JSON.stringify(exportData());
@@ -278,29 +306,95 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   };
   const pulse = (button: HTMLButtonElement) => {
     keep(press(button));
+    // Undo and redo rewind their arrow; clear tips the bin's lid.
+    const icon = button.querySelector('svg');
+    const turn = button === undoButton ? -50 : button === redoButton ? 50 : -14;
+    if (icon && !reduced()) keep(gsap.fromTo(icon, { rotate: turn }, { rotate: 0, duration: .5, ease: EASE.click, overwrite: 'auto', clearProps: 'transform' }));
+  };
+  // The value changes first. An undone stroke retracts along its path back to where
+  // it began, a clear sweeps the page like an eraser from left to right, and
+  // returning ink is written again at pen pace. The overlay never takes input.
+  const wipeId = `mk-signature-wipe-${++nextId}`;
+  let wipes = 0;
+  const animateInk = (before: SignatureStroke[], reason: 'undo' | 'redo' | 'clear') => {
+    if (reduced()) return;
+    const { width, height } = dimensions;
+    const byX = (a: SignatureStroke, b: SignatureStroke) => (a.points[0]?.x ?? 0) - (b.points[0]?.x ?? 0);
+    const removed = before.filter((stroke) => !strokes.includes(stroke)).sort(byX);
+    const added = strokes.filter((stroke) => !before.includes(stroke)).sort(byX);
+    ghost.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    if (removed.length && reason === 'clear') {
+      const svgNode = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number>) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+        return node;
+      };
+      // The eraser only travels across the ink, so its time is spent on the signature.
+      const points = removed.flatMap((stroke) => stroke.points);
+      const pad = inkWidth * 2 + 8;
+      const left = Math.min(...points.map((point) => point.x)) * width - pad;
+      const right = Math.max(...points.map((point) => point.x)) * width + pad;
+      const top = Math.max(0, Math.min(...points.map((point) => point.y)) * height - pad);
+      const bottom = Math.min(height, Math.max(...points.map((point) => point.y)) * height + pad);
+      const id = `${wipeId}-${++wipes}`;
+      const clip = svgNode('clipPath', { id });
+      const reveal = svgNode('rect', { x: left, y: 0, width: width * 2, height });
+      clip.append(reveal);
+      const ink = svgNode('g', { 'clip-path': `url(#${id})` });
+      ink.append(...removed.map((stroke) => makePath(stroke, width, height)));
+      const edge = svgNode('rect', { x: left, y: top, width: 2, height: Math.max(24, bottom - top), rx: 1, fill: 'currentColor', opacity: 0 });
+      ghost.append(clip, ink, edge);
+      const done = () => { clip.remove(); ink.remove(); edge.remove(); };
+      const sweep = Math.min(.6, Math.max(.36, (right - left) / 900));
+      keep(gsap.timeline({ onComplete: done, onInterrupt: done })
+        .to([reveal, edge], { attr: { x: right }, duration: sweep, ease: 'power2.inOut' }, 0)
+        .to(edge, { opacity: .3, duration: .08 }, 0)
+        .to(edge, { opacity: 0, duration: .14 }, sweep - .12));
+    } else removed.forEach((stroke) => {
+      const path = makePath(stroke, width, height);
+      ghost.append(path);
+      const length = path.getTotalLength?.() ?? 0;
+      const done = () => path.remove();
+      if (!length) { keep(gsap.to(path, { opacity: 0, duration: .25, onComplete: done })); return; }
+      path.style.strokeDasharray = `${length} ${length}`;
+      keep(gsap.timeline({ onComplete: done, onInterrupt: done })
+        .fromTo(path, { strokeDashoffset: 0 }, { strokeDashoffset: length, duration: .5, ease: 'power2.inOut' }, 0)
+        .to(path, { opacity: 0, duration: .16 }, .36));
+    });
+    const rendered = [...svg.children] as SVGPathElement[];
+    added.forEach((stroke, index) => {
+      const path = rendered[strokes.indexOf(stroke)];
+      const length = path?.getTotalLength?.() ?? 0;
+      if (!path || !length) return;
+      path.style.strokeDasharray = `${length} ${length}`;
+      keep(gsap.fromTo(path, { strokeDashoffset: length }, { strokeDashoffset: 0, duration: .6, delay: Math.min(index * .08, .48), ease: EASE.wipe, clearProps: 'strokeDasharray,strokeDashoffset' }));
+    });
   };
   const undo = () => {
     if (scope.disposed) return;
     cancel();
     if (!undoStack.length) return;
+    const before = strokes;
     redoStack.push(strokes);
     strokes = undoStack.pop()!;
-    render(); update(); emit('undo');
+    render(); update(); emit('undo'); animateInk(before, 'undo');
   };
   const redo = () => {
     if (scope.disposed) return;
     cancel();
     if (!redoStack.length) return;
+    const before = strokes;
     undoStack.push(strokes);
     strokes = redoStack.pop()!;
-    render(); update(); emit('redo');
+    render(); update(); emit('redo'); animateInk(before, 'redo');
   };
   const clear = () => {
     if (scope.disposed) return;
     cancel();
     if (!strokes.length) return;
+    const before = strokes;
     remember(); strokes = [];
-    render(); update(); emit('clear');
+    render(); update(); emit('clear'); animateInk(before, 'clear');
   };
   const form = hidden?.form;
   if (form) scope.on(form, 'reset', (event) => {
@@ -381,11 +475,6 @@ export function createSignaturePad(root: HTMLElement | null, options: SignatureP
   });
   if (typeof ResizeObserver === 'function') scope.observe(new ResizeObserver(render)).observe(surface);
   scope.on(window, 'resize', render);
-  scope.on(root, 'mk:change', () => {
-    inkFeedback?.kill(); statusFeedback?.progress(1).kill();
-    statusFeedback = blurIn(status, { from: 'soft', duration: .2 }); inkFeedback = ringPulse(surface);
-    keep(statusFeedback); keep(inkFeedback);
-  });
   scope.add(() => { cancel(); for (const effect of effects) effect.kill(); });
   render(); update();
 

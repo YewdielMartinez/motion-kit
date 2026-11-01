@@ -46,6 +46,13 @@ const finite = (n: number) => Number.isFinite(n) && n >= 0;
 const clock = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg>';
 const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"/></svg>';
+const level = (n: unknown) => typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
+/** Averages (or repeats) the supplied amplitudes into `count` bars; it never invents audio data. */
+const resample = (values: readonly number[], count: number) => count === values.length ? [...values] : Array.from({ length: count }, (_, k) => {
+  const from = Math.floor(k * values.length / count);
+  const slice = values.slice(from, Math.max(from + 1, Math.floor((k + 1) * values.length / count)));
+  return slice.reduce((sum, n) => sum + n, 0) / slice.length;
+});
 
 export function createWaveformPlayer(root: HTMLElement | null, options: WaveformPlayerOptions = {}): WaveformPlayerInstance {
   if (!root) return inert({ play: async () => false, pause() {}, seek() {}, update() {}, state: initialState(), audio: null });
@@ -103,14 +110,22 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
   let lastPlaying: boolean | undefined;
   let lastRate = '';
   let following = false;
-  const paintProgress = (seconds: number) => {
+  const scrubbing = () => root.hasAttribute('data-mk-wave-scrubbing');
+  // Same response as the equalizer: bars crossing the head pop back to height,
+  // except while the head is held, where the value follows the pointer directly.
+  const paintProgress = (seconds: number, animate = true) => {
     const progress = state.duration ? Math.max(0, Math.min(1, seconds / state.duration)) : 0;
-    head.style.left = `${progress * 100}%`;
-    barNodes.forEach((bar, i) => bar.toggleAttribute('data-mk-played', (i + .5) / barNodes.length <= progress));
+    track.style.setProperty('--mk-wave-progress', String(progress));
+    barNodes.forEach((bar, i) => {
+      const played = (i + .5) / barNodes.length <= progress;
+      if (bar.hasAttribute('data-mk-played') === played) return;
+      bar.toggleAttribute('data-mk-played', played);
+      if (animate && !scrubbing() && !reduced()) keep(gsap.fromTo(bar, { scaleY: .72 }, { scaleY: 1, duration: .35, ease: EASE.swatch, overwrite: 'auto', clearProps: 'transform' }));
+    });
   };
   const followPlayback = () => { if (!scope.disposed && state.status === 'playing') paintProgress(audio.currentTime); };
-  const showPreview = (seconds: number, percent: number) => {
-    preview.textContent = clock(seconds); preview.style.left = `${Math.max(4, Math.min(96, percent))}%`; preview.hidden = false;
+  const showPreview = (seconds: number, ratio: number) => {
+    preview.textContent = clock(seconds); preview.style.setProperty('--mk-wave-at', String(Math.max(.04, Math.min(.96, ratio)))); preview.hidden = false;
   };
   const snapshot = () => ({ ...state });
   const rates = () => {
@@ -144,7 +159,7 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
     }
     rate.setAttribute('aria-label', `Velocidad ${state.playbackRate}×. Cambiar velocidad`);
     paintProgress(state.currentTime);
-    if (document.activeElement === range) showPreview(state.currentTime, state.duration ? state.currentTime / state.duration * 100 : 0);
+    if (document.activeElement === range) showPreview(state.currentTime, state.duration ? state.currentTime / state.duration : 0);
     if (playing && !following) { following = true; gsap.ticker.add(followPlayback); }
     else if (!playing && following) { following = false; gsap.ticker.remove(followPlayback); }
     root.setAttribute('data-mk-wave-state', state.status);
@@ -214,18 +229,29 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
     pending = result;
     return result;
   };
-  const renderPeaks = () => {
+  const peakValues = () => {
     const supplied = Array.isArray(opts.peaks) ? opts.peaks : [];
     // Empty data is an explicit neutral placeholder, never fabricated audio analysis.
-    const values = supplied.length ? supplied : Array<number>(48).fill(0.24);
+    return supplied.length ? supplied.slice(0, 256).map(level) : Array<number>(48).fill(0.24);
+  };
+  // Bars keep the equalizer's pitch (pill plus 3px gap ≈ 8px) at any width.
+  const barCount = (values: readonly number[]) => {
+    const width = bars.clientWidth;
+    return width > 0 ? Math.max(12, Math.min(72, Math.floor((width + 3) / 8))) : values.length;
+  };
+  const renderPeaks = () => {
+    const values = peakValues();
     bars.replaceChildren();
-    barNodes = values.slice(0, 256).map(value => {
+    barNodes = resample(values, barCount(values)).map(peak => {
       const bar = make('i', 'bar', bars);
-      const peak = typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
       bar.style.height = `${8 + peak * 92}%`;
       return bar;
     });
+    paintProgress(state.currentTime, false);
   };
+  if (typeof ResizeObserver === 'function') scope.observe(new ResizeObserver(() => {
+    if (!scope.disposed && barCount(peakValues()) !== barNodes.length) renderPeaks();
+  })).observe(bars);
   const update = (next: Partial<WaveformPlayerOptions>) => {
     if (scope.disposed) return;
     const previousPeaks = opts.peaks;
@@ -254,15 +280,25 @@ export function createWaveformPlayer(root: HTMLElement | null, options: Waveform
     if (!state.duration || opts.disabled) return;
     const rect = range.getBoundingClientRect();
     if (!rect.width) return;
-    const ratio = Math.max(0, Math.min(1, ((event as PointerEvent).clientX - rect.left) / rect.width));
-    showPreview(state.duration * ratio, ratio * 100);
+    // The native thumb spans both insets, as in the equalizer, so its value maps inside them.
+    const inset = parseFloat(getComputedStyle(track).getPropertyValue('--mk-wave-inset')) || 0;
+    const ratio = Math.max(0, Math.min(1, ((event as PointerEvent).clientX - rect.left - inset) / Math.max(1, rect.width - inset * 2)));
+    showPreview(state.duration * ratio, ratio);
   });
   scope.on(range, 'pointerleave', () => { if (document.activeElement !== range) preview.hidden = true; });
-  scope.on(range, 'focus', () => { if (state.duration) showPreview(state.currentTime, state.currentTime / state.duration * 100); });
+  scope.on(range, 'focus', () => { if (state.duration) showPreview(state.currentTime, state.currentTime / state.duration); });
   scope.on(range, 'blur', () => { preview.hidden = true; });
-  scope.on(range, 'pointerdown', () => { if (!range.disabled) root.setAttribute('data-mk-wave-scrubbing', ''); });
-  scope.on(window, 'pointerup', () => root.removeAttribute('data-mk-wave-scrubbing'));
-  scope.on(window, 'pointercancel', () => root.removeAttribute('data-mk-wave-scrubbing'));
+  scope.on(range, 'pointerdown', () => {
+    if (range.disabled) return;
+    root.setAttribute('data-mk-wave-scrubbing', ''); keep(press(head));
+  });
+  const release = () => {
+    if (!scrubbing()) return;
+    root.removeAttribute('data-mk-wave-scrubbing');
+    if (!reduced()) keep(gsap.fromTo(head, { scale: 1.12 }, { scale: 1, duration: .4, ease: EASE.swatch, overwrite: 'auto', clearProps: 'transform' }));
+  };
+  scope.on(window, 'pointerup', release);
+  scope.on(window, 'pointercancel', release);
   scope.on(rate, 'click', () => {
     const available = rates();
     const index = available.indexOf(state.playbackRate);

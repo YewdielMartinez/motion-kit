@@ -23,7 +23,7 @@ const prefix = `cinematic-${name}`;
     <p>A road, a feeling, a place you almost remember. Sometimes the longest way is the one that brings you back.</p>
     <details class="cinema-demo__awards"><summary>Selected moments · 3 awards</summary><div data-mk-details-content><ul><li>Best quiet moment<br />Imaginary Film Club</li><li>Most scenic route<br />Weekend Festival</li><li>A little courage<br />The audience</li></ul></div></details>
   </section>
-  <section class="cinema-demo__next" id={`${prefix}-next`}><p>Up next / A new point of view</p><h3 data-next-title>The long<br />way home.</h3><div class="cinema-demo__disc" aria-hidden="true"><span>Motion<br />Pictures</span></div><label class="sr-only" for={`${prefix}-select`}>Siguiente producción</label><select id={`${prefix}-select`} data-next-select><option>The long way home</option>After the last light</option>Somewhere, slowly</option></select><br /><button class="mk-action-button" data-next-button type="button">Next production ↗</button><p class="cinema-demo__status" data-next-status role="status">01 / 03</p></section>
+  <section class="cinema-demo__next" id={`${prefix}-next`}><p>Up next / A new point of view</p><h3 data-next-title>The long<br />way home.</h3><div class="cinema-demo__disc" aria-hidden="true"><span>Motion<br />Pictures</span></div><mk-select class="mk-select" label="Siguiente producción" data-next-select><select><option>The long way home</option><option>After the last light</option><option>Somewhere, slowly</option></select></mk-select><br /><button class="mk-action-button" data-next-button type="button">Next production ↗</button><p class="cinema-demo__status" data-next-status role="status">01 / 03</p></section>
 </div>
 <dialog class="mk-trailer" id={`${prefix}-trailer`} data-cinema-trailer><TrailerContent /></dialog>
 <script>
@@ -35,10 +35,12 @@ const prefix = `cinematic-${name}`;
     instances.push(createActionButton(nextButton));
     const trailer = root.nextElementSibling;
     if (trailer instanceof HTMLDialogElement) instances.push(createTrailer(trailer));
-    const select = root.querySelector<HTMLSelectElement>('[data-next-select]')!;
+    // The kit's Select keeps this <select> in step; the button moves it through the kit too.
+    const picker = root.querySelector<HTMLElement>('[data-next-select]')!;
+    const select = picker.querySelector('select')!;
     const update = () => { root.querySelector('[data-next-title]')!.textContent = select.value; root.querySelector('[data-next-status]')!.textContent = `0${select.selectedIndex + 1} / 03`; };
     select.addEventListener('change', update);
-    nextButton.addEventListener('click', () => { select.selectedIndex = (select.selectedIndex + 1) % select.options.length; update(); });
+    nextButton.addEventListener('click', () => { picker.setAttribute('value', select.options[(select.selectedIndex + 1) % select.options.length]!.value); update(); });
     document.addEventListener('astro:before-swap', () => instances.forEach(instance => instance.destroy()), { once: true });
   });
 </script>

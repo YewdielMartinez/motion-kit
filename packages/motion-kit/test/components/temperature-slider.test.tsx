@@ -128,5 +128,34 @@ describe('temperature-slider', () => {
     expect(onInput).toHaveBeenCalledWith(90);
     expect(container.textContent).not.toContain('foreign'); expect(container.querySelector('b')).toBeNull();
   });
+  test('programmatic changes keep the value final at once while the thumb glides', () => {
+    media.reduced = false;
+    const { root, instance, input } = make({ min: 16, max: 30, value: 18 });
+    instance.setValue(26);
+    expect(instance.value).toBe(26); expect(input.value).toBe('26');
+    const ratio = Number(root.style.getPropertyValue('--mk-temperature-ratio'));
+    expect(ratio).toBeLessThan((26 - 16) / 14);
+  });
+  test('setUnit converts in place: same input, new range, rolled ends', () => {
+    const { root, instance, input } = make({ min: undefined, max: undefined, value: 22 });
+    instance.setUnit('F');
+    expect(instance.unit).toBe('F'); expect(instance.value).toBe(72);
+    expect(root.querySelector('input[type=range]')).toBe(input);
+    expect([input.min, input.max]).toEqual(['60', '86']);
+    expect(root.querySelector('[data-mk-temperature-ends]')!.textContent).toBe('60°F86°F');
+    instance.setUnit('C'); expect(instance.value).toBe(22);
+  });
+  test('the element and React switch units without remounting', () => {
+    defineTemperatureSlider();
+    const element = document.createElement('mk-temperature-slider') as MkTemperatureSliderElement;
+    element.setAttribute('value', '22'); document.body.append(element);
+    const input = element.querySelector('input');
+    element.setUnit('F');
+    expect(element.value).toBe(72); expect(element.getAttribute('unit')).toBe('F'); expect(element.querySelector('input')).toBe(input);
+    element.remove();
+    const { container, rerender } = render(<TemperatureSlider defaultValue={22} unit="C" />);
+    const reactInput = container.querySelector('input');
+    rerender(<TemperatureSlider defaultValue={22} unit="F" />);
+    expect(container.querySelector('input')).toBe(reactInput); expect(reactInput!.value).toBe('72');
+  });
 });
-

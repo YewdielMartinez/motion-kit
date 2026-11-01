@@ -15,10 +15,10 @@
     <input placeholder="Proyecto nuevo" />
     <span class="mk-field__hint">Máximo 40 caracteres</span>
   </label>
-  <label class="mk-field">
+  <div class="mk-field">
     <span class="mk-field__label">Categoría</span>
-    <select><option>Trabajo</option><option>Casa</option><option>Estudio</option></select>
-  </label>
+    <mk-select class="mk-select" label="Categoría"><select><option>Trabajo</option><option>Casa</option><option>Estudio</option></select></mk-select>
+  </div>
   <label class="mk-field">
     <span class="mk-field__label">Monto</span>
     <input value="-12" aria-invalid="true" />

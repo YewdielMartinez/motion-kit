@@ -11,6 +11,8 @@ export interface ChoiceOptions {
   caption?: (value: string | null) => string;
   eventValue?: (value: string | null) => unknown;
   onChange?: (value: string | null) => void;
+  /** Private: decorates the options after each paint; `animate` is true only for live changes. */
+  decorate?: (labels: HTMLLabelElement[], index: number, previous: number, animate: boolean, keep: (effect: gsap.core.Animation | null) => void) => void;
 }
 export interface ChoiceInstance extends Instance { readonly value: string | null; setValue(value: string | null, notify?: boolean): void; reset(notify?: boolean): void }
 let sequence = 0;
@@ -82,6 +84,8 @@ export function createChoices(root: HTMLElement | null, prefix: string, options:
     const caption = options.error ?? (items.length ? options.caption?.(value) ?? '' : 'No hay opciones');
     if (animate && !reduced()) keep(rollDigits(message, caption, Number(value) >= Number(before) ? 1 : -1, 0.28));
     else message.textContent = caption;
+    const at = (candidate: string | null) => items.findIndex((item) => item.value === candidate);
+    options.decorate?.(labels, at(value), at(before), animate && before !== value && !reduced(), keep);
   };
   const choose = (next: string | null, notify = false, animate = true) => {
     if (scope.disposed) return;

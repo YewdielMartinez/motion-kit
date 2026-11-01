@@ -164,6 +164,8 @@ export function createDrilldownMenu(root: HTMLElement | null, options: Drilldown
     backButton.hidden = path.length === 0;
     backButton.setAttribute('aria-label', config.backLabel ?? 'Back');
     breadcrumb.setAttribute('aria-label', `${label} path`);
+    // At the root the heading already names the only crumb.
+    breadcrumb.hidden = path.length === 0;
     const labels = [label, ...current.ancestors.map((item) => item.label)];
     crumbs.replaceChildren(...labels.map((text, index) => {
       const li = document.createElement('li');

@@ -9,14 +9,16 @@ import '../_shared/ui-demo.css';
         <button type="button" class="ui-pill" data-mk-popover-trigger>Filtros</button>
         <form data-mk-popover-content style="display: grid; gap: 0.75rem">
           <strong>Filtrar pedidos</strong>
-          <label class="mk-field">
+          <div class="mk-field">
             <span class="mk-field__label">Estado</span>
-            <select name="estado">
-              <option>Todos</option>
-              <option>Pendientes</option>
-              <option>Enviados</option>
-            </select>
-          </label>
+            <mk-select class="mk-select" label="Estado">
+              <select name="estado">
+                <option>Todos</option>
+                <option>Pendientes</option>
+                <option>Enviados</option>
+              </select>
+            </mk-select>
+          </div>
           <label class="ui-meta" style="display: flex; gap: 0.5rem; align-items: center"><input type="checkbox" name="mios" /> Solo los míos</label>
           <button type="button" class="ui-pill" aria-pressed="true" data-mk-close>Aplicar</button>
         </form>

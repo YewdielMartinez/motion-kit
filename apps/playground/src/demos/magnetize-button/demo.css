@@ -1,4 +1,4 @@
-.magnet-demo { display: grid; justify-items: center; gap: 1.25rem; width: min(100%, 28rem); padding: 1.5rem; color: var(--mk-text); font-family: var(--mk-font); text-align: center; }
+.magnet-demo { display: grid; justify-items: center; gap: 1.25rem; width: min(100%, 28rem); margin-inline: auto; padding: 1.5rem; color: var(--mk-text); font-family: var(--mk-font); text-align: center; }
 .magnet-demo > p { margin: 0; color: var(--mk-muted); font-size: .8125rem; }
 .magnet-demo h3 { margin: 0; font-size: 1.75rem; font-weight: 550; letter-spacing: -.045em; }
 .magnet-demo__ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }

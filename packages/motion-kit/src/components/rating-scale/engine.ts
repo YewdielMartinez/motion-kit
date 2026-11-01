@@ -1,3 +1,4 @@
+import { gsap, EASE } from '../../core/gsap';
 import { createChoices } from '../radio-group/shared';
 import { inert, type Instance } from '../../core/types';
 
@@ -31,6 +32,27 @@ export function createRatingScale(root: HTMLElement | null, options: RatingScale
     caption: (value) => value === null ? 'Sin responder' : labels[Number(value) - min] ?? `${value} de ${max}`,
     eventValue: (value) => value === null ? null : Number(value),
     onChange: (value) => options.onChange?.(value === null ? null : Number(value)),
+    decorate(labels, index, previous, animate, keep) {
+      // Numbers fill up to the answer, like the equalizer's lit bars.
+      labels.forEach((label, i) => label.toggleAttribute('data-mk-in-range', !sentiment && index >= 0 && i < index));
+      if (!animate || index < 0) return;
+      if (sentiment) {
+        // The chosen face reacts to its mood: positive jumps, neutral wavers, negative nods down.
+        const mood = index / Math.max(1, labels.length - 1) * 2 - 1;
+        const mark = labels[index]!.querySelector('[data-mk-rating-scale-mark]');
+        keep(gsap.timeline()
+          .to(mark, { y: mood > 0 ? -8 * mood : 4 * -mood, rotate: mood === 0 ? 8 : 12 * mood, duration: .14, ease: 'power2.out' })
+          .to(mark, { y: 0, rotate: 0, duration: .55, ease: EASE.click, clearProps: 'y,rotate' }));
+        return;
+      }
+      // A short wave travels from the previous answer to the new one.
+      const from = previous >= 0 ? previous : 0, step = index >= from ? 1 : -1;
+      for (let i = from, k = 0; i !== index; i += step, k++) {
+        keep(gsap.timeline({ delay: Math.min(k * .03, .3) })
+          .to(labels[i]!, { y: -5, duration: .12, ease: 'power2.out' })
+          .to(labels[i]!, { y: 0, duration: .4, ease: EASE.click, clearProps: 'y' }));
+      }
+    },
   });
   return {
     get value() { return instance.value === null ? null : Number(instance.value); },

@@ -10,3 +10,4 @@ Para cualquier componente o demo, conserva la línea visual y de microinteraccio
 - Conserva teclado, tacto, semántica y formularios. Movimiento reducido mantiene todas las funciones. Destruir una instancia libera animaciones, eventos, capturas y timers.
 - Verifica visualmente escritorio/móvil, tema claro/oscuro y la tarjeta de 640 × 460 del playground, además de las demos ampliadas. Incluye ejemplos que permitan usar realmente cada control.
 - No añadas dependencias de animación ni paletas o curvas ajenas para resolver estos componentes.
+- Las demos del playground usan los propios componentes del kit para sus controles: para elegir una opción, `Select` / `mk-select` (abre el `menu` del kit), nunca un `<select>` nativo visible. Lo mismo con sliders, radios o botones cuando el kit ya tiene uno.
