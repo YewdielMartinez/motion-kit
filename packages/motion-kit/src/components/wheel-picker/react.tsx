@@ -1,0 +1,24 @@
+'use client';
+import { useRef, type HTMLAttributes } from 'react';
+import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
+import { createWheelPicker, type WheelPickerInstance, type WheelPickerOptions } from './engine';
+
+export interface WheelPickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onInput' | 'defaultValue' | 'children'>, WheelPickerOptions {
+  defaultValue?: string;
+  instanceRef?: { current: WheelPickerInstance | null };
+}
+export function WheelPicker({ items, value, defaultValue, name, label, disabled, visibleItems, itemHeight, onInput, onChange, instanceRef, className, ...props }: WheelPickerProps) {
+  const ref = useRef<HTMLDivElement>(null), instance = useRef<WheelPickerInstance | null>(null);
+  const changed = useLatest(onChange), input = useLatest(onInput), latestItems = useLatest(items);
+  const last = useRef(value ?? defaultValue);
+  useIsomorphicLayoutEffect(() => {
+    const created = createWheelPicker(ref.current, { items: latestItems.current, value: value ?? last.current, name, label, disabled, visibleItems, itemHeight,
+      onInput: next => { last.current = next; input.current?.(next); }, onChange: next => { last.current = next; changed.current?.(next); } });
+    instance.current = created; if (instanceRef) instanceRef.current = created;
+    return () => { last.current = created.value; created.destroy(); instance.current = null; if (instanceRef) instanceRef.current = null; };
+  }, [name, label, disabled, visibleItems, itemHeight]);
+  const key = JSON.stringify(items ?? []);
+  useIsomorphicLayoutEffect(() => { instance.current?.setItems(items ?? []); }, [key]);
+  useIsomorphicLayoutEffect(() => { if (value !== undefined) instance.current?.setValue(value); }, [value, key]);
+  return <div {...props} ref={ref} className={['mk-wheel-picker', className].filter(Boolean).join(' ')} />;
+}

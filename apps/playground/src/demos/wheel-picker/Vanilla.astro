@@ -1,0 +1,26 @@
+---
+import { durations } from './data';
+import '../_shared/new-demos.css';
+import './demo.css';
+---
+<form class="mk-showcase wheel-demo" data-wheel-demo>
+  <header><p class="mk-showcase__eyebrow">Un momento para enfocarte</p><h3>Elige tu ritmo</h3></header>
+  <mk-wheel-picker class="wheel-demo__picker" items={JSON.stringify(durations)} value="25" label="Duración de la sesión" name="duration" />
+  <p class="wheel-demo__selection">Tu próxima sesión: <strong data-wheel-selection>25 min</strong></p>
+  <div class="mk-showcase__tabs wheel-demo__presets" aria-label="Duraciones rápidas">{['15', '25', '50'].map(preset => <button type="button" data-wheel-preset={preset} aria-pressed={preset === '25'}>{preset} min</button>)}</div>
+  <button type="submit" class="mk-showcase__button">Confirmar duración <span aria-hidden="true">↗</span></button>
+  <p class="mk-showcase__hint" role="status" data-wheel-message>Rueda, arrastra o usa las flechas para elegir.</p>
+</form>
+<script>
+  import type { MkWheelPickerElement } from '@yewdiel21/motion-kit/elements';
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-wheel-demo]')) {
+    const wheel = form.querySelector<MkWheelPickerElement>('mk-wheel-picker')!;
+    wheel.addEventListener('mk:change', event => {
+      const value = (event as CustomEvent).detail.value;
+      form.querySelector('[data-wheel-selection]')!.textContent = `${value} min`;
+      for (const button of form.querySelectorAll<HTMLElement>('[data-wheel-preset]')) button.setAttribute('aria-pressed', String(button.dataset.wheelPreset === value));
+    });
+    for (const button of form.querySelectorAll<HTMLElement>('[data-wheel-preset]')) button.addEventListener('click', () => wheel.setValue(button.dataset.wheelPreset!, true));
+    form.addEventListener('submit', event => { event.preventDefault(); form.querySelector('[data-wheel-message]')!.textContent = `Sesión de ${new FormData(form).get('duration')} minutos confirmada.`; });
+  }
+</script>

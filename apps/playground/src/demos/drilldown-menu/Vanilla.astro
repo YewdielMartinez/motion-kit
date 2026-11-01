@@ -1,0 +1,41 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-drilldown-demo>
+  <article class="ui-card" style="max-width: 30rem; width: 100%">
+    <div><h3>Acciones del proyecto</h3><p class="ui-meta">Proyecto → Compartir abre tres niveles. Usa las flechas o la ruta para volver.</p></div>
+    <mk-drilldown-menu
+      label="Todas las acciones"
+      back-label="Volver"
+      empty-text="Aún no hay plantillas guardadas"
+      items='[{"id":"project","label":"Proyecto","description":"Compartir, exportar y organizar","children":[{"id":"share","label":"Compartir","description":"Elige cómo invitar a tu equipo","children":[{"id":"link","label":"Copiar enlace","description":"Acceso de lectura al proyecto"},{"id":"invite","label":"Invitar por correo","description":"Invita a una persona al equipo"},{"id":"public","label":"Publicar en la web","description":"Disponible en el plan Pro","disabled":true}]},{"id":"export","label":"Exportar","children":[{"id":"pdf","label":"Documento PDF","description":"Listo para presentar"},{"id":"images","label":"Imágenes PNG","description":"Una imagen por página"}]},{"id":"templates","label":"Plantillas guardadas","children":[]}]},{"id":"workspace","label":"Espacio de trabajo","children":[{"id":"appearance","label":"Apariencia","children":[{"id":"light","label":"Tema claro"},{"id":"dark","label":"Tema oscuro"}]},{"id":"members","label":"Administrar miembros"}]},{"id":"help","label":"Abrir ayuda","description":"Guías y atajos de teclado"}]'
+    ></mk-drilldown-menu>
+    <div class="ui-row">
+      <button type="button" class="ui-pill" data-drilldown-back disabled>Volver un nivel</button>
+      <button type="button" class="ui-pill" data-drilldown-reset disabled>Ir al inicio</button>
+    </div>
+    <p class="ui-out" role="status" aria-live="polite" data-drilldown-status>Elige una acción. Proyecto → Compartir tiene tres niveles.</p>
+  </article>
+</div>
+
+<script>
+  import { defineDrilldownMenu, type MkDrilldownMenuElement } from '@yewdiel21/motion-kit/elements';
+  import type { DrilldownMenuItem } from '@yewdiel21/motion-kit';
+  defineDrilldownMenu();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-drilldown-demo]')) {
+    const menu = root.querySelector<MkDrilldownMenuElement>('mk-drilldown-menu')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-drilldown-back]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-drilldown-reset]')!;
+    const status = root.querySelector<HTMLElement>('[data-drilldown-status]')!;
+    back.addEventListener('click', () => menu.back());
+    reset.addEventListener('click', () => menu.reset());
+    menu.addEventListener('mk:path-change', (event) => {
+      const { path } = (event as CustomEvent<{ path: string[] }>).detail;
+      back.disabled = reset.disabled = !path.length;
+    });
+    menu.addEventListener('mk:select', (event) => {
+      const { item, path } = (event as CustomEvent<{ item: DrilldownMenuItem; path: string[] }>).detail;
+      status.textContent = `${item.label} · ${path.join(' / ')}`;
+    });
+  }
+</script>

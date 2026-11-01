@@ -1,0 +1,4 @@
+.wheel-demo__picker { width: min(100%, 240px); margin-inline: auto; }
+.wheel-demo__selection { margin: 0; text-align: center; color: var(--mk-muted); font-size: .875rem; }
+.wheel-demo__selection strong { color: var(--mk-text); font-size: 1.25rem; font-weight: 500; }
+.wheel-demo__presets { justify-content: center; }

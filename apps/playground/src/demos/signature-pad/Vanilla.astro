@@ -1,0 +1,67 @@
+---
+import '../_shared/ui-demo.css';
+---
+<div class="ui-demo" data-signature-demo>
+  <div>
+    <h3 style="margin:0 0 .35rem;font-size:1.2rem;font-weight:500">Tu firma, a mano</h3>
+    <p class="ui-meta">Traza, corrige y guarda. La tinta conserva su posición al cambiar el tamaño.</p>
+  </div>
+  <div class="mk-signature-pad" data-pad></div>
+  <div class="ui-row">
+    <button type="button" class="ui-pill" data-export-svg disabled>Descargar SVG</button>
+    <button type="button" class="ui-pill" data-export-png disabled>Descargar PNG</button>
+    <button type="button" class="ui-pill" data-save disabled>Guardar trazos</button>
+    <button type="button" class="ui-pill" data-restore disabled>Restaurar trazos</button>
+  </div>
+  <p class="ui-out" aria-live="polite" data-result>Dibuja tu firma para empezar.</p>
+</div>
+
+<script>
+  import { createSignaturePad, type SignatureData } from '@yewdiel21/motion-kit';
+  document.querySelectorAll<HTMLElement>('[data-signature-demo]').forEach((root) => {
+    if (root.dataset.initialized) return;
+    root.dataset.initialized = '';
+    const svgButton = root.querySelector<HTMLButtonElement>('[data-export-svg]')!;
+    const pngButton = root.querySelector<HTMLButtonElement>('[data-export-png]')!;
+    const saveButton = root.querySelector<HTMLButtonElement>('[data-save]')!;
+    const restoreButton = root.querySelector<HTMLButtonElement>('[data-restore]')!;
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    let saved: SignatureData | null = null;
+    const pad = createSignaturePad(root.querySelector('[data-pad]'), {
+      label: 'Firma de ejemplo',
+      name: 'signature',
+      onChange(data) {
+        svgButton.disabled = pngButton.disabled = saveButton.disabled = !data.strokes.length;
+        result.textContent = data.strokes.length ? 'Firma lista. Puedes deshacer trazos o descargarla.' : 'Dibuja tu firma para empezar.';
+      },
+    });
+    const download = (blob: Blob, filename: string) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = filename; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    };
+    const controller = new AbortController();
+    const { signal } = controller;
+    svgButton.addEventListener('click', () => {
+      download(new Blob([pad.exportSVG()], { type: 'image/svg+xml' }), 'firma.svg');
+      result.textContent = 'SVG descargado con fondo transparente.';
+    }, { signal });
+    pngButton.addEventListener('click', async () => {
+      pngButton.disabled = true;
+      const blob = await pad.exportPNG({ scale: 2 });
+      if (signal.aborted) return;
+      pngButton.disabled = pad.isEmpty;
+      if (blob) { download(blob, 'firma.png'); result.textContent = 'PNG descargado con fondo transparente.'; }
+      else result.textContent = 'La exportación PNG no está disponible en este navegador. Puedes usar SVG.';
+    }, { signal });
+    saveButton.addEventListener('click', () => {
+      saved = pad.exportData(); restoreButton.disabled = false;
+      result.textContent = 'Trazos guardados en esta demostración. Limpia el área y restáuralos.';
+    }, { signal });
+    restoreButton.addEventListener('click', () => {
+      if (saved) { pad.importData(saved); result.textContent = 'Trazos restaurados.'; }
+    }, { signal });
+    document.addEventListener('astro:before-swap', () => { controller.abort(); pad.destroy(); }, { once: true, signal });
+  });
+</script>
