@@ -1,5 +1,2 @@
-import { SankeyChart } from '@yewdiel21/motion-kit/react';
-
-export default function Demo() {
-  return <SankeyChart>SankeyChart</SankeyChart>;
-}
+import Showcase from '../_shared/ChartShowcase';
+export default function Demo() { return <Showcase name="sankey-chart" />; }

@@ -1,14 +1,167 @@
-/* bidirectional-slider — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* bidirectional-slider — a chunky 12 px track whose fill grows from the origin notch towards the thumb:
+   "more" in the accent, "less" in a tint of it. − and + sit at the ends; the bubble shows the signed value while held. */
 .mk-bidirectional-slider,
 mk-bidirectional-slider {
-  --mk-bidirectional-slider-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-bidirectional-slider-radius);
+  --mk-bislider-height: 2.75rem;
+  --mk-bislider-track: var(--mk-surface-2);
+  --mk-bislider-more: var(--mk-accent);
+  --mk-bislider-less: color-mix(in srgb, var(--mk-accent) 45%, var(--mk-surface-2));
+  display: grid;
+  grid-template-columns: auto minmax(6rem, 1fr) auto;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  max-width: 26rem;
+  color: var(--mk-text);
+}
+
+[data-mk-bislider-track] {
+  position: relative;
+  height: var(--mk-bislider-height);
+  border-radius: 12px;
+  background: var(--mk-bislider-track);
+  touch-action: none;
+}
+
+[data-mk-bislider-track]:has(input:focus-visible) {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+[data-mk-bislider-clip] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+[data-mk-bislider-fill] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--mk-bislider-more);
+  transition: background-color 0.2s ease;
+}
+
+:is(.mk-bidirectional-slider, mk-bidirectional-slider)[data-mk-side='less'] [data-mk-bislider-fill] {
+  background: var(--mk-bislider-less);
+}
+
+[data-mk-bislider-notch] {
+  position: absolute;
+  top: 30%;
+  bottom: 30%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--mk-text) 30%, transparent);
+}
+
+[data-mk-bislider-thumb] {
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--mk-text);
+  pointer-events: none;
+  transition: transform 0.35s var(--mk-ease-swatch);
+}
+
+:is(.mk-bidirectional-slider, mk-bidirectional-slider)[data-mk-held] [data-mk-bislider-thumb] {
+  transform: scale(1.5, 1.2);
+}
+
+[data-mk-bislider-bubble] {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-glass-inverse);
+  box-shadow: var(--mk-glass-bevel);
+  color: var(--mk-on-glass-inverse);
+  font: 600 0.75rem/1.2 var(--mk-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px) scale(0.85);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.15s ease,
+    transform 0.3s var(--mk-ease-swatch);
+}
+
+:is(.mk-bidirectional-slider, mk-bidirectional-slider):is([data-mk-held], :has(input:focus-visible)) [data-mk-bislider-bubble] {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+[data-mk-bislider-input] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  appearance: none;
+}
+
+:is(.mk-bidirectional-slider, mk-bidirectional-slider)[data-mk-held] [data-mk-bislider-input] {
+  cursor: grabbing;
+}
+
+:is([data-mk-bislider-less], [data-mk-bislider-more]) {
+  display: grid;
+  place-items: center;
+  width: var(--mk-bislider-height);
+  height: var(--mk-bislider-height);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is([data-mk-bislider-less], [data-mk-bislider-more]) svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  :is([data-mk-bislider-less], [data-mk-bislider-more]):hover {
+    background: var(--mk-surface-2);
+  }
+}
+
+:is(.mk-bidirectional-slider, mk-bidirectional-slider):has(input:disabled) {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-bidirectional-slider,
-  mk-bidirectional-slider {
-    transition: none;
+  [data-mk-bislider-thumb],
+  [data-mk-bislider-bubble] {
+    transition: opacity 0.15s ease;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-bislider-fill] {
+    background: Highlight !important;
+  }
+  [data-mk-bislider-track] {
+    border: 1px solid CanvasText;
   }
 }

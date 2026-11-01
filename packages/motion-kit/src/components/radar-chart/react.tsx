@@ -1,27 +1,14 @@
 'use client';
+import type { HTMLAttributes } from 'react';
+import { useChart } from '../chart/use-chart';
+import { createRadarChart, type RadarChartInstance, type RadarChartOptions } from './engine';
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
-import { createRadarChart, type RadarChartOptions } from './engine';
-
-export interface RadarChartProps extends RadarChartOptions {
-  className?: string;
-  style?: CSSProperties;
-  unstyled?: boolean;
-  children?: ReactNode;
+export interface RadarChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'>, RadarChartOptions {
+  instanceRef?: { current: RadarChartInstance | null };
 }
 
-export function RadarChart({ className, style, unstyled, children, ...options }: RadarChartProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useIsomorphicLayoutEffect(() => {
-    const instance = createRadarChart(ref.current, options);
-    return () => instance.destroy();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const classes = [unstyled ? null : 'mk-radar-chart', className].filter(Boolean).join(' ');
-  return (
-    <div ref={ref} className={classes || undefined} style={style}>
-      {children}
-    </div>
-  );
+/** <RadarChart label="Perfil" axes={['Velocidad', 'Calidad', …]} series={[{ name: 'Ana', values }]} /> */
+export function RadarChart({ axes, series, max, levels, grid, size, label, legend, emptyLabel, formatValue, onSelect, instanceRef, className, ...props }: RadarChartProps) {
+  const ref = useChart(createRadarChart, { axes, series, max, levels, grid, size, label, legend, emptyLabel } as RadarChartOptions, { formatValue, onSelect }, instanceRef);
+  return <div {...props} ref={ref} className={['mk-chart mk-radar-chart', className].filter(Boolean).join(' ')} />;
 }

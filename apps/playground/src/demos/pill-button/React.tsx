@@ -1,5 +1,2 @@
-import { PillButton } from '@yewdiel21/motion-kit/react';
-
-export default function Demo() {
-  return <PillButton>PillButton</PillButton>;
-}
+import Showcase from '../_shared/ControlShowcase';
+export default function Demo() { return <Showcase name="pill-button" />; }

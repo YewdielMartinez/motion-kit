@@ -1,5 +1,15 @@
 # chart
 
+Desde 0.15 también puedes mezclar series con `type="composed"`. Cada serie declara `type: 'line' | 'bar' | 'area'`. Un área acepta `lowerValues` para rellenar el intervalo entre la frontera inferior y `values`; los huecos `null` interrumpen el relleno. La tabla y el tooltip muestran ambos límites.
+
+```tsx
+<Chart type="composed" labels={['Lun', 'Mar', 'Mié']} series={[
+  { name: 'Ventas', type: 'bar', values: [20, 32, 28] },
+  { name: 'Meta', type: 'line', values: [25, 30, 35] },
+  { name: 'Rango', type: 'area', values: [24, 36, 32], lowerValues: [16, 26, 22] },
+]} axis endLabel={false} />
+```
+
 Gráfica SVG reutilizable de línea, área y barras (agrupadas o apiladas) sin motor canvas ni dependencias. Sigue las gráficas de métricas de Melon Mind: base en cero, línea de 2 px, área que se desvanece de .25 a 0, barras de hasta 24 px con extremo redondeado de 4 px y huecos de 2 px, rejilla fina y tooltip con superficie invertida.
 
 ```html

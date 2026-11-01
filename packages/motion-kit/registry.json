@@ -1014,7 +1014,7 @@
     },
     "pill-button": {
       "kind": "component",
-      "description": "PillButton component (describe it).",
+      "description": "Botón píldora cuyo fondo se reúne alrededor del icono al pasar el puntero, enfocar o tocar.",
       "files": ["components/pill-button/engine.ts", "components/pill-button/pill-button.css", "components/pill-button/README.md"],
       "element": "components/pill-button/element.ts",
       "react": "components/pill-button/react.tsx",
@@ -1022,7 +1022,7 @@
     },
     "toolbar": {
       "kind": "component",
-      "description": "Toolbar component (describe it).",
+      "description": "Barra de herramientas con selector elástico tipo slime, etiquetas flotantes y navegación con flechas.",
       "files": ["components/toolbar/engine.ts", "components/toolbar/toolbar.css", "components/toolbar/README.md"],
       "element": "components/toolbar/element.ts",
       "react": "components/toolbar/react.tsx",
@@ -1030,7 +1030,7 @@
     },
     "bidirectional-slider": {
       "kind": "component",
-      "description": "BidirectionalSlider component (describe it).",
+      "description": "Control de volumen o balance con relleno desde un origen, burbuja animada y teclado nativo.",
       "files": ["components/bidirectional-slider/engine.ts", "components/bidirectional-slider/bidirectional-slider.css", "components/bidirectional-slider/README.md"],
       "element": "components/bidirectional-slider/element.ts",
       "react": "components/bidirectional-slider/react.tsx",
@@ -1038,7 +1038,7 @@
     },
     "voice-dots": {
       "kind": "component",
-      "description": "VoiceDots component (describe it).",
+      "description": "Puntos que respiran, escuchan, piensan y hablan; pueden seguir el nivel real de una fuente de audio.",
       "files": ["components/voice-dots/engine.ts", "components/voice-dots/voice-dots.css", "components/voice-dots/README.md"],
       "element": "components/voice-dots/element.ts",
       "react": "components/voice-dots/react.tsx",
@@ -1046,47 +1046,47 @@
     },
     "pie-chart": {
       "kind": "component",
-      "description": "PieChart component (describe it).",
-      "files": ["components/pie-chart/engine.ts", "components/pie-chart/pie-chart.css", "components/pie-chart/README.md"],
+      "description": "Gráfica circular o donut con entrada de barrido, selección expansiva y total animado.",
+      "files": ["components/chart/chart.css", "components/pie-chart/engine.ts", "components/pie-chart/pie-chart.css", "components/pie-chart/README.md"],
       "element": "components/pie-chart/element.ts",
       "react": "components/pie-chart/react.tsx",
       "since": "0.15.0"
     },
     "radar-chart": {
       "kind": "component",
-      "description": "RadarChart component (describe it).",
-      "files": ["components/radar-chart/engine.ts", "components/radar-chart/radar-chart.css", "components/radar-chart/README.md"],
+      "description": "Perfiles sobre ejes radiales con áreas rellenas, transición de datos y selección por eje.",
+      "files": ["components/chart/chart.css", "components/radar-chart/engine.ts", "components/radar-chart/radar-chart.css", "components/radar-chart/README.md"],
       "element": "components/radar-chart/element.ts",
       "react": "components/radar-chart/react.tsx",
       "since": "0.15.0"
     },
     "radial-chart": {
       "kind": "component",
-      "description": "RadialChart component (describe it).",
-      "files": ["components/radial-chart/engine.ts", "components/radial-chart/radial-chart.css", "components/radial-chart/README.md"],
+      "description": "Totales en anillos concéntricos o medidor con extremos redondeados y avance animado.",
+      "files": ["components/chart/chart.css", "components/radial-chart/engine.ts", "components/radial-chart/radial-chart.css", "components/radial-chart/README.md"],
       "element": "components/radial-chart/element.ts",
       "react": "components/radial-chart/react.tsx",
       "since": "0.15.0"
     },
     "sankey-chart": {
       "kind": "component",
-      "description": "SankeyChart component (describe it).",
-      "files": ["components/sankey-chart/engine.ts", "components/sankey-chart/sankey-chart.css", "components/sankey-chart/README.md"],
+      "description": "Flujos entre etapas con enlaces proporcionales a su valor, entrada escalonada y selección de recorridos.",
+      "files": ["components/chart/chart.css", "components/sankey-chart/engine.ts", "components/sankey-chart/sankey-chart.css", "components/sankey-chart/README.md"],
       "element": "components/sankey-chart/element.ts",
       "react": "components/sankey-chart/react.tsx",
       "since": "0.15.0"
     },
     "heatmap-chart": {
       "kind": "component",
-      "description": "HeatmapChart component (describe it).",
-      "files": ["components/heatmap-chart/engine.ts", "components/heatmap-chart/heatmap-chart.css", "components/heatmap-chart/README.md"],
+      "description": "Calendario de actividad tipo GitHub con intensidad por día, tooltips y desplazamiento horizontal.",
+      "files": ["components/chart/chart.css", "components/heatmap-chart/engine.ts", "components/heatmap-chart/heatmap-chart.css", "components/heatmap-chart/README.md"],
       "element": "components/heatmap-chart/element.ts",
       "react": "components/heatmap-chart/react.tsx",
       "since": "0.15.0"
     },
     "orbit-menu": {
       "kind": "component",
-      "description": "OrbitMenu component (describe it).",
+      "description": "Menú central que despliega acciones en cruz o círculo con giro, desenfoque y resorte.",
       "files": ["components/orbit-menu/engine.ts", "components/orbit-menu/orbit-menu.css", "components/orbit-menu/README.md"],
       "element": "components/orbit-menu/element.ts",
       "react": "components/orbit-menu/react.tsx",

@@ -1,14 +1,72 @@
-/* radar-chart — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* radar-chart — hairline rings and spokes, filled shapes (18 %) with a 2 px edge; needs chart.css for the family.
+   The axis under the pointer gets chart's dotted guide and a bolder name. */
 .mk-radar-chart,
 mk-radar-chart {
-  --mk-radar-chart-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-radar-chart-radius);
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mk-radar-chart,
-  mk-radar-chart {
-    transition: none;
+[data-mk-chart-type='radar'] [data-mk-chart-plot] {
+  width: 100%;
+}
+
+[data-mk-chart-type='radar'] [data-mk-chart-svg] {
+  width: var(--mk-radar-size, 300px);
+  max-width: 100%;
+  margin-inline: auto;
+  cursor: crosshair;
+}
+
+[data-mk-chart-type='radar'] [data-mk-part='grid'] :is(polygon, circle) {
+  fill: none;
+  stroke: var(--mk-chart-grid);
+  stroke-width: 1;
+}
+
+[data-mk-chart-type='radar'] [data-mk-part='grid'] line {
+  shape-rendering: auto;
+}
+
+[data-mk-chart-type='radar'] [data-mk-part='axes'] text {
+  font-size: 11px;
+  transition: fill 0.2s ease;
+}
+
+[data-mk-chart-type='radar'] [data-mk-part='axes'] text[data-mk-on] {
+  fill: var(--mk-text);
+  font-weight: 600;
+}
+
+[data-mk-chart-type='radar'] [data-mk-part='area'] {
+  fill-opacity: 0.18;
+}
+
+[data-mk-chart-type='radar'] [data-mk-part='edge'] {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+[data-mk-chart-type='radar'] [data-mk-part='dot'] {
+  stroke: var(--mk-chart-surface);
+  stroke-width: 1.5;
+}
+
+[data-mk-chart-type='radar'] [data-mk-series] {
+  transition: opacity 0.2s ease;
+}
+
+[data-mk-chart-type='radar'] [data-mk-series][data-mk-dim] {
+  opacity: 0.2;
+}
+
+[data-mk-chart-type='radar'] [data-mk-chart-legend] {
+  justify-content: center;
+}
+
+@media (forced-colors: active) {
+  [data-mk-chart-type='radar'] [data-mk-part='edge'] {
+    stroke: CanvasText !important;
   }
 }

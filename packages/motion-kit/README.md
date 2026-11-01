@@ -153,3 +153,22 @@ Nineteen entries, each with vanilla and React demos in the playground:
 - **CSS control**: `.mk-status`, an availability pill with a pulsing dot.
 
 All new entries return an idempotent `destroy()`, support the keyboard and respect reduced motion. No original assets from the reference sites are included.
+
+## Controles y gráficos · 0.15.0
+
+- `pill-button`: el fondo de la píldora se reúne junto al icono; también tiene una variante inversa.
+- `toolbar`: selector elástico tipo slime, orientación vertical u horizontal y etiquetas que siguen la selección.
+- `bidirectional-slider`: volumen, balance o ajustes alrededor de un origen, con teclado y burbuja de valor.
+- `orbit-menu`: acciones alrededor de un botón central, con entrada escalonada, foco y Escape.
+- `voice-dots`: espera, escucha, pensamiento y habla; sigue un `MediaStream`, audio/video o niveles de tu aplicación.
+- `chart`: línea, área, barras, combinación por serie y áreas por rangos con `lowerValues`.
+- `pie-chart`, `radar-chart`, `radial-chart`, `sankey-chart` y `heatmap-chart`: datos animados, tooltips, selección por teclado y tablas accesibles.
+
+Cada pieza incluye factory vanilla, custom element, componente React, estilos individuales, documentación y demos interactivas. Los gráficos nuevos comparten los tokens de color y actualizan sus datos sin desmontarse. Las animaciones respetan `prefers-reduced-motion`.
+
+```tsx
+import '@yewdiel21/motion-kit/css';
+import { PillButton, Toolbar, VoiceDots, Chart, PieChart } from '@yewdiel21/motion-kit/react';
+```
+
+Los cambios de 0.15 también incluyen `select`, `add-to-cart` y `scroll-island`, que ya estaban implementados antes de esta continuación.

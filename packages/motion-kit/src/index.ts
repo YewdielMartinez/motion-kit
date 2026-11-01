@@ -281,10 +281,10 @@ export { createScrollIsland, type ScrollIslandOptions, type ScrollIslandInstance
 export { createPillButton, type PillButtonOptions, type PillButtonInstance } from './components/pill-button/engine';
 export { createToolbar, type ToolbarOptions, type ToolbarInstance } from './components/toolbar/engine';
 export { createBidirectionalSlider, type BidirectionalSliderOptions, type BidirectionalSliderInstance } from './components/bidirectional-slider/engine';
-export { createVoiceDots, type VoiceDotsOptions, type VoiceDotsInstance } from './components/voice-dots/engine';
-export { createPieChart, type PieChartOptions, type PieChartInstance } from './components/pie-chart/engine';
-export { createRadarChart, type RadarChartOptions, type RadarChartInstance } from './components/radar-chart/engine';
-export { createRadialChart, type RadialChartOptions, type RadialChartInstance } from './components/radial-chart/engine';
-export { createSankeyChart, type SankeyChartOptions, type SankeyChartInstance } from './components/sankey-chart/engine';
-export { createHeatmapChart, type HeatmapChartOptions, type HeatmapChartInstance } from './components/heatmap-chart/engine';
+export { createVoiceDots, type VoiceDotsOptions, type VoiceDotsInstance, type VoiceState } from './components/voice-dots/engine';
+export { createPieChart, type PieChartOptions, type PieChartInstance, type PieSlice } from './components/pie-chart/engine';
+export { createRadarChart, type RadarChartOptions, type RadarChartInstance, type RadarSeries } from './components/radar-chart/engine';
+export { createRadialChart, type RadialChartOptions, type RadialChartInstance, type RadialDatum } from './components/radial-chart/engine';
+export { createSankeyChart, type SankeyChartOptions, type SankeyChartInstance, type SankeyNode, type SankeyLink } from './components/sankey-chart/engine';
+export { createHeatmapChart, type HeatmapChartOptions, type HeatmapChartInstance, type HeatmapDatum } from './components/heatmap-chart/engine';
 export { createOrbitMenu, type OrbitMenuOptions, type OrbitMenuInstance } from './components/orbit-menu/engine';

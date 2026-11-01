@@ -1,0 +1,57 @@
+---
+import { demoPaths, tools, actions } from './demo-icons';
+import './new-demos.css';
+const { name } = Astro.props;
+const titles: Record<string, string> = { 'pill-button': 'Una pequeña invitación', toolbar: 'Cambia de herramienta', 'bidirectional-slider': 'Encuentra tu punto', 'orbit-menu': 'Todo parte del centro', 'voice-dots': 'Una voz, cuatro puntos' };
+const states = ['idle', 'listening', 'thinking', 'speaking'];
+const stateLabels = ['En espera', 'Escuchando', 'Pensando', 'Hablando'];
+---
+<article class="mk-showcase" data-control-showcase={name}>
+  <header><p class="mk-showcase__eyebrow">Pequeños gestos, grandes detalles</p><h3>{titles[name]}</h3></header>
+  {name === 'pill-button' && <><div class="mk-showcase__stage"><mk-pill-button><button type="button">Haz una pregunta</button></mk-pill-button><mk-pill-button expand><button type="button">Empezar un proyecto</button></mk-pill-button></div><p class="mk-showcase__hint">Pasa el puntero, enfoca con Tab o toca: el fondo se reúne alrededor del icono.</p></>}
+  {name === 'toolbar' && <><div class="mk-showcase__tools"><mk-toolbar class="mk-toolbar" aria-label="Herramientas de dibujo" value="pencil">{tools.map(t => <button data-mk-tool={t.value} aria-label={t.label}><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={demoPaths[t.value]} /></svg></button>)}</mk-toolbar><div class="mk-showcase__canvas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path data-tool-preview d={demoPaths.pencil} /></svg><span data-tool-name>Dibujar</span></div></div><p class="mk-showcase__hint">El selector se estira y recupera su forma. También responde a las flechas.</p></>}
+  {name === 'bidirectional-slider' && <div class="mk-showcase__audio"><div><p class="mk-showcase__eyebrow">Volumen</p><p class="mk-showcase__value" data-volume-out>62%</p><mk-bidirectional-slider class="mk-bidirectional-slider" label="Volumen" min="0" max="100" origin="0" value="62" icons="volume" /></div><div><p class="mk-showcase__eyebrow">Balance · izquierda / derecha</p><mk-bidirectional-slider class="mk-bidirectional-slider" label="Balance" value="0" /></div><button class="mk-showcase__button" data-audio-reset>Restablecer</button></div>}
+  {name === 'orbit-menu' && <><div class="mk-showcase__stage mk-showcase__orbit"><mk-orbit-menu class="mk-orbit-menu" radius="88"><button data-mk-orbit-toggle aria-label="Abrir acciones" />{actions.map(a => <button data-mk-orbit-item data-mk-value={a.value} aria-label={a.label}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={demoPaths[a.value]} /></svg></button>)}</mk-orbit-menu></div><p class="mk-showcase__hint">Abre el menú central. Escape o un clic fuera lo cierran.</p></>}
+  {name === 'voice-dots' && <><div class="mk-showcase__voice"><mk-voice-dots class="mk-voice-dots" state="idle" size="15" /></div><div class="mk-showcase__tabs" aria-label="Estado de voz">{states.map((state, i) => <button data-voice-state={state} aria-pressed={state === 'idle'}>{stateLabels[i]}</button>)}</div><button class="mk-showcase__button" data-voice-mic>Usar micrófono</button></>}
+  <p class="mk-showcase__hint" role="status" data-control-status>{name === 'voice-dots' ? 'Prueba los estados o conecta tu micrófono.' : '\u00a0'}</p>
+</article>
+<script>
+  import { demoPaths, tools, actions } from './demo-icons';
+  import type { MkVoiceDotsElement } from '@yewdiel21/motion-kit/elements';
+  for (const card of document.querySelectorAll<HTMLElement>('[data-control-showcase]')) {
+    const status = card.querySelector<HTMLElement>('[data-control-status]')!;
+    card.querySelector('mk-toolbar')?.addEventListener('mk:change', event => {
+      const value = (event as CustomEvent).detail.value as typeof tools[number]['value'];
+      card.querySelector('[data-tool-preview]')?.setAttribute('d', demoPaths[value]);
+      card.querySelector('[data-tool-name]')!.textContent = tools.find(t => t.value === value)!.label;
+    });
+    const volume = card.querySelector('mk-bidirectional-slider[label="Volumen"]') as (HTMLElement & { setValue(value: number): void }) | null;
+    volume?.addEventListener('mk:input', event => { card.querySelector('[data-volume-out]')!.textContent = `${(event as CustomEvent).detail.value}%`; });
+    card.querySelector('[data-audio-reset]')?.addEventListener('click', () => {
+      volume?.setValue(62); (card.querySelector('mk-bidirectional-slider[label="Balance"]') as (HTMLElement & { setValue(value: number): void }) | null)?.setValue(0); card.querySelector('[data-volume-out]')!.textContent = '62%';
+    });
+    card.querySelector('mk-orbit-menu')?.addEventListener('mk:select', event => { status.textContent = `${actions.find(a => a.value === (event as CustomEvent).detail.value)?.label} seleccionado`; });
+    for (const button of card.querySelectorAll('mk-pill-button button')) button.addEventListener('click', () => { status.textContent = 'Tu siguiente proyecto empieza aquí.'; });
+    const dots = card.querySelector<MkVoiceDotsElement>('mk-voice-dots');
+    if (!dots) continue;
+    let stream: MediaStream | null = null; let gone = false;
+    const setState = (state: string) => {
+      dots.setAttribute('state', state);
+      for (const button of card.querySelectorAll<HTMLElement>('[data-voice-state]')) button.setAttribute('aria-pressed', String(button.dataset.voiceState === state));
+    };
+    for (const button of card.querySelectorAll<HTMLElement>('[data-voice-state]')) button.addEventListener('click', () => setState(button.dataset.voiceState!));
+    const timer = setInterval(() => { if (!stream && dots.state === 'listening') dots.setLevel([0, 1, 2, 3].map(i => .12 + .7 * Math.abs(Math.sin(Date.now() / 420 + i)))); }, 80);
+    const mic = card.querySelector<HTMLButtonElement>('[data-voice-mic]')!;
+    mic.addEventListener('click', async () => {
+      if (stream) { dots.stop(); stream.getTracks().forEach(t => t.stop()); stream = null; setState('idle'); mic.textContent = 'Usar micrófono'; status.textContent = 'Micrófono desconectado.'; return; }
+      mic.disabled = true;
+      try {
+        const source = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (gone) { source.getTracks().forEach(t => t.stop()); return; }
+        stream = source; await dots.listen(source); setState('listening'); mic.textContent = 'Desconectar micrófono'; status.textContent = 'El movimiento sigue el nivel real de tu voz.';
+      } catch { stream?.getTracks().forEach(t => t.stop()); stream = null; status.textContent = 'No se pudo activar el micrófono. Puedes probar los estados de demostración.'; }
+      finally { mic.disabled = false; }
+    });
+    window.addEventListener('pagehide', () => { gone = true; clearInterval(timer); dots.stop(); stream?.getTracks().forEach(t => t.stop()); }, { once: true });
+  }
+</script>

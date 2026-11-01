@@ -1,5 +1,2 @@
-import { PieChart } from '@yewdiel21/motion-kit/react';
-
-export default function Demo() {
-  return <PieChart>PieChart</PieChart>;
-}
+import Showcase from '../_shared/ChartShowcase';
+export default function Demo() { return <Showcase name="pie-chart" />; }

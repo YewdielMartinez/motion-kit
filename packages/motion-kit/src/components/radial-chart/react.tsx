@@ -1,27 +1,14 @@
 'use client';
+import type { HTMLAttributes } from 'react';
+import { useChart } from '../chart/use-chart';
+import { createRadialChart, type RadialChartInstance, type RadialChartOptions } from './engine';
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
-import { createRadialChart, type RadialChartOptions } from './engine';
-
-export interface RadialChartProps extends RadialChartOptions {
-  className?: string;
-  style?: CSSProperties;
-  unstyled?: boolean;
-  children?: ReactNode;
+export interface RadialChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'>, RadialChartOptions {
+  instanceRef?: { current: RadialChartInstance | null };
 }
 
-export function RadialChart({ className, style, unstyled, children, ...options }: RadialChartProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useIsomorphicLayoutEffect(() => {
-    const instance = createRadialChart(ref.current, options);
-    return () => instance.destroy();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const classes = [unstyled ? null : 'mk-radial-chart', className].filter(Boolean).join(' ');
-  return (
-    <div ref={ref} className={classes || undefined} style={style}>
-      {children}
-    </div>
-  );
+/** <RadialChart label="Metas" data={[{ label: 'Pasos', value: 7400, max: 10000 }, …]} /> */
+export function RadialChart({ data, max, sweep, size, thickness, label, totalLabel, legend, emptyLabel, formatValue, onSelect, instanceRef, className, ...props }: RadialChartProps) {
+  const ref = useChart(createRadialChart, { data, max, sweep, size, thickness, label, totalLabel, legend, emptyLabel } as RadialChartOptions, { formatValue, onSelect }, instanceRef);
+  return <div {...props} ref={ref} className={['mk-chart mk-radial-chart', className].filter(Boolean).join(' ')} />;
 }

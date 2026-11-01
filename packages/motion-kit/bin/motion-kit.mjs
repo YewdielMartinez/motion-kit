@@ -4,7 +4,7 @@
 // No dependencies: it reads src/, registry.json and skills/ shipped inside the package.
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, posix, resolve } from 'node:path';
+import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -129,7 +129,7 @@ function addThemes(ids) {
   const dir = copyInto(ids.map((id) => `css/themes/${id}.css`));
   out();
   out('Next steps:');
-  out(`  1. Import the stylesheets after the tokens, e.g. import './${posix.relative(process.cwd(), dir).split('\\').join('/')}/css/themes/${ids[0]}.css';`);
+  out(`  1. Import the stylesheets after the tokens, e.g. import './${relative(process.cwd(), dir).split('\\').join('/')}/css/themes/${ids[0]}.css';`);
   out(`  2. Set <html data-mk-theme="${ids[0]}"> (or call setTheme('${ids[0]}') from theme/theme.ts).`);
 }
 
@@ -166,7 +166,7 @@ function add() {
   ];
   const files = closure(start);
   const dir = copyInto(files);
-  const rel = posix.relative(process.cwd(), dir).split('\\').join('/');
+  const rel = relative(process.cwd(), dir).split('\\').join('/');
 
   out();
   out('Next steps:');

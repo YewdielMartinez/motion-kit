@@ -20,8 +20,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1(react@19.2.4)
       '@yewdiel21/motion-kit':
-        specifier: 0.14.0
-        version: 0.14.0(@material/material-color-utilities@0.3.0)(gsap@3.14.2)(react@19.2.4)
+        specifier: workspace:*
+        version: link:../../packages/motion-kit
       astro:
         specifier: ^6.3.3
         version: 6.4.8(@types/node@24.19.2)(lightningcss@1.33.0)(rollup@4.64.7)
@@ -1231,19 +1231,6 @@ packages:
 
   '@vitest/utils@4.1.11':
     resolution: {integrity: sha512-zTCVGpyFsGWBhllOyKlTw/vnr6D9qxsfSDyfbyZmTyjHw5N/VuvzHpHoQjm2ZJzn4RJgx5w4r7V0er69CmLgPQ==}
-
-  '@yewdiel21/motion-kit@0.14.0':
-    resolution: {integrity: sha512-2F2tPJUB7LVxx7DPFGjewH1CHvLm1ygw10rxkf3zcoSBtYLMt5gVBculNnnw2ZsEHijj/X+GNCDVy8ll+p6WKQ==}
-    hasBin: true
-    peerDependencies:
-      '@material/material-color-utilities': ^0.3.0
-      gsap: '>=3.13.0'
-      react: '>=18'
-    peerDependenciesMeta:
-      '@material/material-color-utilities':
-        optional: true
-      react:
-        optional: true
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
@@ -3523,13 +3510,6 @@ snapshots:
       '@vitest/pretty-format': 4.1.11
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
-
-  '@yewdiel21/motion-kit@0.14.0(@material/material-color-utilities@0.3.0)(gsap@3.14.2)(react@19.2.4)':
-    dependencies:
-      gsap: 3.14.2
-    optionalDependencies:
-      '@material/material-color-utilities': 0.3.0
-      react: 19.2.4
 
   acorn@8.19.0: {}
 

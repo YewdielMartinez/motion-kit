@@ -19,7 +19,7 @@ const entries = Object.entries(registry.entries);
 const cssOf = (entry) => entry.files.filter((file) => file.endsWith('.css'));
 // @import must come first in a stylesheet, so it never goes into a concatenation.
 const concat = (files) =>
-  files.map((file) => `/* ${file} */\n${readFileSync(join(src, file), 'utf8').trim()}\n`).join('\n');
+  [...new Set(files)].map((file) => `/* ${file} */\n${readFileSync(join(src, file), 'utf8').trim()}\n`).join('\n');
 const out = (file, css) => {
   const target = join(dist, file);
   mkdirSync(dirname(target), { recursive: true });

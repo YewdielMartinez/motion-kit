@@ -18,7 +18,7 @@ import { inert, warnOnce, type Instance } from '../../core/types';
  * table carries every value for screen readers. Resizes with its container.
  */
 
-export type ChartType = 'line' | 'area' | 'bar';
+export type ChartType = 'line' | 'area' | 'bar' | 'composed';
 
 export interface ChartPoint {
   label: string;
@@ -29,6 +29,10 @@ export interface ChartSeries {
   name: string;
   /** One value per label; null is a gap (no data). */
   values: Array<number | null>;
+  /** Per-series mark in a composed chart (default line). */
+  type?: 'line' | 'area' | 'bar';
+  /** An area's lower boundary; values is the upper boundary. Nulls leave gaps. */
+  lowerValues?: Array<number | null>;
   /** Any CSS colour; default: monochrome for one series, else the --mk-chart-N slot. */
   color?: string;
   /** Lines: an SVG dash pattern, e.g. '5 5' (a pace or goal) or '1 6' (a projection). */
@@ -116,6 +120,8 @@ function modelOf(options: ChartOptions): Model {
     values: Array.from({ length: count }, (_, j) => (finite(series.values[j]) ? series.values[j]! : null)),
     color: series.color ?? (mono ? 'var(--mk-chart-mono)' : i < SLOTS ? `var(--mk-chart-${i + 1})` : 'var(--mk-chart-other)'),
     dash: series.dash,
+    type: series.type,
+    lowerValues: series.lowerValues ? Array.from({ length: count }, (_, j) => finite(series.lowerValues![j]) ? series.lowerValues![j]! : null) : undefined,
   }));
   return { labels: fullLabels, series };
 }
@@ -171,7 +177,7 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
   let cursor: SVGGElement | null = null;
   let band: SVGRectElement | null = null;
   /** What is drawn now: values and domain (they trail the model while gliding). */
-  let shown: { values: Values; lo: number; hi: number; type: ChartType; stacked: boolean } | null = null;
+  let shown: { values: Values; lower: Values; lo: number; hi: number; type: ChartType; stacked: boolean } | null = null;
   let glide: gsap.core.Tween | null = null;
   const effects = new Set<gsap.core.Animation>();
   const keep = (animation: gsap.core.Animation) => {
@@ -190,7 +196,9 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     if (options.formatValue) return options.formatValue(value);
     return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
   };
-  const type = (): ChartType => (options.type === 'bar' || options.type === 'area' ? options.type : 'line');
+  const type = (): ChartType => (options.type === 'bar' || options.type === 'area' || options.type === 'composed' ? options.type : 'line');
+  const seriesType = (index: number) => type() === 'composed' ? model.series[index]!.type ?? 'line' : type();
+  const hasBars = () => model.series.some((_, index) => seriesType(index) === 'bar');
   const stacked = () => type() === 'bar' && Boolean(options.stacked) && model.series.length > 1;
   const hasData = () => model.labels.length > 0 && model.series.some((series) => series.values.some(finite));
 
@@ -206,6 +214,13 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     return { up, down };
   };
   const targetValues = (): Values => model.series.map((series) => series.values);
+  const lowerValues = (): Values => model.series.map((series) => series.lowerValues ?? []);
+  const rangeText = (series: Model['series'][number], index: number) => {
+    const value = series.values[index];
+    const lower = series.lowerValues?.[index];
+    if (!finite(value)) return '—';
+    return finite(lower) ? `${format(lower)} – ${format(value)}` : format(value);
+  };
   const totals = (index: number) => totalsOf(targetValues(), index);
 
   const domainOf = (values: Values) => {
@@ -223,6 +238,9 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
           hi = Math.max(hi, value);
           lo = Math.min(lo, value);
         }
+      }
+      for (const list of lowerValues()) {
+        if (finite(list[i])) { lo = Math.min(lo, list[i]!); hi = Math.max(hi, list[i]!); }
       }
     });
     if (hi === lo) hi = lo + 1;
@@ -272,7 +290,7 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
       for (const series of model.series) {
         const td = document.createElement('td');
         const value = series.values[i];
-        td.textContent = finite(value) ? format(value) : '—';
+        td.textContent = rangeText(series, i);
         row.append(td);
       }
       if (stacked()) {
@@ -291,11 +309,11 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     const show = options.legend ?? model.series.length > 1;
     legend.hidden = !show || !hasData();
     if (legend.hidden) return;
-    for (const series of model.series) {
+    for (const [index, series] of model.series.entries()) {
       const item = document.createElement('li');
       const swatch = document.createElement('span');
       swatch.dataset.mkChartSwatch = '';
-      swatch.dataset.mkType = type();
+      swatch.dataset.mkType = seriesType(index);
       swatch.style.background = series.color;
       swatch.style.color = series.color;
       if (series.dash) swatch.dataset.mkDash = '';
@@ -314,19 +332,19 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
   };
 
   /** Draw `values` on the domain lo…hi (called every frame while gliding). */
-  const paint = (values: Values, lo: number, hi: number, step: number) => {
+  const paint = (values: Values, lo: number, hi: number, step: number, lower: Values = lowerValues()) => {
     canvas.replaceChildren();
     const width = Math.max(120, Math.round(plot.clientWidth || root.clientWidth || 600));
     const height = Math.max(80, Math.round(finite(options.height) ? options.height : 240));
     canvas.setAttribute('viewBox', `0 0 ${width} ${height}`);
     canvas.setAttribute('width', String(width));
     canvas.setAttribute('height', String(height));
-    const bar = type() === 'bar';
+    const bar = hasBars();
     const axis = Boolean(options.axis);
     const ticks: number[] = [];
     for (let t = lo; t <= hi + step / 2; t += step) ticks.push(Number(t.toPrecision(12)));
     const tickText = ticks.map(format);
-    const withEnd = !bar && options.endLabel !== false && lastPoint(values[0]) >= 0;
+    const withEnd = seriesType(0) !== 'bar' && options.endLabel !== false && lastPoint(values[0]) >= 0;
     const left = axis ? Math.min(96, Math.max(28, Math.max(...tickText.map((text) => text.length)) * 7 + 12)) : 4;
     const top = 16;
     const right = withEnd ? Math.min(120, Math.max(48, format(values[0]![lastPoint(values[0])]!).length * 7.5 + 28)) : 8;
@@ -381,7 +399,8 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     const marks = svg('g', { 'data-mk-part': 'series' });
     const defs = svg('defs');
     if (bar) {
-      const groups = stacked() ? 1 : model.series.length;
+      const barIndices = model.series.flatMap((_, index) => seriesType(index) === 'bar' ? [index] : []);
+      const groups = stacked() ? 1 : barIndices.length;
       const barWidth = Math.max(2, Math.min(BAR_MAX, (slot * 0.62 - GAP * (groups - 1)) / groups));
       const totalsLayer = svg('g', { 'data-mk-part': 'totals' });
       model.labels.forEach((_, i) => {
@@ -419,9 +438,10 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
         } else {
           const groupWidth = groups * barWidth + GAP * (groups - 1);
           values.forEach((list, k) => {
+            if (seriesType(k) !== 'bar') return;
             const value = list[i];
             if (!finite(value) || value === 0) return;
-            const x = xs[i]! - groupWidth / 2 + k * (barWidth + GAP);
+            const x = xs[i]! - groupWidth / 2 + barIndices.indexOf(k) * (barWidth + GAP);
             const path = svg('path', { d: barPath(x, barWidth, base, y(value), true), 'data-mk-index': i, 'data-mk-series': k });
             path.style.fill = model.series[k]!.color;
             marks.append(path);
@@ -429,20 +449,23 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
         }
       });
       if (totalsLayer.childNodes.length) canvas.append(totalsLayer);
-    } else {
+    }
+    if (model.series.some((_, index) => seriesType(index) !== 'bar')) {
       values.forEach((list, k) => {
+        if (seriesType(k) === 'bar') return;
         const series = model.series[k]!;
-        const runs: Array<Array<[number, number]>> = [];
-        let run: Array<[number, number]> = [];
+        const runs: Array<Array<[number, number, number]>> = [];
+        let run: Array<[number, number, number]> = [];
         list.forEach((value, i) => {
-          if (finite(value)) run.push([xs[i]!, y(value)]);
+          const bottomValue = lower[k]?.[i];
+          if (finite(value) && (!series.lowerValues || finite(bottomValue))) run.push([xs[i]!, y(value), finite(bottomValue) ? y(bottomValue) : base]);
           else if (run.length) {
             runs.push(run);
             run = [];
           }
         });
         if (run.length) runs.push(run);
-        if (type() === 'area') {
+        if (seriesType(k) === 'area') {
           const gradient = svg('linearGradient', { id: `${uid}-fill-${k}`, x1: 0, x2: 0, y1: 0, y2: 1 });
           const stop = (offset: string, opacity: string) => {
             const element = svg('stop', { offset });
@@ -454,8 +477,8 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
           defs.append(gradient);
           for (const points of runs) {
             if (points.length < 2) continue;
-            const d = `M${points.map(([px, py]) => `${round(px)},${round(py)}`).join('L')}L${round(points[points.length - 1]![0])},${round(base)}L${round(points[0]![0])},${round(base)}Z`;
-            const area = svg('path', { d, 'data-mk-part': 'area' });
+            const d = `M${points.map(([px, py]) => `${round(px)},${round(py)}`).join('L')}L${[...points].reverse().map(([px, , py]) => `${round(px)},${round(py)}`).join('L')}Z`;
+            const area = svg('path', { d, 'data-mk-part': 'area', 'data-mk-series': k });
             area.style.fill = `url(#${uid}-fill-${k})`;
             marks.append(area);
           }
@@ -479,7 +502,7 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
       });
       // The last value of the first series: a ringed point and its pill.
       const last = lastPoint(values[0]);
-      if (last >= 0 && !model.series[0]!.dash) {
+      if (last >= 0 && seriesType(0) !== 'bar' && !model.series[0]!.dash) {
         const point = svg('circle', { cx: round(xs[last]!), cy: round(y(values[0]![last]!)), r: 5, 'data-mk-part': 'end' });
         point.style.fill = model.series[0]!.color;
         marks.append(point);
@@ -564,10 +587,10 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
       const name = document.createElement('span');
       name.textContent = series.name;
       const amount = document.createElement('b');
-      amount.textContent = finite(value) ? format(value) : '—';
+      amount.textContent = rangeText(series, i);
       row.append(swatch, name, amount);
       tooltip.append(row);
-      rows.push(`${series.name ? `${series.name}: ` : ''}${finite(value) ? format(value) : 'sin dato'}`);
+      rows.push(`${series.name ? `${series.name}: ` : ''}${finite(value) ? rangeText(series, i) : 'sin dato'}`);
     }
     if (stacked()) {
       const { up, down } = totals(i);
@@ -640,7 +663,7 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
     const target = targetValues();
     const domain = domainOf(target);
     const finish = () => {
-      shown = { values: target, lo: domain.lo, hi: domain.hi, type: type(), stacked: stacked() };
+      shown = { values: target, lower: lowerValues(), lo: domain.lo, hi: domain.hi, type: type(), stacked: stacked() };
       paint(target, domain.lo, domain.hi, domain.step);
       paintSelection(false);
     };
@@ -660,7 +683,11 @@ export function createChart(root: HTMLElement | null, initial: ChartOptions = {}
             const before = from.values[k]![i];
             return finite(value) && finite(before) ? before + (value - before) * t : value;
           }));
-          paint(values, from.lo + (domain.lo - from.lo) * t, from.hi + (domain.hi - from.hi) * t, domain.step);
+          const lower = lowerValues().map((list, k) => list.map((value, i) => {
+            const before = from.lower[k]?.[i];
+            return finite(value) && finite(before) ? before + (value - before) * t : value;
+          }));
+          paint(values, from.lo + (domain.lo - from.lo) * t, from.hi + (domain.hi - from.hi) * t, domain.step, lower);
           paintSelection(false);
         },
         onComplete: () => {

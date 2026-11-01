@@ -1,0 +1,29 @@
+---
+import { chartCopy, chartModes, modeLabels, chartOptions, type ChartDemoName } from './chart-data';
+import './new-demos.css';
+const { name } = Astro.props as { name: ChartDemoName };
+const Tag = name === 'chart' ? 'mk-chart' : `mk-${name}`;
+const options = chartOptions(name);
+const attributes = Object.fromEntries(Object.entries(options).map(([key, value]) => [key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`), typeof value === 'object' ? JSON.stringify(value) : String(value)]));
+---
+<article class="mk-showcase" data-chart-showcase={name}>
+  <header class="mk-showcase__head"><div><p class="mk-showcase__eyebrow">Datos con movimiento</p><h3>{chartCopy[name][0]}</h3></div><button class="mk-showcase__button" data-chart-refresh>Cambiar datos <span aria-hidden="true">↗</span></button></header>
+  <p class="mk-showcase__description">{chartCopy[name][1]}</p>
+  {name === 'chart' && <div class="mk-showcase__tabs" aria-label="Tipo de gráfica">{chartModes.map((value, i) => <button data-chart-mode={value} aria-pressed={value === 'composed'}>{modeLabels[i]}</button>)}</div>}
+  <Tag class={`mk-chart mk-${name}`} {...attributes} data-chart-host />
+  <p class="mk-showcase__hint">Explora con el puntero, toca o utiliza las flechas del teclado.</p>
+</article>
+<script>
+  import { chartOptions, type ChartDemoName } from './chart-data';
+  for (const card of document.querySelectorAll<HTMLElement>('[data-chart-showcase]')) {
+    let revision = 0; let mode = 'composed';
+    const host = card.querySelector('[data-chart-host]') as HTMLElement & { update(options: Record<string, unknown>): void };
+    const update = () => host.update(chartOptions(card.dataset.chartShowcase as ChartDemoName, revision, mode));
+    card.querySelector('[data-chart-refresh]')?.addEventListener('click', () => { revision++; update(); });
+    for (const button of card.querySelectorAll<HTMLButtonElement>('[data-chart-mode]')) button.addEventListener('click', () => {
+      mode = button.dataset.chartMode!;
+      for (const other of card.querySelectorAll('[data-chart-mode]')) other.setAttribute('aria-pressed', String(other === button));
+      update();
+    });
+  }
+</script>

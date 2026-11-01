@@ -1,14 +1,60 @@
-/* sankey-chart — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* sankey-chart — bands that fade from their source's colour to their target's (35 %), nodes with 3 px corners;
+   needs chart.css for the family. The flow under the pointer lights up, the rest step back. */
 .mk-sankey-chart,
 mk-sankey-chart {
-  --mk-sankey-chart-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-sankey-chart-radius);
+  display: grid;
+  gap: 1rem;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-chart-svg] {
+  cursor: pointer;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-part='links'] path {
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-part='links'] path[data-mk-on] {
+  opacity: 0.7;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-part='links'] path[data-mk-dim] {
+  opacity: 0.1;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-part='nodes'] rect {
+  transition: opacity 0.2s ease;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-part='nodes'] rect[data-mk-dim] {
+  opacity: 0.45;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-part='labels'] text {
+  fill: var(--mk-text);
+  font-size: 12px;
+  font-weight: 500;
+  paint-order: stroke;
+  stroke: var(--mk-chart-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+[data-mk-chart-type='sankey'] [data-mk-part='amount'] {
+  fill: var(--mk-muted);
+  font-weight: 400;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-sankey-chart,
-  mk-sankey-chart {
+  [data-mk-chart-type='sankey'] :is([data-mk-part='links'] path, [data-mk-part='nodes'] rect) {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-chart-type='sankey'] [data-mk-part='nodes'] rect {
+    fill: CanvasText !important;
   }
 }

@@ -1,27 +1,14 @@
 'use client';
+import type { HTMLAttributes } from 'react';
+import { useChart } from '../chart/use-chart';
+import { createPieChart, type PieChartInstance, type PieChartOptions } from './engine';
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
-import { createPieChart, type PieChartOptions } from './engine';
-
-export interface PieChartProps extends PieChartOptions {
-  className?: string;
-  style?: CSSProperties;
-  unstyled?: boolean;
-  children?: ReactNode;
+export interface PieChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'>, PieChartOptions {
+  instanceRef?: { current: PieChartInstance | null };
 }
 
-export function PieChart({ className, style, unstyled, children, ...options }: PieChartProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useIsomorphicLayoutEffect(() => {
-    const instance = createPieChart(ref.current, options);
-    return () => instance.destroy();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const classes = [unstyled ? null : 'mk-pie-chart', className].filter(Boolean).join(' ');
-  return (
-    <div ref={ref} className={classes || undefined} style={style}>
-      {children}
-    </div>
-  );
+/** <PieChart label="Ventas por canal" data={[{ label: 'Tienda', value: 420 }, …]} formatValue={money} /> */
+export function PieChart({ data, donut, gap, size, label, totalLabel, legend, emptyLabel, formatValue, onSelect, instanceRef, className, ...props }: PieChartProps) {
+  const ref = useChart(createPieChart, { data, donut, gap, size, label, totalLabel, legend, emptyLabel } as PieChartOptions, { formatValue, onSelect }, instanceRef);
+  return <div {...props} ref={ref} className={['mk-chart mk-pie-chart', className].filter(Boolean).join(' ')} />;
 }

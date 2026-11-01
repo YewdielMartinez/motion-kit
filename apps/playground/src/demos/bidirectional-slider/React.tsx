@@ -1,5 +1,2 @@
-import { BidirectionalSlider } from '@yewdiel21/motion-kit/react';
-
-export default function Demo() {
-  return <BidirectionalSlider>BidirectionalSlider</BidirectionalSlider>;
-}
+import Showcase from '../_shared/ControlShowcase';
+export default function Demo() { return <Showcase name="bidirectional-slider" />; }

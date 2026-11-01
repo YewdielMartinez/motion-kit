@@ -1,5 +1,2 @@
-import { Toolbar } from '@yewdiel21/motion-kit/react';
-
-export default function Demo() {
-  return <Toolbar>Toolbar</Toolbar>;
-}
+import Showcase from '../_shared/ControlShowcase';
+export default function Demo() { return <Showcase name="toolbar" />; }

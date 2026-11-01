@@ -1,0 +1,20 @@
+.mk-showcase { display: grid; gap: 1.25rem; min-width: 0; width: 100%; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--mk-outline-soft); border-radius: 32px; background: var(--mk-surface-1); color: var(--mk-text); font-family: var(--mk-font); }
+.mk-showcase__head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.mk-showcase h3 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.75rem); font-weight: 500; letter-spacing: -.04em; }
+.mk-showcase__eyebrow { margin: 0 0 .5rem; color: var(--mk-muted); font-size: .75rem; }
+.mk-showcase__description, .mk-showcase__hint { margin: 0; color: var(--mk-muted); line-height: 1.5; font-size: .875rem; }
+.mk-showcase__hint { font-size: .75rem; }
+.mk-showcase__button, .mk-showcase__tabs button { display: inline-flex; gap: .75rem; justify-content: center; align-items: center; min-height: 44px; padding: .5rem 1rem; border: 0; border-radius: 99px; background: var(--mk-surface-3); color: var(--mk-text); cursor: pointer; font: inherit; font-size: .8125rem; transition: background .25s, transform .35s var(--mk-ease-swatch); }
+.mk-showcase__button:hover { transform: translateY(-2px); background: var(--mk-secondary-soft); }
+.mk-showcase__button:focus-visible, .mk-showcase__tabs button:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 3px; }
+.mk-showcase__tabs { display: flex; flex-wrap: wrap; gap: .25rem; }
+.mk-showcase__tabs button[aria-pressed='true'] { background: var(--mk-text); color: var(--mk-bg); }
+.mk-showcase__stage { display: grid; place-items: center; min-height: 240px; gap: 2rem; padding: 1rem 0; }
+.mk-showcase__orbit { min-height: 330px; }
+.mk-showcase__tools { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2rem; align-items: center; min-height: 300px; }
+.mk-showcase__canvas { display: grid; place-items: center; gap: .75rem; padding: 2rem .75rem; border: 1px dashed var(--mk-outline-soft); border-radius: 24px; text-align: center; color: var(--mk-muted); }
+.mk-showcase__canvas svg { width: 56px; height: 56px; color: var(--mk-text); }
+.mk-showcase__value { margin: 0; font-size: 3rem; font-weight: 500; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.mk-showcase__audio { display: grid; gap: 2rem; padding: 1rem 0; }
+.mk-showcase__voice { display: grid; place-items: center; min-height: 130px; }
+@media (prefers-reduced-motion: reduce) { .mk-showcase__button, .mk-showcase__tabs button { transition: none; } }

@@ -18,6 +18,8 @@ export class MkChartElement extends MkElement<ChartInstance> {
     emptyLabel: 'string',
     legend: 'boolean',
     tooltip: 'boolean',
+    axis: 'boolean',
+    endLabel: 'boolean',
   };
 
   protected create(options: Record<string, unknown>) {

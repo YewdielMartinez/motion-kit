@@ -5,6 +5,3 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
-
-minimumReleaseAgeExclude:
-  - '@yewdiel21/motion-kit@0.14.0'

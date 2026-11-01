@@ -1,14 +1,129 @@
-/* orbit-menu — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* orbit-menu — soft white squares (16 px corners, a wide low shadow) around a middle button whose lines turn into an ×.
+   The options sit on the middle and the engine moves them out; give the menu room around it. */
 .mk-orbit-menu,
 mk-orbit-menu {
-  --mk-orbit-menu-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-orbit-menu-radius);
+  --mk-orbit-size: 4rem;
+  --mk-orbit-face: var(--mk-surface-3);
+  --mk-orbit-ink: var(--mk-text);
+  --mk-orbit-shadow: 0 18px 36px -14px rgb(0 0 0 / 0.22), 0 2px 6px -2px rgb(0 0 0 / 0.08);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--mk-orbit-size);
+  height: var(--mk-orbit-size);
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu) :is([data-mk-orbit-toggle], [data-mk-orbit-item]) {
+  display: grid;
+  place-items: center;
+  width: var(--mk-orbit-size);
+  height: var(--mk-orbit-size);
+  padding: 0;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: var(--mk-radius-md);
+  background: var(--mk-orbit-face);
+  box-shadow: var(--mk-orbit-shadow);
+  color: var(--mk-orbit-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu) [data-mk-orbit-toggle] {
+  position: relative;
+  z-index: 2;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Open: the middle goes glassy, the options are the faces now. */
+:is(.mk-orbit-menu, mk-orbit-menu)[data-mk-state='open'] [data-mk-orbit-toggle] {
+  background: color-mix(in srgb, var(--mk-orbit-face) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orbit-ink) 8%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu) [data-mk-orbit-item] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu) :is([data-mk-orbit-toggle], [data-mk-orbit-item]) svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  transition: transform 0.35s var(--mk-ease-swatch);
+}
+
+@media (hover: hover) {
+  :is(.mk-orbit-menu, mk-orbit-menu) [data-mk-orbit-item]:hover svg {
+    transform: scale(1.12);
+  }
+  :is(.mk-orbit-menu, mk-orbit-menu) [data-mk-orbit-item]:hover {
+    box-shadow: 0 22px 40px -14px rgb(0 0 0 / 0.28), 0 2px 6px -2px rgb(0 0 0 / 0.1);
+  }
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu) :is([data-mk-orbit-toggle], [data-mk-orbit-item]):focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+/* The three lines and their × . */
+[data-mk-orbit-burger] {
+  position: relative;
+  width: 1.5rem;
+  height: 1rem;
+}
+
+[data-mk-orbit-burger] i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.4s var(--mk-ease-swatch),
+    opacity 0.2s ease;
+}
+
+[data-mk-orbit-burger] i:nth-child(1) {
+  top: 0;
+}
+
+[data-mk-orbit-burger] i:nth-child(2) {
+  top: calc(50% - 1px);
+}
+
+[data-mk-orbit-burger] i:nth-child(3) {
+  bottom: 0;
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu)[data-mk-state='open'] [data-mk-orbit-burger] i:nth-child(1) {
+  transform: translateY(calc(0.5rem - 1px)) rotate(45deg);
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu)[data-mk-state='open'] [data-mk-orbit-burger] i:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+:is(.mk-orbit-menu, mk-orbit-menu)[data-mk-state='open'] [data-mk-orbit-burger] i:nth-child(3) {
+  transform: translateY(calc(-0.5rem + 1px)) rotate(-45deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-orbit-menu,
-  mk-orbit-menu {
+  [data-mk-orbit-burger] i,
+  :is(.mk-orbit-menu, mk-orbit-menu) [data-mk-orbit-toggle],
+  :is(.mk-orbit-menu, mk-orbit-menu) svg {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.mk-orbit-menu, mk-orbit-menu) :is([data-mk-orbit-toggle], [data-mk-orbit-item]) {
+    border: 1px solid ButtonText;
   }
 }

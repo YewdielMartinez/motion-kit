@@ -224,7 +224,7 @@ Cada tarjeta muestra un póster WebP (`apps/playground/public/previews/`, ~15 KB
 
 Al pulsar una preview se abre el `Dialog` de Motion Kit desde la tarjeta. Dentro se muestran la demo interactiva y su instalación; los imports de Vanilla, React y CSS se presentan con el `CodeBlock` del kit y se pueden copiar.
 
-El playground consume `@yewdiel21/motion-kit@0.14.0` desde npm para mostrar el paquete publicado. Al publicar una nueva versión de la biblioteca, actualiza también esa dependencia en `apps/playground/package.json` y el lockfile. `pnpm --filter playground test` comprueba la búsqueda, los filtros y el ciclo de vida de las previews.
+El playground consume el paquete local mediante `workspace:*`. El build de Vercel construye primero la biblioteca para mostrar exactamente el código del despliegue. `pnpm --filter playground test` comprueba la búsqueda, los filtros y el ciclo de vida de las previews.
 
 El proyecto se despliega desde la raíz del workspace. `vercel.json` instala pnpm 11.2.2, construye el paquete y el playground, y publica solo `apps/playground/dist`. `.vercelignore` excluye credenciales, archivos de investigación y artefactos locales de la subida.
 
@@ -236,7 +236,7 @@ npx --yes vercel@64.5.0 deploy --prod
 
 ## Publicar
 
-Versión publicada: [`@yewdiel21/motion-kit@0.14.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.14.0), etiqueta `latest`, publicada el 29 de octubre de 2026. Incluye los componentes reutilizables de 0.11, las microinteracciones de 0.12, los componentes de color, fechas y hora de 0.13 y los componentes de aplicación de 0.14. El [playground público](https://motion-kit-playground.vercel.app) también está actualizado. Registro y verificaciones en [docs/releases/2026-10-29-npm-0.14.0.md](docs/releases/2026-10-29-npm-0.14.0.md).
+Versión publicada: [`@yewdiel21/motion-kit@0.15.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.15.0), etiqueta `latest`, publicada el 31 de octubre de 2026. Incluye los controles elásticos, el indicador de voz, las nuevas familias de gráficos y los componentes acumulados de versiones anteriores. El [playground público](https://motion-kit-playground.vercel.app) también está actualizado. Registro y verificaciones en [docs/releases/2026-10-31-npm-0.15.0.md](docs/releases/2026-10-31-npm-0.15.0.md).
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 
@@ -246,7 +246,7 @@ pnpm build
 pnpm test
 pnpm run pack
 npm login --registry=https://registry.npmjs.org/
-npm publish ./release/yewdiel21-motion-kit-0.14.0.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./release/yewdiel21-motion-kit-0.15.0.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 `pnpm run pack` genera el tarball en `release/`; `prepack` construye ESM, tipos y CSS. Usa `run`: `pnpm pack` en la raíz es el comando nativo y empaquetaría el workspace privado. Publica el tarball revisado, usando la versión del nombre de archivo. La cuenta debe controlar el scope `@yewdiel21`. Para futuras versiones, actualiza la versión del paquete antes de generar el siguiente tarball.
@@ -345,3 +345,21 @@ Seis entradas más, con demos vanilla y React:
 
 Las tablas de Melon Mind ya están cubiertas por `animate(el, 'highlight')` y `leave(el, 'collapse')` de efectos.
 
+## Controles y gráficos · 0.15.0
+
+- `pill-button`: el fondo de la píldora se reúne junto al icono; también tiene una variante inversa.
+- `toolbar`: selector elástico tipo slime, orientación vertical u horizontal y etiquetas que siguen la selección.
+- `bidirectional-slider`: volumen, balance o ajustes alrededor de un origen, con teclado y burbuja de valor.
+- `orbit-menu`: acciones alrededor de un botón central, con entrada escalonada, foco y Escape.
+- `voice-dots`: espera, escucha, pensamiento y habla; sigue un `MediaStream`, audio/video o niveles de tu aplicación.
+- `chart`: línea, área, barras, combinación por serie y áreas por rangos con `lowerValues`.
+- `pie-chart`, `radar-chart`, `radial-chart`, `sankey-chart` y `heatmap-chart`: datos animados, tooltips, selección por teclado y tablas accesibles.
+
+Cada pieza incluye factory vanilla, custom element, componente React, estilos individuales, documentación y demos interactivas. Los gráficos nuevos comparten los tokens de color y actualizan sus datos sin desmontarse. Las animaciones respetan `prefers-reduced-motion`.
+
+```tsx
+import '@yewdiel21/motion-kit/css';
+import { PillButton, Toolbar, VoiceDots, Chart, PieChart } from '@yewdiel21/motion-kit/react';
+```
+
+Los cambios de 0.15 también incluyen `select`, `add-to-cart` y `scroll-island`, que ya estaban implementados antes de esta continuación.

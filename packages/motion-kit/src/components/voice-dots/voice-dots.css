@@ -1,14 +1,69 @@
-/* voice-dots — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* voice-dots — round dots in the text colour (or the chart colours) that stretch into pills with the voice.
+   The row is tall enough for the tallest pill, so the layout around it never moves. */
 .mk-voice-dots,
 mk-voice-dots {
-  --mk-voice-dots-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-voice-dots-radius);
+  --mk-voice-size: 12px;
+  --mk-voice-dot: var(--mk-text);
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(var(--mk-voice-size) * 8);
+  height: calc(var(--mk-voice-size) * 4.6);
 }
 
+[data-mk-voice-row] {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--mk-voice-size) * 0.9);
+  height: 100%;
+}
+
+[data-mk-voice-dot] {
+  display: block;
+  width: var(--mk-voice-size);
+  height: var(--mk-voice-size);
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-voice-dot);
+  transition:
+    background-color 0.3s ease,
+    opacity 0.3s ease;
+  will-change: transform, height;
+}
+
+:is(.mk-voice-dots, mk-voice-dots)[data-mk-state='idle'] [data-mk-voice-dot] {
+  opacity: 0.55;
+}
+
+:is(.mk-voice-dots, mk-voice-dots)[data-mk-colorful] [data-mk-voice-dot='1'] {
+  --mk-voice-dot: var(--mk-chart-1, #2a78d6);
+}
+:is(.mk-voice-dots, mk-voice-dots)[data-mk-colorful] [data-mk-voice-dot='2'] {
+  --mk-voice-dot: var(--mk-chart-8, #e34948);
+}
+:is(.mk-voice-dots, mk-voice-dots)[data-mk-colorful] [data-mk-voice-dot='3'] {
+  --mk-voice-dot: var(--mk-chart-4, #eda100);
+}
+:is(.mk-voice-dots, mk-voice-dots)[data-mk-colorful] [data-mk-voice-dot='4'] {
+  --mk-voice-dot: var(--mk-chart-3, #1baf7a);
+}
+:is(.mk-voice-dots, mk-voice-dots)[data-mk-colorful] [data-mk-voice-dot='5'] {
+  --mk-voice-dot: var(--mk-chart-7, #6250d6);
+}
+:is(.mk-voice-dots, mk-voice-dots)[data-mk-colorful] [data-mk-voice-dot='6'] {
+  --mk-voice-dot: var(--mk-chart-2, #eb6834);
+}
+
+/* Without motion the state shows in the dots' colour. */
 @media (prefers-reduced-motion: reduce) {
-  .mk-voice-dots,
-  mk-voice-dots {
-    transition: none;
+  :is(.mk-voice-dots, mk-voice-dots)[data-mk-state='listening'] [data-mk-voice-dot] {
+    --mk-voice-dot: var(--mk-accent);
+  }
+  :is(.mk-voice-dots, mk-voice-dots)[data-mk-state='thinking'] [data-mk-voice-dot] {
+    opacity: 0.75;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-voice-dot] {
+    background: CanvasText;
   }
 }

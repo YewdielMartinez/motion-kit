@@ -1,14 +1,92 @@
-/* pie-chart — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* pie-chart — a donut (or pie) in chart's family: it needs chart.css for the colours, tooltip, legend and table.
+   Slices are parted by the surface; the chosen one slides out, the others dim; the donut's middle names it. */
 .mk-pie-chart,
 mk-pie-chart {
-  --mk-pie-chart-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-pie-chart-radius);
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+[data-mk-chart-type='pie'] [data-mk-chart-plot] {
+  width: 100%;
+}
+
+[data-mk-chart-type='pie'] [data-mk-chart-svg] {
+  width: var(--mk-pie-size, 240px);
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+[data-mk-chart-type='pie'] [data-mk-part='series'] path {
+  stroke: var(--mk-chart-surface);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition:
+    transform 0.45s var(--mk-ease-swatch),
+    opacity 0.2s ease;
+}
+
+[data-mk-chart-type='pie'] [data-mk-part='series'] path[data-mk-dim] {
+  opacity: 0.4;
+}
+
+[data-mk-pie-center] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  max-width: calc(var(--mk-pie-size, 240px) * 0.5);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+[data-mk-pie-center][hidden] {
+  display: none;
+}
+
+[data-mk-pie-center] strong {
+  color: var(--mk-text);
+  font-size: clamp(1.1rem, calc(var(--mk-pie-size, 240px) * 0.11), 2rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+[data-mk-pie-center] span {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+[data-mk-chart-type='pie'] [data-mk-chart-legend] {
+  justify-content: center;
+}
+
+[data-mk-chart-type='pie'] [data-mk-chart-legend] li {
+  transition: opacity 0.2s ease;
+}
+
+[data-mk-chart-type='pie'] [data-mk-chart-legend] li[data-mk-dim] {
+  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-pie-chart,
-  mk-pie-chart {
-    transition: none;
+  [data-mk-chart-type='pie'] [data-mk-part='series'] path {
+    transition: opacity 0.2s ease;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-chart-type='pie'] [data-mk-part='series'] path {
+    stroke: Canvas;
   }
 }

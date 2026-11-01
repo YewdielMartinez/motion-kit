@@ -1,27 +1,14 @@
 'use client';
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { useIsomorphicLayoutEffect } from '../../react/use-recipe';
-import { createHeatmapChart, type HeatmapChartOptions } from './engine';
+import type { HTMLAttributes } from 'react';
+import { useChart } from '../chart/use-chart';
+import { createHeatmapChart, type HeatmapChartInstance, type HeatmapChartOptions } from './engine';
 
-export interface HeatmapChartProps extends HeatmapChartOptions {
-  className?: string;
-  style?: CSSProperties;
-  unstyled?: boolean;
-  children?: ReactNode;
+export interface HeatmapChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'>, HeatmapChartOptions {
+  instanceRef?: { current: HeatmapChartInstance | null };
 }
 
-export function HeatmapChart({ className, style, unstyled, children, ...options }: HeatmapChartProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useIsomorphicLayoutEffect(() => {
-    const instance = createHeatmapChart(ref.current, options);
-    return () => instance.destroy();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const classes = [unstyled ? null : 'mk-heatmap-chart', className].filter(Boolean).join(' ');
-  return (
-    <div ref={ref} className={classes || undefined} style={style}>
-      {children}
-    </div>
-  );
+export function HeatmapChart({ data, end, weeks, firstDay, locale, levels, color, unit, label, legend, formatValue, emptyLabel, onSelect, instanceRef, className, ...props }: HeatmapChartProps) {
+  const ref = useChart(createHeatmapChart, { data, end, weeks, firstDay, locale, levels, color, unit, label, legend, emptyLabel }, { formatValue, onSelect }, instanceRef);
+  return <div {...props} ref={ref} className={['mk-heatmap-chart', className].filter(Boolean).join(' ')} />;
 }
