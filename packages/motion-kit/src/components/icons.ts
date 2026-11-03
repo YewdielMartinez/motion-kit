@@ -14,6 +14,7 @@ export const ICON_PATHS = {
   mic: 'M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5.5 11a6.5 6.5 0 0013 0M12 17.5V21',
   sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+  toTop: 'M12 20V9M6.5 14.5L12 9l5.5 5.5M6 4.5h12',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

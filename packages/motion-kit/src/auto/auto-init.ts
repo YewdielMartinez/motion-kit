@@ -84,6 +84,7 @@ import { createRichTextEditor } from '../components/rich-text-editor/engine';
 import { createSelect } from '../components/select/engine';
 import { createAddToCart } from '../components/add-to-cart/engine';
 import { createScrollIsland } from '../components/scroll-island/engine';
+import { createScrollArea } from '../components/scroll-area/engine';
 import { ScrollTrigger } from '../core/gsap';
 import { warnOnce, type Instance } from '../core/types';
 import { createSpringCards } from '../recipes/spring-cards/create-spring-cards';
@@ -223,6 +224,7 @@ const factories = {
   'select': createSelect,
   'add-to-cart': createAddToCart,
   'scroll-island': createScrollIsland,
+  'scroll-area': createScrollArea,
   'weight-hover': createWeightHover,
   'sticker': createSticker,
   'scroll-dock': createScrollDock,

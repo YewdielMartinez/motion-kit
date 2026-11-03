@@ -309,3 +309,4 @@ export { createMagnetizeButton, type MagnetizeButtonOptions, type MagnetizeButto
 export { createBadgeButton, type BadgeButtonOptions, type BadgeButtonInstance } from './components/badge-button/engine';
 export { createMorphingPageDots, type MorphingPageDotsOptions, type MorphingPageDotsInstance } from './components/morphing-page-dots/engine';
 export { createNotFound, type NotFoundOptions, type NotFoundInstance } from './components/not-found/engine';
+export { createScrollArea, type ScrollAreaOptions, type ScrollAreaInstance, type ScrollAreaVisibility, type ScrollAreaAxis } from './components/scroll-area/engine';

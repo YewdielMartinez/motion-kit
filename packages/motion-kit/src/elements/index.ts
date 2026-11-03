@@ -99,6 +99,7 @@ import { MkMagnetizeButtonElement } from '../components/magnetize-button/element
 import { MkBadgeButtonElement } from '../components/badge-button/element';
 import { MkMorphingPageDotsElement } from '../components/morphing-page-dots/element';
 import { MkNotFoundElement } from '../components/not-found/element';
+import { MkScrollAreaElement } from '../components/scroll-area/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -203,6 +204,7 @@ export { MkMagnetizeButtonElement, defineMagnetizeButton } from '../components/m
 export { MkBadgeButtonElement, defineBadgeButton } from '../components/badge-button/element';
 export { MkMorphingPageDotsElement, defineMorphingPageDots } from '../components/morphing-page-dots/element';
 export { MkNotFoundElement, defineNotFound } from '../components/not-found/element';
+export { MkScrollAreaElement, defineScrollArea } from '../components/scroll-area/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -307,6 +309,7 @@ export const ELEMENTS = {
   'mk-badge-button': MkBadgeButtonElement,
   'mk-morphing-page-dots': MkMorphingPageDotsElement,
   'mk-not-found': MkNotFoundElement,
+  'mk-scroll-area': MkScrollAreaElement,
   // new-component:entries
 } as const;
 

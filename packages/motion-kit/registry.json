@@ -992,7 +992,8 @@
       "element": "components/select/element.ts",
       "react": "components/select/react.tsx",
       "requires": [
-        "menu"
+        "menu",
+        "scroll-area"
       ],
       "since": "0.15.0"
     },
@@ -1335,6 +1336,18 @@
       "react": "components/not-found/react.tsx",
       "element": "components/not-found/element.ts",
       "since": "0.18.0"
+    },
+    "scroll-area": {
+      "kind": "component",
+      "description": "Área desplazable con barras propias: píldora que crece al pasar el puntero, arrastre inmediato, clic en el carril que desliza, fundidos en los bordes y volver arriba.",
+      "files": [
+        "components/scroll-area/engine.ts",
+        "components/scroll-area/scroll-area.css",
+        "components/scroll-area/README.md"
+      ],
+      "react": "components/scroll-area/react.tsx",
+      "element": "components/scroll-area/element.ts",
+      "since": "0.19.0"
     }
   }
 }

@@ -190,3 +190,4 @@ export { MagnetizeButton, type MagnetizeButtonProps } from '../components/magnet
 export { BadgeButton, type BadgeButtonProps } from '../components/badge-button/react';
 export { MorphingPageDots, type MorphingPageDotsProps } from '../components/morphing-page-dots/react';
 export { NotFound, type NotFoundProps } from '../components/not-found/react';
+export { ScrollArea, type ScrollAreaProps } from '../components/scroll-area/react';
