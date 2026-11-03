@@ -20,7 +20,7 @@ import { ScrollArea } from '@yewdiel21/motion-kit/react';
 <ScrollArea style={{ height: 320 }} label="Release notes" backToTop>…</ScrollArea>
 ```
 
-Select, Dialog, Command Search, Code Block and Heatmap Chart now scroll under this bar, so no kit surface shows the grey system bar over its rounded corners. Reduced motion keeps every action. No new runtime dependencies.
+Select, Dialog, Command Search, Code Block and Heatmap Chart now scroll under this bar instead of the grey system one. Reduced motion keeps every action. No new runtime dependencies.
 
 ## New in 0.18.0
 

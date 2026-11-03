@@ -84,6 +84,7 @@ describe('scroll area', () => {
   test('decorative bars and a non-focusable viewport stay out of the way (a menu)', () => {
     const { view, rail } = area({ decorative: true, focusable: false });
     expect(view.hasAttribute('tabindex')).toBe(false);
+    expect(view.hasAttribute('id')).toBe(false);
     expect(rail.getAttribute('aria-hidden')).toBe('true');
     expect(rail.hasAttribute('role')).toBe(false);
   });
@@ -168,6 +169,33 @@ describe('scroll area', () => {
     window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 3 }));
     expect(rail.hasAttribute('data-mk-dragging')).toBe(false);
     expect(view.style.getPropertyValue('scroll-behavior')).toBe('');
+  });
+
+  test('destroying during a drag releases its pointer capture and stops responding', () => {
+    const { instance, thumb, view } = area();
+    thumb.getBoundingClientRect = rect(100, 75, 386, 14);
+    thumb.setPointerCapture = vi.fn();
+    thumb.hasPointerCapture = vi.fn(() => true);
+    thumb.releasePointerCapture = vi.fn();
+    thumb.dispatchEvent(new PointerEvent('pointerdown', { clientY: 110, pointerId: 3, bubbles: true }));
+    expect(thumb.setPointerCapture).toHaveBeenCalledWith(3);
+    instance.destroy();
+    expect(thumb.releasePointerCapture).toHaveBeenCalledWith(3);
+    window.dispatchEvent(new PointerEvent('pointermove', { clientY: 335, pointerId: 3 }));
+    expect(view.scrollTop).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test('losing pointer capture ends a drag and restores scrolling behavior', () => {
+    const { thumb, view, root, rail } = area();
+    thumb.getBoundingClientRect = rect(100, 75, 386, 14);
+    thumb.dispatchEvent(new PointerEvent('pointerdown', { clientY: 110, pointerId: 3, bubbles: true }));
+    thumb.dispatchEvent(new PointerEvent('lostpointercapture', { pointerId: 3 }));
+    expect(root.hasAttribute('data-mk-dragging')).toBe(false);
+    expect(rail.hasAttribute('data-mk-dragging')).toBe(false);
+    expect(view.style.getPropertyValue('scroll-behavior')).toBe('');
+    window.dispatchEvent(new PointerEvent('pointermove', { clientY: 335, pointerId: 3 }));
+    expect(view.scrollTop).toBe(0);
   });
 
   test('scrollTo() jumps without animation and reports progress', () => {

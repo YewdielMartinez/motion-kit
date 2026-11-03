@@ -99,7 +99,8 @@ export function createScrollArea(root: HTMLElement | null, options: ScrollAreaOp
   // The mask depths and a held scroll-behavior are written inline: the original style comes back.
   scope.attr(view, 'style', view.getAttribute('style'));
   scope.attr(view, 'data-mk-scroll-viewport', '');
-  if (!view.id) scope.attr(view, 'id', `mk-scroll-${++sequence}`);
+  // aria-controls needs it; decorative bars do not, and a dialog's closing copy would repeat it.
+  if (!options.decorative && !view.id) scope.attr(view, 'id', `mk-scroll-${++sequence}`);
   if (options.focusable !== false && !view.hasAttribute('tabindex')) scope.attr(view, 'tabindex', '0');
   if (options.label) {
     scope.attr(view, 'role', 'region');
@@ -465,24 +466,28 @@ export function createScrollArea(root: HTMLElement | null, options: ScrollAreaOp
     // The thumb answers in this same event, not when the scroll event comes.
     paint();
   });
-  const release = (event: Event) => {
-    if (!drag || (event as PointerEvent).pointerId !== drag.id) return;
-    const { bar } = drag;
+  const endDrag = () => {
+    if (!drag) return;
+    const { bar, id } = drag;
     drag = null;
     try {
-      if (bar.thumb.hasPointerCapture?.((event as PointerEvent).pointerId)) bar.thumb.releasePointerCapture((event as PointerEvent).pointerId);
+      if (bar.thumb.hasPointerCapture?.(id)) bar.thumb.releasePointerCapture(id);
     } catch {
       // Already released.
     }
     bar.rail.removeAttribute('data-mk-dragging');
     root.removeAttribute('data-mk-dragging');
     releaseBehavior();
-    settle();
+    if (!scope.disposed) settle();
+  };
+  const release = (event: Event) => {
+    if (drag && (event as PointerEvent).pointerId === drag.id) endDrag();
   };
   scope.on(window, 'pointerup', release);
   scope.on(window, 'pointercancel', release);
+  for (const bar of bars) scope.on(bar.thumb, 'lostpointercapture', release);
   scope.add(() => {
-    drag = null;
+    endDrag();
     releaseBehavior();
   });
 

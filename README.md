@@ -355,7 +355,7 @@ Nuevo componente `scroll-area`: la barra del sistema desaparece y en su lugar va
 - **Clic en el carril:** desliza hasta ese punto; se interrumpe con la rueda, un toque o una tecla.
 - **Extras:** fundidos en los bordes con contenido oculto, barra horizontal y botón opcional «Volver arriba».
 
-`Select`, `dialog`, `command-search`, `code-block` y `heatmap-chart` ya lo usan: ninguna superficie del kit muestra la barra gris del sistema sobre sus esquinas redondeadas. Movimiento reducido conserva todas las funciones. No se añaden dependencias de ejecución.
+`Select`, `dialog`, `command-search`, `code-block` y `heatmap-chart` ya lo usan, así que dejan de mostrar la barra gris del sistema sobre sus esquinas redondeadas. Movimiento reducido conserva todas las funciones. No se añaden dependencias de ejecución.
 
 ## Línea visual y nuevos componentes · 0.18.0
 
