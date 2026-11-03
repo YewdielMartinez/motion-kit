@@ -86,8 +86,18 @@ mk-command-search {
   overflow-y: auto;
   padding: 0 0.6rem 0.6rem;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+
+/* The scroll-area bar, light on the dark glass in both modes; long results leave it a lane. */
+[data-mk-command] [data-mk-command-panel] {
+  --mk-scroll-thumb: rgb(255 255 255 / 0.2);
+  --mk-scroll-thumb-hover: rgb(255 255 255 / 0.36);
+  --mk-scroll-thumb-active: rgb(255 255 255 / 0.62);
+  --mk-scroll-rail: rgb(255 255 255 / 0.05);
+}
+
+[data-mk-command] [data-mk-command-panel][data-mk-overflow-y] [data-mk-command-scroll] {
+  padding-right: 14px;
 }
 
 [data-mk-command] [data-mk-command-pill] {

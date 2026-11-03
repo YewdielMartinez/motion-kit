@@ -5,6 +5,7 @@ import { inert, type Instance } from '../../core/types';
 import { blurIn } from '../../motion/micro';
 import { morphClose, morphOpen, releaseShared, showOrigin } from '../../motion/morph';
 import { fadeBackdrop, openModal } from '../../motion/surface';
+import { createScrollArea } from '../scroll-area/engine';
 import { matchScore } from './match';
 
 /*
@@ -17,6 +18,7 @@ import { matchScore } from './match';
  * under the active result on the swing curve; arrows, Home and End move it,
  * Enter picks it (onSelect, mk:select; an href navigates), Escape closes and
  * focus goes back. Combobox + listbox semantics with aria-activedescendant.
+ * Long results scroll under the kit's scroll-area bar, kept light on the glass.
  */
 
 export interface CommandItem {
@@ -119,6 +121,9 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
   root.append(dialog);
   scope.add(() => dialog.remove());
   scope.attr(root, 'data-mk-ready', '');
+  // The bar runs between the field and the footer; the input keeps the focus, so it is not a tab stop.
+  const area = createScrollArea(panel, { viewport: scroller, axis: 'y', focusable: false, decorative: true });
+  scope.add(() => area.destroy());
 
   let isOpen = false;
   let opener: HTMLElement | null = null;
@@ -255,6 +260,7 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     openModal(dialog);
     // The rows grow with the panel: no entrance of their own on open.
     render(false);
+    area.refresh();
     input.focus();
     void fadeBackdrop(dialog, 'in');
     morphOpen(panel, from, { hideOrigin: true });

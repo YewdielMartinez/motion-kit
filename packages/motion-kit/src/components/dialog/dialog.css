@@ -5,6 +5,8 @@
   --mk-dialog-width: 400px;
   --mk-dialog-padding: 24px;
   --mk-dialog-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.35);
+  /* The body's scroll-area bar keeps its ends clear of the rounded corners. */
+  --mk-scroll-inset: max(6px, calc(var(--mk-dialog-radius) * 0.6));
   width: min(var(--mk-dialog-width), calc(100vw - 32px));
   max-width: none;
   max-height: min(88dvh, calc(100dvh - 32px));

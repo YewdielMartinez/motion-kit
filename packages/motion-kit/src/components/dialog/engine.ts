@@ -18,6 +18,7 @@ import {
 import { isMorphing, morphCloseWithGhost, morphOpen, releaseShared, showOrigin, stopMorph } from '../../motion/morph';
 import { pushUnderlay, releaseUnderlay, sheetClose, sheetOpen, slideClose, slideOpen } from '../../motion/sheet';
 import { closeModal, fadeBackdrop, openModal } from '../../motion/surface';
+import { createScrollArea, type ScrollAreaInstance } from '../scroll-area/engine';
 
 /*
  * Dialog on a native <dialog> (focus trap, Escape, top layer): the
@@ -347,6 +348,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     else if (drawer) slideOpen(dialog);
     else morphOpen(dialog, opener, { hideOrigin: true, liquid, content: options.animateContent === false ? ':scope > :not(*)' : undefined });
     startSession();
+    attachScroll();
     // Forms start at their first field (after showModal: a closed dialog cannot take focus).
     dialog.querySelector<HTMLElement>(FIELDS)?.focus({ preventScroll: true });
     emit('mk:open', false, { origin: opener });
@@ -415,6 +417,20 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     });
   }
   dialog.dataset.mkReady = '';
+
+  /**
+   * A long body scrolls under the kit's bar instead of the system's, along the body's box between header and footer
+   * (out of assistive tech, like the system bar; the body keeps its own focus behaviour). Content can swap the body.
+   */
+  let bodyScroll: { body: HTMLElement; area: ScrollAreaInstance } | null = null;
+  function attachScroll() {
+    const body = part(dialog!, 'body');
+    if (bodyScroll && bodyScroll.body === body) return bodyScroll.area.refresh();
+    bodyScroll?.area.destroy();
+    bodyScroll = body ? { body, area: createScrollArea(dialog, { viewport: body, axis: 'y', focusable: false, decorative: true }) } : null;
+  }
+  attachScroll();
+  scope.add(() => bodyScroll?.area.destroy());
 
   return {
     open,

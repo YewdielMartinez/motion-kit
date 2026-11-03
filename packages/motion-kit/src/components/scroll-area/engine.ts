@@ -141,6 +141,8 @@ export function createScrollArea(root: HTMLElement | null, options: ScrollAreaOp
       rail.setAttribute('aria-valuenow', '0');
     }
     rail.hidden = true;
+    // A dialog being dragged to close leaves its bars to the scroll.
+    rail.setAttribute('data-mk-no-drag', '');
     const thumb = document.createElement('div');
     thumb.dataset.mkScrollThumb = '';
     const pill = document.createElement('span');
@@ -247,6 +249,7 @@ export function createScrollArea(root: HTMLElement | null, options: ScrollAreaOp
     button.setAttribute('aria-label', 'Volver arriba');
     button.innerHTML = iconSvg('toTop', 20);
     button.hidden = true;
+    button.setAttribute('data-mk-no-drag', '');
     root.append(button);
     scope.add(() => button.remove());
     scope.on(button, 'click', () => {
@@ -280,6 +283,31 @@ export function createScrollArea(root: HTMLElement | null, options: ScrollAreaOp
   };
 
   // Geometry.
+  /**
+   * Where the viewport sits inside the root (a palette's list between its field and its footer, a dialog's body):
+   * the bars and the button are placed against its box. Layout offsets, so a surface still scaling in measures right.
+   */
+  const placeOverlays = () => {
+    let top = 0;
+    let left = 0;
+    for (let node: HTMLElement | null = view; node && node !== root; ) {
+      top += node.offsetTop;
+      left += node.offsetLeft;
+      const parent = node.offsetParent as HTMLElement | null;
+      node = parent && root.contains(parent) ? parent : null;
+    }
+    const edges = {
+      top,
+      left,
+      right: root.clientWidth - left - view.offsetWidth,
+      bottom: root.clientHeight - top - view.offsetHeight,
+    };
+    for (const element of [...bars.map((bar) => bar.rail), topButton]) {
+      if (!element) continue;
+      for (const [edge, value] of Object.entries(edges)) element.style.setProperty(`--mk-scroll-view-${edge}`, `${Math.max(0, Math.round(value))}px`);
+    }
+  };
+
   let measured = false;
   const measure = () => {
     rtl = getComputedStyle(view).direction === 'rtl';
@@ -289,6 +317,7 @@ export function createScrollArea(root: HTMLElement | null, options: ScrollAreaOp
       bar.rail.hidden = !bar.overflow;
       root.toggleAttribute(`data-mk-overflow-${bar.axis}`, bar.overflow);
     }
+    placeOverlays();
     // Read the rails once both are in place: each one stops short of the other in the corner.
     for (const bar of bars) {
       if (!bar.overflow) continue;

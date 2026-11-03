@@ -3,6 +3,7 @@ import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { press } from '../../motion/micro';
+import { createScrollArea } from '../scroll-area/engine';
 import { languageFamily, renderCode } from './highlight';
 
 /*
@@ -11,6 +12,7 @@ import { languageFamily, renderCode } from './highlight';
  * show as code. Copy writes the exact string with the Clipboard API and reports
  * success or failure in a polite status; on failure the code is selected so it
  * can be copied by hand. A copy that finishes after destroy changes nothing.
+ * Long lines scroll under the kit's scroll-area bar, light on the dark editor.
  * Parts (made when absent): pre > code, [data-mk-code-copy], [data-mk-code-status].
  */
 
@@ -136,6 +138,9 @@ export function createCodeBlock(root: HTMLElement | null, options: CodeBlockOpti
   if (options.language) scope.attr(root, 'data-mk-language', options.language);
   if (options.lineNumbers) scope.attr(root, 'data-mk-line-numbers', '');
   scope.attr(root, 'data-mk-ready', '');
+  // The <pre> is already the keyboard's way in; the bar follows it under the header.
+  const area = createScrollArea(root, { viewport: pre, focusable: false, decorative: true });
+  scope.add(() => area.destroy());
 
   // A framework that already rendered the lines owns them; the engine only copies.
   const prerendered = Boolean(code.querySelector('[data-mk-code-line]'));

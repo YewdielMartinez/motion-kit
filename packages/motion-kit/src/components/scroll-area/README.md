@@ -72,10 +72,11 @@ createScrollArea(dialog, { viewport: dialog.querySelector('.list'), focusable: f
 |---|---|
 | `--mk-scroll-thumb` | Píldora en reposo (texto al 32 %). |
 | `--mk-scroll-thumb-hover` | Píldora con el puntero encima (48 %). |
+| `--mk-scroll-thumb-active` | Píldora mientras se arrastra (el acento). |
 | `--mk-scroll-rail` | Carril tonal (6 %). |
 | `--mk-scroll-inset` | Distancia de los extremos de la barra a las esquinas (6 px). Súbela en contenedores muy redondeados. |
 
-El motor escribe `--mk-scroll-fade-top/right/bottom/left` en el viewport.
+El motor escribe `--mk-scroll-fade-top/right/bottom/left` en el viewport y `--mk-scroll-view-top/right/bottom/left` en las barras: las barras siguen la caja del viewport aunque la raíz sea más grande (una paleta con campo y pie, el cuerpo de un diálogo).
 
 ## Accesibilidad
 

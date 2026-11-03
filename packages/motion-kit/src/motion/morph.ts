@@ -127,6 +127,9 @@ function faceOf(surface: HTMLElement, origin: HTMLElement, shape: Shape, withCop
 /** The morph each surface is playing, so a new one stops it first. */
 const running = new WeakMap<HTMLElement, gsap.core.Animation>();
 
+/** A scroll area's bars and button ride on the surface: they are not content that enters. */
+const OVERLAY = '[data-mk-scroll-rail], [data-mk-scroll-top]';
+
 /** Whether a surface is opening or closing right now. */
 export const isMorphing = (surface: HTMLElement) => running.has(surface);
 
@@ -141,7 +144,7 @@ function stop(surface: HTMLElement) {
 /** Stop a surface's morph now and put the surface and its content back to rest. */
 export function stopMorph(surface: HTMLElement) {
   stop(surface);
-  const parts = [...surface.querySelectorAll<HTMLElement>(':scope > *')].filter((element) => !element.classList.contains('mk-liquid'));
+  const parts = [...surface.querySelectorAll<HTMLElement>(':scope > *')].filter((element) => !element.classList.contains('mk-liquid') && !element.matches(OVERLAY));
   gsap.killTweensOf(parts);
   clearStyles(parts, MORPH_STYLES);
 }
@@ -298,7 +301,7 @@ export interface MorphOpenOptions {
 
 const partsOf = (surface: HTMLElement, content: string | undefined) =>
   [...surface.querySelectorAll<HTMLElement>(content ?? ':scope > *')].filter(
-    (element) => !element.classList.contains(FACE) && !element.classList.contains('mk-liquid'),
+    (element) => !element.classList.contains(FACE) && !element.classList.contains('mk-liquid') && !element.matches(OVERLAY),
   );
 
 /**

@@ -236,7 +236,7 @@ npx --yes vercel@64.5.0 deploy --prod
 
 ## Publicar
 
-Versión publicada: [`@yewdiel21/motion-kit@0.17.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.17.0), etiqueta `latest`, publicada el 31 de octubre de 2026. Incluye firma, reproducción de audio, mensajes de voz, navegación por niveles y selector de rueda. El [playground público](https://motion-kit-playground.vercel.app) también está actualizado. Registro y verificaciones en [docs/releases/2026-10-31-motion-kit-0.17.0.md](docs/releases/2026-10-31-motion-kit-0.17.0.md).
+Versión publicada: [`@yewdiel21/motion-kit@0.19.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.19.0), etiqueta `latest`. Incluye la barra de desplazamiento `scroll-area` y su uso en `Select`, `dialog`, `command-search`, `code-block` y `heatmap-chart`. Registro y verificaciones en [docs/releases/2026-11-03-motion-kit-0.19.0.md](docs/releases/2026-11-03-motion-kit-0.19.0.md).
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 
@@ -246,7 +246,7 @@ pnpm build
 pnpm test
 pnpm run pack
 npm login --registry=https://registry.npmjs.org/
-npm publish ./release/yewdiel21-motion-kit-0.17.0.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./release/yewdiel21-motion-kit-0.19.0.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 `pnpm run pack` genera el tarball en `release/`; `prepack` construye ESM, tipos y CSS. Usa `run`: `pnpm pack` en la raíz es el comando nativo y empaquetaría el workspace privado. Publica el tarball revisado, usando la versión del nombre de archivo. La cuenta debe controlar el scope `@yewdiel21`. Para futuras versiones, actualiza la versión del paquete antes de generar el siguiente tarball.
@@ -344,6 +344,18 @@ Seis entradas más, con demos vanilla y React:
 - **`.mk-status`** (controles): píldora de disponibilidad con un punto que late.
 
 Las tablas de Melon Mind ya están cubiertas por `animate(el, 'highlight')` y `leave(el, 'collapse')` de efectos.
+
+## Barra de desplazamiento · 0.19.0
+
+Nuevo componente `scroll-area`: la barra del sistema desaparece y en su lugar va una barra con la línea del kit. El desplazamiento sigue siendo nativo (teclado, tacto, inercia, `scroll-snap`, buscar en la página).
+
+- **Reposo:** píldora de 6 px que aparece al pasar el puntero o al desplazar y se desvanece 0,9 s después.
+- **Sobre la barra:** carril tonal y crecimiento a 10 px con la curva swing.
+- **Arrastre:** pulsación, acento y seguimiento del puntero sin retraso.
+- **Clic en el carril:** desliza hasta ese punto; se interrumpe con la rueda, un toque o una tecla.
+- **Extras:** fundidos en los bordes con contenido oculto, barra horizontal y botón opcional «Volver arriba».
+
+`Select`, `dialog`, `command-search`, `code-block` y `heatmap-chart` ya lo usan: ninguna superficie del kit muestra la barra gris del sistema sobre sus esquinas redondeadas. Movimiento reducido conserva todas las funciones. No se añaden dependencias de ejecución.
 
 ## Línea visual y nuevos componentes · 0.18.0
 

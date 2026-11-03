@@ -4,6 +4,7 @@ import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { chartFrame, finite, formatNumber, onWidth, round, svg } from '../chart/parts';
+import { createScrollArea } from '../scroll-area/engine';
 
 /*
  * Heatmap chart: daily activity on a calendar, a column per week like
@@ -13,7 +14,8 @@ import { chartFrame, finite, formatNumber, onWidth, round, svg } from '../chart/
  * crossfades their colours. Pointing at a day (or the arrows: up and down a
  * day, left and right a week, PageUp/PageDown four) lifts it with a ring and
  * the tooltip says its value and date; the "less … more" scale lights the
- * days of a step. Narrow screens scroll the weeks, ending on the latest.
+ * days of a step. Narrow screens scroll the weeks, ending on the latest, under
+ * the kit's scroll-area bar (its own lane below the last row).
  */
 
 export interface HeatmapDatum {
@@ -70,6 +72,9 @@ export function createHeatmapChart(root: HTMLElement | null, initial: HeatmapCha
   plot.prepend(scroller);
   scroller.append(canvas);
   scope.add(() => scroller.remove());
+  // The arrows already move through the days: the bar is not a tab stop.
+  const area = createScrollArea(plot, { viewport: scroller, axis: 'x', focusable: false, decorative: true });
+  scope.add(() => area.destroy());
 
   const scale = document.createElement('div');
   scale.dataset.mkHeatmapScale = '';

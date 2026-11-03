@@ -1,6 +1,6 @@
 # heatmap-chart
 
-Calendario de actividad tipo GitHub con intensidad por día, tooltips y desplazamiento horizontal.
+Calendario de actividad tipo GitHub con intensidad por día, tooltips y desplazamiento horizontal. Las semanas se desplazan con la barra de [`scroll-area`](../scroll-area/README.md), que tiene su propio carril bajo la última fila.
 
 ## Instalación
 

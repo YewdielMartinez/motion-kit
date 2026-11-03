@@ -20,6 +20,11 @@ mk-code-block {
   --mk-code-property: #8fd6ff;
   --mk-code-punctuation: #9aa0aa;
   --mk-code-operator: #c9ced6;
+  /* The scroll-area bar, light on the editor in both modes; dragged, it takes the keyword colour like the focus ring. */
+  --mk-scroll-thumb: rgb(255 255 255 / 0.2);
+  --mk-scroll-thumb-hover: rgb(255 255 255 / 0.36);
+  --mk-scroll-thumb-active: var(--mk-code-keyword);
+  --mk-scroll-rail: rgb(255 255 255 / 0.05);
   position: relative;
   display: block;
   overflow: hidden;

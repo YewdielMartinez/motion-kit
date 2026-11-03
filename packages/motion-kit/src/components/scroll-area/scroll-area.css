@@ -42,12 +42,13 @@ mk-scroll-area {
   position: relative;
 }
 
+/* The kit's bars replace the system's wherever the scroller's own styles asked for a thin one. */
 [data-mk-scroll-viewport] {
-  scrollbar-width: none;
+  scrollbar-width: none !important;
 }
 
 [data-mk-scroll-viewport]::-webkit-scrollbar {
-  display: none;
+  display: none !important;
 }
 
 [data-mk-scroll-area]:has(> [data-mk-scroll-viewport]:focus-visible) {
@@ -89,28 +90,29 @@ mk-scroll-area {
   display: none;
 }
 
-/* --mk-scroll-inset keeps the ends clear of the container's rounded corners. */
+/* The rails run along the viewport's box inside the root (--mk-scroll-view-*, written by the engine);
+   --mk-scroll-inset keeps their ends clear of rounded corners. */
 [data-mk-scroll-rail][data-mk-axis='y'] {
-  top: var(--mk-scroll-inset, 6px);
-  right: 0;
-  bottom: var(--mk-scroll-inset, 6px);
+  top: calc(var(--mk-scroll-view-top, 0px) + var(--mk-scroll-inset, 6px));
+  right: var(--mk-scroll-view-right, 0px);
+  bottom: calc(var(--mk-scroll-view-bottom, 0px) + var(--mk-scroll-inset, 6px));
   width: 14px;
 }
 
 [data-mk-scroll-rail][data-mk-axis='x'] {
-  right: var(--mk-scroll-inset, 6px);
-  bottom: 0;
-  left: var(--mk-scroll-inset, 6px);
+  right: calc(var(--mk-scroll-view-right, 0px) + var(--mk-scroll-inset, 6px));
+  bottom: var(--mk-scroll-view-bottom, 0px);
+  left: calc(var(--mk-scroll-view-left, 0px) + var(--mk-scroll-inset, 6px));
   height: 14px;
 }
 
 /* Both bars: each stops short of the other, no corner square. */
 [data-mk-overflow-x] > [data-mk-scroll-rail][data-mk-axis='y'] {
-  bottom: 14px;
+  bottom: calc(var(--mk-scroll-view-bottom, 0px) + 14px);
 }
 
 [data-mk-overflow-y] > [data-mk-scroll-rail][data-mk-axis='x'] {
-  right: 14px;
+  right: calc(var(--mk-scroll-view-right, 0px) + 14px);
 }
 
 [data-mk-active] > [data-mk-scroll-rail],
@@ -199,7 +201,7 @@ mk-scroll-area {
 }
 
 [data-mk-scroll-rail][data-mk-dragging] [data-mk-scroll-pill] {
-  background: var(--mk-accent);
+  background: var(--mk-scroll-thumb-active, var(--mk-accent));
 }
 
 [data-mk-dragging] [data-mk-scroll-viewport] {
@@ -211,8 +213,8 @@ mk-scroll-area {
 [data-mk-scroll-top] {
   position: absolute;
   z-index: 3;
-  right: 20px;
-  bottom: 16px;
+  right: calc(var(--mk-scroll-view-right, 0px) + 20px);
+  bottom: calc(var(--mk-scroll-view-bottom, 0px) + 16px);
   display: inline-grid;
   place-items: center;
   width: 40px;
@@ -230,7 +232,7 @@ mk-scroll-area {
 }
 
 [data-mk-overflow-x] > [data-mk-scroll-top] {
-  bottom: 22px;
+  bottom: calc(var(--mk-scroll-view-bottom, 0px) + 22px);
 }
 
 [data-mk-scroll-top][hidden] {

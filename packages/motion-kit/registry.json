@@ -308,9 +308,10 @@
     "dialog": {
       "kind": "component",
       "description": "Diálogo con apertura desde un botón, variantes morph, liquid y sheet, y gestos.",
-      "files": ["components/dialog/engine.ts", "components/dialog/dialog.css", "components/dialog/README.md"],
+      "files": ["components/scroll-area/scroll-area.css", "components/dialog/engine.ts", "components/dialog/dialog.css", "components/dialog/README.md"],
       "element": "components/dialog/element.ts",
       "react": "components/dialog/react.tsx",
+      "requires": ["scroll-area"],
       "since": "0.3.0"
     },
     "menu": {
@@ -569,9 +570,10 @@
     "code-block": {
       "kind": "component",
       "description": "Bloque de código con título, lenguaje, números de línea y copiar con confirmación.",
-      "files": ["components/code-block/engine.ts", "components/code-block/highlight.ts", "components/code-block/code-block.css", "components/code-block/README.md"],
+      "files": ["components/scroll-area/scroll-area.css", "components/code-block/engine.ts", "components/code-block/highlight.ts", "components/code-block/code-block.css", "components/code-block/README.md"],
       "element": "components/code-block/element.ts",
       "react": "components/code-block/react.tsx",
+      "requires": ["scroll-area"],
       "since": "0.11.0"
     },
     "context-menu": {
@@ -642,9 +644,10 @@
     "command-search": {
       "kind": "component",
       "description": "Paleta de comandos con ⌘K, búsqueda aproximada con letras marcadas, grupos y teclado.",
-      "files": ["components/command-search/engine.ts", "components/command-search/match.ts", "components/command-search/command-search.css", "components/command-search/README.md"],
+      "files": ["components/scroll-area/scroll-area.css", "components/command-search/engine.ts", "components/command-search/match.ts", "components/command-search/command-search.css", "components/command-search/README.md"],
       "element": "components/command-search/element.ts",
       "react": "components/command-search/react.tsx",
+      "requires": ["scroll-area"],
       "since": "0.12.0"
     },
     "hold-confirm": {
@@ -988,7 +991,7 @@
     "select": {
       "kind": "component",
       "description": "Selector que abre el menú del kit desde su botón en vez de la lista del sistema; mejora un <select> y lo mantiene sincronizado.",
-      "files": ["components/select/engine.ts", "components/select/select.css", "components/select/README.md"],
+      "files": ["components/scroll-area/scroll-area.css", "components/select/engine.ts", "components/select/select.css", "components/select/README.md"],
       "element": "components/select/element.ts",
       "react": "components/select/react.tsx",
       "requires": [
@@ -1080,9 +1083,10 @@
     "heatmap-chart": {
       "kind": "component",
       "description": "Calendario de actividad tipo GitHub con intensidad por día, tooltips y desplazamiento horizontal.",
-      "files": ["components/chart/chart.css", "components/heatmap-chart/engine.ts", "components/heatmap-chart/heatmap-chart.css", "components/heatmap-chart/README.md"],
+      "files": ["components/scroll-area/scroll-area.css", "components/chart/chart.css", "components/heatmap-chart/engine.ts", "components/heatmap-chart/heatmap-chart.css", "components/heatmap-chart/README.md"],
       "element": "components/heatmap-chart/element.ts",
       "react": "components/heatmap-chart/react.tsx",
+      "requires": ["scroll-area"],
       "since": "0.15.0"
     },
     "orbit-menu": {

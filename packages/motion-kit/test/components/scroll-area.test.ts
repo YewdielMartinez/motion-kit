@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mount } from '../helpers';
 import { media } from '../setup';
 import { createScrollArea, type ScrollAreaOptions } from '../../src/components/scroll-area/engine';
+import { createDialog } from '../../src/components/dialog/engine';
+import { createCommandSearch } from '../../src/components/command-search/engine';
+import { createCodeBlock } from '../../src/components/code-block/engine';
+import { createHeatmapChart } from '../../src/components/heatmap-chart/engine';
 
 beforeEach(() => {
   media.reduced = true;
@@ -14,7 +18,7 @@ afterEach(() => {
 });
 
 const rect = (top: number, height: number, left = 0, width = 400) => () => ({ top, height, left, width, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
-const size = (el: Element, sizes: Record<string, number>) => {
+const size = (el: Element, sizes: Record<string, unknown>) => {
   for (const [name, value] of Object.entries(sizes)) Object.defineProperty(el, name, { configurable: true, value });
 };
 
@@ -194,5 +198,71 @@ describe('scroll area', () => {
     const { root, scrollTo } = area({ backToTop: 100 });
     scrollTo(120);
     expect(root.querySelector<HTMLButtonElement>('[data-mk-scroll-top]')!.hidden).toBe(false);
+  });
+
+  test('the bars run along the viewport box when the root is larger (a field above, a footer below)', () => {
+    const root = mount('<div class="panel"><header style="height:60px"></header><div class="list">x</div><footer></footer></div>').firstElementChild as HTMLElement;
+    const list = root.querySelector<HTMLElement>('.list')!;
+    size(list, { offsetTop: 60, offsetLeft: 0, offsetWidth: 400, offsetHeight: 200, offsetParent: root, scrollHeight: 800, clientHeight: 200 });
+    size(root, { clientWidth: 400, clientHeight: 300 });
+    const instance = createScrollArea(root, { viewport: list, backToTop: true });
+    instance.refresh();
+    const rail = root.querySelector<HTMLElement>('[data-mk-scroll-rail][data-mk-axis="y"]')!;
+    expect(rail.style.getPropertyValue('--mk-scroll-view-top')).toBe('60px');
+    expect(rail.style.getPropertyValue('--mk-scroll-view-bottom')).toBe('40px');
+    expect(root.querySelector<HTMLElement>('[data-mk-scroll-top]')!.style.getPropertyValue('--mk-scroll-view-bottom')).toBe('40px');
+    // A dialog dragged to close leaves the bars to the scroll.
+    expect(rail.hasAttribute('data-mk-no-drag')).toBe(true);
+  });
+});
+
+describe('scroll area inside the kit', () => {
+  const decorativeBar = (root: Element, viewport: Element) => {
+    expect(viewport.hasAttribute('data-mk-scroll-viewport')).toBe(true);
+    const rail = root.querySelector(':scope > [data-mk-scroll-rail]')!;
+    expect(rail.getAttribute('aria-hidden')).toBe('true');
+    return rail;
+  };
+
+  test('a dialog body scrolls under the kit bar, not a tab stop; destroy restores it', () => {
+    const host = mount('<dialog class="mk-dialog"><header data-mk-part="header"><h2>Título</h2></header><div data-mk-part="body"><p>Texto</p></div></dialog>');
+    const dialog = host.querySelector<HTMLElement>('dialog')!;
+    const before = dialog.outerHTML;
+    const instance = createDialog(dialog);
+    const body = dialog.querySelector<HTMLElement>('[data-mk-part="body"]')!;
+    decorativeBar(dialog, body);
+    expect(body.hasAttribute('tabindex')).toBe(false);
+    instance.destroy();
+    expect(dialog.outerHTML).toBe(before);
+  });
+
+  test('the command palette scrolls its results under the kit bar, the input keeping focus', () => {
+    const root = mount('<div class="mk-command-search"></div>').firstElementChild as HTMLElement;
+    const instance = createCommandSearch(root, { items: [{ id: 'a', label: 'Inicio' }] });
+    const panel = root.querySelector<HTMLElement>('[data-mk-command-panel]')!;
+    const scroller = panel.querySelector<HTMLElement>('[data-mk-command-scroll]')!;
+    decorativeBar(panel, scroller);
+    expect(scroller.hasAttribute('tabindex')).toBe(false);
+    instance.destroy();
+    expect(root.querySelector('[data-mk-scroll-rail]')).toBeNull();
+  });
+
+  test('a code block scrolls long lines under the kit bar; the <pre> stays the keyboard way in', () => {
+    const root = mount('<div class="mk-code-block"><pre><code>const a = 1;</code></pre></div>').firstElementChild as HTMLElement;
+    const instance = createCodeBlock(root, { language: 'ts' });
+    const pre = root.querySelector<HTMLElement>('pre')!;
+    decorativeBar(root, pre);
+    expect(pre.getAttribute('tabindex')).toBe('0');
+    instance.destroy();
+    expect(root.querySelector('[data-mk-scroll-rail]')).toBeNull();
+  });
+
+  test('a heatmap scrolls its weeks under the kit bar', () => {
+    const root = mount('<div class="mk-heatmap-chart"></div>').firstElementChild as HTMLElement;
+    const instance = createHeatmapChart(root, { data: [{ date: '2026-10-01', value: 2 }] });
+    const scroller = root.querySelector<HTMLElement>('[data-mk-heatmap-scroll]')!;
+    decorativeBar(scroller.parentElement!, scroller);
+    instance.destroy();
+    expect(root.querySelector('[data-mk-scroll-rail]')).toBeNull();
   });
 });

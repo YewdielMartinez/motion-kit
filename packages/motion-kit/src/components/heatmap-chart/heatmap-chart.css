@@ -13,7 +13,11 @@ mk-heatmap-chart {
   overflow-x: auto;
   overflow-y: hidden;
   padding-block: 4px;
-  scrollbar-width: thin;
+}
+
+/* Weeks that scroll leave the scroll-area bar a lane below the last row, so a click on a day never lands on it. */
+[data-mk-overflow-x] > [data-mk-heatmap-scroll] {
+  padding-bottom: 16px;
 }
 
 [data-mk-chart-type='heatmap'] [data-mk-chart-svg] {

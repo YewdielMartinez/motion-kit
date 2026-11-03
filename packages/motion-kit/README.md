@@ -4,6 +4,24 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.19.0
+
+`scroll-area` replaces the system scrollbar with the kit's own, while scrolling stays native (keyboard, touch, momentum, scroll snap, find in page).
+
+- **At rest:** a 6 px pill that shows on hover or while scrolling and fades 0.9 s later.
+- **Over the bar:** a tonal rail appears and the pill swells to 10 px on the swing curve.
+- **Dragging:** the pill presses, takes the accent and follows the pointer with no delay.
+- **Clicking the rail:** glides there, interrupted by the wheel, a touch or a key.
+- **Extras:** edges with hidden content fade out, there is a horizontal bar, and an optional "back to top" pill pops in.
+
+```tsx
+import { ScrollArea } from '@yewdiel21/motion-kit/react';
+
+<ScrollArea style={{ height: 320 }} label="Release notes" backToTop>…</ScrollArea>
+```
+
+Select, Dialog, Command Search, Code Block and Heatmap Chart now scroll under this bar, so no kit surface shows the grey system bar over its rounded corners. Reduced motion keeps every action. No new runtime dependencies.
+
 ## New in 0.18.0
 
 Fifteen components join the Melonmind/Stepbro visual language: tonal surfaces, restrained accent, elastic press feedback, moving selections, short blur transitions and rolling values. Every entry includes a vanilla factory, React adapter, custom element, individual CSS and working examples.
