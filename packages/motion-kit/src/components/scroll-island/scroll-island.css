@@ -73,6 +73,8 @@ mk-scroll-island {
 [data-mk-island-content] {
   display: inline-flex;
   flex: none;
+  box-sizing: border-box;
+  width: max-content;
   max-width: 100%;
   min-width: 0;
   align-items: center;
@@ -85,6 +87,10 @@ mk-scroll-island {
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.18s ease;
+}
+
+[data-mk-island-percent] {
+  flex: none;
 }
 
 [data-mk-scroll-island][data-mk-state='island'] [data-mk-island-content] {

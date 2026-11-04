@@ -129,7 +129,12 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
     const size = as === 'island' ? ISLAND_HEIGHT : Math.max(MIN_BAR, Math.min(height, height * (scroller.clientHeight / Math.max(1, scroller.scrollHeight))));
     const top = (height - size) * progress();
     if (as !== 'island') return { top, height: size, width: BAR_WIDTH, borderRadius: BAR_WIDTH / 2 };
-    return { top, height: size, width: Math.min(Math.max(ISLAND_HEIGHT, track().right - track().left - INSET * 2), Math.max(ISLAND_HEIGHT, content.scrollWidth + 28)), borderRadius: size / 2 };
+    // Measure at the content's natural width, independent of the collapsed bar
+    // or an interrupted expansion. Padding is already included in offsetWidth.
+    content.style.maxWidth = 'none';
+    const width = content.offsetWidth;
+    content.style.removeProperty('max-width');
+    return { top, height: size, width: Math.min(Math.max(ISLAND_HEIGHT, track().right - track().left - INSET * 2), Math.max(ISLAND_HEIGHT, width)), borderRadius: size / 2 };
   };
 
   const place = () => {
@@ -189,6 +194,10 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   scope.on(window, 'resize', () => go(state, true));
 
   const near = (x: number, y: number) => {
+    if (state === 'island') {
+      const capsule = thumb.getBoundingClientRect();
+      if (x >= capsule.left && x <= capsule.right && y >= capsule.top && y <= capsule.bottom) return true;
+    }
     const box = track();
     return y >= box.top - INSET && y <= box.top + box.height + INSET && x <= box.right && box.right - x <= reach;
   };

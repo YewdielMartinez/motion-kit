@@ -236,7 +236,7 @@ npx --yes vercel@64.5.0 deploy --prod
 
 ## Publicar
 
-Versión publicada: [`@yewdiel21/motion-kit@0.19.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.19.0), etiqueta `latest`. Incluye la barra de desplazamiento `scroll-area` y su uso en `Select`, `dialog`, `command-search`, `code-block` y `heatmap-chart`. Registro y verificaciones en [docs/releases/2026-11-03-motion-kit-0.19.0.md](docs/releases/2026-11-03-motion-kit-0.19.0.md).
+Versión publicada: [`@yewdiel21/motion-kit@0.19.1`](https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.19.1), etiqueta `latest`. Parche de la serie 0.19: limita los iconos de `pill-button`, mantiene la flecha centrada en hover y corrige el ancho de los títulos y el arrastre de `scroll-island`. Registro y verificaciones en [docs/releases/2026-11-03-motion-kit-0.19.1.md](docs/releases/2026-11-03-motion-kit-0.19.1.md).
 
 Primera publicación pública: [`@yewdiel21/motion-kit@0.9.0`](https://www.npmjs.com/package/@yewdiel21/motion-kit). Para la siguiente publicación, incrementa primero la versión del paquete y usa el tarball de esa nueva versión; npm no permite reemplazar una versión publicada. Registro de la publicación en [docs/releases/2026-10-18-npm-0.9.0.md](docs/releases/2026-10-18-npm-0.9.0.md).
 
@@ -246,7 +246,7 @@ pnpm build
 pnpm test
 pnpm run pack
 npm login --registry=https://registry.npmjs.org/
-npm publish ./release/yewdiel21-motion-kit-0.19.0.tgz --access public --registry=https://registry.npmjs.org/
+npm publish ./release/yewdiel21-motion-kit-0.19.1.tgz --access public --registry=https://registry.npmjs.org/
 ```
 
 `pnpm run pack` genera el tarball en `release/`; `prepack` construye ESM, tipos y CSS. Usa `run`: `pnpm pack` en la raíz es el comando nativo y empaquetaría el workspace privado. Publica el tarball revisado, usando la versión del nombre de archivo. La cuenta debe controlar el scope `@yewdiel21`. Para futuras versiones, actualiza la versión del paquete antes de generar el siguiente tarball.

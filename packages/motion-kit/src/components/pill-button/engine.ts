@@ -7,7 +7,7 @@ import { press } from '../../motion/micro';
  * Pill button: a dark pill with a label and an arrow. When the pointer comes in
  * (or the keyboard focuses it) the dark fill gathers into a circle around the
  * icon on the swatch curve (.38,.49,0,1.5, a small overshoot), the label slides
- * left and turns to the text colour, and the arrow nudges forward; leaving, the
+ * left and turns to the text colour, and the arrow stays centred; leaving, the
  * fill spreads back into the pill. `expand` turns it around: a circle by the
  * label that spreads into the pill. The motion is CSS (pill-button.css); the
  * engine builds the label, icon and fill when the markup lacks them, presses on

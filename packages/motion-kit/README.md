@@ -4,6 +4,11 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## Fixed in 0.19.1
+
+- `pill-button` keeps SVG and `.mk-icon` icons within the 18 px slot and centred during hover.
+- `scroll-island` measures section titles before constraining the capsule, so long titles remain readable with ellipsis when needed. Percentage-only mode remains available with `sections: false`.
+
 ## New in 0.19.0
 
 `scroll-area` replaces the system scrollbar with the kit's own, while scrolling stays native (keyboard, touch, momentum, scroll snap, find in page).

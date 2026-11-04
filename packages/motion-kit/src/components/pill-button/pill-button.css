@@ -51,17 +51,22 @@ mk-pill-button {
 
 [data-mk-pill-icon] {
   display: inline-grid;
+  flex: none;
   place-items: center;
   width: 1.125rem;
   height: 1.125rem;
+  font-size: 1.125rem;
   color: var(--mk-pill-on-ink);
-  transition: transform 0.45s var(--mk-ease-swatch);
 }
 
-[data-mk-pill-icon] svg {
+[data-mk-pill-icon] :is(svg, .mk-icon) {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+[data-mk-pill-icon] .mk-icon {
+  font-size: inherit;
 }
 
 /* Gathered: on hover, keyboard focus or a tap. */
@@ -72,9 +77,6 @@ mk-pill-button {
   :is([data-mk-pill=''], .mk-pill-button:is(button, a):not([data-mk-pill])):hover [data-mk-pill-label] {
     color: var(--mk-pill-ink);
     transform: translateX(-0.5rem);
-  }
-  :is([data-mk-pill], .mk-pill-button:is(button, a)):hover [data-mk-pill-icon] {
-    transform: translateX(2px);
   }
 }
 [data-mk-pill='']:is(:focus-visible, [data-mk-active]) [data-mk-pill-fill] {

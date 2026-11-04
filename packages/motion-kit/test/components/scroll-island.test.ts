@@ -93,6 +93,21 @@ describe('scroll island', () => {
     window.dispatchEvent(new PointerEvent('pointerup', { clientX: 490, clientY: 260, pointerId: 1, pointerType: 'mouse' }));
   });
 
+  test('a wide section capsule stays expanded while the pointer crosses its label', () => {
+    const { scrollTo } = scroller();
+    const instance = createScrollIsland(document.querySelector<HTMLElement>('.box'));
+    scrollTo(120);
+    pointer(490, 220);
+    const thumb = island().querySelector<HTMLElement>('[data-mk-island-thumb]')!;
+    thumb.getBoundingClientRect = rect(200, 36, 270, 224);
+    // The label is inside the capsule but beyond the edge's 56 px reach.
+    pointer(390, 220);
+    expect(island().dataset.mkState).toBe('island');
+    pointer(200, 220);
+    expect(island().dataset.mkState).toBe('bar');
+    instance.destroy();
+  });
+
   test('content that fits shows nothing', () => {
     const { root } = scroller();
     Object.defineProperty(root, 'scrollHeight', { configurable: true, value: 300 });
