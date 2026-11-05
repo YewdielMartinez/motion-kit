@@ -25,6 +25,17 @@
   pointer-events: none;
   color: var(--mk-island-fg);
 }
+:root[data-mk-mode='light'] :is(.mk-island, mk-island),
+[data-mk-mode='light'] :is(.mk-island, mk-island) {
+  --mk-island-fg: var(--mk-text, #1c1b1f);
+  --mk-island-glass: color-mix(in srgb, var(--mk-surface-2, #ffffff) 86%, transparent);
+  --mk-island-tint: linear-gradient(141deg, rgb(255 255 255 / 0.55), rgb(235 232 242 / 0.4));
+  --mk-island-button: color-mix(in srgb, var(--mk-text, #1c1b1f) 88%, transparent);
+  --mk-island-button-active: var(--mk-text, #1c1b1f);
+  --mk-island-button-light: color-mix(in srgb, var(--mk-text, #1c1b1f) 10%, transparent);
+  --mk-island-button-light-active: color-mix(in srgb, var(--mk-text, #1c1b1f) 18%, transparent);
+  --mk-island-line: var(--mk-outline-soft, rgb(0 0 0 / 0.12));
+}
 .mk-island--contained {
   position: absolute;
   z-index: 2;

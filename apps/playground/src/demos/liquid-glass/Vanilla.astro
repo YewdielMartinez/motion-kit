@@ -1,0 +1,107 @@
+---
+import './demo.css';
+import { SURFACE_TOOLS, SEARCH_PATH, MINUS_PATH, PLUS_PATH, CENTER_PATH } from './paths';
+const icon = (d: string, size = 18) =>
+  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+---
+<div class="lgd" data-lgd>
+  <div class="lgd__art" aria-hidden="true">
+    <span class="lgd__shape lgd__shape--sun"></span>
+    <span class="lgd__shape lgd__shape--band"></span>
+    <span class="lgd__shape lgd__shape--dot"></span>
+    <span class="lgd__shape lgd__shape--ring"></span>
+    <p class="lgd__type"><span data-lgd-word>Cristal</span><span>líquido</span></p>
+  </div>
+
+  <div class="lgd__bar">
+    <label class="mk-liquid-glass mk-liquid-glass--pill lgd__search" data-lgd-glass>
+      <Fragment set:html={icon(SEARCH_PATH, 16)} />
+      <input type="search" placeholder="Buscar…" aria-label="Escribe: el texto aparece detrás del cristal" maxlength="12" autocomplete="off" spellcheck="false" data-lgd-search />
+      <kbd aria-hidden="true">Ctrl K</kbd>
+    </label>
+    <div class="mk-liquid-glass mk-liquid-glass--pill lgd__tools" data-lgd-glass>
+      <mk-toolbar class="mk-toolbar" orientation="horizontal" aria-label="Superficie de la lente" value="squircle">
+        {SURFACE_TOOLS.map((tool) => <button type="button" data-mk-tool={tool.value} aria-label={tool.label} set:html={icon(tool.path, 20)} />)}
+      </mk-toolbar>
+    </div>
+  </div>
+
+  <mk-liquid-glass class="mk-liquid-glass mk-liquid-glass--circle lgd__lens" draggable label="Lente: arrástrala o muévela con las flechas" data-customize-target></mk-liquid-glass>
+
+  <div class="lgd__actions" style="grid-row: 3">
+    <button type="button" class="mk-liquid-glass mk-liquid-glass--button mk-liquid-glass--pill" data-lgd-glass data-lgd-center>
+      <Fragment set:html={icon(CENTER_PATH, 16)} /><span class="lgd__center-label">Centrar</span>
+    </button>
+    <button type="button" class="mk-liquid-glass mk-liquid-glass--button mk-liquid-glass--circle" aria-label="Lente más pequeña" data-lgd-glass data-lgd-size="-1" set:html={icon(MINUS_PATH)} />
+    <button type="button" class="mk-liquid-glass mk-liquid-glass--button mk-liquid-glass--circle" aria-label="Lente más grande" data-lgd-glass data-lgd-size="1" set:html={icon(PLUS_PATH)} />
+    <p class="mk-liquid-glass mk-liquid-glass--pill lgd__readout" data-lgd-glass aria-live="polite">
+      <b>x</b>&nbsp;<output data-lgd-x>0</output>&nbsp;&nbsp;<b>y</b>&nbsp;<output data-lgd-y>0</output>
+    </p>
+  </div>
+</div>
+
+<script>
+  import { createLiquidGlass, gsap, EASE, rollDigits, type LiquidGlassInstance, type LiquidGlassOptions } from '@yewdiel21/motion-kit';
+  import { LENS_SIZES } from './paths';
+
+  type LensElement = HTMLElement & { instance: LiquidGlassInstance | null };
+  const LOOK = ['thickness', 'bezel', 'ior', 'blur', 'specularOpacity', 'specularSaturation', 'surface', 'scale', 'lightAngle', 'fallback'] as const;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-lgd]')) {
+    const glass = [...root.querySelectorAll<HTMLElement>('[data-lgd-glass]')].map((el) => createLiquidGlass(el));
+    const lens = root.querySelector<LensElement>('mk-liquid-glass')!;
+    const word = root.querySelector<HTMLElement>('[data-lgd-word]')!;
+    const search = root.querySelector<HTMLInputElement>('[data-lgd-search]')!;
+    const outX = root.querySelector<HTMLElement>('[data-lgd-x]')!;
+    const outY = root.querySelector<HTMLElement>('[data-lgd-y]')!;
+
+    // What you type sits behind the glass.
+    search.addEventListener('input', () => {
+      word.textContent = search.value.trim() || 'Cristal';
+    });
+    // Ctrl K (while you are in the demo) jumps to the field.
+    root.addEventListener('keydown', (event) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      search.focus();
+    });
+
+    root.querySelector('mk-toolbar')!.addEventListener('mk:change', (event) => {
+      lens.setAttribute('surface', (event as CustomEvent<{ value: string }>).detail.value);
+    });
+
+    let shown = { x: 0, y: 0 };
+    const readout = ({ x, y }: { x: number; y: number }) => {
+      rollDigits(outX, String(x).replace('-', '−'), x >= shown.x ? 1 : -1, 0.3);
+      rollDigits(outY, String(y).replace('-', '−'), y >= shown.y ? 1 : -1, 0.3);
+      shown = { x, y };
+    };
+    lens.addEventListener('mk:move', (event) => readout((event as CustomEvent<{ x: number; y: number }>).detail));
+    root.querySelector('[data-lgd-center]')!.addEventListener('click', () => {
+      lens.instance?.moveTo(0, 0);
+      readout({ x: 0, y: 0 });
+    });
+
+    // Sizes change at once (one new map) and the lens springs from its old size.
+    let size = 1;
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-lgd-size]')) {
+      button.addEventListener('click', () => {
+        const next = Math.max(0, Math.min(LENS_SIZES.length - 1, size + Number(button.dataset.lgdSize)));
+        if (next === size) return;
+        const ratio = LENS_SIZES[size]! / LENS_SIZES[next]!;
+        size = next;
+        lens.style.setProperty('--mk-liquid-size', `${LENS_SIZES[next]}px`);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.fromTo(lens, { scale: ratio }, { scale: 1, duration: 0.5, ease: EASE.swatch, clearProps: 'scale' });
+      });
+    }
+
+    // The panel's values reach the lens as attributes; the other glass follows them too.
+    window.addEventListener('mk:customize', (event) => {
+      const values = (event as CustomEvent<{ values: Record<string, unknown> }>).detail.values;
+      const look: LiquidGlassOptions = {};
+      for (const key of LOOK) if (key in values) (look as Record<string, unknown>)[key] = values[key];
+      for (const instance of glass) instance.setOptions(look);
+    });
+  }
+</script>

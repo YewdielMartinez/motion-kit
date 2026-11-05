@@ -1,0 +1,172 @@
+/* input-otp demo: a phone verification card and a masked PIN, on the theme surfaces. */
+.otp-demo {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+}
+
+.otp-demo__card {
+  justify-items: center;
+  gap: 1.1rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+  text-align: center;
+}
+
+.otp-demo__badge {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 16px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+}
+
+.otp-demo__badge .mk-icon {
+  font-size: 1.375rem;
+}
+
+.otp-demo__head {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.otp-demo__head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.otp-demo__head p {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+.otp-demo__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 0.25rem;
+}
+
+.otp-demo__readout {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 1.5rem;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
+}
+
+.otp-demo__readout::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--mk-outline);
+  content: '';
+  transition: background-color 0.25s ease;
+}
+
+.otp-demo__readout[data-state='checking']::before {
+  animation: otp-demo-pulse 0.8s ease-in-out infinite;
+  background: var(--mk-text);
+}
+
+.otp-demo__readout[data-state='error'] {
+  color: var(--mk-error);
+}
+
+.otp-demo__readout[data-state='error']::before {
+  background: var(--mk-error);
+}
+
+.otp-demo__readout[data-state='success'] {
+  color: var(--mk-text);
+}
+
+.otp-demo__readout[data-state='success']::before {
+  background: var(--mk-accent);
+}
+
+.otp-demo__count {
+  display: inline-block;
+  min-width: 1ch;
+}
+
+@keyframes otp-demo-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.otp-demo__hint {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+}
+
+.otp-demo__hint kbd {
+  padding: 0.1rem 0.45rem;
+  border-radius: 8px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font-family: var(--mk-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.otp-demo__pin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+}
+
+.otp-demo__pin h3 {
+  font-size: 1rem;
+}
+
+.otp-demo__pin .mk-input-otp {
+  --mk-otp-size: 2.25rem;
+  --mk-otp-gap: 0.4rem;
+}
+
+.otp-demo__pin-state {
+  margin: 0.15rem 0 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+}
+
+/* The 640 × 460 catalogue card keeps every control. */
+html:not([data-preview-mode='full']) .otp-demo {
+  gap: 10px;
+}
+
+html:not([data-preview-mode='full']) .otp-demo__card {
+  gap: 0.8rem;
+  padding: 1.15rem 1.25rem 1rem;
+}
+
+html:not([data-preview-mode='full']) .otp-demo__badge {
+  display: none;
+}
+
+html:not([data-preview-mode='full']) .otp-demo__pin {
+  padding: 0.75rem 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp-demo__readout[data-state='checking']::before {
+    animation: none;
+  }
+}

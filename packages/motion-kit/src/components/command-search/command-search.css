@@ -23,6 +23,16 @@ mk-command-search {
   font-family: var(--mk-font);
 }
 
+:root[data-mk-mode='light'] [data-mk-command],
+[data-mk-mode='light'] [data-mk-command] {
+  --mk-command-bg: color-mix(in srgb, var(--mk-surface-2, #f5f3f7) 92%, transparent);
+  --mk-command-text: var(--mk-text, #1c1b1f);
+  --mk-command-muted: var(--mk-muted, #625f69);
+  --mk-command-line: var(--mk-outline-soft, rgb(0 0 0 / 0.08));
+  --mk-command-pill: color-mix(in srgb, var(--mk-text, #1c1b1f) 7%, transparent);
+  --mk-command-mark: #8a5a00;
+}
+
 [data-mk-command]::backdrop {
   background: color-mix(in srgb, var(--mk-scrim, #000) 28%, transparent);
   backdrop-filter: blur(3px);
@@ -41,9 +51,9 @@ mk-command-search {
   border-radius: 24px;
   background: var(--mk-command-bg);
   box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 0.08),
-    inset -1px -1px 1px rgb(255 255 255 / 0.04),
-    0 30px 60px -20px rgb(0 0 0 / 0.6);
+    inset 1px 1px 1px color-mix(in srgb, var(--mk-command-text) 8%, transparent),
+    inset -1px -1px 1px color-mix(in srgb, var(--mk-command-text) 4%, transparent),
+    0 30px 60px -20px rgb(0 0 0 / 0.35);
   backdrop-filter: blur(24px);
 }
 
@@ -54,7 +64,7 @@ mk-command-search {
   margin: 0.6rem;
   padding: 0 0.85rem;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.05);
+  background: color-mix(in srgb, var(--mk-command-text) 5%, transparent);
   box-shadow: inset 0 0 0 1px var(--mk-command-line);
 }
 
@@ -88,12 +98,12 @@ mk-command-search {
   overscroll-behavior: contain;
 }
 
-/* The scroll-area bar, light on the dark glass in both modes; long results leave it a lane. */
+/* The scroll-area bar, adaptive on the glass; long results leave it a lane. */
 [data-mk-command] [data-mk-command-panel] {
-  --mk-scroll-thumb: rgb(255 255 255 / 0.2);
-  --mk-scroll-thumb-hover: rgb(255 255 255 / 0.36);
-  --mk-scroll-thumb-active: rgb(255 255 255 / 0.62);
-  --mk-scroll-rail: rgb(255 255 255 / 0.05);
+  --mk-scroll-thumb: color-mix(in srgb, var(--mk-command-text) 20%, transparent);
+  --mk-scroll-thumb-hover: color-mix(in srgb, var(--mk-command-text) 36%, transparent);
+  --mk-scroll-thumb-active: color-mix(in srgb, var(--mk-command-text) 62%, transparent);
+  --mk-scroll-rail: color-mix(in srgb, var(--mk-command-text) 5%, transparent);
 }
 
 [data-mk-command] [data-mk-command-panel][data-mk-overflow-y] [data-mk-command-scroll] {
@@ -194,8 +204,8 @@ mk-command-search {
   height: 1.5rem;
   padding: 0 0.3rem;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.07);
-  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  background: color-mix(in srgb, var(--mk-command-text) 7%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mk-command-text) 6%, transparent);
   color: var(--mk-command-text);
   font-family: inherit;
   font-size: 0.75rem;

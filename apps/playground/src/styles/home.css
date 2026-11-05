@@ -1,0 +1,601 @@
+/* ==========================================================================
+   HOME — intro (one word cycling typefaces), title "motion kit", CLI,
+   pill CTAs and the four-door bento. Tokens only; works in every theme.
+   ========================================================================== */
+
+.home-shell {
+  --home-gutter: clamp(1rem, 4vw, 4.5rem);
+  --home-title-size: clamp(4.6rem, 15.5vw, 13.5rem);
+  position: relative;
+  overflow: clip;
+  padding-bottom: clamp(4rem, 10vh, 8rem);
+}
+
+.home-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-gutter {
+  padding-inline: var(--home-gutter);
+}
+
+/* Dot grid background (canvas drawn by docs-shell) */
+.home-bg {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100vh, 980px);
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.home-dot-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.home-bg__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, transparent 22%, color-mix(in srgb, var(--mk-bg) 72%, transparent) 76%, var(--mk-bg) 100%);
+}
+
+/* ---------- Intro ---------- */
+.home-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+}
+html[data-home-intro] .home-intro {
+  display: grid;
+}
+.home-intro__word {
+  font-family: 'Pinyon Script', var(--mk-font);
+  font-size: var(--home-title-size);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--mk-text);
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, filter;
+}
+.home-intro__hint {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  font-size: 12px;
+  color: var(--mk-muted);
+  opacity: 0;
+  animation: home-hint-in 0.6s 1.4s ease forwards;
+}
+@keyframes home-hint-in {
+  to {
+    opacity: 0.7;
+  }
+}
+
+/* While the intro plays the page waits underneath. A safety net reveals it if JS never runs. */
+html[data-home-intro='play'] .docs-header,
+html[data-home-intro='play'] .home-hero > *,
+html[data-home-intro='play'] .home-docs,
+html[data-home-intro='play'] .site-footer {
+  opacity: 0;
+  animation: home-safety-reveal 0.4s 6s forwards;
+}
+@keyframes home-safety-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Hero ---------- */
+.home-hero {
+  position: relative;
+  z-index: 1;
+  min-height: min(calc(100svh - 60px), 900px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.75rem, 4vh, 2.75rem);
+  padding-top: clamp(2rem, 6vh, 4rem);
+  padding-bottom: clamp(3rem, 9vh, 6rem);
+  text-align: center;
+}
+
+.home-hero__title {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.14em;
+  font-size: var(--home-title-size);
+  line-height: 0.92;
+  color: var(--mk-text);
+}
+.home-hero__motion {
+  display: inline-block;
+  font-family: 'Instrument Serif', 'DM Serif Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  padding-inline: 0.04em 0.06em;
+}
+.home-hero__kit {
+  display: inline-block;
+  font-family: var(--mk-font);
+  font-weight: 700;
+  letter-spacing: -0.075em;
+}
+
+/* CLI: package manager pills over one command line */
+.home-cli {
+  width: min(100%, 31rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+}
+.home-cli__tabs.mk-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--mk-outline-soft);
+  background: color-mix(in srgb, var(--mk-surface-1) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.home-cli__tabs.mk-segmented > button {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-family: var(--mk-font-mono);
+  font-size: 11.5px;
+  color: var(--mk-muted);
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.home-cli__tabs.mk-segmented > button[aria-selected='true'] {
+  color: var(--mk-bg);
+}
+.home-cli__tabs.mk-segmented > [data-mk-indicator] {
+  border-radius: 999px;
+  background: var(--mk-text);
+}
+.home-cli__box {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  padding: 0 52px 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mk-outline-soft);
+  background: color-mix(in srgb, var(--mk-surface-1) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-family: var(--mk-font-mono);
+  font-size: 13px;
+  text-align: left;
+}
+.home-cli__prompt {
+  color: var(--mk-muted);
+  user-select: none;
+}
+.home-cli__code {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--mk-text);
+}
+.home-cli__copy {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  translate: 0 -50%;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mk-muted);
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+.home-cli__copy:hover {
+  color: var(--mk-text);
+  background: var(--mk-surface-3);
+}
+.home-cli__copy:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+.home-cli__icon-check {
+  display: none;
+}
+.home-cli__copy[data-copied='true'] {
+  color: var(--mk-text);
+}
+.home-cli__copy[data-copied='true'] .home-cli__icon-copy {
+  display: none;
+}
+.home-cli__copy[data-copied='true'] .home-cli__icon-check {
+  display: block;
+}
+
+/* Pill CTAs */
+.home-hero__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.home-pill {
+  height: 48px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: var(--mk-text);
+  color: var(--mk-bg);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition:
+    scale 0.8s var(--mk-ease-elastic),
+    box-shadow 0.8s var(--mk-ease-elastic),
+    background-color 0.2s ease;
+}
+.home-pill .mk-icon {
+  font-size: 18px;
+  transition: translate 0.45s var(--mk-ease-swatch);
+}
+.home-pill:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+@media (any-hover: hover) {
+  .home-pill:hover {
+    scale: 1.04;
+    box-shadow: var(--mk-shadow);
+  }
+  .home-pill:hover .mk-icon {
+    translate: 3px 0;
+  }
+}
+.home-pill--ghost {
+  background: color-mix(in srgb, var(--mk-surface-1) 80%, transparent);
+  color: var(--mk-text);
+  box-shadow: inset 0 0 0 1px var(--mk-outline-soft);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (any-hover: hover) {
+  .home-pill--ghost:hover {
+    background: var(--mk-surface-2);
+    box-shadow:
+      inset 0 0 0 1px var(--mk-outline),
+      var(--mk-shadow-soft);
+  }
+}
+
+/* ---------- Four doors (bento) ---------- */
+.home-docs {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(1.5rem, 4vh, 2.5rem);
+  padding-top: clamp(1rem, 4vh, 3rem);
+}
+.home-docs__head {
+  display: grid;
+  gap: 0.4rem;
+}
+.home-docs__eyebrow {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mk-muted);
+}
+.home-docs__title {
+  margin: 0;
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--mk-text);
+}
+
+.home-bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(220px, auto));
+  gap: 12px;
+}
+.home-door {
+  position: relative;
+  min-width: 0;
+  padding: clamp(18px, 2vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--mk-outline-soft);
+  background: var(--mk-surface-1);
+  color: var(--mk-text);
+  text-decoration: none;
+  isolation: isolate;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    scale 0.8s var(--mk-ease-elastic);
+}
+.home-door:active {
+  scale: 0.985;
+}
+.home-door:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+.home-door--components {
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+  padding-bottom: 0;
+}
+.home-door--guide {
+  grid-column: 3 / 5;
+  grid-row: 1;
+}
+.home-door--design {
+  grid-column: 3;
+  grid-row: 2;
+}
+.home-door--releases {
+  grid-column: 4;
+  grid-row: 2;
+}
+
+.home-door__num {
+  font-family: var(--mk-font-mono);
+  font-size: 12px;
+  color: var(--mk-muted);
+}
+.home-door__body {
+  display: grid;
+  gap: 6px;
+}
+.home-door__role {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--mk-muted);
+}
+.home-door__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.home-door--components .home-door__title {
+  font-size: clamp(2rem, 3.8vw, 3.4rem);
+  letter-spacing: -0.05em;
+}
+.home-door__desc {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mk-muted);
+}
+.home-door__go {
+  position: absolute;
+  top: clamp(14px, 1.6vw, 20px);
+  right: clamp(14px, 1.6vw, 20px);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    rotate 0.5s var(--mk-ease-swatch),
+    scale 0.5s var(--mk-ease-swatch);
+}
+.home-door__go .mk-icon {
+  font-size: 20px;
+}
+@media (any-hover: hover) {
+  .home-door:hover {
+    border-color: var(--mk-outline);
+  }
+  .home-door:hover .home-door__go {
+    background: var(--mk-text);
+    color: var(--mk-bg);
+    rotate: 45deg;
+    scale: 1.06;
+  }
+}
+
+/* 01: big count + a marquee of component names */
+.home-door__figure {
+  margin: auto 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(4rem, 9vw, 8rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+.home-door__figure small {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--mk-muted);
+}
+.home-door__marquee {
+  margin-inline: calc(clamp(18px, 2vw, 26px) * -1);
+  padding-block: 14px 18px;
+  overflow: hidden;
+  border-top: 1px solid var(--mk-outline-soft);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.home-door__track {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  animation: home-marquee 48s linear infinite;
+}
+.home-door:hover .home-door__track {
+  animation-play-state: paused;
+}
+@keyframes home-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.home-door__chip {
+  height: 30px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--mk-surface-2);
+  color: var(--mk-muted);
+  font-family: var(--mk-font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.home-door__chip--new {
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+}
+.home-door__chip--new::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: var(--mk-accent);
+}
+
+/* 02: one line of code */
+.home-door__code {
+  margin-top: auto;
+  padding: 12px 14px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--mk-bg);
+  border: 1px solid var(--mk-outline-soft);
+  font-family: var(--mk-font-mono);
+  font-size: 12px;
+  color: var(--mk-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.home-door__code span {
+  color: var(--mk-muted);
+}
+
+/* 03: every theme's accent, each dot scoped to its own [data-mk-theme] */
+.home-door__themes {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.home-door__theme {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--mk-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 18%, transparent);
+  transition: scale 0.5s var(--mk-ease-swatch);
+}
+.home-door:hover .home-door__theme {
+  scale: 1.12;
+}
+.home-door:hover .home-door__theme:nth-child(odd) {
+  scale: 0.9;
+}
+
+/* 04: the version */
+.home-door__version {
+  margin: auto 0 0;
+  font-family: var(--mk-font-mono);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 1100px) {
+  .home-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .home-door--components {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 420px;
+  }
+  .home-door--guide {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .home-door--design,
+  .home-door--releases {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-door--design,
+  .home-door--releases {
+    grid-column: 1 / -1;
+  }
+  .home-cli__box {
+    font-size: 11.5px;
+    padding-left: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-door__track {
+    animation: none;
+  }
+  .home-pill,
+  .home-door,
+  .home-door__go,
+  .home-door__theme {
+    transition: none;
+  }
+}

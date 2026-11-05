@@ -1,0 +1,70 @@
+---
+import '../_shared/ui-demo.css';
+import './demo.css';
+import { SECTIONS, RANGES, pad } from './content';
+const first = SECTIONS[0];
+---
+<div class="blobnav-demo" data-blobnav-demo>
+  <article class="blobnav-site">
+    <mk-blob-nav class="mk-blob-nav" aria-label="Principal" data-customize-target data-site-nav>
+      {SECTIONS.map((section) => <button type="button">{section.label}</button>)}
+    </mk-blob-nav>
+    <section class="blobnav-hero" aria-live="polite" data-hero>
+      <p class="blobnav-hero__eyebrow"><span data-hero-index>{pad(0)}</span><span>·</span><span data-hero-label>{first.label}</span></p>
+      <h3 data-hero-title>{first.title}</h3>
+      <p class="blobnav-hero__copy" data-hero-copy>{first.copy}</p>
+      <ul class="blobnav-hero__chips" data-hero-chips>
+        {first.chips.map((chip) => <li>{chip}</li>)}
+      </ul>
+    </section>
+  </article>
+
+  <article class="ui-card blobnav-compact">
+    <div class="blobnav-compact__figure">
+      <span class="ui-meta">Visitas · <span data-range-label>{RANGES[1].label.toLowerCase()}</span></span>
+      <strong data-range-figure>{RANGES[1].visits}</strong>
+    </div>
+    <mk-blob-nav class="mk-blob-nav" mode="tabs" aria-label="Periodo" initial-active="1" particle-count="9" particle-distances="54, 6" animation-time="520" data-range-nav>
+      {RANGES.map((range) => <button type="button">{range.label}</button>)}
+    </mk-blob-nav>
+    <p class="ui-meta">Pestañas: elige con las flechas, Inicio y Fin.</p>
+  </article>
+</div>
+
+<script>
+  import { blurIn, rollDigits } from '@yewdiel21/motion-kit';
+  import { SECTIONS, RANGES, pad } from './content';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-blobnav-demo]')) {
+    const hero = root.querySelector<HTMLElement>('[data-hero]')!;
+    const index = hero.querySelector<HTMLElement>('[data-hero-index]')!;
+    const label = hero.querySelector<HTMLElement>('[data-hero-label]')!;
+    const title = hero.querySelector<HTMLElement>('[data-hero-title]')!;
+    const copy = hero.querySelector<HTMLElement>('[data-hero-copy]')!;
+    const chips = hero.querySelector<HTMLElement>('[data-hero-chips]')!;
+    let current = 0;
+
+    root.querySelector('[data-site-nav]')!.addEventListener('mk:change', (event) => {
+      const next = (event as CustomEvent<{ index: number }>).detail.index;
+      const section = SECTIONS[next];
+      if (!section) return;
+      rollDigits(index, pad(next), next > current ? 1 : -1);
+      current = next;
+      label.textContent = section.label;
+      title.textContent = section.title;
+      copy.textContent = section.copy;
+      chips.replaceChildren(...section.chips.map((chip) => Object.assign(document.createElement('li'), { textContent: chip })));
+      blurIn([label, title, copy, ...chips.children], { from: 'rise', stagger: 0.04 });
+    });
+
+    const figure = root.querySelector<HTMLElement>('[data-range-figure]')!;
+    const rangeLabel = root.querySelector<HTMLElement>('[data-range-label]')!;
+    let range = 1;
+    root.querySelector('[data-range-nav]')!.addEventListener('mk:change', (event) => {
+      const next = (event as CustomEvent<{ index: number }>).detail.index;
+      rollDigits(figure, RANGES[next]!.visits, next > range ? 1 : -1);
+      rangeLabel.textContent = RANGES[next]!.label.toLowerCase();
+      range = next;
+    });
+  }
+</script>

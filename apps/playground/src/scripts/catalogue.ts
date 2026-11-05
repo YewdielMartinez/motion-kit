@@ -130,6 +130,13 @@ export function initCatalogue(root: HTMLElement, options: CatalogueOptions = {})
     frame.tabIndex = -1;
     frame.setAttribute('aria-hidden', 'true');
     frame.addEventListener('load', () => {
+      try {
+        frame.contentWindow?.postMessage({
+          type: 'mk-theme:sync',
+          theme: document.documentElement.dataset.mkTheme || 'oled',
+          resolved: document.documentElement.dataset.mkMode || 'dark',
+        }, '*');
+      } catch {}
       frame.dataset.ready = '';
       if (!state.poster) skeletonOf(state)?.setLoading(false);
       settle(state);
@@ -239,7 +246,18 @@ export function initCatalogue(root: HTMLElement, options: CatalogueOptions = {})
   // The viewer: the full demo in an iframe, with a skeleton until it has loaded.
   const dialog = parts.dialog(viewer);
   const viewerLoading = viewerSkeleton ? parts.skeleton(viewerSkeleton) : null;
-  viewerFrame.addEventListener('load', () => { if (viewerFrame.getAttribute('src')) viewerLoading?.setLoading(false); }, listen);
+  viewerFrame.addEventListener('load', () => {
+    if (viewerFrame.getAttribute('src')) {
+      try {
+        viewerFrame.contentWindow?.postMessage({
+          type: 'mk-theme:sync',
+          theme: document.documentElement.dataset.mkTheme || 'oled',
+          resolved: document.documentElement.dataset.mkMode || 'dark',
+        }, '*');
+      } catch {}
+      viewerLoading?.setLoading(false);
+    }
+  }, listen);
   function openViewer(name: string, trigger: HTMLElement | null) {
     if (typeof viewer.showModal !== 'function') return;
     opener = trigger ?? searchBox;

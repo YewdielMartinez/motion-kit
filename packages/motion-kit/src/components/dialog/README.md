@@ -72,6 +72,8 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 | `labels` | `close-label` | `{ close: 'Cerrar', float, dock }` | Textos accesibles |
 | `size` | `size` | `md` (400 px) | `sm` 360, `lg` 640, `xl` 960 |
 
+`placement: 'side'` conserva 8 px de margen en escritorio y ocupa toda la pantalla por debajo de 680 px. La copia inerte del cierre conserva la colocación, el lado del drawer y la variante para mantener el tamaño y los radios durante la salida.
+
 ## Sheet
 
 ```html

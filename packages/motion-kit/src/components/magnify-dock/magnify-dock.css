@@ -1,0 +1,289 @@
+/* magnify-dock — a macOS-style shelf: square tiles (22 % corners) on a translucent tonal panel (24 px radius,
+   hairline ring, blur). The engine writes transforms only: the tiles grow from the baseline, the panel widens,
+   a pill label pops above the tile under the pointer and an accent dot marks the open ones.
+   Every colour falls back to the --mk-* tokens; set the custom properties on the dock or on any ancestor. */
+.mk-magnify-dock,
+mk-magnify-dock {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--mk-magnify-dock-gap, 6px);
+  box-sizing: border-box;
+  width: max-content;
+  padding: var(--mk-magnify-dock-padding, 8px);
+  padding-bottom: calc(var(--mk-magnify-dock-padding, 8px) + 4px);
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock):is([data-mk-position='left'], [data-mk-position='right']) {
+  flex-direction: column;
+  padding: var(--mk-magnify-dock-padding, 8px);
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='left'] {
+  align-items: flex-start;
+  padding-left: calc(var(--mk-magnify-dock-padding, 8px) + 4px);
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='right'] {
+  align-items: flex-end;
+  padding-right: calc(var(--mk-magnify-dock-padding, 8px) + 4px);
+}
+
+/* The shelf. It sits behind the tiles and widens with them (the engine moves its edges). */
+:is(.mk-magnify-dock, mk-magnify-dock) > [data-mk-dock-panel] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--mk-magnify-dock-radius, 24px);
+  background: var(--mk-magnify-dock-panel, color-mix(in srgb, var(--mk-surface-3) 62%, transparent));
+  box-shadow:
+    inset 0 0 0 1px var(--mk-magnify-dock-border, color-mix(in srgb, var(--mk-text) 11%, transparent)),
+    inset 0 1px 0 color-mix(in srgb, var(--mk-bg) 18%, transparent),
+    0 18px 40px -22px color-mix(in srgb, var(--mk-shadow-color, #000) 70%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-variant='solid'] > [data-mk-dock-panel] {
+  background: var(--mk-magnify-dock-panel, var(--mk-surface-2));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Items: a transparent square the engine scales; the tile inside is the visual (and presses, and hops). */
+:is(.mk-magnify-dock, mk-magnify-dock) > :is(a, button) {
+  position: relative;
+  flex: none;
+  display: block;
+  box-sizing: border-box;
+  width: var(--mk-magnify-dock-size, 48px);
+  height: var(--mk-magnify-dock-size, 48px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 23%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='left'] > :is(a, button) {
+  transform-origin: 0 50%;
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='right'] > :is(a, button) {
+  transform-origin: 100% 50%;
+}
+
+/* Before the engine runs, the item itself looks like a tile. */
+:is(.mk-magnify-dock, mk-magnify-dock):not([data-mk-ready]) > :is(a, button),
+[data-mk-dock-tile] {
+  display: grid;
+  place-items: center;
+  background: var(--mk-magnify-dock-tile, linear-gradient(160deg, var(--mk-surface-5), var(--mk-surface-3)));
+  color: var(--mk-magnify-dock-icon, var(--mk-text));
+}
+
+[data-mk-dock-tile] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 23%;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 8%, transparent),
+    0 4px 10px -6px color-mix(in srgb, var(--mk-shadow-color, #000) 75%, transparent);
+  transform-origin: 50% 100%;
+  transition: filter 0.2s ease;
+  user-select: none;
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='left'] [data-mk-dock-tile] {
+  transform-origin: 0 50%;
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='right'] [data-mk-dock-tile] {
+  transform-origin: 100% 50%;
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock) [data-mk-dock-tile] > .mk-icon,
+:is(.mk-magnify-dock, mk-magnify-dock) > :is(a, button) > .mk-icon {
+  --mk-icon-fill: 1;
+  font-size: calc(var(--mk-magnify-dock-size, 48px) * 0.5);
+}
+
+[data-mk-dock-initial] {
+  font-size: calc(var(--mk-magnify-dock-size, 48px) * 0.42);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Held down: the tile darkens a step, like a pressed app icon. */
+[data-mk-dock-item]:active > [data-mk-dock-tile] {
+  filter: brightness(0.82);
+}
+
+/* The keyboard ring keeps 2 px at any magnification. */
+[data-mk-dock-item]:focus-visible > [data-mk-dock-tile] {
+  outline: calc(2px / var(--mk-dock-k, 1)) solid var(--mk-accent);
+  outline-offset: calc(3px / var(--mk-dock-k, 1));
+}
+
+[data-mk-dock-item]:is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+}
+
+[data-mk-dock-item]:is(:disabled, [aria-disabled='true']) > [data-mk-dock-tile] {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+
+/* The open dot: 4 px under the tile at any magnification (counter-scaled), popping in on the pop curve. */
+[data-mk-dock-dot] {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: calc(3px / var(--mk-dock-k, 1)) 0 0 -2px;
+  border-radius: 50%;
+  background: var(--mk-magnify-dock-dot, var(--mk-accent));
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0);
+  transform-origin: 50% 0;
+  scale: calc(1 / var(--mk-dock-k, 1));
+  transition:
+    opacity 0.2s ease,
+    transform 0.5s var(--mk-ease-pop);
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='left'] [data-mk-dock-dot] {
+  top: 50%;
+  right: 100%;
+  left: auto;
+  margin: -2px calc(3px / var(--mk-dock-k, 1)) 0 0;
+  transform-origin: 100% 50%;
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock)[data-mk-position='right'] [data-mk-dock-dot] {
+  top: 50%;
+  left: 100%;
+  margin: -2px 0 0 calc(3px / var(--mk-dock-k, 1));
+  transform-origin: 0 50%;
+}
+
+[data-mk-open] > [data-mk-dock-dot] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Dividers: a hairline across the shelf. */
+:is(.mk-magnify-dock, mk-magnify-dock) > [data-mk-dock-separator] {
+  flex: none;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 1px;
+  height: auto;
+  margin: 6px 3px;
+  padding: 0;
+  border: 0;
+  background: var(--mk-magnify-dock-border, color-mix(in srgb, var(--mk-text) 14%, transparent));
+}
+
+:is(.mk-magnify-dock, mk-magnify-dock):is([data-mk-position='left'], [data-mk-position='right']) > [data-mk-dock-separator] {
+  width: auto;
+  height: 1px;
+  margin: 3px 6px;
+}
+
+/* The label: a zero-size anchor the engine places at the tile's edge; the pill hangs off it. */
+[data-mk-dock-label] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+[data-mk-dock-label][data-mk-side='bottom'] {
+  align-items: flex-start;
+}
+
+[data-mk-dock-label][data-mk-side='right'] {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+[data-mk-dock-label][data-mk-side='left'] {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+[data-mk-dock-label][hidden] {
+  display: none;
+}
+
+[data-mk-dock-label-text] {
+  flex: none;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--mk-radius-full, 999px);
+  background: var(--mk-magnify-dock-label, var(--mk-glass-inverse, rgb(24 24 24 / 0.88)));
+  color: var(--mk-magnify-dock-label-text, var(--mk-on-glass-inverse, #fff));
+  box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--mk-shadow-color, #000) 55%, transparent);
+  font: 500 0.8125rem/1.2 var(--mk-font);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+[data-mk-dock-label][data-mk-side='top'] > [data-mk-dock-label-text] {
+  transform-origin: 50% 100%;
+}
+
+[data-mk-dock-label][data-mk-side='bottom'] > [data-mk-dock-label-text] {
+  transform-origin: 50% 0;
+}
+
+[data-mk-dock-label][data-mk-side='right'] > [data-mk-dock-label-text] {
+  transform-origin: 0 50%;
+}
+
+[data-mk-dock-label][data-mk-side='left'] > [data-mk-dock-label-text] {
+  transform-origin: 100% 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mk-dock-dot],
+  [data-mk-dock-tile] {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.mk-magnify-dock, mk-magnify-dock) > [data-mk-dock-panel] {
+    border: 1px solid CanvasText;
+  }
+  [data-mk-dock-tile] {
+    border: 1px solid ButtonText;
+  }
+  [data-mk-dock-dot] {
+    background: Highlight;
+  }
+}

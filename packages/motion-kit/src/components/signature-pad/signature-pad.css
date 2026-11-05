@@ -128,3 +128,4 @@ mk-signature-pad {
 }
 
 :is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-ghost] { pointer-events: none; }
+:is(.mk-signature-pad, mk-signature-pad) [data-mk-signature-surface] path { stroke: var(--mk-signature-ink, currentColor); }

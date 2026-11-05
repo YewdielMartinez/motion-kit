@@ -72,6 +72,26 @@ describe('surface helpers', () => {
     expect(ghost.querySelector('select')!.value).toBe('dos');
   });
 
+  test.each([
+    ['data-mk-placement', 'side'],
+    ['data-mk-placement', 'anchor'],
+    ['data-mk-drawer', 'left'],
+    ['data-mk-drawer', 'right'],
+    ['data-mk-drawer', 'bottom'],
+    ['data-mk-variant', 'sheet'],
+  ])('ghostOf preserves %s="%s" so closing keeps the surface layout', (attribute, value) => {
+    const surface = mount(`<dialog class="mk-dialog" ${attribute}="${value}" id="panel" role="dialog" aria-label="Panel"></dialog>`)
+      .firstElementChild as HTMLElement;
+    box(surface, { left: 8, top: 8, width: 400, height: 784 });
+    const ghost = ghostOf(surface)!;
+    expect(ghost.getAttribute(attribute)).toBe(value);
+    expect(ghost.style.width).toBe('400px');
+    expect(ghost.style.height).toBe('784px');
+    expect(ghost.matches('[id], [role], [aria-label], [open]')).toBe(false);
+    expect(ghost.inert).toBe(true);
+    expect(ghost.getAttribute('aria-hidden')).toBe('true');
+  });
+
   test('anchorSurface places below the opener, or clears on phones', () => {
     const surface = mount('<div></div>').firstElementChild as HTMLElement;
     box(surface, { left: 0, top: 0, width: 200, height: 100 });

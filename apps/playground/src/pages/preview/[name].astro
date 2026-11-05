@@ -1,8 +1,9 @@
 ---
 import '@yewdiel21/motion-kit/css';
-import '@yewdiel21/motion-kit/css/themes/oled';
+import '@yewdiel21/motion-kit/css/themes';
 import '@yewdiel21/motion-kit/css/fonts';
 import { MK_HEAD_SCRIPT } from '@yewdiel21/motion-kit/auto';
+import { themeHeadScript } from '@yewdiel21/motion-kit/theme';
 import PreviewDemo from '../../components/PreviewDemo';
 import InstallCommand from '../../components/InstallCommand.astro';
 import { recipes } from '../../lib/recipes';
@@ -11,15 +12,47 @@ import '../../styles/preview.css';
 
 export function getStaticPaths() { return recipes.map(recipe => ({ params: { name: recipe.name }, props: { recipe } })); }
 const { recipe } = Astro.props;
+const headThemeScript = themeHeadScript({ default: 'oled', mode: 'dark' });
 ---
 <!doctype html>
 <html lang="es" data-mk-theme="oled" data-mk-mode="dark" data-preview-name={recipe.name}>
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" /><meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{recipe.name} · motion-kit</title>
-    <script is:inline>if (new URLSearchParams(location.search).get('mode') === 'full') document.documentElement.dataset.previewMode = 'full';</script>
+    <script is:inline set:html={headThemeScript} />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        if (new URLSearchParams(location.search).get('mode') === 'full') root.dataset.previewMode = 'full';
+        var apply = function (theme, mode) {
+          if (theme) root.dataset.mkTheme = theme;
+          if (mode === 'light' || mode === 'dark') {
+            root.dataset.mkMode = mode;
+            root.style.colorScheme = mode;
+          }
+        };
+        apply(root.dataset.mkTheme, root.dataset.mkMode);
+        window.addEventListener('storage', function () {
+          try {
+            var raw = JSON.parse(localStorage.getItem('mk-theme') || 'null');
+            if (raw) {
+              var resolved = raw.mode === 'light' || raw.mode === 'dark'
+                ? raw.mode
+                : (matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark');
+              apply(raw.theme || 'oled', resolved);
+            }
+          } catch (e) {}
+        });
+        window.addEventListener('message', function (ev) {
+          var data = ev && ev.data;
+          if (data && data.type === 'mk-theme:sync') {
+            apply(data.theme, data.resolved);
+          }
+        });
+      })();
+    </script>
     <script is:inline set:html={MK_HEAD_SCRIPT} />
   </head>
   <body class="mk-app">

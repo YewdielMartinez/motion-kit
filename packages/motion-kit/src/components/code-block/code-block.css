@@ -1,13 +1,13 @@
-/* code-block — an editor surface, dark in both modes: a bar with three quiet dots, the file name, the language and a
+/* code-block — an editor surface, adaptive to dark and light modes: a bar with three quiet dots, the file name, the language and a
    glass copy button; mono lines with syntax colours, optional numbers and marked lines. A squared surface (radius 12)
    so long lines never run into a curved corner. */
 .mk-code-block,
 mk-code-block {
   --mk-code-radius: var(--mk-radius-sm, 12px);
-  --mk-code-bg: #0e0f11;
-  --mk-code-bar: #16171a;
-  --mk-code-text: #e6e8ec;
-  --mk-code-muted: #8a909b;
+  --mk-code-bg: var(--mk-surface-2, #0c0c0c);
+  --mk-code-bar: var(--mk-surface-3, #121212);
+  --mk-code-text: var(--mk-text, #ffffff);
+  --mk-code-muted: var(--mk-muted, #a1a1a1);
   --mk-code-line: rgb(255 255 255 / 0.035);
   --mk-code-mark: rgb(196 165 255 / 0.1);
   --mk-code-keyword: #c4a5ff;
@@ -20,21 +20,44 @@ mk-code-block {
   --mk-code-property: #8fd6ff;
   --mk-code-punctuation: #9aa0aa;
   --mk-code-operator: #c9ced6;
-  /* The scroll-area bar, light on the editor in both modes; dragged, it takes the keyword colour like the focus ring. */
-  --mk-scroll-thumb: rgb(255 255 255 / 0.2);
-  --mk-scroll-thumb-hover: rgb(255 255 255 / 0.36);
+  --mk-scroll-thumb: color-mix(in srgb, var(--mk-code-text) 20%, transparent);
+  --mk-scroll-thumb-hover: color-mix(in srgb, var(--mk-code-text) 36%, transparent);
   --mk-scroll-thumb-active: var(--mk-code-keyword);
-  --mk-scroll-rail: rgb(255 255 255 / 0.05);
+  --mk-scroll-rail: color-mix(in srgb, var(--mk-code-text) 5%, transparent);
   position: relative;
   display: block;
   overflow: hidden;
   border-radius: var(--mk-code-radius);
   background: var(--mk-code-bg);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 18px 40px -24px rgb(0 0 0 / 0.55);
+    inset 0 0 0 1px color-mix(in srgb, var(--mk-code-text) 7%, transparent),
+    0 18px 40px -24px rgb(0 0 0 / 0.35);
   color: var(--mk-code-text);
   color-scheme: dark;
+}
+
+:root[data-mk-mode='light'] :is(.mk-code-block, mk-code-block),
+[data-mk-mode='light'] :is(.mk-code-block, mk-code-block) {
+  --mk-code-bg: var(--mk-surface-2, #f7f7f7);
+  --mk-code-bar: var(--mk-surface-3, #f2f2f2);
+  --mk-code-text: var(--mk-text, #000000);
+  --mk-code-muted: var(--mk-muted, #525252);
+  --mk-code-line: color-mix(in srgb, var(--mk-text, #000000) 4.5%, transparent);
+  --mk-code-mark: color-mix(in srgb, var(--mk-accent, #000000) 10%, transparent);
+  --mk-code-keyword: #6938ef;
+  --mk-code-string: #18794e;
+  --mk-code-number: #b54708;
+  --mk-code-comment: #767380;
+  --mk-code-function: #175cd3;
+  --mk-code-tag: #c01048;
+  --mk-code-attr: #93370d;
+  --mk-code-property: #026aa2;
+  --mk-code-punctuation: #5c5966;
+  --mk-code-operator: #3b3844;
+  box-shadow:
+    inset 0 0 0 1px var(--mk-outline-soft, rgb(0 0 0 / 0.08)),
+    0 14px 32px -22px rgb(0 0 0 / 0.12);
+  color-scheme: light;
 }
 
 :is(.mk-code-block, mk-code-block) [data-mk-code-header] {
@@ -44,7 +67,7 @@ mk-code-block {
   min-height: 3rem;
   padding: 0.4rem 0.45rem 0.4rem 1rem;
   background: var(--mk-code-bar);
-  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--mk-code-text) 7%, transparent);
   font-family: var(--mk-font);
   font-size: 0.8125rem;
 }
@@ -59,7 +82,7 @@ mk-code-block {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.14);
+  background: color-mix(in srgb, var(--mk-code-text) 16%, transparent);
 }
 
 :is(.mk-code-block, mk-code-block) [data-mk-code-title] {
@@ -75,7 +98,7 @@ mk-code-block {
 :is(.mk-code-block, mk-code-block) [data-mk-code-language] {
   padding: 0.15rem 0.5rem;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.07);
+  background: color-mix(in srgb, var(--mk-code-text) 7%, transparent);
   color: var(--mk-code-muted);
   font-family: var(--mk-font-mono, ui-monospace, monospace);
   font-size: 0.75rem;
@@ -90,7 +113,7 @@ mk-code-block {
   font-size: 0.875rem;
   line-height: 1.7;
   tab-size: 2;
-  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  scrollbar-color: color-mix(in srgb, var(--mk-code-text) 22%, transparent) transparent;
 }
 
 :is(.mk-code-block, mk-code-block) pre:focus-visible {
@@ -166,10 +189,10 @@ mk-code-block {
   overflow: hidden;
   border: 0;
   border-radius: var(--mk-radius-xs, 8px);
-  background: rgb(255 255 255 / 0.08);
+  background: color-mix(in srgb, var(--mk-code-text) 8%, transparent);
   box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 0.08),
-    inset -1px -1px 1px rgb(255 255 255 / 0.04);
+    inset 1px 1px 1px color-mix(in srgb, var(--mk-code-text) 8%, transparent),
+    inset -1px -1px 1px color-mix(in srgb, var(--mk-code-text) 4%, transparent);
   color: var(--mk-code-text);
   font-family: var(--mk-font);
   font-size: 0.8125rem;
@@ -189,7 +212,7 @@ mk-code-block {
 }
 
 :is(.mk-code-block, mk-code-block) [data-mk-code-copy]:hover {
-  background: rgb(255 255 255 / 0.14);
+  background: color-mix(in srgb, var(--mk-code-text) 14%, transparent);
 }
 
 :is(.mk-code-block, mk-code-block) [data-mk-code-copy]:focus-visible {
@@ -198,8 +221,8 @@ mk-code-block {
 }
 
 :is(.mk-code-block, mk-code-block)[data-mk-copied] [data-mk-code-copy] {
-  background: #e6e8ec;
-  color: #0e0f11;
+  background: var(--mk-code-text);
+  color: var(--mk-code-bg);
 }
 
 :is(.mk-code-block, mk-code-block)[data-mk-copy-error] [data-mk-code-copy] {

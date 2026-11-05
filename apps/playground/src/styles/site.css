@@ -1,18 +1,20 @@
 * { box-sizing: border-box; margin: 0; }
-html { background: #000; -webkit-font-smoothing: antialiased; scroll-padding-top: 30px; }
-body { min-height: 100dvh; overflow-x: clip; background: #000; }
+html { background: var(--mk-bg, #000000); color: var(--mk-text, #ffffff); -webkit-font-smoothing: antialiased; scroll-padding-top: 108px; }
+body { min-height: 100dvh; overflow-x: clip; background: var(--mk-bg, #000000); color: var(--mk-text, #ffffff); }
+html[data-mk-mode='light'], html[data-mk-mode='light'] body { background: var(--mk-bg, #ffffff); color: var(--mk-text, #000000); }
+html[data-mk-mode='dark'], html[data-mk-mode='dark'] body { background: var(--mk-bg, #000000); color: var(--mk-text, #ffffff); }
 img { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; }
 a { color: inherit; }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--mk-text); outline-offset: 5px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--mk-text); outline-offset: 4px; }
 .site-wrap { width: min(1240px, calc(100% - 88px)); margin-inline: auto; }
 .site-skip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.site-skip:focus { position: fixed; top: 12px; left: 12px; z-index: 30; width: auto; height: auto; clip-path: none; padding: 12px; background: #fff; color: #000; }
+.site-skip:focus { position: fixed; top: 12px; left: 12px; z-index: 40; width: auto; height: auto; clip-path: none; padding: 12px; background: var(--mk-text); color: var(--mk-bg); border-radius: 8px; }
 .site-heading { padding-block: 28px 20px; }
 .site-heading > a { display: inline-block; margin-bottom: 12px; color: var(--mk-muted); font-size: 12px; text-decoration: none; }
 .site-heading h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing: -.04em; font-weight: 450; }
 .muted { color: var(--mk-muted); }
-.lead { font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: .92; letter-spacing: -.045em; font-weight: 400; }
+.lead { font-size: clamp(2.25rem, 4.5vw, 3.75rem); line-height: 1.02; letter-spacing: -.04em; font-weight: 450; }
 .demo-label { margin-bottom: 1.5rem; color: var(--mk-muted); font-size: .8125rem; }
 .split { display: grid; gap: 2rem; padding: 2rem clamp(1rem, 4vw, 3rem) 6rem; }
 .panel { min-width: 0; position: relative; }

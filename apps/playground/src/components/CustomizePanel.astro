@@ -1,0 +1,81 @@
+---
+import type { CustomizeSpec, PropSpec } from '../lib/customize';
+
+interface Props {
+  name: string;
+  spec: CustomizeSpec;
+}
+
+const { name, spec } = Astro.props;
+const live = spec.props.filter((prop): prop is PropSpec & { control: NonNullable<PropSpec['control']> } => !!prop.control);
+const serial = JSON.stringify(live.map(({ name, default: value, control, css, attr }) => ({ name, default: value, control, css, attr })));
+---
+
+{live.length > 0 && (
+  <section class="doc-customize" data-customize={name} data-customize-spec={serial} aria-labelledby="customize-title">
+    <header class="doc-customize__head">
+      <div class="doc-customize__heading">
+        <span class="mk-icon doc-customize__glyph" aria-hidden="true">tune</span>
+        <div>
+          <h3 class="doc-customize__title" id="customize-title">Personalizar</h3>
+          <p class="doc-customize__meta" data-customize-meta>{live.length} ajustes en vivo · Vanilla y React</p>
+        </div>
+      </div>
+      <button type="button" class="doc-customize__reset" data-customize-reset disabled>
+        <span class="mk-icon" aria-hidden="true">restart_alt</span>
+        <span>Restablecer</span>
+      </button>
+    </header>
+
+    <div class="doc-customize__grid">
+      {live.map(prop => {
+        const control = prop.control;
+        const id = `customize-${name}-${prop.name}`;
+        return (
+          <div class="doc-customize__row" data-customize-row={prop.name} data-kind={control.kind}>
+            <label class="doc-customize__label" for={control.kind === 'toggle' || control.kind === 'text' ? id : undefined} title={prop.description}>
+              <code>{prop.name}</code>
+              <span class="doc-customize__dot" data-customize-dot aria-hidden="true"></span>
+            </label>
+            <div class="doc-customize__control">
+              {control.kind === 'color' && (
+                <mk-color-field class="mk-color-field doc-customize__color" data-customize-input value={String(prop.default ?? '#000000')} label={prop.name}></mk-color-field>
+              )}
+              {control.kind === 'range' && (
+                <mk-range-slider
+                  class="mk-range-slider doc-customize__range"
+                  data-customize-input
+                  data-unit={control.unit ?? ''}
+                  min={String(control.min)}
+                  max={String(control.max)}
+                  step={String(control.step ?? 1)}
+                  label={prop.name}
+                >
+                  <div data-mk-range-track>
+                    <input type="range" data-mk-range-input min={control.min} max={control.max} step={control.step ?? 1} value={Number(prop.default ?? control.min)} />
+                  </div>
+                  <output data-mk-range-output></output>
+                </mk-range-slider>
+              )}
+              {control.kind === 'toggle' && (
+                <input id={id} type="checkbox" role="switch" class="mk-switch doc-customize__switch" data-customize-input checked={prop.default === true} />
+              )}
+              {control.kind === 'select' && (
+                <mk-select class="mk-select doc-customize__select" data-customize-input label={prop.name} value={String(prop.default ?? '')}>
+                  <select name={prop.name} aria-label={prop.name}>
+                    {control.options.map(option => (
+                      <option value={option} selected={option === String(prop.default)}>{option}</option>
+                    ))}
+                  </select>
+                </mk-select>
+              )}
+              {control.kind === 'text' && (
+                <input id={id} type="text" class="doc-customize__text" data-customize-input value={String(prop.default ?? '')} spellcheck="false" autocomplete="off" />
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+)}

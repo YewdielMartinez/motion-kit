@@ -1,0 +1,41 @@
+---
+export interface TocItem {
+  id: string;
+  label: string;
+  filter?: string;
+  framework?: 'vanilla' | 'react' | null;
+}
+
+interface Props {
+  items?: ReadonlyArray<TocItem>;
+  entryName?: string;
+}
+
+const { items = [] } = Astro.props;
+---
+
+<aside class="docs-toc" aria-label="En esta página" data-docs-toc>
+  {items.length > 0 && (
+    <div class="docs-toc__sticky">
+      <p class="docs-toc__title">En esta página</p>
+      <div class="docs-toc__rail">
+        <span class="docs-toc__indicator" data-toc-indicator aria-hidden="true"></span>
+        <ul class="docs-toc__list" data-toc-list>
+          {items.map((item, index) => (
+            <li data-framework-only={item.framework ?? undefined}>
+              <a
+                href={`#${item.id}`}
+                class="docs-toc__link"
+                data-toc-link={item.id}
+                data-toc-filter={item.filter}
+                data-active={index === 0 ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )}
+</aside>

@@ -1,9 +1,235 @@
-.mk-input-otp, mk-input-otp { --mk-otp-size: 2.75rem; --mk-otp-gap: .4rem; display: inline-block; position: relative; max-width: 100%; }
-.mk-input-otp [data-mk-otp-slots], mk-input-otp [data-mk-otp-slots] { display: flex; flex-wrap: wrap; gap: var(--mk-otp-gap); }
-.mk-input-otp__slot { box-sizing: border-box; width: var(--mk-otp-size); height: 3.5rem; display: grid; place-items: center; border: 1px solid var(--mk-outline-soft); border-radius: var(--mk-radius-sm); color: var(--mk-text); background: var(--mk-surface-1); font: 1.5rem var(--mk-font-mono, monospace); transition: border-color .2s, background .2s, transform .2s; }
-.mk-input-otp__slot[data-mk-active] { outline: 2px solid var(--mk-accent); outline-offset: 2px; background: var(--mk-accent-soft); color: var(--mk-on-accent-soft); transform: translateY(-2px); }
-.mk-input-otp [data-mk-otp-input], mk-input-otp [data-mk-otp-input] { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; border: 0; background: transparent; color: transparent; caret-color: transparent; outline: 0; font: 1.5rem var(--mk-font-mono, monospace); letter-spacing: calc(var(--mk-otp-size) + var(--mk-otp-gap) - 1ch); padding: 0 0 0 calc((var(--mk-otp-size) - 1ch) / 2); }
-.mk-input-otp:has([aria-invalid=true]) .mk-input-otp__slot, mk-input-otp:has([aria-invalid=true]) .mk-input-otp__slot { border-color: var(--mk-error); }
-.mk-input-otp:has(:disabled), mk-input-otp:has(:disabled) { opacity: .45; }
-@media (max-width: 420px) { .mk-input-otp, mk-input-otp { --mk-otp-size: 2.25rem; --mk-otp-gap: .3rem; } }
-@media (prefers-reduced-motion: reduce) { .mk-input-otp__slot { transition: none; transform: none !important; } }
+/* input-otp — "code slots": tonal slots under one transparent native input. A landed digit sits on a fill
+   (accent) that springs in; the focused slot carries a ring and a blinking caret; error tints the fills with the
+   danger colour while they drain; success merges the fills into one wash. Colours fall back to the theme tokens. */
+.mk-input-otp,
+mk-input-otp {
+  --mk-otp-size: 2.75rem;
+  --mk-otp-gap: 0.5rem;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--mk-font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-slots] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mk-otp-gap);
+  border-radius: min(var(--mk-otp-radius, 12px), var(--mk-otp-size) / 2);
+}
+
+.mk-input-otp__slot {
+  --_radius: min(var(--mk-otp-radius, 12px), var(--mk-otp-size) / 2);
+  --_slot: var(--mk-otp-slot, var(--mk-surface-4));
+  --_ink: var(--mk-otp-ink, var(--mk-text));
+  --_accent: var(--mk-otp-accent, var(--mk-accent));
+  --_danger: var(--mk-otp-danger, var(--mk-error));
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--mk-otp-size);
+  height: calc(var(--mk-otp-size) * 1.25);
+  border-radius: var(--_radius);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  background: var(--_slot);
+  color: var(--mk-otp-digit, var(--mk-on-accent));
+  font-size: calc(var(--mk-otp-size) * 0.5);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    outline-color 0.2s ease,
+    outline-offset 0.35s var(--mk-ease-swatch, cubic-bezier(0.38, 0.49, 0, 1.5));
+}
+
+/* The fill: rounded like the slot, it rises in on a spring and drains by its level (--mk-otp-level 0 → 1).
+   While merging (--mk-otp-merge 0 → 1, success) it reaches across half of each gap and squares its inner corners. */
+.mk-input-otp__fill {
+  --_l: calc(var(--mk-otp-merge, 0) * (var(--mk-otp-gap) / 2 + 0.5px));
+  --_r: var(--_l);
+  --_inner: calc(var(--_radius) * (1 - var(--mk-otp-merge, 0)));
+  position: absolute;
+  inset: 0 calc(var(--_r) * -1) 0 calc(var(--_l) * -1);
+  border-radius: var(--_inner);
+  background: var(--_accent);
+  opacity: 0;
+  clip-path: inset(calc(var(--mk-otp-level, 0) * 100%) 0 0 0);
+  pointer-events: none;
+  transition: background-color 0.2s ease;
+}
+
+.mk-input-otp__fill[data-mk-on] {
+  opacity: 1;
+}
+
+.mk-input-otp__slot:first-child > .mk-input-otp__fill {
+  --_l: 0px;
+  border-start-start-radius: var(--_radius);
+  border-end-start-radius: var(--_radius);
+}
+
+.mk-input-otp__slot:last-child > .mk-input-otp__fill {
+  --_r: 0px;
+  border-start-end-radius: var(--_radius);
+  border-end-end-radius: var(--_radius);
+}
+
+/* The digit rides on its fill; it keeps the slot's centre while the fill widens. */
+.mk-input-otp__fill::after {
+  position: absolute;
+  inset: 0 var(--_r) 0 var(--_l);
+  display: grid;
+  place-items: center;
+  content: attr(data-mk-glyph);
+}
+
+:is(.mk-input-otp, mk-input-otp)[data-mk-mask] .mk-input-otp__fill::after {
+  content: '';
+  background: radial-gradient(circle, currentColor 0 0.19em, transparent calc(0.19em + 0.6px));
+}
+
+.mk-input-otp__fill[data-mk-danger],
+:is(.mk-input-otp, mk-input-otp)[data-mk-status='error'] .mk-input-otp__fill,
+:is(.mk-input-otp, mk-input-otp):has(> [data-mk-otp-input][aria-invalid='true']) .mk-input-otp__fill {
+  background: var(--_danger);
+}
+
+.mk-input-otp__caret {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 44%;
+  border-radius: 1px;
+  background: var(--_ink);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+:is(.mk-input-otp, mk-input-otp):not([data-mk-no-caret], [data-mk-status='success']) .mk-input-otp__slot[data-mk-active]:not([data-mk-filled]) > .mk-input-otp__caret {
+  opacity: 1;
+  animation: mk-otp-caret 1.2s ease-out infinite;
+}
+
+@keyframes mk-otp-caret {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+
+  20%,
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The text of each slot mirrors the value for tools; the visible digit is the fill's. */
+.mk-input-otp__char {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  :is(.mk-input-otp, mk-input-otp):hover:not(:has(> [data-mk-otp-input]:disabled), [data-mk-status='success']) .mk-input-otp__slot {
+    background: color-mix(in srgb, var(--_ink) 5%, var(--_slot));
+  }
+}
+
+.mk-input-otp__slot[data-mk-active] {
+  outline-color: var(--_accent);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--_ink) 8%, var(--_slot));
+}
+
+.mk-input-otp__slot[data-mk-selected] {
+  outline-color: color-mix(in srgb, var(--_accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+:is(.mk-input-otp, mk-input-otp)[data-mk-status='error'] .mk-input-otp__slot[data-mk-active] {
+  outline-color: var(--_danger);
+}
+
+/* Old visual kept: aria-invalid on the input rings every slot in the danger colour. A reject under
+   reduced motion leaves the same ring until the next digit. */
+:is(.mk-input-otp, mk-input-otp):is(:has(> [data-mk-otp-input][aria-invalid='true']), [data-mk-rejected]) .mk-input-otp__slot {
+  box-shadow: inset 0 0 0 1.5px var(--_danger);
+}
+
+:is(.mk-input-otp, mk-input-otp)[data-mk-status='success'] .mk-input-otp__slot {
+  outline-color: transparent;
+}
+
+/* The native input: transparent, its characters spaced to sit over the slots so clicks place the caret. */
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-input] {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 0 0 calc((var(--mk-otp-size) - 1ch) / 2);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font: 1.5rem var(--mk-font-mono, monospace);
+  letter-spacing: calc(var(--mk-otp-size) + var(--mk-otp-gap) - 1ch);
+  cursor: text;
+  -webkit-text-fill-color: transparent;
+}
+
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-input]::selection {
+  background: transparent;
+  color: transparent;
+}
+
+/* SMS autofill must not paint the browser's autofill background over the slots. */
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-input]:autofill {
+  transition: background-color 600000s 0s;
+}
+
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-input]:-webkit-autofill {
+  transition: background-color 600000s 0s;
+}
+
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-input]:is(:disabled, [readonly]) {
+  cursor: default;
+}
+
+:is(.mk-input-otp, mk-input-otp):has(> [data-mk-otp-input]:disabled) {
+  opacity: 0.45;
+}
+
+:is(.mk-input-otp, mk-input-otp):has(> [data-mk-otp-input]:disabled) [data-mk-otp-input] {
+  cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .mk-input-otp,
+  mk-input-otp {
+    --mk-otp-size: 2.5rem;
+    --mk-otp-gap: 0.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-input-otp__slot,
+  .mk-input-otp__fill {
+    transition: none;
+  }
+
+  .mk-input-otp__slot[data-mk-active]:not([data-mk-filled]) > .mk-input-otp__caret {
+    animation: none !important;
+  }
+}

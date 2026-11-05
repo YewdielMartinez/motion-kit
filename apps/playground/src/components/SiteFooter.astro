@@ -1,11 +1,65 @@
-<footer class="site-footer site-wrap">
-  <span>Yewdiel Medina</span>
-  <div><a href="https://github.com/YewdielMartinez/motion-kit" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.npmjs.com/package/@yewdiel21/motion-kit" target="_blank" rel="noopener noreferrer">npm ↗</a></div>
+---
+import { CURRENT_VERSION, NPM_URL, PORTFOLIO_URL, REPO_URL } from '../lib/releases';
+---
+<div class="footer-phantom" data-mk-phantom aria-hidden="true"></div>
+<footer class="mk-stretch-footer site-footer" data-mk="stretch-footer" data-site-footer>
+  <p class="site-footer__title" data-mk="fit-text" data-mk-footer-title>Motion Kit</p>
+  <div class="site-footer__bottom">
+    <ul class="site-footer__links" aria-label="Pie de página">
+      <li><a class="mk-stretch" href="/">Inicio</a></li>
+      <li><a class="mk-stretch" href="/components/">Componentes</a></li>
+      <li><a class="mk-stretch" href="/getting-started/">Guía</a></li>
+      <li><a class="mk-stretch" href="/design/">Diseño</a></li>
+      <li><a class="mk-stretch" href="/releases/">Changelog</a></li>
+      <li><a class="mk-stretch" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">Portfolio ↗</a></li>
+      <li><a class="mk-stretch" href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+      <li><a class="mk-stretch" href={NPM_URL} target="_blank" rel="noopener noreferrer">npm ↗</a></li>
+    </ul>
+    <small class="site-footer__copy">
+      © 2026 <a class="mk-stretch" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">Yewdiel Medina</a> · v{CURRENT_VERSION}
+    </small>
+  </div>
 </footer>
+
 <style>
-  .site-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--mk-outline-soft); padding-block: 23px; color: var(--mk-muted); font-size: 10px; }
-  .site-footer div { display: flex; gap: 24px; }
-  a { text-decoration: none; }
-  a:hover { color: var(--mk-text); }
-  @media (max-width: 640px) { .site-footer { align-items: flex-start; gap: 20px; font-size: 9px; } .site-footer div { gap: 17px; } }
+  .site-footer {
+    padding-inline: clamp(1rem, 4vw, 4.5rem);
+    padding-bottom: max(env(safe-area-inset-bottom), 1.5rem);
+    background: var(--mk-text);
+    color: var(--mk-bg);
+    gap: clamp(1.5rem, 4vh, 3rem);
+  }
+  .site-footer__title {
+    margin: 0 0 0 -0.04em;
+    font-size: clamp(5rem, 21vw, 24rem);
+    font-weight: 400;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+    user-select: none;
+  }
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+  }
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem clamp(1rem, 2.5vw, 2.75rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(0.95rem, 1.15vw, 1.15rem);
+    letter-spacing: -0.01em;
+  }
+  .site-footer__copy {
+    font-size: 0.8125rem;
+    opacity: 0.72;
+  }
+  .site-footer a {
+    color: inherit;
+    text-decoration: none;
+  }
 </style>

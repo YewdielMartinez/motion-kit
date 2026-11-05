@@ -1,75 +1,180 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import InstallCommand from '../components/InstallCommand.astro';
-import { catalogueEntries, categories } from '../lib/catalogue';
-import '../styles/catalogue.css';
+import { recipes } from '../lib/recipes';
+import { CURRENT_VERSION, releases } from '../lib/releases';
+import '../styles/home.css';
+
+const PM_COMMANDS = [
+  { id: 'npm', label: 'npm', cmd: 'npx @yewdiel21/motion-kit@latest add all' },
+  { id: 'pnpm', label: 'pnpm', cmd: 'pnpm dlx @yewdiel21/motion-kit@latest add all' },
+  { id: 'yarn', label: 'yarn', cmd: 'yarn dlx @yewdiel21/motion-kit@latest add all' },
+  { id: 'bun', label: 'bun', cmd: 'bun x @yewdiel21/motion-kit@latest add all' },
+];
+
+const THEMES = [
+  'oled', 'black', 'gray', 'blue', 'cold-blue', 'super-blue', 'purple', 'pink', 'pastel-pink', 'red',
+  'orange', 'brown', 'green', 'black-green', 'neogreen', 'funny', 'modern-1', 'new', 'new2',
+];
+
+const latest = releases[0];
+const fresh = recipes.filter(entry => entry.since === CURRENT_VERSION.replace(/\.\d+$/, '.0'));
+const newest = (fresh.length ? fresh : recipes.slice(-8)).map(entry => entry.name);
+const marquee = [...newest, ...recipes.filter(entry => !newest.includes(entry.name)).slice(0, 14).map(entry => entry.name)];
+
+/* Faces the intro word cycles through; the title keeps the last one. Subset to the glyphs of "motion". */
+const INTRO_FONTS =
+  'https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Serif:ital@1&family=Pinyon+Script&family=Unbounded:wght@800&display=block&text=motion';
 ---
 
-<Layout title="Componentes" catalogue>
-  <main class="site-wrap catalogue-page" data-catalogue>
-    <section class="catalogue" id="componentes" aria-labelledby="catalogue-title">
-      <div class="intro"><h1 id="catalogue-title">Componentes.</h1><InstallCommand compact /></div>
-      <div class="toolbar" data-palette-host>
-        <div class="filters mk-segmented" data-filters aria-label="Categorías">
-          {categories.map(category => <button type="button" class="filter" data-mk-tab data-filter={category.id} aria-selected={category.id === 'all' ? 'true' : 'false'} aria-controls="catalogue-grid">{category.label}</button>)}
+<Layout
+  title="Inicio"
+  description="Motion Kit: primitivas animadas, recetas GSAP y componentes accesibles para Vanilla, Astro y React."
+  section="home"
+  variant="home"
+>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={INTRO_FONTS} />
+    <script is:inline>
+      // Decide the intro before the first paint: once per session, never with reduced motion.
+      (function () {
+        try {
+          var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduce && !sessionStorage.getItem('mk-home-intro')) document.documentElement.dataset.homeIntro = 'play';
+        } catch (e) {}
+      })();
+    </script>
+  </Fragment>
+
+  <div class="home-page">
+    <div class="home-bg" data-home-bg aria-hidden="true">
+      <canvas class="home-dot-grid" data-dot-grid></canvas>
+      <div class="home-bg__vignette"></div>
+    </div>
+
+    <!-- Intro: one word cycles typefaces in the centre, then settles into the title. -->
+    <div class="home-intro" data-home-intro aria-hidden="true">
+      <span class="home-intro__word" data-intro-word>motion</span>
+      <span class="home-intro__hint">Pulsa cualquier tecla para saltar</span>
+    </div>
+
+    <section id="cover" class="home-hero home-gutter" aria-labelledby="home-hero-title">
+      <h1 class="home-hero__title" id="home-hero-title">
+        <span class="home-hero__motion" data-hero-motion>motion</span>
+        <span class="home-hero__kit" data-hero-kit>kit</span>
+      </h1>
+
+      <div class="home-cli" data-hero-enter data-hero-cli>
+        <div class="mk-segmented home-cli__tabs" data-hero-pm-tabs aria-label="Gestor de paquetes">
+          {PM_COMMANDS.map((pm, idx) => (
+            <button type="button" data-mk-tab data-pm-cmd={pm.cmd} aria-selected={idx === 0 ? 'true' : 'false'}>
+              {pm.label}
+            </button>
+          ))}
           <span data-mk-indicator></span>
         </div>
-        <label class="search" data-search-box>
-          <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5" /><path d="m12 12 5 5" /></svg>
-          <span class="mk-sr-only">Filtrar componentes</span><input type="search" data-search placeholder="Filtrar componentes" autocomplete="off" />
-          <button type="button" class="search-palette" data-palette aria-label="Búsqueda rápida (Ctrl+K o /)" aria-keyshortcuts="Control+K Meta+K /"><kbd>Ctrl K</kbd></button>
-        </label>
-      </div>
-      <p class="mk-sr-only" data-results role="status" aria-live="polite"></p>
-      <div class="grid" id="catalogue-grid">
-        {catalogueEntries.map((entry, index) => (
-          <article class="piece" data-card data-poster={entry.poster ? '' : undefined} data-name={entry.name} data-category={entry.category} data-search-text={entry.search} hidden={index >= 12}>
-            <div class="preview" data-preview>
-              <div class="mk-skeleton preview-skeleton" data-preview-skeleton data-mk-ssr-loading>
-                <div data-mk-skeleton-placeholder><span data-mk-bone="block"></span></div>
-                {entry.poster && (
-                  <div class="preview-media" data-mk-skeleton-content>
-                    <img class="preview-poster" data-poster data-src={`/previews/${entry.name}.webp`} alt="" width="960" height="690" decoding="async" />
-                  </div>
-                )}
-              </div>
-              <button type="button" class="preview-open" data-preview-open aria-label={`Vista previa e instalación de ${entry.name}`}></button>
-            </div>
-            <div class="piece-info">
-              <div><a class="piece-title" data-preview-open href={`/${entry.name}/`}>{entry.name}</a><p class="piece-description" title={entry.description}>{entry.description}</p></div>
-              <button type="button" class="expand" data-preview-open aria-label={`Ampliar ${entry.name}`}>
-                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 4H4v3m9-3h3v3M4 13v3h3m9-3v3h-3" /></svg>
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div class="empty" data-empty hidden><div class="mk-empty-state" data-empty-state></div></div>
-      <div class="more-wrap"><button type="button" class="more mk-loading-button" data-more>Ver más</button></div>
-      <noscript><style is:inline>[data-card][hidden]{display:block!important}[data-catalogue] :is(.preview,.toolbar,.more-wrap,.expand){display:none!important}</style></noscript>
-    </section>
-    <dialog class="mk-dialog mk-dialog--xl viewer" data-viewer aria-labelledby="viewer-title">
-      <header data-mk-part="header">
-        <h2 id="viewer-title" data-mk-part="title" data-viewer-title></h2>
-        <div class="viewer-actions" data-mk-part="actions">
-          <a class="mk-button mk-button--text" data-viewer-docs target="_blank" rel="noopener noreferrer">Docs ↗</a>
-          <button type="button" data-mk-part="close" data-viewer-close aria-label="Cerrar preview"><span class="mk-icon" aria-hidden="true">close</span></button>
+
+        <div class="home-cli__box">
+          <span class="home-cli__prompt" aria-hidden="true">$</span>
+          <code class="home-cli__code" data-hero-pm-code>{PM_COMMANDS[0].cmd}</code>
+          <button
+            type="button"
+            class="home-cli__copy"
+            data-copy-inline={PM_COMMANDS[0].cmd}
+            data-hero-pm-copy
+            aria-label="Copiar comando"
+            title="Copiar comando"
+          >
+            <svg class="home-cli__icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="8" y="8" width="13" height="13" rx="2.5" />
+              <path d="M4 16V5a2 2 0 0 1 2-2h11" stroke-linecap="round" />
+            </svg>
+            <svg class="home-cli__icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="m5 12 5 5L20 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
         </div>
-      </header>
-      <div class="viewer-body" data-mk-part="body" data-mk-no-drag>
-        <div class="mk-skeleton viewer-skeleton" data-viewer-skeleton><div data-mk-skeleton-placeholder><span data-mk-bone="block"></span></div></div>
-        <iframe class="viewer-frame" data-viewer-frame title="Vista previa e instalación del componente"></iframe>
       </div>
-      <footer class="viewer-note" data-mk-part="footer"><a href="https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.14.0" target="_blank" rel="noopener noreferrer">@yewdiel21/motion-kit · 0.14.0 ↗</a></footer>
-    </dialog>
-  </main>
+
+      <div class="home-hero__buttons" data-hero-enter>
+        <a href="/getting-started/" class="home-pill" data-press-link>
+          <span>Empezar</span>
+          <span class="mk-icon" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="/components/" class="home-pill home-pill--ghost" data-press-link>
+          <span>Explorar componentes</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="documentacion" class="home-docs home-gutter" aria-labelledby="home-docs-title" data-home-docs>
+      <header class="home-docs__head">
+        <p class="home-docs__eyebrow">Documentación</p>
+        <h2 class="home-docs__title" id="home-docs-title">Cuatro puertas al kit</h2>
+      </header>
+
+      <div class="home-bento" data-home-bento>
+        <a class="home-door home-door--components" href="/components/" data-home-door>
+          <span class="home-door__num">01</span>
+          <div class="home-door__body">
+            <p class="home-door__role">Catálogo interactivo</p>
+            <h3 class="home-door__title">Componentes</h3>
+            <p class="home-door__desc">Controles, superficies, navegación, gráficas y efectos GPU con búsqueda instantánea (Ctrl K) y demos en vivo.</p>
+          </div>
+          <p class="home-door__figure"><span data-home-count={recipes.length}>{recipes.length}</span><small>piezas</small></p>
+          <div class="home-door__marquee" aria-hidden="true">
+            <div class="home-door__track" data-home-marquee>
+              {[...marquee, ...marquee].map((name, idx) => (
+                <span class:list={['home-door__chip', idx % marquee.length < newest.length && 'home-door__chip--new']}>{name}</span>
+              ))}
+            </div>
+          </div>
+          <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
+        </a>
+
+        <a class="home-door home-door--guide" href="/getting-started/" data-home-door>
+          <span class="home-door__num">02</span>
+          <div class="home-door__body">
+            <p class="home-door__role">HTML · Astro · React · CLI</p>
+            <h3 class="home-door__title">Guía Vanilla y React</h3>
+            <p class="home-door__desc">Atributos data-mk con autoInit(), hooks tipados para React y copia de código con el CLI.</p>
+          </div>
+          <code class="home-door__code" aria-hidden="true"><span>import</span> {'{'} autoInit {'}'} <span>from</span> '@yewdiel21/motion-kit';</code>
+          <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
+        </a>
+
+        <a class="home-door home-door--design" href="/design/" data-home-door>
+          <span class="home-door__num">03</span>
+          <div class="home-door__body">
+            <p class="home-door__role">Tokens · Temas · Curvas</p>
+            <h3 class="home-door__title">Línea de diseño</h3>
+          </div>
+          <span class="home-door__themes" aria-hidden="true">
+            {THEMES.map(theme => <span class="home-door__theme" data-mk-theme={theme}></span>)}
+          </span>
+          <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
+        </a>
+
+        <a class="home-door home-door--releases" href="/releases/" data-home-door>
+          <span class="home-door__num">04</span>
+          <div class="home-door__body">
+            <p class="home-door__role">{latest ? latest.date ?? 'Changelog' : 'Changelog'}</p>
+            <h3 class="home-door__title">Changelog</h3>
+          </div>
+          <p class="home-door__version">v{CURRENT_VERSION}</p>
+          <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
+        </a>
+      </div>
+    </section>
+  </div>
+
   <script>
-    import { initCatalogue } from '../scripts/catalogue';
-    const root = document.querySelector<HTMLElement>('[data-catalogue]');
-    if (root) {
-      let dispose = initCatalogue(root);
-      window.addEventListener('pagehide', () => dispose());
-      window.addEventListener('pageshow', event => { if (event.persisted) dispose = initCatalogue(root); });
-    }
+    import { initHome } from '../scripts/home';
+    let dispose = initHome();
+    window.addEventListener('pagehide', () => dispose());
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) dispose = initHome();
+    });
   </script>
 </Layout>

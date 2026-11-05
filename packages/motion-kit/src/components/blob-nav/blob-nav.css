@@ -1,0 +1,135 @@
+/* blob-nav — a tonal pill bar; the chosen item sits in a blob in the inverse colour (light on dark, dark on light)
+   that leaps between items through a goo filter. Only the blob layer is filtered: labels stay sharp above it.
+   Parts: [data-mk-blob-nav-item] (the links/buttons), [data-mk-blob-nav-layer] > [data-mk-blob-nav-blob], drops. */
+.mk-blob-nav,
+mk-blob-nav {
+  --mk-blob-nav-height: 2.5rem;
+  --mk-blob-nav-pad: 0.3125rem;
+  --mk-blob-nav-bar: var(--mk-surface-3);
+  --mk-blob-nav-border: var(--mk-outline-soft);
+  --mk-blob-nav-blob: var(--mk-text);
+  --mk-blob-nav-text: var(--mk-muted);
+  --mk-blob-nav-hover-text: var(--mk-text);
+  --mk-blob-nav-active-text: var(--mk-bg);
+  --mk-blob-nav-particle: var(--mk-blob-nav-blob);
+  --mk-blob-nav-particle-2: color-mix(in srgb, var(--mk-blob-nav-blob) 72%, var(--mk-accent));
+  --mk-blob-nav-font-size: 0.9375rem;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: 100%;
+  padding: var(--mk-blob-nav-pad);
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-blob-nav-bar);
+  box-shadow:
+    inset 0 0 0 1px var(--mk-blob-nav-border),
+    0 10px 30px -14px color-mix(in srgb, var(--mk-shadow-color, #000) 55%, transparent);
+  font-family: var(--mk-font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Items: links or buttons, all the same pill. */
+:is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item] {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--mk-blob-nav-height);
+  margin: 0;
+  padding: 0 calc(var(--mk-blob-nav-height) * 0.45);
+  border: 0;
+  border-radius: var(--mk-radius-full);
+  background: transparent;
+  color: var(--mk-blob-nav-text);
+  font: 500 var(--mk-blob-nav-font-size) / 1 var(--mk-font);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* The old label lightens as the blob leaves; the new one turns to the inverse as the blob arrives. */
+:is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item][data-mk-active] {
+  color: var(--mk-blob-nav-active-text);
+  transition:
+    color 0.22s ease var(--mk-blob-nav-arrive, 0ms),
+    background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  :is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item]:not([data-mk-active]):hover {
+    background: color-mix(in srgb, var(--mk-text) 7%, transparent);
+    color: var(--mk-blob-nav-hover-text);
+  }
+}
+
+:is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item]:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+:is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item]:is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* The blob layer: under the labels, the goo filter is set on it only while a leap runs. */
+[data-mk-blob-nav-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+:is([data-mk-blob-nav-blob], [data-mk-blob-nav-drop]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-blob-nav-blob);
+  will-change: transform, width, height;
+}
+
+[data-mk-blob-nav-blob] {
+  transform-origin: 50% 50%;
+}
+
+/* Compact on narrow screens. */
+@media (max-width: 420px) {
+  .mk-blob-nav,
+  mk-blob-nav {
+    --mk-blob-nav-font-size: 0.875rem;
+  }
+  :is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item] {
+    padding: 0 calc(var(--mk-blob-nav-height) * 0.36);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item],
+  :is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item][data-mk-active] {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-blob-nav-blob] {
+    background: Highlight;
+  }
+  [data-mk-blob-nav-drop] {
+    display: none;
+  }
+  :is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item][data-mk-active] {
+    color: HighlightText;
+  }
+}

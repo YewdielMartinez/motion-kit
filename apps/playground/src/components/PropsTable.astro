@@ -1,0 +1,51 @@
+---
+import type { CustomizeSpec, PropValue } from '../lib/customize';
+
+interface Props {
+  spec: CustomizeSpec;
+}
+
+const { spec } = Astro.props;
+const shown = (value: PropValue | null) => (value === null ? '-' : typeof value === 'string' ? `"${value}"` : String(value));
+---
+
+<div class="doc-props">
+  <div class="doc-props__head">
+    <p class="doc-props__count"><strong>{spec.props.length}</strong> propiedades</p>
+    <p class="doc-props__hint">Las marcadas con <span class="doc-props__live" aria-hidden="true"></span> se pueden probar arriba en Personalizar.</p>
+  </div>
+  <mk-scroll-area class="mk-scroll-area doc-props__scroll" axis="x" label="Propiedades del componente">
+    <table class="doc-props__table">
+      <thead>
+        <tr>
+          <th scope="col">Propiedad</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Por defecto</th>
+          <th scope="col">Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {spec.props.map(prop => (
+          <tr>
+            <th scope="row">
+              <code class="doc-props__name">{prop.name}</code>
+              {prop.control && <span class="doc-props__live" title="Ajuste en vivo" aria-label="Ajuste en vivo"></span>}
+            </th>
+            <td><code class="doc-props__type">{prop.type}</code></td>
+            <td>
+              {prop.control?.kind === 'color' && typeof prop.default === 'string' ? (
+                <span class="doc-props__swatch-wrap">
+                  <span class="doc-props__swatch" style={`--swatch: ${prop.default}`} aria-hidden="true"></span>
+                  <code>{prop.default}</code>
+                </span>
+              ) : (
+                <code class="doc-props__default">{shown(prop.default)}</code>
+              )}
+            </td>
+            <td class="doc-props__desc">{prop.description}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </mk-scroll-area>
+</div>

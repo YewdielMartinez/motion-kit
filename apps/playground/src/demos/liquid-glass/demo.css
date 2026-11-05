@@ -1,0 +1,223 @@
+/* liquid-glass demo: a poster with sharp shapes, a grid and big type, so the bent edges show. */
+.lgd {
+  --lgd-line: color-mix(in srgb, var(--mk-text) 9%, transparent);
+  --lgd-orange: #f47700;
+  --lgd-blue: #0028db;
+  --lgd-violet: #8900a3;
+  --lgd-yellow: #f5b301;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  width: 100%;
+  height: 404px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: var(--mk-radius-xl);
+  background: var(--mk-surface-2);
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+  container-type: inline-size;
+  box-sizing: border-box;
+}
+
+/* ── The art behind the glass ─────────────────────────────────────── */
+.lgd__art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--lgd-line) 1px, transparent 1px) -1px -1px / 28px 28px,
+    linear-gradient(90deg, var(--lgd-line) 1px, transparent 1px) -1px -1px / 28px 28px;
+  pointer-events: none;
+}
+
+.lgd__shape {
+  position: absolute;
+  display: block;
+}
+
+.lgd__shape--sun {
+  top: 16%;
+  right: 9%;
+  width: clamp(96px, 24cqw, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lgd-orange);
+}
+
+.lgd__shape--dot {
+  top: 54%;
+  right: 31%;
+  width: clamp(36px, 9cqw, 56px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lgd-yellow);
+}
+
+.lgd__shape--band {
+  bottom: 14%;
+  left: -6%;
+  width: 62%;
+  height: 26%;
+  background: repeating-linear-gradient(-45deg, var(--lgd-blue) 0 9px, transparent 9px 20px);
+  transform: rotate(-7deg);
+  border-radius: 999px;
+}
+
+.lgd__shape--ring {
+  right: -7%;
+  bottom: -16%;
+  width: clamp(150px, 40cqw, 240px);
+  aspect-ratio: 1;
+  border: clamp(14px, 3.6cqw, 22px) solid var(--lgd-violet);
+  border-radius: 50%;
+}
+
+.lgd__type {
+  position: absolute;
+  top: 22%;
+  left: 18px;
+  display: grid;
+  margin: 0;
+  font-size: clamp(54px, 15.5cqw, 112px);
+  font-weight: 600;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.lgd__type span:nth-child(2) {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--mk-text);
+}
+
+/* ── Glass on top ─────────────────────────────────────────────────── */
+.lgd__bar,
+.lgd__actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lgd__bar {
+  justify-content: space-between;
+}
+
+.lgd .mk-liquid-glass {
+  --mk-liquid-tint-opacity: 0.2;
+}
+
+.lgd__search {
+  flex: 0 1 260px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 7px 0 14px;
+  color: var(--mk-text);
+  font-size: 0.875rem;
+  cursor: text;
+}
+
+.lgd__search input {
+  flex: 1;
+  height: 40px;
+  padding: 0;
+}
+
+.lgd__search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.lgd__search svg {
+  flex: none;
+  opacity: 0.75;
+}
+
+.lgd__tools {
+  flex: none;
+  min-height: 0;
+  padding: 3px;
+}
+
+.lgd__tools .mk-toolbar {
+  --mk-toolbar-tool: 2.125rem;
+  --mk-toolbar-rail: transparent;
+  --mk-toolbar-on-rail: var(--mk-text);
+  --mk-toolbar-blob: color-mix(in srgb, var(--mk-text) 16%, transparent);
+  --mk-toolbar-on-blob: var(--mk-text);
+  gap: 2px;
+  padding: 0;
+  box-shadow: none;
+}
+
+.lgd__tools .mk-toolbar > button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.lgd__tools [data-mk-toolbar-tip] {
+  top: calc(100% + 0.6rem);
+  bottom: auto;
+  background: var(--mk-text);
+  color: var(--mk-bg);
+  font-size: 0.75rem;
+}
+
+.lgd__lens {
+  --mk-liquid-size: 136px;
+  --mk-liquid-tint-opacity: 0.04;
+  position: absolute;
+  top: calc(50% - var(--mk-liquid-size) / 2);
+  left: calc(50% - var(--mk-liquid-size) / 2);
+  z-index: 3;
+}
+
+.lgd .mk-liquid-glass--button {
+  min-height: 40px;
+  color: var(--mk-text);
+}
+
+.lgd .mk-liquid-glass--button.mk-liquid-glass--circle {
+  --mk-liquid-size: 40px;
+}
+
+.lgd .mk-liquid-glass--button svg {
+  flex: none;
+}
+
+.lgd__readout {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lgd__readout b {
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.lgd__readout output {
+  display: inline-block;
+  min-width: 2.6ch;
+  text-align: right;
+}
+
+@container (max-width: 440px) {
+  .lgd__search kbd,
+  .lgd__readout b,
+  .lgd__center-label {
+    display: none;
+  }
+
+  .lgd__type {
+    top: 26%;
+  }
+}

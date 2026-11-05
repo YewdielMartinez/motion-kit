@@ -24,6 +24,13 @@
   isolation: isolate;
   color: var(--mk-card-dock-fg);
 }
+:root[data-mk-mode='light'] .mk-card-dock,
+[data-mk-mode='light'] .mk-card-dock {
+  --mk-card-dock-surface: color-mix(in srgb, var(--mk-surface-2, #ffffff) 82%, transparent);
+  --mk-card-dock-surface-hover: color-mix(in srgb, var(--mk-surface-3, #eae7f0) 94%, transparent);
+  --mk-card-dock-border: var(--mk-outline-soft, rgb(0 0 0 / 0.08));
+  --mk-card-dock-fg: var(--mk-text, #1c1b1f);
+}
 .mk-card-dock--fixed {
   position: fixed;
   z-index: 3;

@@ -1,0 +1,150 @@
+---
+import { catalogueEntries, categories } from '../lib/catalogue';
+import { PORTFOLIO_URL } from '../lib/releases';
+
+interface Props {
+  section?: 'home' | 'components' | 'getting-started' | 'design' | 'releases';
+  currentEntry?: string;
+  drawerOnly?: boolean;
+}
+
+const { section = 'components', currentEntry, drawerOnly = false } = Astro.props;
+
+const groups = categories
+  .filter(category => category.id !== 'all')
+  .map(category => ({
+    ...category,
+    items: catalogueEntries
+      .filter(entry => entry.category === category.id)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  }));
+---
+
+{!drawerOnly && (
+  <aside class="docs-sidebar" aria-label="Navegación lateral">
+    <div class="docs-sidebar__scroll mk-scroll-area" data-docs-sidebar-scroll>
+      <div class="docs-sidebar__inner" data-sidebar-nav>
+        <span class="docs-sidebar__hover-pill" data-sidebar-hover-pill aria-hidden="true"></span>
+        <div class="docs-sidebar__group">
+          <p class="docs-sidebar__heading">Vista general</p>
+          <ul class="docs-sidebar__list">
+            <li>
+              <a
+                href="/"
+                class="docs-sidebar__link"
+                aria-current={section === 'home' ? 'page' : undefined}
+              >
+                <span>Inicio · Presentación</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/components/"
+                class="docs-sidebar__link"
+                aria-current={section === 'components' && !currentEntry ? 'page' : undefined}
+              >
+                <span>Todos los componentes</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/getting-started/"
+                class="docs-sidebar__link"
+                aria-current={section === 'getting-started' ? 'page' : undefined}
+              >
+                <span>Guía Vanilla y React</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/design/"
+                class="docs-sidebar__link"
+                aria-current={section === 'design' ? 'page' : undefined}
+              >
+                <span>Línea de diseño</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/releases/"
+                class="docs-sidebar__link"
+                aria-current={section === 'releases' ? 'page' : undefined}
+              >
+                <span>Versiones y Changelog</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={PORTFOLIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="docs-sidebar__link"
+              >
+                <span>Portfolio ↗</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        {groups.map(group => (
+          <div class="docs-sidebar__group" data-sidebar-group={group.id}>
+            <p class="docs-sidebar__heading">{group.label}</p>
+            <ul class="docs-sidebar__list">
+              {group.items.map(item => (
+                <li data-sidebar-item data-sidebar-name={item.name} data-sidebar-search={item.search}>
+                  <a
+                    href={`/${item.name}/`}
+                    class="docs-sidebar__link docs-sidebar__link--component"
+                    aria-current={currentEntry === item.name ? 'page' : undefined}
+                  >
+                    <span class="docs-sidebar__item-name">{item.name}</span>
+                    {item.since === '0.19.0' && <span class="docs-sidebar__badge-new">Nuevo</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </aside>
+)}
+
+<dialog class="mk-dialog docs-mobile-drawer" data-docs-drawer aria-label="Menú de documentación">
+  <header data-mk-part="header">
+    <h2 data-mk-part="title">motion-kit</h2>
+    <div data-mk-part="actions">
+      <button type="button" data-mk-part="close" data-docs-drawer-close aria-label="Cerrar menú">
+        <span class="mk-icon" aria-hidden="true">close</span>
+      </button>
+    </div>
+  </header>
+  <div data-mk-part="body" class="docs-mobile-drawer__body">
+    <div class="docs-sidebar__group">
+      <p class="docs-sidebar__heading">Vista general</p>
+      <ul class="docs-sidebar__list">
+        <li><a href="/" class="docs-sidebar__link" aria-current={section === 'home' ? 'page' : undefined}><span>Inicio · Presentación</span></a></li>
+        <li><a href="/components/" class="docs-sidebar__link" aria-current={section === 'components' && !currentEntry ? 'page' : undefined}><span>Todos los componentes</span></a></li>
+        <li><a href="/getting-started/" class="docs-sidebar__link" aria-current={section === 'getting-started' ? 'page' : undefined}><span>Guía Vanilla y React</span></a></li>
+        <li><a href="/design/" class="docs-sidebar__link" aria-current={section === 'design' ? 'page' : undefined}><span>Línea de diseño</span></a></li>
+        <li><a href="/releases/" class="docs-sidebar__link" aria-current={section === 'releases' ? 'page' : undefined}><span>Versiones y Changelog</span></a></li>
+        <li><a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" class="docs-sidebar__link"><span>Portfolio ↗</span></a></li>
+      </ul>
+    </div>
+    {groups.map(group => (
+      <div class="docs-sidebar__group">
+        <p class="docs-sidebar__heading">{group.label}</p>
+        <ul class="docs-sidebar__list">
+          {group.items.map(item => (
+            <li>
+              <a href={`/${item.name}/`} class="docs-sidebar__link docs-sidebar__link--component" aria-current={currentEntry === item.name ? 'page' : undefined}>
+                <span class="docs-sidebar__item-name">{item.name}</span>
+                {item.since === '0.19.0' && <span class="docs-sidebar__badge-new">Nuevo</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</dialog>

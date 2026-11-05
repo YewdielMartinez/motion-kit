@@ -1,5 +1,5 @@
 ---
-// Install command plus, on an entry page, the imports that entry really has
+// Install command plus, on an entry page, the CLI copy command and the imports that entry really has
 // (checked against the package's exports at build time).
 import * as kit from '@yewdiel21/motion-kit';
 import * as react from '@yewdiel21/motion-kit/react';
@@ -17,6 +17,7 @@ interface Props {
 const { name, kind, compact = false } = Astro.props;
 const PKG = '@yewdiel21/motion-kit';
 const COMMAND = `${compact ? 'npm i' : 'npm install'} ${PKG} gsap`;
+const CLI_COMMAND = name ? `npx ${PKG} add ${name} --react --elements` : null;
 const pascal = (value: string) => value.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
 
 /** Entries whose exports do not follow create<Name> / <Name> / mk-<name>. */
@@ -48,13 +49,29 @@ const imports = lines.join('\n');
   <div class="install-row">
     <span class="install-prompt" aria-hidden="true">$</span>
     <code class="install-code" data-copy-source>{COMMAND}</code>
-    <button type="button" class="mk-button mk-button--tonal install-copy" data-copy aria-label="Copiar comando de instalación">{compact ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M15 8V4H4v11h4" /></svg> : 'Copiar'}</button>
+    <button type="button" class="mk-button mk-button--tonal install-copy" data-copy aria-label="Copiar comando de instalación">
+      {compact ? (
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="8" y="8" width="12" height="12" rx="2" />
+          <path d="M15 8V4H4v11h4" />
+        </svg>
+      ) : (
+        'Copiar'
+      )}
+    </button>
   </div>
-  {
-    imports && (
-      <CodeBlock client:visible code={imports} language="ts" title={name ? `${name}.ts` : 'motion-kit.ts'} copyLabel="Copiar imports" />
-    )
-  }
+  {!compact && CLI_COMMAND && (
+    <div class="install-row">
+      <span class="install-prompt" aria-hidden="true">$</span>
+      <code class="install-code" data-copy-source>{CLI_COMMAND}</code>
+      <button type="button" class="mk-button mk-button--tonal install-copy" data-copy aria-label="Copiar comando CLI">
+        Copiar CLI
+      </button>
+    </div>
+  )}
+  {imports && (
+    <CodeBlock client:visible code={imports} language="ts" title={name ? `${name}.ts` : 'motion-kit.ts'} copyLabel="Copiar imports" />
+  )}
   <p class="install-status" role="status" aria-live="polite"></p>
 </section>
 
@@ -102,22 +119,22 @@ const imports = lines.join('\n');
   .install--compact { position: relative; gap: 0 !important; }
   .install--compact .install-row { padding: 0; border: 0; border-radius: 0; background: none; }
   .install--compact .install-prompt { display: none; }
-  .install--compact .install-code { font-size: 10px; color: #a39fa8; white-space: normal; }
-  .install--compact .install-copy { display: grid; place-items: center; min-width: 32px; min-height: 32px; padding: 8px; background: none; color: var(--mk-muted); }
-  .install--compact .install-copy:hover { background: #19171c; color: var(--mk-text); }
+  .install--compact .install-code { font-size: 11px; color: var(--mk-muted); white-space: nowrap; }
+  .install--compact .install-copy { display: grid; place-items: center; min-width: 30px; min-height: 30px; padding: 6px; background: none; color: var(--mk-muted); }
+  .install--compact .install-copy:hover { background: var(--mk-surface-2); color: var(--mk-text); }
   .install--compact .install-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @media (max-width: 640px) { .install--compact .install-code { font-size: 9px; } }
+  @media (max-width: 640px) { .install--compact .install-code { font-size: 10px; } }
   .install {
     display: grid;
-    gap: 0.5rem;
-    max-width: 46rem;
+    gap: 0.625rem;
+    width: 100%;
   }
   .install-row {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     min-width: 0;
-    padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
     border: 1px solid var(--mk-outline-soft);
     border-radius: var(--mk-radius-sm);
     background: var(--mk-surface-1);
@@ -126,59 +143,56 @@ const imports = lines.join('\n');
     color: var(--mk-muted);
     font-family: var(--mk-font-mono, ui-monospace, monospace);
   }
-  /* Long lines wrap instead of scrolling: nothing is cut on a phone (copying uses the text, not the layout). */
   .install-code {
     flex: 1;
     min-width: 0;
     font-family: var(--mk-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.875rem;
-    line-height: 1.6;
+    font-size: 0.8125rem;
+    line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     user-select: all;
   }
   .install-copy {
     flex: none;
-    min-height: 2.5rem;
-    padding: 0 1rem;
+    min-height: 2.15rem;
+    padding: 0 0.875rem;
     border: 0;
     border-radius: var(--mk-radius-xs);
-    background: var(--mk-accent-soft);
-    color: var(--mk-on-accent-soft);
-    font-size: 0.8125rem;
+    background: var(--mk-surface-3);
+    color: var(--mk-text);
+    font-size: 0.75rem;
     cursor: pointer;
     transition:
       background-color 0.2s ease,
       transform 0.2s var(--mk-ease-press, ease);
   }
+  .install-copy:hover {
+    background: var(--mk-surface-4);
+  }
   .install-copy:active {
     transform: scale(0.94);
   }
   .install-copy:focus-visible {
-    outline: 2px solid var(--mk-accent);
+    outline: 2px solid var(--mk-text);
     outline-offset: 2px;
   }
   .install-copy[data-state='ok'] {
-    background: var(--mk-accent);
-    color: var(--mk-on-accent);
+    background: var(--mk-text);
+    color: var(--mk-bg);
   }
   .install-copy[data-state='error'] {
     background: var(--mk-error-soft);
     color: var(--mk-on-error-soft);
   }
   .install-status {
-    min-height: 1.25rem;
-    margin: 0 0 0 1.1rem;
+    min-height: 1.1rem;
+    margin: 0 0 0 0.25rem;
     color: var(--mk-muted);
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
   }
   .install-status[data-state='error'] {
     color: var(--mk-error);
-  }
-  @media (max-width: 520px) {
-    .install-code {
-      font-size: 0.75rem;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .install-copy {

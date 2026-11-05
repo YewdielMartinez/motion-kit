@@ -1,0 +1,327 @@
+---
+import { CodeBlock } from '@yewdiel21/motion-kit/react';
+import Layout from '../layouts/Layout.astro';
+import InstallCommand from '../components/InstallCommand.astro';
+import { CURRENT_VERSION } from '../lib/releases';
+
+const toc = [
+  { id: 'instalacion', label: 'Instalación' },
+  { id: 'vanilla', label: 'Vanilla JS y Astro' },
+  { id: 'react', label: 'React y Next.js' },
+  { id: 'cli', label: 'CLI de copia directa' },
+  { id: 'estilos-y-temas', label: 'Estilos y temas' },
+  { id: 'puntos-de-entrada', label: 'Puntos de entrada' },
+];
+
+const vanillaAutoCode = `import '@yewdiel21/motion-kit/css';
+import '@yewdiel21/motion-kit/css/themes/oled';
+import { autoInit } from '@yewdiel21/motion-kit/auto';
+import { defineElements } from '@yewdiel21/motion-kit/elements';
+
+// 1. Registra los custom elements (<mk-select>, <mk-dialog>, <mk-wheel-picker>…)
+defineElements();
+
+// 2. Inicializa todas las recetas declarativas [data-mk="..."]
+const destroy = autoInit(document);
+
+// Al reemplazar el DOM (navegación SPA), libera animaciones y escuchas:
+// destroy();`;
+
+const vanillaHtmlCode = `<!-- Receta declarativa con data-mk -->
+<div class="mk-segmented" data-mk="tabs">
+  <button type="button" data-mk-tab aria-selected="true">Hoy</button>
+  <button type="button" data-mk-tab>Semana</button>
+  <span data-mk-indicator></span>
+</div>
+
+<!-- Custom element con sincronización de formulario nativo -->
+<mk-select class="mk-select" label="Prioridad" name="priority" value="high">
+  <select name="priority">
+    <option value="low">Baja</option>
+    <option value="normal">Normal</option>
+    <option value="high">Alta</option>
+  </select>
+</mk-select>`;
+
+const vanillaFactoryCode = `import { createDialog, createWheelPicker } from '@yewdiel21/motion-kit';
+
+const dialog = createDialog(document.querySelector('#crear-proyecto'), {
+  variant: 'morph',
+  autoResize: true,
+});
+
+const picker = createWheelPicker(document.querySelector('#duracion'), {
+  items: [
+    { value: '15', label: '15 min' },
+    { value: '25', label: '25 min' },
+    { value: '50', label: '50 min' },
+  ],
+  value: '25',
+  onChange: (val) => console.log('Duración:', val),
+});`;
+
+const reactComponentCode = `'use client';
+
+import '@yewdiel21/motion-kit/css';
+import '@yewdiel21/motion-kit/css/themes/oled';
+import { useState } from 'react';
+import {
+  Dialog,
+  Select,
+  WheelPicker,
+  TemperatureSlider,
+} from '@yewdiel21/motion-kit/react';
+
+export function SessionConfig() {
+  const [duration, setDuration] = useState('25');
+  const [priority, setPriority] = useState('normal');
+
+  return (
+    <Dialog.Root variant="morph">
+      <Dialog.Trigger className="mk-button mk-button--primary">
+        Configurar sesión
+      </Dialog.Trigger>
+      <Dialog.Content>
+        <Dialog.Header>
+          <Dialog.Title>Nueva sesión de enfoque</Dialog.Title>
+          <Dialog.Actions><Dialog.Close /></Dialog.Actions>
+        </Dialog.Header>
+        <Dialog.Body>
+          <Select
+            label="Prioridad"
+            value={priority}
+            onChange={setPriority}
+            options={[
+              { value: 'low', label: 'Baja' },
+              { value: 'normal', label: 'Normal' },
+              { value: 'high', label: 'Alta' },
+            ]}
+          />
+          <WheelPicker
+            label="Duración"
+            value={duration}
+            onChange={setDuration}
+            items={['15 min', '25 min', '50 min']}
+          />
+          <TemperatureSlider label="Ambiente" defaultValue={22} min={16} max={30} />
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}`;
+
+const reactHookCode = `'use client';
+
+import { useRef } from 'react';
+import { useTabs, useSpringCards } from '@yewdiel21/motion-kit/react';
+
+export function ShowcaseTabs() {
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
+
+  useTabs(tabsRef, { onSelect: (index) => console.log('Tab:', index) });
+  useSpringCards(cardsRef);
+
+  return (
+    <>
+      <div ref={tabsRef} className="mk-segmented">
+        <button type="button" data-mk-tab aria-selected="true">Resumen</button>
+        <button type="button" data-mk-tab>Métricas</button>
+        <span data-mk-indicator="" />
+      </div>
+      <div ref={cardsRef} className="cards">
+        <article data-mk-card="">Tarjeta 1</article>
+        <article data-mk-card="">Tarjeta 2</article>
+      </div>
+    </>
+  );
+}`;
+
+const cliCode = `# Listar las 154 entradas disponibles en el registro
+npx @yewdiel21/motion-kit list
+
+# Copiar componentes concretos con su adaptador React y Custom Element
+npx @yewdiel21/motion-kit add dialog select wheel-picker --react --elements --dir src/motion-kit
+
+# Instalar la skill para asistentes de código
+npx @yewdiel21/motion-kit skill`;
+
+const cssThemeCode = `// 1. Estilos completos (tokens, tema por defecto, controles, efectos y componentes)
+import '@yewdiel21/motion-kit/css';
+import '@yewdiel21/motion-kit/css/themes/oled';
+import '@yewdiel21/motion-kit/css/fonts';
+
+// 2. O bien solo los tokens + los componentes que utilices:
+import '@yewdiel21/motion-kit/css/tokens';
+import '@yewdiel21/motion-kit/css/components/dialog';
+import '@yewdiel21/motion-kit/css/components/select';
+
+// 3. Control de tema en tiempo de ejecución:
+import { initTheme, setTheme, setMode } from '@yewdiel21/motion-kit/theme';
+initTheme({ default: 'oled', mode: 'dark' });
+setTheme('neogreen');
+setMode('dark');`;
+---
+
+<Layout
+  title="Guía de inicio"
+  description="Cómo instalar y utilizar Motion Kit en proyectos Vanilla JavaScript, Astro, React y Next.js."
+  section="getting-started"
+  toc={toc}
+>
+  <article class="doc-entry">
+    <header class="doc-entry__header">
+      <div class="doc-entry__crumbs">
+        <a href="/">Documentación</a>
+        <span aria-hidden="true">/</span>
+        <strong style="color: var(--mk-text); font-weight: 500">Guía de inicio</strong>
+      </div>
+      <div class="doc-entry__title-row">
+        <h1 class="doc-entry__title">Guía de inicio</h1>
+        <div class="doc-entry__badges">
+          <span class="doc-badge doc-badge--accent">v{CURRENT_VERSION}</span>
+          <span class="doc-badge">Vanilla · Astro · React</span>
+        </div>
+      </div>
+      <p class="doc-entry__lead">
+        Motion Kit combina un motor accesible en TypeScript y GSAP con tres formas de consumo sin fricción: funciones factory imperativas, atributos declarativos / Custom Elements para HTML y Astro, y componentes e hooks nativos para React y Next.js.
+      </p>
+    </header>
+
+    <section class="doc-section" id="instalacion" aria-labelledby="instalacion-title">
+      <h2 class="doc-section__title" id="instalacion-title">Instalación</h2>
+      <div class="docs-prose">
+        <p>
+          Instala el paquete junto con <code>gsap</code> (`>= 3.13.0`). Si utilizas los adaptadores de React, se requiere React 18 o 19. No existen dependencias adicionales de animación ni hojas de estilo externas obligatorias.
+        </p>
+      </div>
+      <InstallCommand />
+    </section>
+
+    <section class="doc-section" id="vanilla" aria-labelledby="vanilla-title">
+      <h2 class="doc-section__title" id="vanilla-title">Uso en Vanilla JS, HTML y Astro</h2>
+      <div class="docs-prose">
+        <p>
+          En aplicaciones Vanilla o Astro puedes combinar <strong>tres niveles de integración</strong> según la complejidad de cada vista:
+        </p>
+        <ul>
+          <li>
+            <strong>Atributos declarativos (<code>data-mk</code> + <code>autoInit</code>):</strong> ideal para recetas de movimiento (`tabs`, `spring-cards`, `curved-carousel`, `words`, `flow`, `pop`). Añade <code>MK_HEAD_SCRIPT</code> en el <code>&lt;head&gt;</code> para preparar estados iniciales sin parpadeo.
+          </li>
+          <li>
+            <strong>Custom Elements (<code>&lt;mk-*&gt;</code> + <code>defineElements</code>):</strong> encapsulan el motor del componente manteniendo sincronizados los campos de formulario nativos (`&lt;input&gt;`, `&lt;select&gt;`, `&lt;dialog&gt;`).
+          </li>
+          <li>
+            <strong>Factories imperativas (<code>create*</code>):</strong> control programático directo sobre la instancia (`open()`, `setValue()`, `refresh()`, `destroy()`).
+          </li>
+        </ul>
+      </div>
+      <CodeBlock client:visible code={vanillaAutoCode} language="ts" title="src/main.ts" lineNumbers />
+      <CodeBlock client:visible code={vanillaHtmlCode} language="html" title="index.html" lineNumbers />
+      <div class="docs-prose">
+        <h3>Control programático con Factories</h3>
+        <p>
+          Todas las funciones <code>create*</code> devuelven una instancia con un método <code>destroy()</code> idempotente que libera animaciones GSAP, observadores, temporizadores y escuchas de eventos.
+        </p>
+      </div>
+      <CodeBlock client:visible code={vanillaFactoryCode} language="ts" title="factories.ts" lineNumbers />
+    </section>
+
+    <section class="doc-section" id="react" aria-labelledby="react-title">
+      <h2 class="doc-section__title" id="react-title">Uso en React y Next.js</h2>
+      <div class="docs-prose">
+        <p>
+          El punto de entrada <code>@yewdiel21/motion-kit/react</code> exporta componentes listos para usar (con marcado accesible, estados controlados o no controlados y limpieza automática al desmontar) además de hooks <code>use*</code> para aplicar recetas sobre tu propio JSX. Todos los módulos incluyen la directiva <code>'use client'</code> para funcionar directamente en Next.js App Router.
+        </p>
+      </div>
+      <CodeBlock client:visible code={reactComponentCode} language="tsx" title="SessionConfig.tsx" lineNumbers />
+      <div class="docs-prose">
+        <h3>Hooks para recetas de movimiento</h3>
+        <p>
+          Pasa un <code>ref</code> al contenedor raíz; el hook inicializa el motor tras el montaje y llama a <code>destroy()</code> automáticamente al desmontar:
+        </p>
+      </div>
+      <CodeBlock client:visible code={reactHookCode} language="tsx" title="ShowcaseTabs.tsx" lineNumbers />
+    </section>
+
+    <section class="doc-section" id="cli" aria-labelledby="cli-title">
+      <h2 class="doc-section__title" id="cli-title">Copiar código fuente con el CLI</h2>
+      <div class="docs-prose">
+        <p>
+          Si prefieres ser dueño del código fuente dentro de tu repositorio, el CLI integrado copia únicamente los componentes elegidos junto con sus dependencias internas, sus estilos CSS y su README de referencia (sin sobrescribir tus archivos salvo que pases <code>--force</code>).
+        </p>
+      </div>
+      <CodeBlock client:visible code={cliCode} language="sh" title="terminal" />
+    </section>
+
+    <section class="doc-section" id="estilos-y-temas" aria-labelledby="estilos-title">
+      <h2 class="doc-section__title" id="estilos-title">Estilos CSS, tokens y temas</h2>
+      <div class="docs-prose">
+        <p>
+          Puedes importar el paquete CSS completo o cargar únicamente <code>/css/tokens</code> y la hoja individual de cada componente. El sistema incluye <strong>19 temas Material 3</strong> (incluido el tema <code>oled</code> de este sitio) con soporte claro, oscuro y automático del sistema.
+        </p>
+      </div>
+      <CodeBlock client:visible code={cssThemeCode} language="ts" title="theme-setup.ts" lineNumbers />
+    </section>
+
+    <section class="doc-section" id="puntos-de-entrada" aria-labelledby="entrypoints-title">
+      <h2 class="doc-section__title" id="entrypoints-title">Puntos de entrada del paquete</h2>
+      <div class="docs-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Import</th>
+              <th>Contenido</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>@yewdiel21/motion-kit</code></td>
+              <td>Factories (<code>create*</code>), primitivas de microinteracción (<code>press</code>, <code>blurIn</code>, <code>rollDigits</code>, <code>burst</code>, <code>shake</code>), curvas <code>EASE</code> y constantes de tiempo.</td>
+            </tr>
+            <tr>
+              <td><code>@yewdiel21/motion-kit/react</code></td>
+              <td>Componentes React (<code>Dialog</code>, <code>Select</code>, <code>WheelPicker</code>, <code>Chart</code>, <code>ScrollArea</code>…) y hooks (<code>use*</code>).</td>
+            </tr>
+            <tr>
+              <td><code>@yewdiel21/motion-kit/elements</code></td>
+              <td>Custom Elements (<code>&lt;mk-*&gt;</code>) y <code>defineElements()</code>.</td>
+            </tr>
+            <tr>
+              <td><code>@yewdiel21/motion-kit/auto</code></td>
+              <td>Inicializador declarativo <code>autoInit()</code> y <code>MK_HEAD_SCRIPT</code>.</td>
+            </tr>
+            <tr>
+              <td><code>@yewdiel21/motion-kit/theme</code></td>
+              <td>Gestor de temas (<code>initTheme</code>, <code>setTheme</code>, <code>setMode</code>, <code>THEMES</code>, <code>ROLES</code>, <code>themeHeadScript</code>).</td>
+            </tr>
+            <tr>
+              <td><code>@yewdiel21/motion-kit/theme/generate</code></td>
+              <td>Generador opcional de paletas Material 3 desde un color semilla.</td>
+            </tr>
+            <tr>
+              <td><code>@yewdiel21/motion-kit/gl</code></td>
+              <td>Efectos WebGL opcionales (<code>particle-hero</code>, <code>liquid-blend</code>, <code>matcap</code>, <code>shader-grain</code>, <code>shader-blur</code>).</td>
+            </tr>
+            <tr>
+              <td><code>@yewdiel21/motion-kit/css</code></td>
+              <td>Hojas de estilo completas e individuales (<code>/css/tokens</code>, <code>/css/components/*</code>, <code>/css/themes/*</code>, <code>/css/fonts</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <nav class="doc-pager" aria-label="Siguiente paso">
+      <a class="doc-pager__link" href="/components/">
+        <span class="doc-pager__dir">← Explorar catálogo</span>
+        <span class="doc-pager__name">Todos los componentes (154)</span>
+      </a>
+      <a class="doc-pager__link doc-pager__link--next" href="/design/">
+        <span class="doc-pager__dir">Sistema visual →</span>
+        <span class="doc-pager__name">Línea de diseño y tokens</span>
+      </a>
+    </nav>
+  </article>
+</Layout>
+

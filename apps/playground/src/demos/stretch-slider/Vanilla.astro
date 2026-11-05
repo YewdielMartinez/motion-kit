@@ -1,0 +1,73 @@
+---
+import '../_shared/ui-demo.css';
+import './demo.css';
+---
+<div class="ui-demo stretch-demo" data-stretch-demo>
+  <form class="ui-card stretch-demo__card" data-stretch-form>
+    <div class="stretch-demo__head">
+      <h3>Ajustes rápidos</h3>
+      <p class="ui-meta">Arrastra más allá de un extremo: la pista se estira y vuelve con resorte.</p>
+    </div>
+    <div class="stretch-demo__rows">
+      <div class="stretch-demo__row">
+        <span class="stretch-demo__label">Volumen</span>
+        <mk-stretch-slider class="mk-stretch-slider" label="Volumen" name="volumen" left-icon="volume_mute" right-icon="volume_up" value="40" data-customize-target data-volume></mk-stretch-slider>
+      </div>
+      <div class="stretch-demo__row">
+        <span class="stretch-demo__label">Brillo</span>
+        <mk-stretch-slider class="mk-stretch-slider" label="Brillo" name="brillo" left-icon="brightness_low" right-icon="brightness_high" min="10" value="70" data-brightness></mk-stretch-slider>
+      </div>
+      <div class="stretch-demo__row">
+        <span class="stretch-demo__label">Tamaño del texto</span>
+        <mk-stretch-slider class="mk-stretch-slider" label="Tamaño del texto" name="texto" left-icon="text_decrease" right-icon="text_increase" min="80" max="160" is-stepped step-size="10" value="100" data-text></mk-stretch-slider>
+      </div>
+    </div>
+    <div class="stretch-demo__preview" aria-hidden="true" data-preview>
+      <span class="stretch-demo__bars"><span></span><span></span><span></span><span></span><span></span></span>
+      <p class="stretch-demo__sample" data-sample>Aa · Vista previa <small data-volume-out>vol. 40</small></p>
+    </div>
+  </form>
+</div>
+
+<script>
+  import type { MkStretchSliderElement } from '@yewdiel21/motion-kit/elements';
+
+  const root = document.querySelector<HTMLElement>('[data-stretch-demo]')!;
+  const volume = root.querySelector<MkStretchSliderElement>('[data-volume]')!;
+  const brightness = root.querySelector<MkStretchSliderElement>('[data-brightness]')!;
+  const text = root.querySelector<MkStretchSliderElement>('[data-text]')!;
+  const preview = root.querySelector<HTMLElement>('[data-preview]')!;
+  const sample = root.querySelector<HTMLElement>('[data-sample]')!;
+  const volumeOut = root.querySelector<HTMLElement>('[data-volume-out]')!;
+  const bars = [...root.querySelectorAll<HTMLElement>('.stretch-demo__bars span')];
+  const heights = [0.35, 0.62, 1, 0.78, 0.46];
+  const percent = (n: number) => `${n} %`;
+
+  const paint = () => {
+    const v = volume.value ?? 40;
+    const b = brightness.value ?? 70;
+    const t = text.value ?? 100;
+    bars.forEach((bar, i) => {
+      bar.style.scale = `1 ${Math.max(0.1, (heights[i]! * v) / 100).toFixed(3)}`;
+      bar.style.opacity = v ? '1' : '0.35';
+    });
+    volumeOut.textContent = v ? `vol. ${v}` : 'silencio';
+    preview.style.filter = `brightness(${(0.35 + (b / 100) * 0.75).toFixed(3)})`;
+    sample.style.fontSize = `${t / 100}rem`;
+  };
+
+  void customElements.whenDefined('mk-stretch-slider').then(() => {
+    brightness.formatValue = percent;
+    text.formatValue = percent;
+    paint();
+  });
+  root.addEventListener('mk:input', paint);
+  root.addEventListener('mk:change', paint);
+
+  // "Personalizar": showValue has no attribute of its own (it defaults to true), so it is wired here.
+  window.addEventListener('mk:customize', (event) => {
+    const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+    if (values.showValue === false) volume.setAttribute('show-value', 'false');
+    else volume.removeAttribute('show-value');
+  });
+</script>

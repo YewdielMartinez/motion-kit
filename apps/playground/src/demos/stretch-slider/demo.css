@@ -1,0 +1,100 @@
+/* stretch-slider demo: quick settings (volume, brightness, text size) and a preview they drive. */
+.stretch-demo {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.stretch-demo__card {
+  gap: 0.875rem;
+}
+
+.stretch-demo__head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.stretch-demo__rows {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.stretch-demo__row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stretch-demo__label {
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+.stretch-demo__row .mk-stretch-slider [data-mk-part='value'] {
+  min-width: 4.5ch;
+}
+
+/* The preview the sliders drive. */
+.stretch-demo__preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0.75rem 1.1rem;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--mk-surface-3);
+  transition: filter 0.2s ease-out;
+}
+
+.stretch-demo__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1.75rem;
+}
+
+.stretch-demo__bars span {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--mk-text);
+  transform-origin: 50% 100%;
+  transition: scale 0.25s var(--mk-ease-swatch), opacity 0.2s ease;
+}
+
+.stretch-demo__sample {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--mk-text);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: font-size 0.2s var(--mk-ease-swatch);
+}
+
+.stretch-demo__sample small {
+  color: var(--mk-muted);
+  font-size: 0.75em;
+}
+
+@media (max-width: 520px) {
+  .stretch-demo__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .stretch-demo__label {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stretch-demo__preview,
+  .stretch-demo__bars span,
+  .stretch-demo__sample {
+    transition: none;
+  }
+}

@@ -1352,6 +1352,86 @@
       "react": "components/scroll-area/react.tsx",
       "element": "components/scroll-area/element.ts",
       "since": "0.19.0"
+    },
+    "branch-nav": {
+      "kind": "component",
+      "description": "BranchNav component (describe it).",
+      "files": ["components/branch-nav/engine.ts", "components/branch-nav/branch-nav.css", "components/branch-nav/README.md"],
+      "element": "components/branch-nav/element.ts",
+      "react": "components/branch-nav/react.tsx",
+      "since": "0.20.0"
+    },
+    "fade-content": {
+      "kind": "component",
+      "description": "FadeContent component (describe it).",
+      "files": ["components/fade-content/engine.ts", "components/fade-content/fade-content.css", "components/fade-content/README.md"],
+      "element": "components/fade-content/element.ts",
+      "react": "components/fade-content/react.tsx",
+      "since": "0.20.0"
+    },
+    "magnify-dock": {
+      "kind": "component",
+      "description": "MagnifyDock component (describe it).",
+      "files": ["components/magnify-dock/engine.ts", "components/magnify-dock/magnify-dock.css", "components/magnify-dock/README.md"],
+      "element": "components/magnify-dock/element.ts",
+      "react": "components/magnify-dock/react.tsx",
+      "since": "0.20.0"
+    },
+    "glow-card": {
+      "kind": "component",
+      "description": "GlowCard component (describe it).",
+      "files": ["components/glow-card/engine.ts", "components/glow-card/glow-card.css", "components/glow-card/README.md"],
+      "element": "components/glow-card/element.ts",
+      "react": "components/glow-card/react.tsx",
+      "since": "0.20.0"
+    },
+    "stretch-slider": {
+      "kind": "component",
+      "description": "StretchSlider component (describe it).",
+      "files": ["components/stretch-slider/engine.ts", "components/stretch-slider/stretch-slider.css", "components/stretch-slider/README.md"],
+      "element": "components/stretch-slider/element.ts",
+      "react": "components/stretch-slider/react.tsx",
+      "since": "0.20.0"
+    },
+    "blob-nav": {
+      "kind": "component",
+      "description": "BlobNav component (describe it).",
+      "files": ["components/blob-nav/engine.ts", "components/blob-nav/blob-nav.css", "components/blob-nav/README.md"],
+      "element": "components/blob-nav/element.ts",
+      "react": "components/blob-nav/react.tsx",
+      "since": "0.20.0"
+    },
+    "liquid-glass": {
+      "kind": "component",
+      "description": "LiquidGlass component (describe it).",
+      "files": ["components/liquid-glass/engine.ts", "components/liquid-glass/liquid-glass.css", "components/liquid-glass/README.md"],
+      "element": "components/liquid-glass/element.ts",
+      "react": "components/liquid-glass/react.tsx",
+      "since": "0.20.0"
+    },
+    "glass-switch": {
+      "kind": "component",
+      "description": "GlassSwitch component (describe it).",
+      "files": ["components/glass-switch/engine.ts", "components/glass-switch/glass-switch.css", "components/glass-switch/README.md"],
+      "element": "components/glass-switch/element.ts",
+      "react": "components/glass-switch/react.tsx",
+      "since": "0.20.0"
+    },
+    "slide-confirm": {
+      "kind": "component",
+      "description": "SlideConfirm component (describe it).",
+      "files": ["components/slide-confirm/engine.ts", "components/slide-confirm/slide-confirm.css", "components/slide-confirm/README.md"],
+      "element": "components/slide-confirm/element.ts",
+      "react": "components/slide-confirm/react.tsx",
+      "since": "0.20.0"
+    },
+    "fuse-button": {
+      "kind": "component",
+      "description": "FuseButton component (describe it).",
+      "files": ["components/fuse-button/engine.ts", "components/fuse-button/fuse-button.css", "components/fuse-button/README.md"],
+      "element": "components/fuse-button/element.ts",
+      "react": "components/fuse-button/react.tsx",
+      "since": "0.20.0"
     }
   }
 }

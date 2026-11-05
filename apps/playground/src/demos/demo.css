@@ -62,7 +62,7 @@
 /* stretch-footer page */
 .page { position: relative; z-index: 1; background: var(--mk-bg); padding: 2rem clamp(1rem, 4vw, 3rem); }
 .page section { min-height: 70vh; display: grid; align-content: center; border-top: 1px solid var(--mk-outline-soft); }
-.footer { background: #0a0a0a; color: #fff; padding: 0 clamp(1rem, 4vw, 3rem) 1.5rem; gap: 2rem; }
+.footer { background: var(--mk-surface-2); color: var(--mk-text); padding: 0 clamp(1rem, 4vw, 3rem) 1.5rem; gap: 2rem; }
 .footer [data-mk-footer-title] { letter-spacing: -0.06em; margin-left: -0.04em; }
 .footer ul { display: flex; gap: 2rem; list-style: none; padding: 0; }
 .footer a { color: inherit; text-decoration: none; }
@@ -125,6 +125,7 @@
 .fx-photo { display: grid; place-items: center; width: 100%; height: 10rem; border-radius: var(--mk-radius-lg); background: radial-gradient(circle at 30% 30%, var(--md-sys-color-tertiary-container), transparent 60%), linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-secondary)); color: var(--md-sys-color-on-primary); font-size: 1.5rem; font-weight: 600; }
 .fx-mark { width: 3rem; height: 3rem; border-radius: 50%; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 .glass-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; width: 100%; padding: 2.5rem 1.5rem; border-radius: var(--mk-radius-2xl); background: radial-gradient(circle at 20% 40%, #9be7c4 0 18%, transparent 19%), radial-gradient(circle at 80% 60%, #f4a261 0 14%, transparent 15%), #10221d; color: #fff; color-scheme: dark; }
+:root[data-mk-mode='light'] .glass-stage { background: radial-gradient(circle at 20% 40%, #9be7c4 0 22%, transparent 23%), radial-gradient(circle at 80% 60%, #f4a261 0 18%, transparent 19%), #e7ece8; color: #121212; color-scheme: light; }
 
 /* v0.6 demos */
 .scroll-gap { height: 70vh; }
@@ -162,16 +163,18 @@
 
 /* v0.7  */
 .island-stage { position: relative; width: 100%; height: 30rem; overflow: hidden; border-radius: var(--mk-radius-lg); background: radial-gradient(circle at 30% 70%, #3a4f7a, transparent 60%), linear-gradient(160deg, #1d1f26, #0c0d10); }
-.island-stage.light { background: radial-gradient(circle at 70% 70%, #f4c7a1, transparent 60%), linear-gradient(160deg, #dddee3, #b9bcc6); }
+.island-stage.light, :root[data-mk-mode='light'] .island-stage { background: radial-gradient(circle at 70% 70%, #f4c7a1, transparent 60%), linear-gradient(160deg, #dddee3, #b9bcc6); }
 .island-copy { position: absolute; bottom: 1.5rem; left: 1.5rem; margin: 0; color: #f9f9fb; font-size: 1.5rem; font-weight: 600; max-width: 20rem; }
-.island-stage.light .island-copy { color: #101010; }
+.island-stage.light .island-copy, :root[data-mk-mode='light'] .island-stage .island-copy { color: #101010; }
 .island-empty { display: grid; place-content: center; min-height: 10rem; text-align: center; color: #dddee3; }
+:root[data-mk-mode='light'] .island-empty { color: var(--mk-muted, #555); }
 .island-empty p { margin: 0.2rem 0; }
 .mk-island-card.alt { background: linear-gradient(144deg, #d8d6ff, #fff); }
 .dock-stage { position: relative; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 1rem; width: 100%; height: 30rem; padding: 2rem 3rem; box-sizing: border-box; border-radius: var(--mk-radius-lg); background: radial-gradient(circle at 20% 30%, #50607d, transparent 55%), linear-gradient(200deg, #1a1b20, #0b0b0d); }
-.dock-stage.light { --mk-card-dock-fg: #101010; background: radial-gradient(circle at 80% 20%, #f6d7b7, transparent 55%), linear-gradient(200deg, #dddee3, #a9adb8); }
+.dock-stage.light, :root[data-mk-mode='light'] .dock-stage { --mk-card-dock-fg: #101010; background: radial-gradient(circle at 80% 20%, #f6d7b7, transparent 55%), linear-gradient(200deg, #dddee3, #a9adb8); }
 .dock-stage .row { margin-bottom: auto; align-self: flex-start; }
 .dock-copy { margin: 0 auto auto 0; max-width: 18rem; color: #f1f0ed; font-size: 1.1rem; }
+.dock-stage.light .dock-copy, :root[data-mk-mode='light'] .dock-stage .dock-copy { color: #101010; }
 .dock-figure { display: block; width: 100%; height: 100%; border-radius: 0.6rem; background: linear-gradient(150deg, #e0e0ed, #888b96); }
 .dock-figure.wand { background: linear-gradient(90deg, transparent 42%, #d8d6ff 42% 58%, transparent 58%), linear-gradient(150deg, #2b2d36, #4b4e5c); }
 .dock-figure.yo { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3e2, #c9a27a 70%); }

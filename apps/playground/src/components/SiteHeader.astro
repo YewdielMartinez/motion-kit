@@ -1,27 +1,139 @@
 ---
-interface Props { catalogue?: boolean }
-const { catalogue = false } = Astro.props;
+import { CURRENT_VERSION, PORTFOLIO_URL, REPO_URL, releases } from '../lib/releases';
+
+interface Props {
+  section?: 'home' | 'components' | 'getting-started' | 'design' | 'releases';
+  catalogue?: boolean;
+}
+
+const { section = 'components' } = Astro.props;
+const versionOptions = releases.slice(0, 10);
 ---
-<header class="site-header site-wrap">
-  <a class="brand" href="/">motion-kit</a>
-  <nav aria-label="Navegación principal">
-    <a href="/#componentes" aria-current={catalogue ? 'page' : undefined}>Componentes</a>
-    <a href="https://portfolio-14t2.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio</a>
-    <a class="docs" href="https://github.com/YewdielMartinez/motion-kit#readme" target="_blank" rel="noopener noreferrer">Docs ↗</a>
-    <a class="npm" href="https://www.npmjs.com/package/@yewdiel21/motion-kit/v/0.14.0" target="_blank" rel="noopener noreferrer">npm ↗</a>
-  </nav>
+
+<header class="mk-sticky-header docs-header" data-docs-header>
+  <div class="docs-header__bar" data-mk-sticky-surface>
+    <div class="docs-header__left">
+      <button
+        type="button"
+        class="docs-header__menu-btn"
+        data-docs-drawer-open
+        aria-label="Abrir navegación"
+      >
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h10" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <a class="docs-brand" href="/" data-mk-sticky-title aria-label="motion kit, inicio">
+        <span class="docs-brand__motion">motion</span><span class="docs-brand__kit">kit</span>
+      </a>
+
+      <mk-select
+        class="mk-select docs-version-picker"
+        data-version-select
+        label="Versión"
+        value={CURRENT_VERSION}
+      >
+        <select name="version" aria-label="Versión">
+          {versionOptions.map(rel => (
+            <option value={rel.version} selected={rel.version === CURRENT_VERSION}>
+              v{rel.version}
+            </option>
+          ))}
+        </select>
+      </mk-select>
+    </div>
+
+    <nav class="mk-dock-pill docs-nav" data-mk="dock-pill" data-docs-nav aria-label="Navegación principal">
+      <span class="docs-nav__pill" data-docs-nav-pill aria-hidden="true"></span>
+      <a href="/" class="docs-nav__link" data-mk-dock-item data-nav-link aria-current={section === 'home' ? 'page' : undefined}>
+        Inicio
+      </a>
+      <a href="/components/" class="docs-nav__link" data-mk-dock-item data-nav-link aria-current={section === 'components' ? 'page' : undefined}>
+        Componentes
+      </a>
+      <a href="/getting-started/" class="docs-nav__link" data-mk-dock-item data-nav-link aria-current={section === 'getting-started' ? 'page' : undefined}>
+        Guía
+      </a>
+      <a href="/design/" class="docs-nav__link" data-mk-dock-item data-nav-link aria-current={section === 'design' ? 'page' : undefined}>
+        Diseño
+      </a>
+      <a href="/releases/" class="docs-nav__link" data-mk-dock-item data-nav-link aria-current={section === 'releases' ? 'page' : undefined}>
+        Changelog
+      </a>
+      <a
+        href={PORTFOLIO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="docs-nav__link"
+        data-mk-dock-item
+        data-nav-link
+      >
+        Portfolio ↗
+      </a>
+    </nav>
+
+    <div class="docs-header__right">
+      <div class="docs-header__search" data-global-palette-host>
+        <button
+          type="button"
+          class="docs-search-trigger"
+          data-global-search-trigger
+          aria-label="Buscar componentes y documentación (Ctrl+K)"
+          aria-keyshortcuts="Control+K Meta+K"
+        >
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.2" />
+            <path d="m12.5 12.5 4.5 4.5" stroke-linecap="round" />
+          </svg>
+          <span class="docs-search-trigger__placeholder">Buscar…</span>
+          <kbd class="docs-search-trigger__kbd" data-shortcut-kbd>Ctrl K</kbd>
+        </button>
+      </div>
+
+      <div class="docs-framework-switch mk-segmented" data-framework-switcher aria-label="Framework de código">
+        <button type="button" data-mk-tab data-framework-value="vanilla" aria-selected="true">
+          Vanilla
+        </button>
+        <button type="button" data-mk-tab data-framework-value="react" aria-selected="false">
+          React
+        </button>
+        <span data-mk-indicator></span>
+      </div>
+
+      <button
+        type="button"
+        class="docs-icon-btn"
+        data-mode-toggle
+        aria-label="Cambiar entre modo oscuro y claro"
+        title="Cambiar modo de color"
+      >
+        <svg class="docs-icon-btn__moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke-linejoin="round" />
+        </svg>
+        <svg class="docs-icon-btn__sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <a
+        class="docs-icon-btn"
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub"
+        title="GitHub"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.89-.01-1.74-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.25 10.25 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+        </svg>
+      </a>
+
+      <a class="docs-cta" href="/getting-started/" data-press-link>
+        <span>Empezar</span>
+        <span class="mk-icon" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
 </header>
-<style>
-  .site-header { height: 88px; display: flex; justify-content: space-between; align-items: center; gap: 24px; border-bottom: 1px solid #1c1b1e; }
-  .brand { font-size: 22px; font-weight: 550; letter-spacing: -1px; text-decoration: none; }
-  nav { display: flex; gap: 30px; align-items: center; color: var(--mk-muted); font-size: 12px; }
-  nav a { text-decoration: none; }
-  nav a:hover, nav a[aria-current] { color: var(--mk-text); }
-  .npm { color: var(--mk-text); font-family: var(--mk-font-mono); }
-  @media (max-width: 640px) {
-    .site-header { height: 73px; gap: 18px; }
-    .brand { font-size: 20px; }
-    nav { gap: 18px; font-size: 11px; }
-    .docs { display: none; }
-  }
-</style>

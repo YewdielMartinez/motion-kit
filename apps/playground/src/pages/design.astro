@@ -1,8 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Controls from '../demos/controls/Vanilla.astro';
-import { ROLES } from '@yewdiel21/motion-kit/theme';
+import { ROLES, THEMES } from '@yewdiel21/motion-kit/theme';
 import '../demos/demo.css';
+
+const toc = [
+  { id: 'principios', label: 'Principios de diseño' },
+  { id: 'temas', label: '19 temas y OLED' },
+  { id: 'microinteracciones', label: 'Microinteracciones y EASE' },
+  { id: 'tokens-semanticos', label: 'Tokens --mk-*' },
+  { id: 'roles-material', label: '37 roles Material 3' },
+  { id: 'tipografia', label: 'Tipografía · DM Sans' },
+  { id: 'forma-y-espaciado', label: 'Forma y espaciado' },
+  { id: 'controles-base', label: 'Controles base' },
+];
 
 const semantic = [
   ['bg', 'background'],
@@ -22,85 +33,760 @@ const semantic = [
   ['outline-soft', 'outline-variant'],
   ['error', 'error'],
   ['error-soft', 'error-container'],
-];
-const type = ['display', 'headline', 'title', 'body', 'label'].flatMap((role) => ['large', 'medium', 'small'].map((size) => `${role}-${size}`));
-const radii = [['xs', 8], ['sm', 12], ['md', 16], ['lg', 24], ['xl · burbuja', 32], ['2xl · diálogo', 40], ['3xl · chat', 48], ['4xl · dock', 64]] as const;
+] as const;
+
+const typeScale = ['display', 'headline', 'title', 'body', 'label'].flatMap(role =>
+  ['large', 'medium', 'small'].map(size => `${role}-${size}`),
+);
+
+const radii = [
+  ['xs', 8, 'Botones compactos y chips'],
+  ['sm', 12, 'Campos, tarjetas y código'],
+  ['md', 16, 'Superficies y paneles'],
+  ['lg', 24, 'Contenedores destacados'],
+  ['xl · burbuja', 32, 'Burbujas de mensaje'],
+  ['2xl · diálogo', 40, 'Diálogos modales'],
+  ['3xl · chat', 48, 'Ventanas de conversación'],
+  ['4xl · dock', 64, 'Barras e islas flotantes'],
+] as const;
 const radiusVar = (label: string) => `var(--mk-radius-${label.split(' ')[0]})`;
+
+const curves = [
+  { key: 'signature', spec: 'linear() 21 puntos', use: 'Apertura morph de diálogos, barras de scroll e indicadores' },
+  { key: 'click', spec: 'cubic-bezier(.37, 1.42, .37, 1)', use: 'Respuesta elástica al pulsar botones y controles (press)' },
+  { key: 'swatch', spec: 'cubic-bezier(.38, 49, 0, 1.5)', use: 'Selección de muestras de tema, píldoras y pulgar de scroll' },
+  { key: 'playful', spec: 'cubic-bezier(.38, .49, 0, 2)', use: 'Cambios expresivos de radio y relleno en navegación' },
+  { key: 'pop', spec: 'cubic-bezier(.1, .8, 0, 1.1)', use: 'Entrada de superficies flotantes, insignias y volver arriba' },
+  { key: 'wipe', spec: 'cubic-bezier(.38, .49, 0, 1)', use: 'Bandas de selección en calendario y barridos de entrada' },
+  { key: 'sheet', spec: 'cubic-bezier(.16, 1, .3, 1)', use: 'Hojas inferiores (bottom sheet) y cajones laterales (drawer)' },
+  { key: 'layoutReflow', spec: 'springPath(0.52)', use: 'Reordenación FLIP de elementos en listas y rejillas' },
+  { key: 'sortableLand', spec: 'springPath(0.62)', use: 'Aterrizaje de un elemento arrastrado en su ranura' },
+  { key: 'shake', spec: 'cubic-bezier(.6, .6, .12, 1.26)', use: 'Vibración horizontal ante entradas inválidas o errores' },
+] as const;
+
+const themeOptions = THEMES.map(theme => ({ value: theme.id, label: `${theme.name} (${theme.id})` }));
 ---
 
-<Layout title="Línea de diseño">
-  <main class="design">
-    <h1 class="lead">Diseño <span class="muted">tokens y temas.</span></h1>
-    <p class="muted intro">Este playground utiliza OLED. Los colores, la tipografía y las formas de esta página salen de los tokens.</p>
-
-    <h2>Capa semántica <code>--mk-*</code></h2>
-    <div class="swatches">
-      {semantic.map(([name, role]) => (
-        <div class="swatch" style={`--c: var(--mk-${name})`}>
-          <span class="chip"></span>
-          <code>--mk-{name}</code>
-          <span class="muted">{role}</span>
+<Layout
+  title="Línea de diseño"
+  description="Sistema visual de Motion Kit: superficies tonales, 19 temas Material 3 y OLED, curvas GSAP, microinteracciones y tokens semánticos."
+  section="design"
+  toc={toc}
+>
+  <article class="doc-entry design-page">
+    <header class="doc-entry__header">
+      <div class="doc-entry__crumbs">
+        <a href="/">Documentación</a>
+        <span aria-hidden="true">/</span>
+        <strong style="color: var(--mk-text); font-weight: 500">Línea de diseño</strong>
+      </div>
+      <div class="doc-entry__title-row">
+        <h1 class="doc-entry__title">Línea de diseño y movimiento</h1>
+        <div class="doc-entry__badges">
+          <span class="doc-badge doc-badge--accent">Melonmind · Stepbro · Spencer</span>
+          <span class="doc-badge">19 temas · 37 roles M3</span>
         </div>
-      ))}
-    </div>
+      </div>
+      <p class="doc-entry__lead">
+        El lenguaje visual de Motion Kit combina superficies tonales neutras, tipografía DM Sans y Geist Mono, cápsulas de gran radio y microinteracciones físicas interrumpibles. El color de acento se reserva estrictamente para comunicar estado activo.
+      </p>
+    </header>
 
-    <h2>Los 37 roles Material 3</h2>
-    <div class="swatches small">
-      {ROLES.map((role) => (
-        <div class="swatch" style={`--c: var(--md-sys-color-${role})`}>
-          <span class="chip"></span>
-          <code>{role}</code>
+    <section class="doc-section" id="principios" aria-labelledby="principios-title">
+      <h2 class="doc-section__title" id="principios-title">Principios de diseño e interacción</h2>
+      <div class="design-principles">
+        <article class="design-principle-card">
+          <span class="design-principle-card__num">01</span>
+          <h3>Superficies tonales y acento contenido</h3>
+          <p>
+            La jerarquía se construye con cinco niveles de contenedor (<code>--mk-surface-1</code> a <code>--mk-surface-5</code>) y bordes sutiles (<code>--mk-outline-soft</code>). El acento solo aparece donde comunica selección, progreso o confirmación.
+          </p>
+        </article>
+        <article class="design-principle-card">
+          <span class="design-principle-card__num">02</span>
+          <h3>Origen físico y continuidad espacial</h3>
+          <p>
+            Los diálogos, menús, popovers y la paleta de comandos crecen desde el botón que los invoca (morph FLIP + desenfoque breve de 8 px a 0 px) y se pliegan hacia él al cerrarse mediante una copia inerte que devuelve el foco al instante.
+          </p>
+        </article>
+        <article class="design-principle-card">
+          <span class="design-principle-card__num">03</span>
+          <h3>Respuesta inmediata e interrumpible</h3>
+          <p>
+            Cada pulsación responde con <code>press()</code>, las listas entran con <code>blurIn()</code> y las cifras cambian con <code>rollDigits()</code>. Ninguna animación bloquea el control; con <code>prefers-reduced-motion</code> se conservan todas las funciones sin desplazamiento.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="doc-section" id="temas" aria-labelledby="temas-title">
+      <h2 class="doc-section__title" id="temas-title">19 temas Material 3 y tema OLED en vivo</h2>
+      <div class="docs-prose">
+        <p>
+          Prueba cualquiera de las 19 paletas incluidas en el paquete o alterna entre modo oscuro y claro. Todos los tokens de esta página se actualizan en tiempo real:
+        </p>
+      </div>
+      <div class="design-theme-lab" data-design-theme-lab>
+        <div class="design-theme-lab__controls">
+          <div class="design-theme-lab__field">
+            <span class="design-theme-lab__label">Paleta activa</span>
+            <mk-select
+              class="mk-select"
+              data-design-theme-select
+              label="Elegir tema"
+              value="oled"
+            >
+              <select name="theme" aria-label="Elegir tema">
+                {themeOptions.map(opt => (
+                  <option value={opt.value} selected={opt.value === 'oled'}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </mk-select>
+          </div>
+          <div class="design-theme-lab__field">
+            <span class="design-theme-lab__label">Modo</span>
+            <div class="mk-segmented" data-design-mode-tabs aria-label="Modo del tema">
+              <button type="button" data-mk-tab data-design-mode="dark" aria-selected="true">Oscuro</button>
+              <button type="button" data-mk-tab data-design-mode="light" aria-selected="false">Claro</button>
+              <button type="button" data-mk-tab data-design-mode="system" aria-selected="false">Sistema</button>
+              <span data-mk-indicator></span>
+            </div>
+          </div>
+          <button type="button" class="doc-pill" data-design-reset-oled>
+            Restablecer OLED oscuro
+          </button>
         </div>
-      ))}
-    </div>
-
-    <h2>Tipografía · DM Sans</h2>
-    <div class="type">
-      {type.map((name) => (
-        <p class={`mk-type-${name}`}>{name} <span class="muted">— Tareas de la semana</span></p>
-      ))}
-      <p style="font-family: var(--mk-font-mono)">Geist Mono · 0123456789 · const ease = 'signature';</p>
-    </div>
-
-    <h2>Forma</h2>
-    <div class="radii">
-      {radii.map(([label, px]) => (
-        <div class="radius" style={`border-radius: ${radiusVar(label)}`}>
-          <code>{label}</code>
-          <span class="muted">{px}px</span>
+        <div class="design-theme-lab__swatches">
+          <mk-theme-picker show-hidden></mk-theme-picker>
         </div>
-      ))}
-    </div>
+      </div>
+    </section>
 
-    <h2>Espaciado (4 px)</h2>
-    <div class="spaces">
-      {[1, 2, 3, 4, 6, 8, 10, 12, 16].map((step) => (
-        <div class="space"><span style={`width: var(--mk-space-${step})`}></span><code>--mk-space-{step}</code></div>
-      ))}
-    </div>
+    <section class="doc-section" id="microinteracciones" aria-labelledby="micro-title">
+      <h2 class="doc-section__title" id="micro-title">Laboratorio de microinteracciones y curvas EASE</h2>
+      <div class="docs-prose">
+        <p>
+          Cada componente reutiliza las funciones de <code>src/motion/micro.ts</code> y las curvas registradas en <code>EASE</code> (<code>src/core/gsap.ts</code>). Pulsa cada tarjeta para probar la primitiva real en vivo:
+        </p>
+      </div>
 
-    <h2>Controles</h2>
-    <div id="vanilla"><Controls /></div>
-  </main>
+      <div class="design-micro-grid" data-micro-lab>
+        <article class="design-micro-card">
+          <div>
+            <code class="design-micro-card__fn">press(el) · EASE.click</code>
+            <p>Escala elástica inmediata al pulsar un botón o acción.</p>
+          </div>
+          <button type="button" class="mk-button mk-button--tonal" data-micro-press>
+            Pulsar botón
+          </button>
+        </article>
+
+        <article class="design-micro-card">
+          <div>
+            <code class="design-micro-card__fn">rollDigits(el, text)</code>
+            <p>Las cifras ruedan verticalmente según el sentido del cambio.</p>
+          </div>
+          <div class="design-micro-counter">
+            <button type="button" class="doc-pill" data-micro-roll="-1" aria-label="Restar">−</button>
+            <span class="design-micro-counter__val" data-micro-roll-value>24</span>
+            <button type="button" class="doc-pill" data-micro-roll="1" aria-label="Sumar">+</button>
+          </div>
+        </article>
+
+        <article class="design-micro-card">
+          <div>
+            <code class="design-micro-card__fn">blurIn(targets)</code>
+            <p>Entrada escalonada con desenfoque y desplazamiento corto.</p>
+          </div>
+          <div class="design-micro-blur-row">
+            <div class="design-micro-chips" data-micro-blur-list>
+              <span>Uno</span><span>Dos</span><span>Tres</span>
+            </div>
+            <button type="button" class="doc-pill" data-micro-blur-trigger>Repetir</button>
+          </div>
+        </article>
+
+        <article class="design-micro-card">
+          <div>
+            <code class="design-micro-card__fn">shake(el) + ringPulse(el)</code>
+            <p>Respuesta táctil y visual ante un valor no válido.</p>
+          </div>
+          <button type="button" class="mk-button mk-button--tonal" data-micro-shake>
+            Probar error
+          </button>
+        </article>
+
+        <article class="design-micro-card">
+          <div>
+            <code class="design-micro-card__fn">burst(origin)</code>
+            <p>Partículas y anillo expansivo al confirmar una acción.</p>
+          </div>
+          <button type="button" class="mk-button mk-button--primary" data-micro-burst>
+            Lanzar partículas
+          </button>
+        </article>
+
+        <article class="design-micro-card">
+          <div>
+            <code class="design-micro-card__fn">EASE.swatch · slideIndicator</code>
+            <p>Deslizamiento con rebote suave para píldoras activas.</p>
+          </div>
+          <div class="mk-segmented" data-micro-swatch-tabs aria-label="Ejemplo de selección">
+            <button type="button" data-mk-tab aria-selected="true">Día</button>
+            <button type="button" data-mk-tab aria-selected="false">Mes</button>
+            <button type="button" data-mk-tab aria-selected="false">Año</button>
+            <span data-mk-indicator></span>
+          </div>
+        </article>
+      </div>
+
+      <div class="design-curves" data-curves-lab>
+        <div class="design-curves__header">
+          <h3>Curvas registradas en <code>EASE</code></h3>
+          <button type="button" class="doc-pill" data-curves-play-all>Animar todas las curvas ▶</button>
+        </div>
+        <div class="design-curves__list">
+          {curves.map(curve => (
+            <button
+              type="button"
+              class="design-curve-row"
+              data-curve-row={curve.key}
+              aria-label={`Probar curva EASE.${curve.key}`}
+            >
+              <div class="design-curve-row__meta">
+                <code>EASE.{curve.key}</code>
+                <span class="design-curve-row__spec">{curve.spec}</span>
+              </div>
+              <div class="design-curve-row__track">
+                <span class="design-curve-row__dot" data-curve-dot></span>
+              </div>
+              <span class="design-curve-row__use">{curve.use}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="tokens-semanticos" aria-labelledby="semantic-title">
+      <h2 class="doc-section__title" id="semantic-title">Capa semántica <code>--mk-*</code></h2>
+      <div class="docs-prose">
+        <p>
+          Diecisiete tokens semánticos conectan todos los componentes con el tema activo. Haz clic en cualquier muestra para copiar su variable CSS:
+        </p>
+      </div>
+      <div class="swatches">
+        {semantic.map(([name, role]) => (
+          <button
+            type="button"
+            class="swatch"
+            style={`--c: var(--mk-${name})`}
+            data-copy-inline={`var(--mk-${name})`}
+          >
+            <span class="chip"></span>
+            <code>--mk-{name}</code>
+            <span class="muted" data-copy-label>{role}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="doc-section" id="roles-material" aria-labelledby="roles-title">
+      <h2 class="doc-section__title" id="roles-title">Los 37 roles Material 3</h2>
+      <div class="swatches small">
+        {ROLES.map(role => (
+          <button
+            type="button"
+            class="swatch"
+            style={`--c: var(--md-sys-color-${role})`}
+            data-copy-inline={`var(--md-sys-color-${role})`}
+          >
+            <span class="chip"></span>
+            <code>{role}</code>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="doc-section" id="tipografia" aria-labelledby="type-title">
+      <h2 class="doc-section__title" id="type-title">Tipografía · DM Sans y Geist Mono</h2>
+      <div class="type-showcase">
+        {typeScale.map(name => (
+          <div class="type-row">
+            <code class="type-row__token">.mk-type-{name}</code>
+            <p class={`mk-type-${name}`}>
+              {name} <span class="muted">— Tareas y movimiento de la semana</span>
+            </p>
+          </div>
+        ))}
+        <div class="type-row">
+          <code class="type-row__token">--mk-font-mono</code>
+          <p style="font-family: var(--mk-font-mono); font-size: 14px">
+            Geist Mono · 0123456789 · const ease = EASE.signature;
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="forma-y-espaciado" aria-labelledby="shape-title">
+      <h2 class="doc-section__title" id="shape-title">Forma y espaciado (4 px)</h2>
+      <div class="radii">
+        {radii.map(([label, px, desc]) => (
+          <div class="radius" style={`border-radius: ${radiusVar(label)}`}>
+            <code>{label}</code>
+            <strong style="font-size: 13px">{px} px</strong>
+            <span class="muted" style="font-size: 10.5px">{desc}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="spaces">
+        {[1, 2, 3, 4, 6, 8, 10, 12, 16].map(step => (
+          <div class="space">
+            <code>--mk-space-{step}</code>
+            <span class="space__bar" style={`width: var(--mk-space-${step})`}></span>
+            <span class="muted">{step * 4} px</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="doc-section" id="controles-base" aria-labelledby="controls-title">
+      <h2 class="doc-section__title" id="controls-title">Controles CSS del kit</h2>
+      <div id="vanilla" class="design-controls-stage">
+        <Controls />
+      </div>
+    </section>
+  </article>
+
   <script>
+    import {
+      blurIn,
+      burst,
+      createTabs,
+      EASE,
+      gsap,
+      press,
+      registerMotion,
+      ringPulse,
+      rollDigits,
+      shake,
+    } from '@yewdiel21/motion-kit';
     import { autoInit } from '@yewdiel21/motion-kit/auto';
-    autoInit(document.getElementById('vanilla')!);
+    import { defineElements } from '@yewdiel21/motion-kit/elements';
+    import { getTheme, setTheme, type ThemeMode } from '@yewdiel21/motion-kit/theme';
+    import { toggleColorModeWithTransition } from '../scripts/docs-shell';
+
+    registerMotion();
+    defineElements();
+    const vanilla = document.getElementById('vanilla');
+    if (vanilla) autoInit(vanilla);
+
+    // 1. Live theme & mode lab
+    const themeSelect = document.querySelector<HTMLElement & { setValue?: (v: string, n?: boolean) => void }>('[data-design-theme-select]');
+    const modeTabsEl = document.querySelector<HTMLElement>('[data-design-mode-tabs]');
+    const resetBtn = document.querySelector<HTMLButtonElement>('[data-design-reset-oled]');
+
+    if (themeSelect) {
+      themeSelect.setAttribute('value', getTheme().id);
+      themeSelect.addEventListener('mk:change', event => {
+        const id = (event as CustomEvent<{ value: string }>).detail?.value;
+        if (id) setTheme(id);
+      });
+    }
+
+    if (modeTabsEl) {
+      const modeBtns = [...modeTabsEl.querySelectorAll<HTMLElement>('[data-design-mode]')];
+      const sync = () => {
+        const current = getTheme().mode;
+        modeBtns.forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.designMode === current)));
+      };
+      sync();
+      const modeTabs = createTabs(modeTabsEl, {
+        onSelect: idx => {
+          const btn = modeBtns[idx];
+          const mode = (btn?.dataset.designMode as ThemeMode) ?? 'dark';
+          toggleColorModeWithTransition(btn, mode);
+        },
+      });
+      document.addEventListener('mk:theme', () => {
+        const state = getTheme();
+        themeSelect?.setValue?.(state.id, false);
+        const idx = modeBtns.findIndex(btn => btn.dataset.designMode === state.mode);
+        if (idx >= 0 && modeTabs.index !== idx) modeTabs.select(idx);
+      });
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      setTheme('oled');
+      toggleColorModeWithTransition(resetBtn, 'dark');
+    });
+
+    // 2. Microinteractions lab
+    const pressBtn = document.querySelector<HTMLElement>('[data-micro-press]');
+    pressBtn?.addEventListener('click', () => press(pressBtn));
+
+    let count = 24;
+    const rollVal = document.querySelector<HTMLElement>('[data-micro-roll-value]');
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-micro-roll]')) {
+      btn.addEventListener('click', () => {
+        press(btn);
+        const dir = Number(btn.dataset.microRoll) as 1 | -1;
+        count += dir;
+        rollDigits(rollVal, String(count), dir);
+      });
+    }
+
+    const blurList = document.querySelector<HTMLElement>('[data-micro-blur-list]');
+    const blurBtn = document.querySelector<HTMLButtonElement>('[data-micro-blur-trigger]');
+    blurBtn?.addEventListener('click', () => {
+      press(blurBtn);
+      if (blurList) blurIn([...blurList.children], { stagger: 0.06 });
+    });
+
+    const shakeBtn = document.querySelector<HTMLElement>('[data-micro-shake]');
+    shakeBtn?.addEventListener('click', () => {
+      shake(shakeBtn);
+      ringPulse(shakeBtn, 'var(--mk-error-soft)');
+    });
+
+    const burstBtn = document.querySelector<HTMLElement>('[data-micro-burst]');
+    burstBtn?.addEventListener('click', () => {
+      press(burstBtn);
+      burst(burstBtn);
+    });
+
+    const swatchTabs = document.querySelector<HTMLElement>('[data-micro-swatch-tabs]');
+    if (swatchTabs) createTabs(swatchTabs);
+
+    // 3. EASE curves runner
+    const runCurve = (row: HTMLElement) => {
+      const key = row.dataset.curveRow as keyof typeof EASE;
+      const dot = row.querySelector<HTMLElement>('[data-curve-dot]');
+      const track = row.querySelector<HTMLElement>('.design-curve-row__track');
+      if (!dot || !track || !(key in EASE)) return;
+      const distance = Math.max(40, track.clientWidth - 28);
+      gsap.killTweensOf(dot);
+      gsap.fromTo(dot, { x: 0 }, { x: distance, duration: 0.85, ease: EASE[key] });
+    };
+
+    for (const row of document.querySelectorAll<HTMLElement>('[data-curve-row]')) {
+      row.addEventListener('click', () => runCurve(row));
+    }
+    const playAllBtn = document.querySelector<HTMLButtonElement>('[data-curves-play-all]');
+    playAllBtn?.addEventListener('click', () => {
+      press(playAllBtn);
+      document.querySelectorAll<HTMLElement>('[data-curve-row]').forEach(row => runCurve(row));
+    });
   </script>
 </Layout>
 
 <style>
-  .design { padding: 2rem clamp(1rem, 4vw, 3rem) 6rem; }
-  .intro { margin-top: 1rem; }
-  h2 { margin: 3.5rem 0 1.25rem; font-size: 1.25rem; font-weight: 500; }
-  code { font-family: var(--mk-font-mono); font-size: 0.8125rem; }
-  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
-  .swatches.small { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
-  .swatch { display: grid; gap: 0.25rem; font-size: 0.8125rem; }
-  .chip { height: 3.5rem; border-radius: var(--mk-radius-md); background: var(--c); box-shadow: inset 0 0 0 1px var(--mk-outline-soft); }
-  .type { display: grid; gap: 0.75rem; }
-  .radii { display: flex; flex-wrap: wrap; gap: 1rem; }
-  .radius { display: grid; place-content: center; gap: 0.25rem; width: 8rem; height: 8rem; background: var(--mk-surface-3); text-align: center; }
-  .spaces { display: grid; gap: 0.5rem; }
-  .space { display: flex; align-items: center; gap: 1rem; }
-  .space span { height: 1rem; border-radius: 4px; background: var(--mk-accent); }
+  .design-principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .design-principle-card {
+    padding: 18px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+    display: grid;
+    gap: 8px;
+  }
+  .design-principle-card__num {
+    font-family: var(--mk-font-mono);
+    font-size: 11px;
+    color: var(--mk-muted);
+  }
+  .design-principle-card h3 {
+    font-size: 14.5px;
+    font-weight: 550;
+  }
+  .design-principle-card p {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--mk-muted);
+  }
+  .design-principle-card code {
+    font-family: var(--mk-font-mono);
+    font-size: 11.5px;
+    color: var(--mk-text);
+  }
+
+  .design-theme-lab {
+    padding: 18px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+    display: grid;
+    gap: 18px;
+  }
+  .design-theme-lab__controls {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .design-theme-lab__field {
+    display: grid;
+    gap: 6px;
+  }
+  .design-theme-lab__label {
+    font-size: 11px;
+    color: var(--mk-muted);
+    font-weight: 500;
+  }
+
+  .design-micro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .design-micro-card {
+    padding: 16px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .design-micro-card__fn {
+    font-family: var(--mk-font-mono);
+    font-size: 12px;
+    color: var(--mk-text);
+  }
+  .design-micro-card p {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--mk-muted);
+    line-height: 1.45;
+  }
+  .design-micro-counter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .design-micro-counter__val {
+    min-width: 2.5rem;
+    text-align: center;
+    font-family: var(--mk-font-mono);
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .design-micro-blur-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .design-micro-chips {
+    display: flex;
+    gap: 6px;
+  }
+  .design-micro-chips span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--mk-surface-3);
+    font-size: 11.5px;
+  }
+
+  .design-curves {
+    padding: 18px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+    display: grid;
+    gap: 14px;
+  }
+  .design-curves__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .design-curves__header h3 {
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .design-curves__list {
+    display: grid;
+    gap: 8px;
+  }
+  .design-curve-row {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-2);
+    display: grid;
+    grid-template-columns: 190px minmax(120px, 1fr) minmax(180px, 1.2fr);
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .design-curve-row:hover {
+    border-color: var(--mk-outline);
+  }
+  .design-curve-row__meta {
+    display: grid;
+    gap: 2px;
+  }
+  .design-curve-row__meta code {
+    font-family: var(--mk-font-mono);
+    font-size: 12px;
+    color: var(--mk-text);
+  }
+  .design-curve-row__spec {
+    font-family: var(--mk-font-mono);
+    font-size: 10px;
+    color: var(--mk-muted);
+  }
+  .design-curve-row__track {
+    position: relative;
+    height: 22px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--mk-bg);
+    border: 1px solid var(--mk-outline-soft);
+    display: flex;
+    align-items: center;
+  }
+  .design-curve-row__dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--mk-text);
+  }
+  .design-curve-row__use {
+    font-size: 11.5px;
+    color: var(--mk-muted);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .swatches.small {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  }
+  .swatch {
+    padding: 8px;
+    border-radius: var(--mk-radius-sm);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+    display: grid;
+    gap: 5px;
+    text-align: left;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .swatch:hover {
+    border-color: var(--mk-outline);
+  }
+  .swatch code {
+    font-family: var(--mk-font-mono);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip {
+    height: 44px;
+    border-radius: 8px;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px var(--mk-outline-soft);
+  }
+
+  .type-showcase {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+  }
+  .type-row {
+    display: grid;
+    gap: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--mk-outline-soft) 50%, transparent);
+  }
+  .type-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .type-row__token {
+    font-family: var(--mk-font-mono);
+    font-size: 11px;
+    color: var(--mk-muted);
+  }
+
+  .radii {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 12px;
+  }
+  .radius {
+    padding: 18px 14px;
+    min-height: 118px;
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-2);
+    display: grid;
+    place-content: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .radius code {
+    font-family: var(--mk-font-mono);
+    font-size: 11.5px;
+  }
+
+  .spaces {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+  }
+  .space {
+    display: grid;
+    grid-template-columns: 130px auto 1fr;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+  }
+  .space code {
+    font-family: var(--mk-font-mono);
+  }
+  .space__bar {
+    height: 12px;
+    border-radius: 4px;
+    background: var(--mk-text);
+  }
+
+  .design-controls-stage {
+    padding: 20px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+  }
+
+  @media (max-width: 780px) {
+    .design-curve-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
 </style>

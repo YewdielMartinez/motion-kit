@@ -223,6 +223,7 @@ mk-dialog:not(:defined) {
 /* Phones: dialogs take the whole screen with square corners. */
 @media (max-width: 679px) {
   .mk-dialog:not([data-mk-placement='anchor']) {
+    inset: 0;
     width: 100vw;
     height: 100dvh;
     max-height: none;

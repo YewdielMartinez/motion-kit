@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { initCatalogue } from '../src/scripts/catalogue.ts';
+import { parse, slugify } from '../src/lib/markdown.ts';
+import { CURRENT_VERSION, PORTFOLIO_URL, releases } from '../src/lib/releases.ts';
 
 const tick = (ms = 0) => new Promise(done => setTimeout(done, ms));
 
@@ -334,4 +338,58 @@ test('opens and destroys the Motion Kit dialog through its component API', () =>
     env.dispose();
     assert.equal(env.calls.filter(call => call.part === 'dialog').at(-1).method, 'destroy');
   } finally { env.close(); }
+});
+
+test('markdown parser extracts headings, tables, lists and fenced code blocks cleanly', () => {
+  const blocks = parse('# dialog\n\nTexto con `codigo` y **énfasis**.\n\n## HTML / Astro\n\n```html\n<mk-dialog></mk-dialog>\n```\n\n| Opción | Valor |\n| --- | --- |\n| `open` | `true` |');
+  assert.equal(blocks[0].type, 'heading');
+  assert.equal(blocks[0].id, 'dialog');
+  assert.equal(blocks[2].type, 'heading');
+  assert.equal(blocks[2].id, slugify('HTML / Astro'));
+  assert.equal(blocks[3].type, 'code');
+  assert.equal(blocks[3].lang, 'html');
+  assert.match(blocks[4].html, /<table/);
+});
+
+test('releases changelog starts at CURRENT_VERSION and covers all historical versions down to 0.1.0', () => {
+  assert.equal(releases[0].version, CURRENT_VERSION);
+  assert.equal(releases.at(-1).version, '0.1.0');
+  assert.ok(releases.every(rel => rel.title && rel.summary && rel.highlights.length > 0));
+});
+
+test('built home presentation (/), docs catalogue (/components/), portfolio links and motion nav indicators are present', () => {
+  assert.equal(PORTFOLIO_URL, 'https://portfolio-14t2.vercel.app/');
+  const distDir = resolve(process.cwd(), 'dist');
+  if (!existsSync(resolve(distDir, 'index.html'))) return;
+
+  const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf8');
+  const componentsHtml = readFileSync(resolve(distDir, 'components/index.html'), 'utf8');
+
+  // Home presentation (/) has full-width home-shell, mouse-reactive dot grid, Animate-UI hero with rotating text and CLI tabs, cascade docs, interactive lab, stretch-footer, sticky pill header, and portfolio links
+  assert.match(homeHtml, /class="home-shell"/);
+  assert.match(homeHtml, /data-home-bg/);
+  assert.match(homeHtml, /data-dot-grid/);
+  assert.match(homeHtml, /data-hero-headline/);
+  assert.match(homeHtml, /data-hero-rotator/);
+  assert.match(homeHtml, /data-hero-pm-tabs/);
+  assert.match(homeHtml, /data-mk="cascade"/);
+  assert.match(homeHtml, /data-home-lab/);
+  assert.match(homeHtml, /<mk-wheel-picker/);
+  assert.match(homeHtml, /data-mk="stretch-footer"/);
+  assert.match(homeHtml, /data-mk-phantom/);
+  assert.match(homeHtml, /data-mk-footer-title/);
+  assert.match(homeHtml, /data-mk-sticky-surface/);
+  assert.match(homeHtml, /data-mk="dock-pill"/);
+  assert.match(homeHtml, /href="\/components\/"/);
+  assert.match(homeHtml, /href="\/getting-started\/"/);
+  assert.match(homeHtml, /href="\/design\/"/);
+  assert.match(homeHtml, /href="\/releases\/"/);
+  assert.match(homeHtml, /data-docs-nav-pill/);
+  assert.ok(homeHtml.split(PORTFOLIO_URL).length - 1 >= 3, 'Portfolio URL appears in header nav, mobile drawer, and stretch-footer');
+
+  // Docs catalogue (/components/) has 3-column docs-shell, sidebar gliding hover pill, and TOC rail indicator
+  assert.match(componentsHtml, /class="docs-shell"/);
+  assert.match(componentsHtml, /data-sidebar-hover-pill/);
+  assert.match(componentsHtml, /data-toc-indicator/);
+  assert.ok(componentsHtml.includes(PORTFOLIO_URL));
 });

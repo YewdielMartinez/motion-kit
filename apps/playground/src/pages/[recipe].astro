@@ -1,70 +1,350 @@
 ---
+import { CodeBlock } from '@yewdiel21/motion-kit/react';
 import Layout from '../layouts/Layout.astro';
 import VanillaDemo from '../demos/VanillaDemo.astro';
 import ReactDemo from '../demos/ReactDemo';
 import FolderReactDemo from '../demos/FolderReactDemo';
 import InstallCommand from '../components/InstallCommand.astro';
+import CustomizePanel from '../components/CustomizePanel.astro';
+import PropsTable from '../components/PropsTable.astro';
+import type { CustomizeSpec } from '../lib/customize';
+import { catalogueEntries } from '../lib/catalogue';
+import { getEntryCodeInfo } from '../lib/demo-code';
+import { docsFor, SOURCE } from '../lib/readme';
 import { recipes } from '../lib/recipes';
 import '../demos/demo.css';
 
 export function getStaticPaths() {
-  return recipes.map((recipe) => ({ params: { recipe: recipe.name }, props: { recipe } }));
+  return recipes.map(recipe => ({ params: { recipe: recipe.name }, props: { recipe } }));
 }
 
 const { recipe } = Astro.props;
-// v0.2+ demos live in src/demos/<name>/{Vanilla.astro,React.tsx}; the v0.1 ones in VanillaDemo/ReactDemo.
 const folders = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>('../demos/*/Vanilla.astro', { eager: true });
 const FolderVanilla = folders[`../demos/${recipe.name}/Vanilla.astro`]?.default;
+const customizers = import.meta.glob<{ default: CustomizeSpec }>('../demos/*/customize.ts', { eager: true });
+const customize = customizers[`../demos/${recipe.name}/customize.ts`]?.default;
+
+const docs = docsFor(recipe.name);
+const codeInfo = getEntryCodeInfo(recipe.name, recipe.kind);
+
+const ordered = [...catalogueEntries].sort((a, b) => a.name.localeCompare(b.name));
+const currentIndex = ordered.findIndex(item => item.name === recipe.name);
+const prevEntry = currentIndex > 0 ? ordered[currentIndex - 1] : null;
+const nextEntry = currentIndex >= 0 && currentIndex < ordered.length - 1 ? ordered[currentIndex + 1] : null;
+
+const toc = [
+  { id: 'uso', label: 'Uso' },
+  ...(customize ? [{ id: 'props', label: 'Props' }] : []),
+  { id: 'instalacion', label: 'Instalación y CLI' },
+  ...(docs.intro.length ? [{ id: 'anatomia', label: 'Movimiento' }] : []),
+  ...docs.sections.map(sec => ({
+    id: sec.id,
+    label: sec.title,
+  })),
+];
+
+const isLongSnippet =
+  codeInfo.vanillaCode.split('\n').length > 10 || codeInfo.reactCode.split('\n').length > 10;
 ---
 
-<Layout title={recipe.name}>
-  {recipe.name === 'stretch-footer' ? (
-    <>
-      <main class="page">
-        <h1 class="lead">stretch-footer <span class="muted">· vanilla</span></h1>
-        <p class="demo-label">{recipe.description} — versión React en <a href="/stretch-footer/react">/stretch-footer/react</a></p>
-        <InstallCommand name={recipe.name} kind={recipe.kind} />
-        {['Uno', 'Dos', 'Tres'].map((label) => (
-          <section><p class="lead">{label}</p></section>
-        ))}
-      </main>
-      <div data-mk-phantom aria-hidden="true"></div>
-      <footer class="footer" data-mk="stretch-footer" id="vanilla">
-        <p data-mk-footer-title data-mk="fit-text">Contacto</p>
-        <ul>
-          <li><a class="mk-stretch" href="#">Email</a></li>
-          <li><a class="mk-stretch" href="#">GitHub</a></li>
-        </ul>
-      </footer>
-    </>
-  ) : (
-    <>
-      <p class="demo-label" style="padding: 0 clamp(1rem, 4vw, 3rem)">{recipe.description} <span class="muted">· desde {recipe.since}</span></p>
-      <div style="padding: 0 clamp(1rem, 4vw, 3rem)"><InstallCommand name={recipe.name} kind={recipe.kind} /></div>
-      <div class="split">
-        <section class="panel" id="vanilla">
-          <p class="demo-label">{recipe.webgl ? 'Vanilla · import explícito desde /gl' : recipe.name === 'rotator' ? 'Vanilla · createRotator()' : 'Vanilla · data-mk + autoInit() · custom elements'}</p>
-          {FolderVanilla ? <FolderVanilla /> : <VanillaDemo name={recipe.name} />}
-        </section>
-        <section class="panel">
-          <p class="demo-label">React</p>
-          {FolderVanilla ? <FolderReactDemo client:load name={recipe.name} /> : <ReactDemo client:load name={recipe.name} />}
-        </section>
+<Layout
+  title={recipe.name}
+  description={recipe.description}
+  section="components"
+  currentEntry={recipe.name}
+  toc={toc}
+>
+  <article class="doc-entry">
+    <header class="doc-entry__header">
+      <div class="doc-entry__title-row">
+        <h1 class="doc-entry__title">{recipe.name}</h1>
+        <div class="doc-entry__badges">
+          <a href={`/releases/#v-${recipe.since.replace(/\./g, '-')}`} class="doc-badge" style="text-decoration: none">
+            v{recipe.since}
+          </a>
+          {recipe.webgl && <span class="doc-badge">WebGL</span>}
+        </div>
       </div>
-    </>
-  )}
+
+      <p class="doc-entry__lead">{recipe.description}</p>
+
+      <div class="doc-entry__pills">
+        {codeInfo.sourcePath && (
+          <a
+            class="doc-pill"
+            href={`${SOURCE}/${codeInfo.sourcePath}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Fuente ↗</span>
+          </a>
+        )}
+        {codeInfo.cssPath && (
+          <a
+            class="doc-pill"
+            href={`${SOURCE}/${codeInfo.cssPath}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Estilos ↗</span>
+          </a>
+        )}
+        <a class="doc-pill" href={`/preview/${recipe.name}/?mode=full`} target="_blank" rel="noopener noreferrer">
+          <span>Vista aislada ↗</span>
+        </a>
+      </div>
+    </header>
+
+    <section class="doc-section" id="uso" aria-labelledby="uso-title">
+      <h2 class="doc-section__title" id="uso-title">Uso</h2>
+
+      <div class="doc-import-bar" data-framework-only="vanilla">
+        <code>{codeInfo.vanillaImport}</code>
+        <button type="button" class="doc-import-bar__copy" data-copy-inline={codeInfo.vanillaImport}>
+          <span data-copy-label>Copiar</span>
+        </button>
+      </div>
+      <div class="doc-import-bar" data-framework-only="react">
+        <code>{codeInfo.reactImport}</code>
+        <button type="button" class="doc-import-bar__copy" data-copy-inline={codeInfo.reactImport}>
+          <span data-copy-label>Copiar</span>
+        </button>
+      </div>
+
+      <div class="doc-preview-card" data-doc-preview-card>
+        <div class="doc-preview-card__bar">
+          <div class="doc-stage-tabs mk-segmented" data-stage-tabs aria-label="Modo de demostración">
+            <button type="button" data-mk-tab data-stage-tab="vanilla" aria-selected="true">
+              Vanilla
+            </button>
+            <button type="button" data-mk-tab data-stage-tab="react" aria-selected="false">
+              React
+            </button>
+            <button type="button" data-mk-tab data-stage-tab="both" aria-selected="false">
+              Comparar
+            </button>
+            <span data-mk-indicator></span>
+          </div>
+          <span class="doc-preview-card__hint">Vista previa interactiva</span>
+        </div>
+
+        <div class="doc-stage-panels" data-stage-panels data-stage-mode="vanilla">
+          <div class="doc-stage-panel" data-stage-panel="vanilla" id="vanilla">
+            {recipe.name === 'stretch-footer' ? (
+              <div style="display: grid; gap: 1rem">
+                <p class="demo-label">
+                  Versión React aislada en <a href="/stretch-footer/react">/stretch-footer/react</a>.
+                </p>
+                <footer class="footer" data-mk="stretch-footer" style="border-radius: var(--mk-radius-md); overflow: hidden">
+                  <p data-mk-footer-title data-mk="fit-text">Contacto</p>
+                  <ul>
+                    <li><a class="mk-stretch" href="#uso">Email</a></li>
+                    <li><a class="mk-stretch" href="#uso">GitHub</a></li>
+                  </ul>
+                </footer>
+              </div>
+            ) : FolderVanilla ? (
+              <FolderVanilla />
+            ) : (
+              <VanillaDemo name={recipe.name} />
+            )}
+          </div>
+
+          <div class="doc-stage-panel" data-stage-panel="react">
+            {FolderVanilla ? (
+              <FolderReactDemo client:load name={recipe.name} />
+            ) : (
+              <ReactDemo client:load name={recipe.name} />
+            )}
+          </div>
+        </div>
+
+        {customize && <CustomizePanel name={recipe.name} spec={customize} />}
+
+        <div
+          class="doc-code-drawer"
+          data-code-drawer
+          data-collapsed={isLongSnippet ? 'true' : 'false'}
+        >
+          <div data-framework-only="vanilla">
+            <CodeBlock
+              client:visible
+              code={codeInfo.vanillaCode}
+              language={codeInfo.vanillaLang}
+              title={`${recipe.name}.${codeInfo.vanillaLang === 'html' ? 'html' : 'ts'}`}
+              lineNumbers
+              copyLabel="Copiar"
+            />
+          </div>
+          <div data-framework-only="react">
+            <CodeBlock
+              client:visible
+              code={codeInfo.reactCode}
+              language={codeInfo.reactLang}
+              title={`${recipe.name}.tsx`}
+              lineNumbers
+              copyLabel="Copiar"
+            />
+          </div>
+          {isLongSnippet && (
+            <>
+              <div class="doc-code-drawer__fade" aria-hidden="true"></div>
+              <div class="doc-code-drawer__toggle-wrap">
+                <button type="button" class="doc-code-drawer__toggle" data-code-drawer-toggle>
+                  Expandir código
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+
+    {customize && (
+      <section class="doc-section" id="props" aria-labelledby="props-title">
+        <h2 class="doc-section__title" id="props-title">Props</h2>
+        <PropsTable spec={customize} />
+      </section>
+    )}
+
+    <section class="doc-section" id="instalacion" aria-labelledby="instalacion-title">
+      <h2 class="doc-section__title" id="instalacion-title">Instalación y CLI</h2>
+      <InstallCommand name={recipe.name} kind={recipe.kind} />
+    </section>
+
+    {docs.intro.length > 0 && (
+      <section class="doc-section" id="anatomia" aria-labelledby="anatomia-title">
+        <h2 class="doc-section__title" id="anatomia-title">Movimiento y comportamiento</h2>
+        <div class="docs-prose">
+          {docs.intro.map(block =>
+            block.type === 'code' ? (
+              <div data-framework-only={block.framework}>
+                <CodeBlock
+                  client:visible
+                  code={block.code}
+                  language={block.lang}
+                  title={`${recipe.name}.${block.lang}`}
+                />
+              </div>
+            ) : block.type === 'heading' ? (
+              <h3 id={block.id} set:html={block.html} />
+            ) : (
+              <Fragment set:html={block.html} />
+            ),
+          )}
+        </div>
+      </section>
+    )}
+
+    {docs.sections.map(sec => (
+      <section class="doc-section" id={sec.id} aria-labelledby={`${sec.id}-title`}>
+        <h2 class="doc-section__title" id={`${sec.id}-title`}>{sec.title}</h2>
+        <div class="docs-prose">
+          {sec.blocks.map(block =>
+            block.type === 'code' ? (
+              <div data-framework-only={block.framework}>
+                <CodeBlock
+                  client:visible
+                  code={block.code}
+                  language={block.lang}
+                  title={`${recipe.name}.${block.lang}`}
+                />
+              </div>
+            ) : block.type === 'heading' ? (
+              <h3 id={block.id} set:html={block.html} />
+            ) : (
+              <Fragment set:html={block.html} />
+            ),
+          )}
+        </div>
+      </section>
+    ))}
+
+    <nav class="doc-pager" aria-label="Navegación entre componentes">
+      {prevEntry ? (
+        <a class="doc-pager__link" href={`/${prevEntry.name}/`}>
+          <span class="doc-pager__dir">← Anterior</span>
+          <span class="doc-pager__name">{prevEntry.name}</span>
+        </a>
+      ) : (
+        <a class="doc-pager__link" href="/components/">
+          <span class="doc-pager__dir">← Catálogo</span>
+          <span class="doc-pager__name">Componentes</span>
+        </a>
+      )}
+      {nextEntry ? (
+        <a class="doc-pager__link doc-pager__link--next" href={`/${nextEntry.name}/`}>
+          <span class="doc-pager__dir">Siguiente →</span>
+          <span class="doc-pager__name">{nextEntry.name}</span>
+        </a>
+      ) : (
+        <a class="doc-pager__link doc-pager__link--next" href="/releases/">
+          <span class="doc-pager__dir">Historial →</span>
+          <span class="doc-pager__name">Changelog</span>
+        </a>
+      )}
+    </nav>
+  </article>
+
   <script>
+    import { createTabs, press } from '@yewdiel21/motion-kit';
     import { autoInit } from '@yewdiel21/motion-kit/auto';
     import { defineElements } from '@yewdiel21/motion-kit/elements';
+    import { getStoredFramework, type DocFramework } from '../scripts/docs-shell';
+    import { initCustomizePanel } from '../scripts/customize-panel';
+
     defineElements();
     const vanilla = document.getElementById('vanilla');
-    // Only the vanilla column: the React column is owned by its hooks.
-    if (vanilla?.matches('footer')) autoInit(document.body, { only: ['stretch-footer', 'fit-text'] });
-    else if (vanilla) autoInit(vanilla);
-    vanilla?.addEventListener('mk:select', (event) => {
+    if (vanilla) autoInit(vanilla);
+    vanilla?.addEventListener('mk:select', event => {
       const out = vanilla.querySelector('[data-out]');
       const detail = (event as CustomEvent<{ index?: number; value?: string; item?: HTMLElement; slide?: HTMLElement }>).detail;
       if (out) out.textContent = `Seleccionado: ${detail.value ?? (detail.slide ?? detail.item)?.textContent?.trim() ?? detail.index ?? ''}`;
     });
+
+    const stageTabsHost = document.querySelector<HTMLElement>('[data-stage-tabs]');
+    const stagePanels = document.querySelector<HTMLElement>('[data-stage-panels]');
+    if (stageTabsHost && stagePanels) {
+      const buttons = [...stageTabsHost.querySelectorAll<HTMLElement>('[data-stage-tab]')];
+      const initial = getStoredFramework();
+      stagePanels.dataset.stageMode = initial;
+      buttons.forEach(btn => {
+        btn.setAttribute('aria-selected', String(btn.dataset.stageTab === initial));
+      });
+      const stageTabs = createTabs(stageTabsHost, {
+        onSelect: index => {
+          const mode = buttons[index]?.dataset.stageTab ?? 'vanilla';
+          stagePanels.dataset.stageMode = mode;
+          if (mode === 'vanilla' || mode === 'react') {
+            document.documentElement.dataset.docFramework = mode;
+            try {
+              localStorage.setItem('mk-doc-framework', mode);
+            } catch {}
+            document.dispatchEvent(new CustomEvent('mk:doc-framework', { detail: { framework: mode } }));
+          }
+          window.dispatchEvent(new Event('resize'));
+        },
+      });
+      document.addEventListener('mk:doc-framework', event => {
+        const fw = (event as CustomEvent<{ framework: DocFramework }>).detail.framework;
+        if (stagePanels.dataset.stageMode === 'both') return;
+        stagePanels.dataset.stageMode = fw;
+        const idx = buttons.findIndex(btn => btn.dataset.stageTab === fw);
+        if (idx >= 0 && stageTabs.index !== idx) stageTabs.select(idx);
+      });
+    }
+
+    initCustomizePanel();
+
+    const drawer = document.querySelector<HTMLElement>('[data-code-drawer]');
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-code-drawer-toggle]');
+    if (drawer && toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        press(toggleBtn);
+        const collapsed = drawer.dataset.collapsed === 'true';
+        drawer.dataset.collapsed = String(!collapsed);
+        toggleBtn.textContent = collapsed ? 'Contraer código' : 'Expandir código';
+      });
+    }
   </script>
 </Layout>

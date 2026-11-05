@@ -310,3 +310,13 @@ export { createBadgeButton, type BadgeButtonOptions, type BadgeButtonInstance } 
 export { createMorphingPageDots, type MorphingPageDotsOptions, type MorphingPageDotsInstance } from './components/morphing-page-dots/engine';
 export { createNotFound, type NotFoundOptions, type NotFoundInstance } from './components/not-found/engine';
 export { createScrollArea, type ScrollAreaOptions, type ScrollAreaInstance, type ScrollAreaVisibility, type ScrollAreaAxis } from './components/scroll-area/engine';
+export { createBranchNav, type BranchNavOptions, type BranchNavInstance } from './components/branch-nav/engine';
+export { createFadeContent, type FadeContentOptions, type FadeContentInstance } from './components/fade-content/engine';
+export { createMagnifyDock, type MagnifyDockOptions, type MagnifyDockInstance } from './components/magnify-dock/engine';
+export { createGlowCard, type GlowCardOptions, type GlowCardInstance } from './components/glow-card/engine';
+export { createStretchSlider, type StretchSliderOptions, type StretchSliderInstance } from './components/stretch-slider/engine';
+export { createBlobNav, type BlobNavOptions, type BlobNavInstance } from './components/blob-nav/engine';
+export { createLiquidGlass, type LiquidGlassOptions, type LiquidGlassInstance } from './components/liquid-glass/engine';
+export { createGlassSwitch, type GlassSwitchOptions, type GlassSwitchInstance } from './components/glass-switch/engine';
+export { createSlideConfirm, type SlideConfirmOptions, type SlideConfirmInstance } from './components/slide-confirm/engine';
+export { createFuseButton, type FuseButtonOptions, type FuseButtonInstance } from './components/fuse-button/engine';

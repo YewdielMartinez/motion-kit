@@ -77,6 +77,11 @@ export function ghostOf(surface: HTMLElement): HTMLElement | null {
   const style = getComputedStyle(surface);
   const ghost = document.createElement('div');
   ghost.className = surface.className;
+  // These selectors define the surface's height, corners and part layout.
+  for (const name of ['data-mk-placement', 'data-mk-drawer', 'data-mk-variant']) {
+    const value = surface.getAttribute(name);
+    if (value !== null) ghost.setAttribute(name, value);
+  }
   ghost.innerHTML = surface.innerHTML;
   // The markup carries attributes, not what was typed or chosen since: copy the live values too.
   const live = surface.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select');

@@ -191,3 +191,13 @@ export { BadgeButton, type BadgeButtonProps } from '../components/badge-button/r
 export { MorphingPageDots, type MorphingPageDotsProps } from '../components/morphing-page-dots/react';
 export { NotFound, type NotFoundProps } from '../components/not-found/react';
 export { ScrollArea, type ScrollAreaProps } from '../components/scroll-area/react';
+export { BranchNav, type BranchNavProps } from '../components/branch-nav/react';
+export { FadeContent, type FadeContentProps } from '../components/fade-content/react';
+export { MagnifyDock, type MagnifyDockProps } from '../components/magnify-dock/react';
+export { GlowCard, type GlowCardProps } from '../components/glow-card/react';
+export { StretchSlider, type StretchSliderProps } from '../components/stretch-slider/react';
+export { BlobNav, type BlobNavProps } from '../components/blob-nav/react';
+export { LiquidGlass, type LiquidGlassProps } from '../components/liquid-glass/react';
+export { GlassSwitch, type GlassSwitchProps } from '../components/glass-switch/react';
+export { SlideConfirm, type SlideConfirmProps } from '../components/slide-confirm/react';
+export { FuseButton, type FuseButtonProps } from '../components/fuse-button/react';

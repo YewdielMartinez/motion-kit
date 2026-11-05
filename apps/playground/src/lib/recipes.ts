@@ -1,4 +1,4 @@
-import registry from '@yewdiel21/motion-kit/registry.json';
+import registry from '@yewdiel21/motion-kit/registry.json' with { type: 'json' };
 
 export type EntryKind = 'recipe' | 'component' | 'controls' | 'effects';
 

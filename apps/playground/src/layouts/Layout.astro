@@ -1,34 +1,93 @@
 ---
 import Analytics from '@vercel/analytics/astro';
 import '@yewdiel21/motion-kit/css';
-import '@yewdiel21/motion-kit/css/themes/oled';
+import '@yewdiel21/motion-kit/css/themes';
 import '@yewdiel21/motion-kit/css/fonts';
 import { MK_HEAD_SCRIPT } from '@yewdiel21/motion-kit/auto';
+import { themeHeadScript } from '@yewdiel21/motion-kit/theme';
 import SiteHeader from '../components/SiteHeader.astro';
+import DocsSidebar from '../components/DocsSidebar.astro';
+import DocsToc, { type TocItem } from '../components/DocsToc.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/site.css';
+import '../styles/docs.css';
 
-interface Props { title: string; description?: string; catalogue?: boolean }
-const { title, description = 'Explora y prueba los componentes de Motion Kit para Vanilla, Astro y React.', catalogue = false } = Astro.props;
+interface Props {
+  title: string;
+  description?: string;
+  catalogue?: boolean;
+  section?: 'home' | 'components' | 'getting-started' | 'design' | 'releases';
+  variant?: 'docs' | 'home';
+  currentEntry?: string;
+  toc?: ReadonlyArray<TocItem>;
+  fullBleed?: boolean;
+}
+
+const {
+  title,
+  description = 'Documentación interactiva, catálogo de 154 componentes, línea de diseño y changelog de Motion Kit para Vanilla, Astro y React.',
+  catalogue = false,
+  section = 'components',
+  variant = 'docs',
+  currentEntry,
+  toc = [],
+  fullBleed = false,
+} = Astro.props;
+
 const canonical = new URL(Astro.url.pathname, 'https://motion-kit-playground.vercel.app');
+const headInit =
+  themeHeadScript({ default: 'oled', mode: 'dark' }) +
+  `;(function(){try{var f=localStorage.getItem('mk-doc-framework');if(f==='react'||f==='vanilla')document.documentElement.dataset.docFramework=f;}catch(e){}})();`;
 ---
 <!doctype html>
-<html lang="es" data-mk-theme="oled" data-mk-mode="dark">
+<html lang="es" data-mk-theme="oled" data-mk-mode="dark" data-doc-framework="vanilla">
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" /><meta name="description" content={description} />
+    <meta name="color-scheme" content="dark light" /><meta name="description" content={description} />
     <meta property="og:title" content={`${title} · motion-kit`} /><meta property="og:description" content={description} />
     <meta property="og:type" content="website" /><meta property="og:url" content={canonical} />
     <link rel="canonical" href={canonical} /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{title} · motion-kit</title>
+    <title>{title} · motion kit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The brand's serif italic, subset to the glyphs of "motion". -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap&text=motion" />
+    <script is:inline set:html={headInit} />
     <script is:inline set:html={MK_HEAD_SCRIPT} />
+    <slot name="head" />
   </head>
   <body class="mk-app">
     <a class="site-skip" href={catalogue ? '#componentes' : '#contenido'}>Saltar al contenido</a>
-    <SiteHeader catalogue={catalogue} />
-    {!catalogue && <div class="site-heading site-wrap" id="contenido"><a href="/">← Componentes</a><h1>{title}</h1></div>}
-    <slot />
-    {catalogue && <SiteFooter />}
+    <SiteHeader section={section} catalogue={catalogue} />
+    {fullBleed ? (
+      <slot />
+    ) : variant === 'home' ? (
+      <div class="page-curtain">
+        <DocsSidebar section={section} drawerOnly />
+        <main class="home-shell" id="contenido" data-page-stage>
+          <slot />
+        </main>
+      </div>
+    ) : (
+      <div class="page-curtain">
+        <div class="docs-shell">
+          <DocsSidebar section={section} currentEntry={currentEntry} />
+          <main class="docs-main" id="contenido" data-page-stage>
+            <slot />
+          </main>
+          <DocsToc items={toc} entryName={currentEntry} />
+        </div>
+      </div>
+    )}
+    <SiteFooter />
     <Analytics />
+    <script>
+      import { initDocsShell } from '../scripts/docs-shell';
+      let dispose = initDocsShell();
+      window.addEventListener('pagehide', () => dispose());
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) dispose = initDocsShell();
+      });
+    </script>
   </body>
 </html>

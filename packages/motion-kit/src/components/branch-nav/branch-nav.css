@@ -1,0 +1,288 @@
+/* branch-nav — a docs tree: a rail down the left edge with a bright marker beside the active section's header, a trunk
+   under each open section and a curved branch per child (solid SVG strokes, so joints never darken). Headers are the
+   ink, idle rows a 56 % mix of it, the active row and its route the accent. Colours fall back to the theme tokens. */
+.mk-branch-nav,
+mk-branch-nav {
+  --mk-bn-ink: var(--mk-branch-nav-color, var(--mk-text));
+  --mk-bn-accent: var(--mk-branch-nav-accent, var(--mk-accent));
+  --mk-bn-line: var(--mk-branch-nav-line, color-mix(in srgb, var(--mk-bn-ink) 22%, var(--mk-bg)));
+  --mk-bn-width: var(--mk-branch-nav-width, 240px);
+  --mk-bn-row: var(--mk-branch-nav-row, 36px);
+  --mk-bn-indent: var(--mk-branch-nav-indent, 40px);
+  --mk-bn-trunk: var(--mk-branch-nav-trunk, 14px);
+  --mk-bn-radius: var(--mk-branch-nav-radius, 10px);
+  --mk-bn-lw: var(--mk-branch-nav-line-width, 1.5px);
+  --mk-bn-fs: var(--mk-branch-nav-font-size, 14px);
+  --mk-bn-gutter: var(--mk-branch-nav-gutter, 12px);
+  --mk-bn-gap: var(--mk-branch-nav-gap, 6px);
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 0;
+  max-width: min(100%, var(--mk-bn-width));
+  padding-left: var(--mk-bn-gutter);
+  color: var(--mk-bn-ink);
+  font-family: var(--mk-font);
+  font-size: var(--mk-bn-fs);
+  line-height: 1.25;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Before the engine starts (and without JavaScript): the nested list as a plain menu. */
+:is(.mk-branch-nav, mk-branch-nav) > :is(ul, ol):not([data-mk-branch-list]) {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) > :is(ul, ol):not([data-mk-branch-list]) :is(ul, ol) {
+  margin: 0;
+  padding: 0 0 0 calc(var(--mk-bn-indent) - var(--mk-bn-gutter) + 4px);
+  list-style: none;
+  font-weight: 400;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) > :is(ul, ol):not([data-mk-branch-list]) :is(li > a, li > button, li > span) {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: var(--mk-bn-row);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) > :is(ul, ol):not([data-mk-branch-list]) :is(ul, ol) :is(a, button) {
+  color: color-mix(in srgb, var(--mk-bn-ink) 56%, transparent);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-rail] {
+  position: absolute;
+  top: calc(var(--mk-bn-row) * 0.22);
+  bottom: calc(var(--mk-bn-row) * 0.22);
+  left: 0;
+  width: var(--mk-bn-lw);
+  border-radius: 999px;
+  background: var(--mk-bn-line);
+  pointer-events: none;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-marker] {
+  position: absolute;
+  top: 0;
+  left: calc(var(--mk-bn-lw) / 2);
+  z-index: 1;
+  width: calc(var(--mk-bn-lw) + 1px);
+  height: calc((var(--mk-bn-fs) + 1px) * 1.2);
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--mk-bn-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+:is(.mk-branch-nav, mk-branch-nav)[data-mk-empty] [data-mk-branch-rail] {
+  display: none;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-empty] {
+  margin: 0;
+  padding: 0.5rem 0;
+  color: color-mix(in srgb, var(--mk-bn-ink) 50%, transparent);
+  font-size: var(--mk-bn-fs);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) :is([data-mk-branch-list], [data-mk-branch-children]) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-section] + [data-mk-branch-section] {
+  margin-top: var(--mk-bn-gap);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) :is([data-mk-branch-header], [data-mk-branch-row]) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  height: var(--mk-bn-row);
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transform-origin: left center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color 0.2s ease, outline-color 0.15s ease;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-header] {
+  width: calc(100% + 6px);
+  margin-left: -6px;
+  color: var(--mk-bn-ink);
+  font-size: calc(var(--mk-bn-fs) + 1px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-row] {
+  width: calc(100% - var(--mk-bn-indent) + 6px);
+  margin-left: calc(var(--mk-bn-indent) - 6px);
+  color: color-mix(in srgb, var(--mk-bn-ink) 56%, transparent);
+  font-weight: 450;
+  transition: color 0.2s ease, font-weight 0.2s ease, outline-color 0.15s ease;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-label] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-icon] {
+  --mk-icon-weight: 300;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--mk-bn-ink) 50%, transparent);
+  font-size: calc(var(--mk-bn-fs) + 3px);
+  transition: color 0.2s ease;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-icon] svg {
+  width: 100%;
+  height: 100%;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-chevron] {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin-left: -0.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: color-mix(in srgb, var(--mk-bn-ink) 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease, rotate 0.35s var(--mk-ease-swatch);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-folds]:not([data-mk-open]) [data-mk-branch-chevron] {
+  rotate: -90deg;
+  opacity: 0.55;
+}
+
+@media (hover: hover) {
+  :is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-row]:hover {
+    color: color-mix(in srgb, var(--mk-bn-ink) 90%, transparent);
+  }
+
+  :is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-row]:hover [data-mk-branch-icon] {
+    color: color-mix(in srgb, var(--mk-bn-ink) 80%, transparent);
+  }
+
+  :is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-header]:hover [data-mk-branch-chevron] {
+    opacity: 0.8;
+  }
+}
+
+:is(.mk-branch-nav, mk-branch-nav) :is([data-mk-branch-header], [data-mk-branch-row]):focus-visible {
+  outline-color: var(--mk-bn-accent);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-row]:focus-visible {
+  color: color-mix(in srgb, var(--mk-bn-ink) 90%, transparent);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-header]:focus-visible [data-mk-branch-chevron] {
+  opacity: 0.8;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) :is([data-mk-branch-row], [data-mk-branch-header])[data-mk-active] {
+  color: var(--mk-bn-accent);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-row][data-mk-active] {
+  font-weight: 600;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-row][data-mk-active] [data-mk-branch-icon] {
+  color: var(--mk-bn-accent);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) :is([data-mk-branch-row], [data-mk-branch-header])[aria-disabled='true'] {
+  color: color-mix(in srgb, var(--mk-bn-ink) 28%, transparent);
+  cursor: not-allowed;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-row][aria-disabled='true'] [data-mk-branch-icon] {
+  color: inherit;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-group] {
+  position: relative;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-group][hidden] {
+  display: none;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-lines] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: none;
+  stroke-width: var(--mk-bn-lw);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-lines] path {
+  fill: none;
+  stroke: var(--mk-bn-line);
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-elbow] {
+  transition: stroke 0.2s ease;
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-elbow][data-mk-hover] {
+  stroke: color-mix(in srgb, var(--mk-bn-ink) 48%, var(--mk-bn-line));
+}
+
+:is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-lines] [data-mk-branch-accent] {
+  stroke: var(--mk-bn-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-branch-nav, mk-branch-nav) :is([data-mk-branch-header], [data-mk-branch-row], [data-mk-branch-icon], [data-mk-branch-chevron], [data-mk-branch-elbow], [data-mk-branch-marker]) {
+    transition: none;
+  }
+}

@@ -7,8 +7,8 @@
   padding: 1rem 1.75rem;
   border: 0;
   border-radius: 999px;
-  background: var(--mk-pill-bg, #0a0a0a);
-  color: var(--mk-pill-fg, #fff);
+  background: var(--mk-pill-bg, var(--mk-text, #0a0a0a));
+  color: var(--mk-pill-fg, var(--mk-bg, #fff));
   font: inherit;
   line-height: 1;
   cursor: pointer;

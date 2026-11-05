@@ -58,9 +58,10 @@ mk-scroll-island {
 }
 
 [data-mk-scroll-island][data-mk-state='island'] [data-mk-island-thumb] {
-  background: #0c0c0e;
+  background: var(--mk-glass-inverse, #0c0c0e);
+  color: var(--mk-on-glass-inverse, #fff);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px color-mix(in srgb, var(--mk-on-glass-inverse, #fff) 12%, transparent),
     0 12px 30px -8px rgb(0 0 0 / 0.45);
   opacity: 1;
   cursor: grab;
@@ -102,7 +103,7 @@ mk-scroll-island {
   min-width: 0;
   max-width: 12rem;
   overflow: hidden;
-  color: rgb(255 255 255 / 0.68);
+  color: color-mix(in srgb, var(--mk-on-glass-inverse, #fff) 68%, transparent);
   font-weight: 500;
   text-overflow: ellipsis;
 }

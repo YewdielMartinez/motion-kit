@@ -1,0 +1,14 @@
+/* glow-card — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+.mk-glow-card,
+mk-glow-card {
+  --mk-glow-card-radius: var(--mk-radius-lg);
+  display: block;
+  border-radius: var(--mk-glow-card-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-glow-card,
+  mk-glow-card {
+    transition: none;
+  }
+}

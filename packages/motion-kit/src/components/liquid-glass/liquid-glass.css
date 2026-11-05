@@ -1,0 +1,204 @@
+/* liquid-glass — a refracting glass surface in three layers:
+   ::after   the backdrop, bent by the SVG filter (--mk-liquid-filter) or, without it, frosted;
+   ::before  tint, inner glow and the hover sheen;
+   content   above both.
+   Never give the glass (or an ancestor) opacity < 1 or a filter: that isolates the backdrop. */
+.mk-liquid-glass,
+mk-liquid-glass {
+  --mk-liquid-radius: var(--mk-radius-lg);
+  --mk-liquid-tint: var(--mk-bg);
+  --mk-liquid-tint-opacity: 0.16;
+  --mk-liquid-glow: light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 20%));
+  --mk-liquid-rim: light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 34%));
+  --mk-liquid-edge: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+  --mk-liquid-sheen: light-dark(rgb(255 255 255 / 60%), rgb(255 255 255 / 16%));
+  --mk-liquid-shadow:
+    0 10px 28px -12px color-mix(in srgb, var(--mk-shadow-color, #000) 45%, transparent),
+    0 0 16px color-mix(in srgb, var(--mk-shadow-color, #000) 8%, transparent);
+  --mk-liquid-frost: 8px;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  border-radius: var(--mk-liquid-radius);
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+  box-shadow: var(--mk-liquid-shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The backdrop: bent in Chromium, frosted elsewhere (and before the engine runs). */
+:is(.mk-liquid-glass, mk-liquid-glass)::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  -webkit-backdrop-filter: var(--mk-liquid-filter, blur(var(--mk-liquid-frost)) saturate(1.8));
+  backdrop-filter: var(--mk-liquid-filter, blur(var(--mk-liquid-frost)) saturate(1.8));
+  content: '';
+  pointer-events: none;
+}
+
+/* Tint, inner glow, a hairline edge and the sheen (parked off to the left). */
+:is(.mk-liquid-glass, mk-liquid-glass)::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(115deg, transparent 38%, var(--mk-liquid-sheen) 50%, transparent 62%) 100% 0 / 250% 100% no-repeat,
+    color-mix(in srgb, var(--mk-liquid-tint) calc(var(--mk-liquid-tint-opacity) * 100%), transparent);
+  box-shadow:
+    inset 0 0 20px -5px var(--mk-liquid-glow),
+    inset 0 0 0 0.5px var(--mk-liquid-edge);
+  content: '';
+  pointer-events: none;
+  transition:
+    background-position 0s,
+    box-shadow 0.4s var(--mk-ease-glass);
+}
+
+/* Without the SVG filter the rim is drawn: light from the top left, as the specular map does. */
+:is(.mk-liquid-glass, mk-liquid-glass):not([data-mk-liquid='svg'])::before {
+  box-shadow:
+    inset 0 0 20px -5px var(--mk-liquid-glow),
+    inset 1.5px 1.5px 0 -0.5px var(--mk-liquid-rim),
+    inset -1px -1px 0 -0.25px color-mix(in srgb, var(--mk-liquid-rim) 55%, transparent),
+    inset 0 0 0 0.5px var(--mk-liquid-edge);
+}
+
+/* ── Shapes ─────────────────────────────────────────────────────────── */
+
+:is(.mk-liquid-glass, mk-liquid-glass).mk-liquid-glass--pill {
+  --mk-liquid-radius: var(--mk-radius-full);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+}
+
+:is(.mk-liquid-glass, mk-liquid-glass).mk-liquid-glass--circle {
+  --mk-liquid-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  width: var(--mk-liquid-size, 3rem);
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+:is(.mk-liquid-glass, mk-liquid-glass).mk-liquid-glass--card {
+  --mk-liquid-radius: var(--mk-radius-xl);
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+
+/* ── Buttons: press (engine), sheen on hover, focus ring ─────────────── */
+
+:is(.mk-liquid-glass, mk-liquid-glass).mk-liquid-glass--button {
+  appearance: none;
+  justify-content: center;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--mk-liquid-fg, var(--mk-text));
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  :is(.mk-liquid-glass, mk-liquid-glass).mk-liquid-glass--button:hover:not(:disabled, [aria-disabled='true'])::before {
+    background-position:
+      0% 0,
+      0 0;
+    box-shadow:
+      inset 0 0 24px -4px var(--mk-liquid-glow),
+      inset 0 0 0 0.5px var(--mk-liquid-edge);
+    transition:
+      background-position 0.7s var(--mk-ease-glass),
+      box-shadow 0.4s var(--mk-ease-glass);
+  }
+
+  :is(.mk-liquid-glass, mk-liquid-glass).mk-liquid-glass--button:not([data-mk-liquid='svg']):hover:not(:disabled, [aria-disabled='true'])::before {
+    box-shadow:
+      inset 0 0 24px -4px var(--mk-liquid-glow),
+      inset 1.5px 1.5px 0 -0.5px var(--mk-liquid-rim),
+      inset -1px -1px 0 -0.25px color-mix(in srgb, var(--mk-liquid-rim) 55%, transparent),
+      inset 0 0 0 0.5px var(--mk-liquid-edge);
+  }
+}
+
+:is(.mk-liquid-glass, mk-liquid-glass):focus-visible,
+:is(.mk-liquid-glass, mk-liquid-glass):has(input:focus-visible, textarea:focus-visible) {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+/* Disabled dims the content, not the glass (opacity would isolate the backdrop). */
+:is(.mk-liquid-glass, mk-liquid-glass):is(:disabled, [aria-disabled='true']) {
+  --mk-liquid-tint-opacity: 0.08;
+  color: color-mix(in srgb, var(--mk-liquid-fg, var(--mk-text)) 45%, transparent);
+  cursor: not-allowed;
+}
+
+/* A lens. */
+:is(.mk-liquid-glass, mk-liquid-glass)[data-mk-liquid-drag] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+:is(.mk-liquid-glass, mk-liquid-glass)[data-mk-dragging] {
+  cursor: grabbing;
+}
+
+/* Content laid on glass. */
+:is(.mk-liquid-glass, mk-liquid-glass) :is(input, textarea) {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+:is(.mk-liquid-glass, mk-liquid-glass) :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+:is(.mk-liquid-glass, mk-liquid-glass) kbd {
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--mk-radius-xs);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font: 500 0.6875rem/1.4 var(--mk-font);
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(.mk-liquid-glass, mk-liquid-glass) {
+    --mk-liquid-tint-opacity: 0.86;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-liquid-glass, mk-liquid-glass)::before,
+  :is(.mk-liquid-glass, mk-liquid-glass):hover::before {
+    transition: none !important;
+  }
+
+  :is(.mk-liquid-glass, mk-liquid-glass).mk-liquid-glass--button:hover::before {
+    background-position:
+      100% 0,
+      0 0;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.mk-liquid-glass, mk-liquid-glass) {
+    border: 1px solid CanvasText;
+  }
+}

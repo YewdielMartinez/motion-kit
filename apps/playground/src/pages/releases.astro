@@ -1,0 +1,426 @@
+---
+import { CodeBlock } from '@yewdiel21/motion-kit/react';
+import Layout from '../layouts/Layout.astro';
+import { catalogueEntries } from '../lib/catalogue';
+import { CURRENT_VERSION, NPM_PACKAGE, NPM_URL, releases } from '../lib/releases';
+
+const toc = releases.map(rel => ({
+  id: `v-${rel.version.replace(/\./g, '-')}`,
+  label: `v${rel.version} · ${rel.date}`,
+}));
+
+const versionOptions = releases.map(rel => ({
+  value: rel.version,
+  label: `v${rel.version} — ${rel.title}`,
+}));
+
+const tagLabels = {
+  patch: 'Parche',
+  minor: 'Versión menor',
+  initial: 'Inicial',
+} as const;
+---
+
+<Layout
+  title="Versiones y Changelog"
+  description="Historial completo de versiones, notas de lanzamiento y evolución de componentes de @yewdiel21/motion-kit."
+  section="releases"
+  toc={toc}
+>
+  <article class="doc-entry releases-page" data-releases-page>
+    <header class="doc-entry__header">
+      <div class="doc-entry__crumbs">
+        <a href="/">Documentación</a>
+        <span aria-hidden="true">/</span>
+        <strong style="color: var(--mk-text); font-weight: 500">Versiones y Changelog</strong>
+      </div>
+      <div class="doc-entry__title-row">
+        <h1 class="doc-entry__title">Versiones y Changelog</h1>
+        <div class="doc-entry__badges">
+          <span class="doc-badge doc-badge--accent">latest · v{CURRENT_VERSION}</span>
+          <a href={NPM_URL} target="_blank" rel="noopener noreferrer" class="doc-badge" style="text-decoration: none">
+            {NPM_PACKAGE} ↗
+          </a>
+        </div>
+      </div>
+      <p class="doc-entry__lead">
+        Registro cronológico de cada versión publicada de Motion Kit: nuevos componentes, mejoras en el motor de movimiento, accesibilidad y parches de estabilidad.
+      </p>
+
+      <div class="releases-stats">
+        <div class="releases-stat">
+          <span class="releases-stat__val">v{CURRENT_VERSION}</span>
+          <span class="releases-stat__label">Versión estable</span>
+        </div>
+        <div class="releases-stat">
+          <span class="releases-stat__val">{catalogueEntries.length}</span>
+          <span class="releases-stat__label">Componentes y recetas</span>
+        </div>
+        <div class="releases-stat">
+          <span class="releases-stat__val">{releases.length}</span>
+          <span class="releases-stat__label">Versiones documentadas</span>
+        </div>
+        <div class="releases-stat">
+          <span class="releases-stat__val">19</span>
+          <span class="releases-stat__label">Temas Material 3 / OLED</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="releases-toolbar">
+      <div class="mk-segmented releases-filter" data-releases-filter aria-label="Filtrar versiones">
+        <button type="button" data-mk-tab data-release-filter="all" aria-selected="true">
+          Todas ({releases.length})
+        </button>
+        <button type="button" data-mk-tab data-release-filter="minor" aria-selected="false">
+          Nuevos componentes
+        </button>
+        <button type="button" data-mk-tab data-release-filter="patch" aria-selected="false">
+          Parches
+        </button>
+        <span data-mk-indicator></span>
+      </div>
+
+      <div class="releases-jump">
+        <mk-select
+          class="mk-select"
+          data-releases-jump-select
+          label="Ir a versión"
+          value={CURRENT_VERSION}
+        >
+          <select name="release" aria-label="Ir a versión">
+            {versionOptions.map(opt => (
+              <option value={opt.value} selected={opt.value === CURRENT_VERSION}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </mk-select>
+      </div>
+    </div>
+
+    <div class="releases-timeline" data-releases-list>
+      {releases.map((rel, index) => {
+        const id = `v-${rel.version.replace(/\./g, '-')}`;
+        return (
+          <section
+            class="release-card doc-section"
+            id={id}
+            data-release-card
+            data-release-tag={rel.tag}
+            aria-labelledby={`${id}-title`}
+          >
+            <div class="release-card__meta">
+              <div class="release-card__version-wrap">
+                <a href={`#${id}`} class="release-card__version">v{rel.version}</a>
+                {index === 0 && <span class="release-card__latest">Actual</span>}
+                <span class={`release-card__tag release-card__tag--${rel.tag}`}>
+                  {tagLabels[rel.tag]}
+                </span>
+              </div>
+              <div class="release-card__right">
+                <time datetime={rel.isoDate} class="release-card__date">{rel.date}</time>
+                <a
+                  href={`https://www.npmjs.com/package/${NPM_PACKAGE}/v/${rel.version}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="release-card__npm"
+                >
+                  npm ↗
+                </a>
+              </div>
+            </div>
+
+            <div class="release-card__body">
+              <h2 class="release-card__title" id={`${id}-title`}>{rel.title}</h2>
+              <p class="release-card__summary">{rel.summary}</p>
+
+              <ul class="release-card__highlights">
+                {rel.highlights.map(item => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+
+              {rel.code && (
+                <div class="release-card__code">
+                  <CodeBlock
+                    client:visible
+                    code={rel.code.snippet}
+                    language={rel.code.lang}
+                    title={rel.code.title}
+                  />
+                </div>
+              )}
+
+              {(rel.added.length > 0 || (rel.updated && rel.updated.length > 0)) && (
+                <div class="release-card__components">
+                  {rel.added.length > 0 && (
+                    <div class="release-card__comp-group">
+                      <span class="release-card__comp-label">
+                        Añadidos ({rel.added.length}):
+                      </span>
+                      <div class="release-card__pills">
+                        {rel.added.map(name => (
+                          <a href={`/${name}/`} class="release-comp-pill">{name}</a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {rel.updated && rel.updated.length > 0 && (
+                    <div class="release-card__comp-group">
+                      <span class="release-card__comp-label">Actualizados:</span>
+                      <div class="release-card__pills">
+                        {rel.updated.map(name => (
+                          <a href={`/${name}/`} class="release-comp-pill release-comp-pill--muted">{name}</a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </article>
+
+  <script>
+    import { blurIn, createTabs } from '@yewdiel21/motion-kit';
+    import { defineElements } from '@yewdiel21/motion-kit/elements';
+
+    defineElements(['mk-select']);
+
+    const filterHost = document.querySelector<HTMLElement>('[data-releases-filter]');
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-release-card]')];
+    if (filterHost) {
+      const buttons = [...filterHost.querySelectorAll<HTMLElement>('[data-release-filter]')];
+      createTabs(filterHost, {
+        onSelect: idx => {
+          const tag = buttons[idx]?.dataset.releaseFilter ?? 'all';
+          const visible: HTMLElement[] = [];
+          for (const card of cards) {
+            const match =
+              tag === 'all' ||
+              (tag === 'minor' && (card.dataset.releaseTag === 'minor' || card.dataset.releaseTag === 'initial')) ||
+              card.dataset.releaseTag === tag;
+            card.hidden = !match;
+            if (match) visible.push(card);
+          }
+          if (visible.length) blurIn(visible.slice(0, 6), { stagger: 0.04 });
+        },
+      });
+    }
+
+    const jumpSelect = document.querySelector<HTMLElement>('[data-releases-jump-select]');
+    jumpSelect?.addEventListener('mk:change', event => {
+      const version = (event as CustomEvent<{ value: string }>).detail?.value;
+      if (!version) return;
+      const slug = `v-${version.replace(/\./g, '-')}`;
+      const target = document.getElementById(slug);
+      if (target) {
+        target.hidden = false;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', `#${slug}`);
+      }
+    });
+  </script>
+</Layout>
+
+<style>
+  .releases-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    padding-top: 6px;
+  }
+  .releases-stat {
+    padding: 14px 16px;
+    border-radius: var(--mk-radius-sm);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+    display: grid;
+    gap: 2px;
+  }
+  .releases-stat__val {
+    font-family: var(--mk-font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--mk-text);
+  }
+  .releases-stat__label {
+    font-size: 11.5px;
+    color: var(--mk-muted);
+  }
+
+  .releases-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .releases-filter.mk-segmented {
+    padding: 3px;
+    gap: 2px;
+    border-radius: 10px;
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+  }
+  .releases-filter.mk-segmented > button {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    color: var(--mk-muted);
+    cursor: pointer;
+  }
+  .releases-filter.mk-segmented > button[aria-selected='true'] {
+    color: var(--mk-bg);
+  }
+  .releases-filter.mk-segmented > [data-mk-indicator] {
+    border-radius: 7px;
+    background: var(--mk-text);
+  }
+  .releases-jump {
+    min-width: 240px;
+  }
+
+  .releases-timeline {
+    display: grid;
+    gap: 20px;
+  }
+  .release-card {
+    padding: 22px 24px;
+    border-radius: var(--mk-radius-md);
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-1);
+    display: grid;
+    gap: 16px;
+  }
+  .release-card[hidden] {
+    display: none !important;
+  }
+  .release-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--mk-outline-soft) 60%, transparent);
+  }
+  .release-card__version-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .release-card__version {
+    font-family: var(--mk-font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--mk-text);
+    text-decoration: none;
+  }
+  .release-card__latest {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--mk-text);
+    color: var(--mk-bg);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .release-card__tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-2);
+    color: var(--mk-muted);
+    font-size: 10.5px;
+  }
+  .release-card__right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--mk-muted);
+  }
+  .release-card__date {
+    font-family: var(--mk-font-mono);
+  }
+  .release-card__npm {
+    font-family: var(--mk-font-mono);
+    text-decoration: none;
+  }
+  .release-card__npm:hover {
+    color: var(--mk-text);
+  }
+
+  .release-card__body {
+    display: grid;
+    gap: 12px;
+  }
+  .release-card__title {
+    font-size: 18px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    color: var(--mk-text);
+  }
+  .release-card__summary {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--mk-muted);
+  }
+  .release-card__highlights {
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--mk-muted);
+  }
+
+  .release-card__components {
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--mk-outline-soft) 50%, transparent);
+    display: grid;
+    gap: 10px;
+  }
+  .release-card__comp-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .release-card__comp-label {
+    padding-top: 3px;
+    font-size: 11.5px;
+    color: var(--mk-muted);
+    font-weight: 500;
+  }
+  .release-card__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+  .release-comp-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--mk-outline-soft);
+    background: var(--mk-surface-2);
+    color: var(--mk-text);
+    font-family: var(--mk-font-mono);
+    font-size: 11px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .release-comp-pill:hover {
+    border-color: var(--mk-outline);
+    background: var(--mk-surface-3);
+  }
+  .release-comp-pill--muted {
+    color: var(--mk-muted);
+  }
+</style>
+

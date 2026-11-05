@@ -100,6 +100,16 @@ import { MkBadgeButtonElement } from '../components/badge-button/element';
 import { MkMorphingPageDotsElement } from '../components/morphing-page-dots/element';
 import { MkNotFoundElement } from '../components/not-found/element';
 import { MkScrollAreaElement } from '../components/scroll-area/element';
+import { MkBranchNavElement } from '../components/branch-nav/element';
+import { MkFadeContentElement } from '../components/fade-content/element';
+import { MkMagnifyDockElement } from '../components/magnify-dock/element';
+import { MkGlowCardElement } from '../components/glow-card/element';
+import { MkStretchSliderElement } from '../components/stretch-slider/element';
+import { MkBlobNavElement } from '../components/blob-nav/element';
+import { MkLiquidGlassElement } from '../components/liquid-glass/element';
+import { MkGlassSwitchElement } from '../components/glass-switch/element';
+import { MkSlideConfirmElement } from '../components/slide-confirm/element';
+import { MkFuseButtonElement } from '../components/fuse-button/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -205,6 +215,16 @@ export { MkBadgeButtonElement, defineBadgeButton } from '../components/badge-but
 export { MkMorphingPageDotsElement, defineMorphingPageDots } from '../components/morphing-page-dots/element';
 export { MkNotFoundElement, defineNotFound } from '../components/not-found/element';
 export { MkScrollAreaElement, defineScrollArea } from '../components/scroll-area/element';
+export { MkBranchNavElement } from '../components/branch-nav/element';
+export { MkFadeContentElement } from '../components/fade-content/element';
+export { MkMagnifyDockElement } from '../components/magnify-dock/element';
+export { MkGlowCardElement } from '../components/glow-card/element';
+export { MkStretchSliderElement } from '../components/stretch-slider/element';
+export { MkBlobNavElement } from '../components/blob-nav/element';
+export { MkLiquidGlassElement } from '../components/liquid-glass/element';
+export { MkGlassSwitchElement } from '../components/glass-switch/element';
+export { MkSlideConfirmElement } from '../components/slide-confirm/element';
+export { MkFuseButtonElement } from '../components/fuse-button/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -310,6 +330,16 @@ export const ELEMENTS = {
   'mk-morphing-page-dots': MkMorphingPageDotsElement,
   'mk-not-found': MkNotFoundElement,
   'mk-scroll-area': MkScrollAreaElement,
+  'mk-branch-nav': MkBranchNavElement,
+  'mk-fade-content': MkFadeContentElement,
+  'mk-magnify-dock': MkMagnifyDockElement,
+  'mk-glow-card': MkGlowCardElement,
+  'mk-stretch-slider': MkStretchSliderElement,
+  'mk-blob-nav': MkBlobNavElement,
+  'mk-liquid-glass': MkLiquidGlassElement,
+  'mk-glass-switch': MkGlassSwitchElement,
+  'mk-slide-confirm': MkSlideConfirmElement,
+  'mk-fuse-button': MkFuseButtonElement,
   // new-component:entries
 } as const;
 
