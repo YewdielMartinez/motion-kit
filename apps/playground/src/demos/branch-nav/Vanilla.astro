@@ -1,4 +1,109 @@
 ---
+import { DOCS, PAGES, SETTINGS } from './data';
+import '../_shared/ui-demo.css';
+import './demo.css';
 ---
+<div class="ui-demo bn-demo" data-bn-demo>
+  <article class="ui-card bn-window">
+    <!-- Markup source: a nested list. data-open opens a section, aria-current marks the active item. -->
+    <mk-branch-nav class="mk-branch-nav" label="Documentación" data-customize-target data-bn-docs>
+      <ul>
+        {DOCS.map((section) => (
+          <li data-open>
+            <span>{section.label}</span>
+            <ul>
+              {section.children?.map((child, i) => (
+                <li>
+                  <button type="button" data-value={child.value} aria-current={section === DOCS[0] && i === 0 ? 'true' : undefined}>
+                    <span class="mk-icon">{child.icon}</span>{child.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </mk-branch-nav>
+    <div class="bn-page" aria-live="polite" data-bn-page>
+      <p class="bn-crumb" data-swap><span class="mk-icon" aria-hidden="true">description</span><span data-bn-section>Primeros pasos</span></p>
+      <h3 class="bn-title" data-swap data-bn-title>Instalación</h3>
+      <p class="bn-text" data-swap data-bn-text>{PAGES.instalacion}</p>
+      <div class="bn-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="bn-pager">
+        <button type="button" class="mk-button mk-button--tonal mk-button--sm" data-bn-step="-1"><span class="mk-icon">arrow_back</span><span data-bn-label>Anterior</span></button>
+        <button type="button" class="mk-button mk-button--tonal mk-button--sm" data-bn-step="1"><span data-bn-label>Siguiente</span><span class="mk-icon">arrow_forward</span></button>
+      </div>
+      <p class="bn-log" data-bn-log>Pulsa una sección para plegarla.</p>
+    </div>
+  </article>
 
-<mk-branch-nav class="mk-branch-nav">BranchNav</mk-branch-nav>
+  <article class="ui-card bn-settings">
+    <!-- Data source: the items attribute (JSON). -->
+    <mk-branch-nav class="mk-branch-nav" label="Ajustes" items={JSON.stringify(SETTINGS)} default-open="1" default-active="miembros" data-bn-settings></mk-branch-nav>
+    <dl class="bn-readout" aria-live="polite">
+      <dt>Sección</dt>
+      <dd data-bn-set-section>Proyecto</dd>
+      <dt>Página</dt>
+      <dd data-bn-set-page>Miembros</dd>
+      <dt>Abiertas</dt>
+      <dd data-bn-set-open>Proyecto</dd>
+    </dl>
+  </article>
+</div>
+
+<script>
+  import { blurIn, press } from '@yewdiel21/motion-kit';
+  import { defineElements } from '@yewdiel21/motion-kit/elements';
+  import { DOCS, ORDER, PAGES, SETTINGS, labelOf, sectionOf } from './data';
+
+  defineElements(['mk-branch-nav']);
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-bn-demo]')) {
+    const docs = demo.querySelector<HTMLElement & { select(value: string, notify?: boolean): void; active: string }>('[data-bn-docs]')!;
+    const page = demo.querySelector<HTMLElement>('[data-bn-page]')!;
+    const steps = [...demo.querySelectorAll<HTMLButtonElement>('[data-bn-step]')];
+    const log = demo.querySelector<HTMLElement>('[data-bn-log]')!;
+
+    const show = (value: string, animate: boolean) => {
+      page.querySelector('[data-bn-section]')!.textContent = sectionOf(DOCS, value);
+      page.querySelector('[data-bn-title]')!.textContent = labelOf(DOCS, value);
+      page.querySelector('[data-bn-text]')!.textContent = PAGES[value] ?? '';
+      const at = ORDER.findIndex((entry) => entry.value === value);
+      steps.forEach((button) => {
+        const target = ORDER[at + Number(button.dataset.bnStep)];
+        button.disabled = !target;
+        button.dataset.value = target?.value ?? '';
+        button.querySelector('[data-bn-label]')!.textContent = target?.label ?? (button.dataset.bnStep === '1' ? 'Siguiente' : 'Anterior');
+      });
+      if (animate) blurIn(page.querySelectorAll('[data-swap]'), { from: 'soft', stagger: 0.04, duration: 0.4 });
+    };
+    show(docs.active || 'instalacion', false);
+
+    docs.addEventListener('mk:select', (event) => show((event as CustomEvent<{ value: string }>).detail.value, true));
+    docs.addEventListener('mk:toggle', (event) => {
+      const { index, open } = (event as CustomEvent<{ index: number; open: boolean }>).detail;
+      log.textContent = `${DOCS[index]?.label} ${open ? 'desplegado' : 'plegado'}`;
+    });
+    for (const button of steps) {
+      button.addEventListener('click', () => {
+        if (!button.dataset.value) return;
+        press(button);
+        docs.select(button.dataset.value, true);
+      });
+    }
+
+    const settings = demo.querySelector<HTMLElement>('[data-bn-settings]')!;
+    const opened = new Set([1]);
+    settings.addEventListener('mk:select', (event) => {
+      const { value } = (event as CustomEvent<{ value: string }>).detail;
+      demo.querySelector('[data-bn-set-section]')!.textContent = sectionOf(SETTINGS, value);
+      demo.querySelector('[data-bn-set-page]')!.textContent = labelOf(SETTINGS, value);
+    });
+    settings.addEventListener('mk:toggle', (event) => {
+      const { index, open } = (event as CustomEvent<{ index: number; open: boolean }>).detail;
+      if (open) opened.add(index);
+      else opened.delete(index);
+      demo.querySelector('[data-bn-set-open]')!.textContent = [...opened].sort().map((i) => SETTINGS[i]?.label).join(', ') || 'Ninguna';
+    });
+  }
+</script>

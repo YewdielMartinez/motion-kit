@@ -1,4 +1,157 @@
 ---
+import './demo.css';
+import { APPS, TRASH, SIDE } from './apps';
 ---
+<div class="dock-demo" data-dock-demo>
+  <section class="dock-desk" data-dock="bottom" aria-label="Escritorio de ejemplo" data-desk>
+    <header class="dock-desk__bar">
+      <span class="mk-icon" aria-hidden="true">blur_on</span>
+      <strong class="dock-desk__app" aria-live="polite" data-active>Archivos</strong>
+      <span class="dock-desk__menu">Archivo · Edición · Ver</span>
+      <span class="dock-desk__status">
+        <span class="dock-desk__count" data-count-label><span data-count>1</span> <span data-count-word>abierta</span></span>
+        <span data-clock>--:--</span>
+      </span>
+    </header>
+    <div class="dock-desk__screen" data-screen>
+      <p class="dock-desk__empty" data-empty hidden>
+        <strong>Escritorio vacío</strong>
+        Pasa el puntero por el dock y abre una app, o usa <kbd>Tab</kbd> y las flechas.
+      </p>
+    </div>
+    <mk-magnify-dock class="mk-magnify-dock dock-desk__dock" label="Apps" data-customize-target data-dock>
+      {APPS.map((app) => (
+        <button data-label={app.label} data-value={app.value} data-open={app.value === 'archivos' ? '' : undefined}>
+          <span data-mk-dock-tile style={`--mk-magnify-dock-tile: ${app.tile}; --mk-magnify-dock-icon: ${app.color}`}><span class="mk-icon" aria-hidden="true">{app.icon}</span></span>
+        </button>
+      ))}
+      <hr />
+      <button data-label={TRASH.label} data-value={TRASH.value}>
+        <span data-mk-dock-tile style={`--mk-magnify-dock-tile: ${TRASH.tile}; --mk-magnify-dock-icon: ${TRASH.color}`}><span class="mk-icon" aria-hidden="true">{TRASH.icon}</span></span>
+      </button>
+    </mk-magnify-dock>
+  </section>
 
-<mk-magnify-dock class="mk-magnify-dock">MagnifyDock</mk-magnify-dock>
+  <section class="dock-desk dock-side" aria-label="Dock lateral">
+    <mk-magnify-dock class="mk-magnify-dock dock-desk__dock" position="left" label="Favoritos" magnification="1.6" data-side-dock>
+      {SIDE.map((app) => (
+        <button data-label={app.label} data-value={app.value}>
+          <span data-mk-dock-tile style={`--mk-magnify-dock-tile: ${app.tile}; --mk-magnify-dock-icon: ${app.color}`}><span class="mk-icon" aria-hidden="true">{app.icon}</span></span>
+        </button>
+      ))}
+    </mk-magnify-dock>
+    <div class="dock-desk__screen">
+      <p class="dock-desk__empty">
+        <strong data-side-out>Dock lateral</strong>
+        <span>Con <code>position="left"</code> crece hacia la derecha y la etiqueta sale a su lado. Usa las flechas ↑ ↓.</span>
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { blurIn, blurOut, rollDigits, type MagnifyDockInstance } from '@yewdiel21/motion-kit';
+  import { byValue } from './apps';
+
+  type DockElement = HTMLElement & { instance: MagnifyDockInstance | null };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dock-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const desk = root.querySelector<HTMLElement>('[data-desk]')!;
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const dock = root.querySelector<DockElement>('[data-dock]')!;
+    const active = root.querySelector<HTMLElement>('[data-active]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const countWord = root.querySelector<HTMLElement>('[data-count-word]')!;
+    const countLabel = root.querySelector<HTMLElement>('[data-count-label]')!;
+    const clock = root.querySelector<HTMLElement>('[data-clock]')!;
+    const sideOut = root.querySelector<HTMLElement>('[data-side-out]')!;
+    const windows = new Map<string, HTMLElement>();
+    let order: string[] = [];
+
+    const tick = () => (clock.textContent = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }));
+    tick();
+    setInterval(tick, 15000);
+
+    const paint = () => {
+      order.forEach((value, i) => {
+        const win = windows.get(value)!;
+        win.style.setProperty('--i', String(i));
+        win.style.setProperty('--n', String(order.length - 1));
+        win.style.zIndex = String(i + 1);
+        win.toggleAttribute('data-front', i === order.length - 1);
+      });
+      const front = order[order.length - 1];
+      const name = front ? byValue(front)!.label : 'Escritorio';
+      if (active.textContent !== name) {
+        active.textContent = name;
+        blurIn(active, { from: 'soft', duration: 0.35 });
+      }
+      const previous = Number(count.textContent) || 0;
+      if (previous !== order.length) rollDigits(count, String(order.length), order.length > previous ? 1 : -1);
+      countWord.textContent = order.length === 1 ? 'abierta' : 'abiertas';
+      countLabel.setAttribute('aria-label', `${order.length} apps abiertas`);
+      empty.hidden = order.length > 0;
+    };
+
+    const raise = (value: string) => {
+      order = [...order.filter((v) => v !== value), value];
+      paint();
+    };
+
+    const close = (value: string) => {
+      const win = windows.get(value);
+      if (!win) return;
+      windows.delete(value);
+      order = order.filter((v) => v !== value);
+      dock.instance?.setOpen(value, false);
+      if (!blurOut(win, { to: 'down', onComplete: () => win.remove() })) win.remove();
+      paint();
+    };
+
+    const openWindow = (value: string) => {
+      const app = byValue(value);
+      if (!app) return;
+      if (windows.has(value)) return raise(value);
+      const win = document.createElement('article');
+      win.className = 'dock-win';
+      win.setAttribute('aria-label', app.label);
+      win.innerHTML = `
+        <header class="dock-win__head">${app.label}<button type="button" class="dock-win__close" aria-label="Cerrar ${app.label}"><span class="mk-icon" aria-hidden="true">close</span></button></header>
+        <div class="dock-win__body">
+          <span class="dock-win__tile" style="--tile: ${app.tile}; --glyph: ${app.color}"><span class="mk-icon" aria-hidden="true">${app.icon}</span></span>
+          <div><p>${app.blurb}</p><small>${app.stat}</small></div>
+        </div>`;
+      win.querySelector('button')!.addEventListener('click', () => close(value));
+      win.addEventListener('pointerdown', () => raise(value));
+      screen.append(win);
+      windows.set(value, win);
+      raise(value);
+      blurIn(win, { from: 'pop' });
+    };
+
+    dock.addEventListener('mk:select', (event) => openWindow((event as CustomEvent<{ value: string }>).detail.value));
+    root.querySelector('[data-side-dock]')!.addEventListener('mk:select', (event) => {
+      const { label, launched } = (event as CustomEvent<{ label: string; launched: boolean }>).detail;
+      sideOut.textContent = launched ? `${label} abierta` : `${label} ya estaba abierta`;
+      blurIn(sideOut, { from: 'soft', duration: 0.35 });
+    });
+
+    // The Customize panel may move the dock to a side: the scene follows.
+    const place = () => (desk.dataset.dock = dock.getAttribute('position') || 'bottom');
+    new MutationObserver(place).observe(dock, { attributes: true, attributeFilter: ['position'] });
+    place();
+    // Booleans that default to true are wired by hand (the panel would remove the attribute for false).
+    window.addEventListener('mk:customize', (event) => {
+      const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+      for (const name of ['indicator', 'bounce']) {
+        if (typeof values[name] !== 'boolean') continue;
+        const next = String(values[name]);
+        if (dock.getAttribute(name) !== next) dock.setAttribute(name, next);
+      }
+    });
+    openWindow('archivos');
+  }
+</script>

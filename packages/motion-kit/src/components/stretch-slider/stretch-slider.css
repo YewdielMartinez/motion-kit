@@ -73,11 +73,11 @@ mk-stretch-slider {
 }
 
 :is(.mk-stretch-slider, mk-stretch-slider)[data-mk-dragging] [data-mk-part='track'],
-:is(.mk-stretch-slider, mk-stretch-slider) > [data-mk-part='rail']:has(input:focus-visible) [data-mk-part='track'] {
+:is(.mk-stretch-slider, mk-stretch-slider)[data-mk-focus] [data-mk-part='track'] {
   height: var(--mk-stretch-height-active);
 }
 
-:is(.mk-stretch-slider, mk-stretch-slider) > [data-mk-part='rail']:has(input:focus-visible) [data-mk-part='track'] {
+:is(.mk-stretch-slider, mk-stretch-slider)[data-mk-focus] [data-mk-part='track'] {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
 }
 
@@ -176,10 +176,22 @@ mk-stretch-slider {
   white-space: nowrap;
 }
 
+/* Beside the track, the value blurs away while the stretched end pushes the icon over it. */
+:is(.mk-stretch-slider, mk-stretch-slider)[data-mk-value-position='side'] > [data-mk-part='value'] {
+  opacity: calc(1 - var(--mk-stretch-right-amount, 0) * 1.6);
+  filter: blur(calc(var(--mk-stretch-right-amount, 0) * 6px));
+  scale: calc(1 - var(--mk-stretch-right-amount, 0) * 0.25);
+  transform-origin: 100% 50%;
+}
+
+/* Above the track, it rides the end of the fill (and the stretched end with it). */
 :is(.mk-stretch-slider, mk-stretch-slider)[data-mk-value-position='top'] > [data-mk-part='value'] {
   justify-self: start;
   min-width: 0;
-  margin-left: calc(clamp(0, var(--mk-stretch-ratio, 0), 1) * 100%);
+  margin-left: calc(
+    clamp(0, var(--mk-stretch-ratio, 0), 1) * 100% + var(--mk-stretch-right, 0px) * clamp(0, var(--mk-stretch-ratio, 0), 1) - var(--mk-stretch-left, 0px) *
+      (1 - clamp(0, var(--mk-stretch-ratio, 0), 1))
+  );
   padding: 0.125rem 0.55rem;
   border-radius: var(--mk-radius-full);
   background: var(--mk-surface-3);

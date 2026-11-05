@@ -57,7 +57,12 @@ mk-blob-nav {
     background-color 0.2s ease;
 }
 
-/* The old label lightens as the blob leaves; the new one turns to the inverse as the blob arrives. */
+/* The old label lightens as the blob leaves (data-mk-leaving holds it a moment); the new one turns
+   to the inverse as the blob arrives. */
+:is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item][data-mk-leaving] {
+  color: var(--mk-blob-nav-active-text);
+}
+
 :is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item][data-mk-active] {
   color: var(--mk-blob-nav-active-text);
   transition:
@@ -111,7 +116,7 @@ mk-blob-nav {
     --mk-blob-nav-font-size: 0.875rem;
   }
   :is(.mk-blob-nav, mk-blob-nav) [data-mk-blob-nav-item] {
-    padding: 0 calc(var(--mk-blob-nav-height) * 0.36);
+    padding: 0 calc(var(--mk-blob-nav-height) * 0.32);
   }
 }
 

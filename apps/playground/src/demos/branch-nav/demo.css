@@ -1,0 +1,157 @@
+/* branch-nav demos: a docs window (menu + page) and a settings menu, on the shared ui-card surfaces. */
+.bn-demo {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.bn-window {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.bn-window > .mk-branch-nav {
+  align-self: start;
+}
+
+.bn-page {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 15rem;
+  padding: 1.25rem;
+  border-radius: 24px;
+  background: var(--mk-surface-2);
+}
+
+.bn-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+}
+
+.bn-crumb .mk-icon {
+  font-size: 1rem;
+}
+
+.bn-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.bn-text {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.bn-skeleton {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.bn-skeleton span {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--mk-surface-4);
+}
+
+.bn-skeleton span:nth-child(1) { width: 92%; }
+.bn-skeleton span:nth-child(2) { width: 78%; }
+.bn-skeleton span:nth-child(3) { width: 85%; }
+.bn-skeleton span:nth-child(4) { width: 46%; }
+
+.bn-pager {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.bn-pager .mk-button {
+  min-width: 0;
+}
+
+.bn-pager .mk-button span:not(.mk-icon) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bn-log {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bn-settings {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.bn-readout {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  border-radius: 24px;
+  background: var(--mk-surface-2);
+}
+
+.bn-readout dt {
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.bn-readout dd {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .bn-window,
+  .bn-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bn-page {
+    min-height: 0;
+  }
+}
+
+/* Catalogue card (640 × 460): the docs window only, slightly tighter rows. */
+html[data-preview-name='branch-nav']:not([data-preview-mode='full']) .bn-demo {
+  --mk-branch-nav-row: 32px;
+}
+
+html[data-preview-name='branch-nav']:not([data-preview-mode='full']) .bn-settings,
+html[data-preview-name='branch-nav']:not([data-preview-mode='full']) .bn-demo > .ui-meta {
+  display: none;
+}
+
+html[data-preview-name='branch-nav']:not([data-preview-mode='full']) .bn-window {
+  padding: 18px;
+}
+
+html[data-preview-name='branch-nav']:not([data-preview-mode='full']) .bn-page {
+  min-height: 0;
+  padding: 1rem;
+}

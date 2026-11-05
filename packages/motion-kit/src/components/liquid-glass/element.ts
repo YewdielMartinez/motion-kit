@@ -3,8 +3,8 @@ import { createLiquidGlass, type LiquidGlassInstance, type LiquidGlassOptions } 
 
 /**
  * <mk-liquid-glass class="mk-liquid-glass mk-liquid-glass--pill" thickness="40" ior="1.9">…</mk-liquid-glass>
- * Attributes change the glass in place (no new engine); `draggable` and `label`
- * recreate it. A draggable lens emits mk:move ({x, y}).
+ * Attributes change the glass in place (no new engine); `movable` and `label`
+ * recreate it. A movable lens emits mk:move ({x, y}).
  */
 export class MkLiquidGlassElement extends MkElement<LiquidGlassInstance> {
   static options: Record<string, OptionType> = {
@@ -21,7 +21,7 @@ export class MkLiquidGlassElement extends MkElement<LiquidGlassInstance> {
     radius: 'number',
     lightAngle: 'number',
     fallback: 'string',
-    draggable: 'boolean',
+    movable: 'boolean',
     label: 'string',
   };
 
@@ -31,7 +31,7 @@ export class MkLiquidGlassElement extends MkElement<LiquidGlassInstance> {
 
   attributeChangedCallback(name: string, previous: string | null, next: string | null) {
     if (previous === next || !this.instance) return;
-    if (name === 'draggable' || name === 'label') {
+    if (name === 'movable' || name === 'label') {
       super.attributeChangedCallback(name, previous, next);
       return;
     }

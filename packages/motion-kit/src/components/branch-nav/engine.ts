@@ -262,24 +262,35 @@ export function createBranchNav(root: HTMLElement | null, options: BranchNavOpti
   const sectionsData = (Array.isArray(items) ? items : []).filter((item): item is BranchNavItem => !!item && typeof item.label === 'string');
 
   // ── Custom properties written for the options ──────────────────────────
+  // Only what the engine wrote is undone, and only while it is still there: a value
+  // someone else changed or removed meanwhile (a theme panel, devtools) is left alone.
   const originalVars = new Map<string, string>();
+  const written = new Map<string, string>();
+  const unwrite = (name: string) => {
+    if (root.style.getPropertyValue(name).trim() === written.get(name)) {
+      const original = originalVars.get(name);
+      if (original) root.style.setProperty(name, original);
+      else root.style.removeProperty(name);
+    }
+    written.delete(name);
+  };
   const writeVars = () => {
     for (const key of Object.keys(VARS) as VisualKey[]) {
       const [name, unit] = VARS[key];
       const value = settings[key];
       const has = value !== undefined && value !== null && value !== '' && !(typeof value === 'number' && !Number.isFinite(value));
-      if (!has && !originalVars.has(name)) continue;
-      if (!originalVars.has(name)) originalVars.set(name, root.style.getPropertyValue(name));
-      if (has) root.style.setProperty(name, typeof value === 'number' ? `${value}${unit}` : String(value));
-      else if (originalVars.get(name)) root.style.setProperty(name, originalVars.get(name)!);
-      else root.style.removeProperty(name);
+      if (!has) {
+        if (written.has(name)) unwrite(name);
+        continue;
+      }
+      if (!originalVars.has(name)) originalVars.set(name, root.style.getPropertyValue(name).trim());
+      const text = typeof value === 'number' ? `${value}${unit}` : String(value).trim();
+      root.style.setProperty(name, text);
+      written.set(name, root.style.getPropertyValue(name).trim());
     }
   };
   scope.add(() => {
-    for (const [name, value] of originalVars) {
-      if (value) root.style.setProperty(name, value);
-      else root.style.removeProperty(name);
-    }
+    for (const name of [...written.keys()]) unwrite(name);
     if (root.getAttribute('style') === '') root.removeAttribute('style');
   });
   writeVars();

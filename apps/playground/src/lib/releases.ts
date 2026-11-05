@@ -1,6 +1,8 @@
 import { recipes } from './recipes.ts';
 
-export const CURRENT_VERSION = '0.19.2';
+export const CURRENT_VERSION = '0.20.0';
+/** The minor line whose additions carry the "Nuevo" badge. */
+export const NEW_SINCE = CURRENT_VERSION.replace(/\.\d+$/, '.0');
 export const NPM_PACKAGE = '@yewdiel21/motion-kit';
 export const NPM_URL = `https://www.npmjs.com/package/${NPM_PACKAGE}/v/${CURRENT_VERSION}`;
 export const REPO_URL = 'https://github.com/YewdielMartinez/motion-kit';
@@ -26,6 +28,31 @@ const bySince = (version: string) =>
     .sort((a, b) => a.localeCompare(b));
 
 export const releases: ReleaseInfo[] = [
+  {
+    version: '0.20.0',
+    date: '5 nov 2026',
+    isoDate: '2026-11-05',
+    tag: 'minor',
+    title: 'Cristal líquido, navegación orgánica y Personalizar',
+    summary: 'Diez componentes nuevos con la línea del kit, mejoras de Input OTP y Credit Card, y un panel Personalizar con tabla de props en la documentación.',
+    highlights: [
+      'liquid-glass refracta lo que hay detrás con un mapa de desplazamiento físico y brillo especular; glass-switch es un interruptor de cristal con pulgar líquido y variante sol/luna.',
+      'Navegación: branch-nav (árbol con ramas que se dibujan), blob-nav (la selección salta como líquido) y magnify-dock (dock con magnificación al estilo escritorio).',
+      'Acciones: slide-confirm (desliza para pagar), fuse-button (botones que se funden y se separan) y stretch-slider (slider elástico con resistencia y resorte).',
+      'Superficies: glow-card (luz que sigue al puntero y enciende los bordes vecinos) y fade-content (aparición con blur al entrar en pantalla).',
+      'Input OTP cae a cada hueco con resorte y anuncia acierto o error; Credit Card identifica Visa, Mastercard, Amex y Discover con una ola de color de marca.',
+      'Cada página de componente puede incluir Personalizar (colores, tamaños y tiempos en vivo, Vanilla y React) y una tabla de props.',
+    ],
+    added: bySince('0.20.0'),
+    updated: ['input-otp', 'credit-card', 'star-rating'],
+    code: {
+      lang: 'tsx',
+      title: 'slide-confirm.tsx',
+      snippet: `import { SlideConfirm } from '@yewdiel21/motion-kit/react';
+
+<SlideConfirm label="Desliza para pagar" onConfirm={() => pay()} />`,
+    },
+  },
   {
     version: '0.19.2',
     date: '4 nov 2026',

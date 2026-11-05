@@ -1,4 +1,81 @@
 ---
+import './demo.css';
+import { ROWS } from './rows';
+const icon = (d: string, fill = false) =>
+  `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 ---
+<form class="gsd" data-gsd onsubmit="return false">
+  <header class="gsd__head">
+    <h3>Ajustes rápidos</h3>
+    <p>Pulsa, arrastra o usa Espacio</p>
+  </header>
+  <ul class="gsd__list">
+    {
+      ROWS.map((row, i) => (
+        <li>
+          <mk-glass-switch
+            class="mk-glass-switch gsd__row"
+            name={row.name}
+            label={row.label}
+            checked={row.checked}
+            disabled={'disabled' in row ? row.disabled : undefined}
+            icons={'theme' in row ? 'theme' : undefined}
+            data-on={row.on}
+            data-off={row.off}
+            data-customize-target={i === 0 ? '' : undefined}
+          >
+            <span class="gsd__icon" set:html={icon(row.path, row.name === 'dark')} />
+            <span class="gsd__text">
+              <strong>{row.label}</strong>
+              <span data-gsd-state>{row.checked ? row.on : row.off}</span>
+            </span>
+          </mk-glass-switch>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="gsd__out ui-hint" aria-live="polite" data-gsd-out></p>
+</form>
 
-<mk-glass-switch class="mk-glass-switch">GlassSwitch</mk-glass-switch>
+<script>
+  for (const card of document.querySelectorAll<HTMLFormElement>('[data-gsd]')) {
+    const out = card.querySelector<HTMLElement>('[data-gsd-out]')!;
+    const html = document.documentElement;
+    // "Modo oscuro" turns this card day or night; the page keeps its own mode.
+    const paintMode = (dark: boolean) => {
+      card.dataset.gsdScheme = dark ? 'dark' : 'light';
+    };
+
+    const report = () => {
+      const on = [...new FormData(card).keys()];
+      out.innerHTML = `FormData: <code>${on.length ? on.join(', ') : '—'}</code>`;
+    };
+    card.addEventListener('mk:change', (event) => {
+      const row = event.target as HTMLElement;
+      const { checked } = (event as CustomEvent<{ checked: boolean }>).detail;
+      row.querySelector('[data-gsd-state]')!.textContent = checked ? row.dataset.on! : row.dataset.off!;
+      if (row.getAttribute('name') === 'dark') paintMode(checked);
+      report();
+    });
+
+    const dark = card.querySelector<HTMLElement>('mk-glass-switch[name="dark"]')!;
+    const pageDark = html.dataset.mkMode !== 'light';
+    dark.toggleAttribute('checked', pageDark);
+    dark.querySelector('[data-gsd-state]')!.textContent = pageDark ? dark.dataset.on! : dark.dataset.off!;
+    paintMode(pageDark);
+    // The switches create their checkboxes when they connect.
+    requestAnimationFrame(report);
+
+    // The panel's values reach the first switch; the others follow.
+    window.addEventListener('mk:customize', (event) => {
+      const values = (event as CustomEvent<{ values: Record<string, unknown> }>).detail.values;
+      for (const row of card.querySelectorAll<HTMLElement>('mk-glass-switch:not([data-customize-target])')) {
+        if ('size' in values) row.setAttribute('size', String(values.size));
+        if ('solid' in values) row.toggleAttribute('solid', Boolean(values.solid));
+        if ('duration' in values) row.setAttribute('duration', String(values.duration));
+        if (typeof values.accent === 'string' && !row.hasAttribute('icons')) row.style.setProperty('--mk-glass-switch-accent', values.accent);
+        if (typeof values.thumbColor === 'string') row.style.setProperty('--mk-glass-switch-thumb-off', values.thumbColor);
+      }
+    });
+  }
+</script>

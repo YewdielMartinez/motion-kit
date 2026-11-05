@@ -1,14 +1,262 @@
-/* glass-switch — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* glass-switch — a tonal glass track, an accent fill that fades in with the thumb, and a liquid thumb.
+   Everything follows --mk-glass-switch-p (0 off → 1 on), written by the engine.
+   Thumb layers: ::after the refracting glass (liquid-glass filter), ::before the solid body
+   (it melts while the thumb is held), the icons above. */
+@property --mk-glass-switch-body {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 .mk-glass-switch,
 mk-glass-switch {
-  --mk-glass-switch-radius: var(--mk-radius-lg);
+  --mk-glass-switch-w: 56px;
+  --mk-glass-switch-h: 32px;
+  --mk-glass-switch-pad: 3px;
+  --mk-glass-switch-thumb: 26px;
+  --mk-glass-switch-accent: var(--mk-accent);
+  --mk-glass-switch-track: color-mix(in srgb, var(--mk-text) 13%, transparent);
+  --mk-glass-switch-track-hover: color-mix(in srgb, var(--mk-text) 19%, transparent);
+  --mk-glass-switch-thumb-off: light-dark(#fff, #f2f2f2);
+  --mk-glass-switch-thumb-on: var(--mk-on-accent);
+  --mk-glass-switch-rim: light-dark(rgb(255 255 255 / 95%), rgb(255 255 255 / 55%));
+  --mk-glass-switch-sun: #f5b301;
+  --mk-glass-switch-moon: #4f5fd8;
+  --mk-glass-switch-day: color-mix(in srgb, #0028db 20%, #fff);
+  --mk-glass-switch-night: #121735;
+  --mk-glass-switch-p: 0;
+  --mk-glass-switch-k: clamp(0, var(--mk-glass-switch-p), 1);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  vertical-align: middle;
+  color: var(--mk-text);
+  font: 500 0.9375rem/1.3 var(--mk-font);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.mk-glass-switch, mk-glass-switch)[data-mk-size='sm'] {
+  --mk-glass-switch-w: 44px;
+  --mk-glass-switch-h: 26px;
+  --mk-glass-switch-pad: 3px;
+  --mk-glass-switch-thumb: 20px;
+  font-size: 0.875rem;
+}
+
+:is(.mk-glass-switch, mk-glass-switch)[data-mk-size='lg'] {
+  --mk-glass-switch-w: 72px;
+  --mk-glass-switch-h: 40px;
+  --mk-glass-switch-pad: 4px;
+  --mk-glass-switch-thumb: 32px;
+  font-size: 1rem;
+}
+
+/* The native checkbox stays for forms, labels and assistive technology. */
+:is(.mk-glass-switch, mk-glass-switch) [data-mk-glass-switch-input] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+
+[data-mk-glass-switch-track] {
+  position: relative;
+  flex: none;
   display: block;
-  border-radius: var(--mk-glass-switch-radius);
+  width: var(--mk-glass-switch-w);
+  height: var(--mk-glass-switch-h);
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-glass-switch-track);
+  box-shadow:
+    inset 0 1px 2px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 45%)),
+    inset 0 -1px 0 light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 7%)),
+    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%));
+  touch-action: pan-y;
+  transition: background-color 0.2s ease;
+}
+
+/* The accent arrives with the thumb. */
+[data-mk-glass-switch-fill] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mk-glass-switch-accent);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 18%);
+  opacity: var(--mk-glass-switch-k);
+  pointer-events: none;
+}
+
+[data-mk-glass-switch-thumb] {
+  position: absolute;
+  top: var(--mk-glass-switch-pad);
+  left: var(--mk-glass-switch-pad);
+  isolation: isolate;
+  display: block;
+  width: var(--mk-glass-switch-thumb);
+  height: var(--mk-glass-switch-thumb);
+  border-radius: var(--mk-radius-full);
+  translate: calc(clamp(-0.12, var(--mk-glass-switch-p), 1.12) * (var(--mk-glass-switch-w) - var(--mk-glass-switch-thumb) - 2 * var(--mk-glass-switch-pad))) 0;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 22%),
+    0 4px 10px -3px rgb(0 0 0 / 28%);
+  pointer-events: none;
+  transition: box-shadow 0.3s var(--mk-ease-glass);
+}
+
+[data-mk-glass-switch-thumb]:dir(rtl) {
+  right: var(--mk-glass-switch-pad);
+  left: auto;
+  translate: calc(clamp(-0.12, var(--mk-glass-switch-p), 1.12) * (var(--mk-glass-switch-w) - var(--mk-glass-switch-thumb) - 2 * var(--mk-glass-switch-pad)) * -1) 0;
+}
+
+/* Glass: what is under the thumb, bent (or frosted), with a lit rim. */
+[data-mk-glass-switch-thumb]::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  -webkit-backdrop-filter: var(--mk-liquid-filter, blur(1.5px) saturate(1.8));
+  backdrop-filter: var(--mk-liquid-filter, blur(1.5px) saturate(1.8));
+  content: '';
+}
+
+/* Body: solid at rest, melting into the glass while held. The rim stays. */
+[data-mk-glass-switch-thumb]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mk-glass-switch-thumb-on) calc(var(--mk-glass-switch-k) * 100%), var(--mk-glass-switch-thumb-off)) calc(var(--mk-glass-switch-body) * 100%),
+    transparent
+  );
+  box-shadow:
+    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 12%)),
+    inset 1px 1.5px 0 -0.5px var(--mk-glass-switch-rim),
+    inset -1px -1px 0 -0.5px color-mix(in srgb, var(--mk-glass-switch-rim) 50%, transparent),
+    inset 0 0 7px -1px color-mix(in srgb, #fff calc((1 - var(--mk-glass-switch-body)) * 70%), transparent);
+  content: '';
+  transition: --mk-glass-switch-body 0.3s var(--mk-ease-glass);
+}
+
+:is(.mk-glass-switch, mk-glass-switch)[data-mk-pressed] [data-mk-glass-switch-thumb] {
+  --mk-glass-switch-body: 0.16;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 14%),
+    0 8px 18px -6px rgb(0 0 0 / 30%);
+}
+
+:is(.mk-glass-switch, mk-glass-switch)[data-mk-pressed] [data-mk-glass-switch-thumb]::before {
+  transition-duration: 0.18s;
+}
+
+/* A solid thumb (solid option) keeps its body. */
+:is(.mk-glass-switch, mk-glass-switch)[data-mk-pressed] [data-mk-glass-switch-thumb]:not([data-mk-liquid]) {
+  --mk-glass-switch-body: 1;
+}
+
+/* ── Theme variant: sun → moon, day → night ───────────────────────── */
+:is(.mk-glass-switch, mk-glass-switch)[data-mk-icons='theme'] {
+  --mk-glass-switch-track: var(--mk-glass-switch-day);
+  --mk-glass-switch-track-hover: color-mix(in srgb, #0028db 26%, #fff);
+  --mk-glass-switch-accent: var(--mk-glass-switch-night);
+  --mk-glass-switch-thumb-off: #fff;
+  --mk-glass-switch-thumb-on: #eef0ff;
+}
+
+:is(.mk-glass-switch, mk-glass-switch)[data-mk-icons='theme'] [data-mk-glass-switch-fill] {
+  background:
+    radial-gradient(1px 1px at 22% 32%, rgb(255 255 255 / 90%) 99%, transparent),
+    radial-gradient(1px 1px at 36% 68%, rgb(255 255 255 / 70%) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 14% 58%, rgb(255 255 255 / 80%) 99%, transparent),
+    var(--mk-glass-switch-accent);
+}
+
+[data-mk-glass-switch-icon] {
+  position: absolute;
+  top: 19%;
+  left: 19%;
+  width: 62%;
+  height: 62%;
+  overflow: visible;
+}
+
+[data-mk-glass-switch-icon='sun'] {
+  color: var(--mk-glass-switch-sun);
+  opacity: clamp(0, calc((0.7 - var(--mk-glass-switch-p)) / 0.4), 1);
+  rotate: calc(var(--mk-glass-switch-k) * 90deg);
+  scale: calc(1 - var(--mk-glass-switch-k) * 0.5);
+  filter: blur(calc(var(--mk-glass-switch-k) * 3px));
+}
+
+[data-mk-glass-switch-icon='moon'] {
+  color: var(--mk-glass-switch-moon);
+  opacity: clamp(0, calc((var(--mk-glass-switch-p) - 0.3) / 0.4), 1);
+  rotate: calc((1 - var(--mk-glass-switch-k)) * -90deg);
+  scale: calc(0.5 + var(--mk-glass-switch-k) * 0.5);
+  filter: blur(calc((1 - var(--mk-glass-switch-k)) * 3px));
+}
+
+/* ── States ───────────────────────────────────────────────────────── */
+@media (hover: hover) {
+  :is(.mk-glass-switch, mk-glass-switch):hover:not(:has([data-mk-glass-switch-input]:disabled)) [data-mk-glass-switch-track] {
+    background: var(--mk-glass-switch-track-hover);
+  }
+
+  :is(.mk-glass-switch, mk-glass-switch):hover:not(:has([data-mk-glass-switch-input]:disabled)) [data-mk-glass-switch-thumb] {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 22%),
+      0 6px 14px -4px rgb(0 0 0 / 34%);
+  }
+}
+
+:is(.mk-glass-switch, mk-glass-switch):has([data-mk-glass-switch-input]:focus-visible) [data-mk-glass-switch-track] {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+:is(.mk-glass-switch, mk-glass-switch):has([data-mk-glass-switch-input]:user-invalid) [data-mk-glass-switch-track] {
+  outline: 2px solid var(--mk-error);
+  outline-offset: 2px;
+}
+
+:is(.mk-glass-switch, mk-glass-switch):has([data-mk-glass-switch-input]:disabled) {
+  color: var(--mk-muted);
+  cursor: not-allowed;
+}
+
+:is(.mk-glass-switch, mk-glass-switch):has([data-mk-glass-switch-input]:disabled) [data-mk-glass-switch-track] {
+  opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-glass-switch,
-  mk-glass-switch {
+  [data-mk-glass-switch-track],
+  [data-mk-glass-switch-thumb],
+  [data-mk-glass-switch-thumb]::before {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-glass-switch-track] {
+    border: 1px solid CanvasText;
+  }
+
+  [data-mk-glass-switch-fill] {
+    background: Highlight;
+  }
+
+  [data-mk-glass-switch-thumb]::before {
+    background: ButtonText;
   }
 }

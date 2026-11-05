@@ -1,0 +1,112 @@
+/* slide-confirm demo: a checkout card that is paid by sliding. */
+.slide-demo {
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.slide-demo__card {
+  gap: 0.875rem;
+}
+
+.slide-demo__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.slide-demo__count {
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-surface-3);
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.slide-demo__lines {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slide-demo__lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  font-size: 0.875rem;
+}
+
+.slide-demo__lines span {
+  color: var(--mk-muted);
+}
+
+.slide-demo__lines strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-demo__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--mk-outline-soft);
+}
+
+.slide-demo__total span {
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+.slide-demo__total strong {
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-demo__total small {
+  margin-left: 0.25rem;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.slide-demo__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.slide-demo__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--mk-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.slide-demo__status {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-demo__status[data-tone='ok'] {
+  color: var(--mk-text);
+}
+
+.slide-demo__status[data-tone='error'] {
+  color: var(--mk-error);
+}

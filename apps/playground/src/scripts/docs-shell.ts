@@ -370,7 +370,7 @@ export function initDocsShell(): () => void {
       const catLabels = new Map(categories.map(cat => [cat.id, cat.label]));
       const items: CommandItem[] = [
         { id: 'page:home', label: 'Inicio · Presentación', group: 'Documentación', href: '/', keywords: ['home', 'landing', 'inicio'] },
-        { id: 'page:all', label: 'Todos los componentes (154)', group: 'Documentación', href: '/components/', keywords: ['catalogo', 'componentes'] },
+        { id: 'page:all', label: `Todos los componentes (${catalogueEntries.length})`, group: 'Documentación', href: '/components/', keywords: ['catalogo', 'componentes'] },
         { id: 'page:guide', label: 'Guía Vanilla y React', group: 'Documentación', href: '/getting-started/', keywords: ['instalacion', 'cli', 'astro', 'nextjs'] },
         { id: 'page:design', label: 'Línea de diseño', group: 'Documentación', href: '/design/', keywords: ['tokens', 'oled', 'material', 'curvas'] },
         { id: 'page:releases', label: 'Versiones y Changelog', group: 'Documentación', href: '/releases/', keywords: ['version', 'notas', 'cambios'] },

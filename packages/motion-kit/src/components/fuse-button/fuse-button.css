@@ -1,14 +1,223 @@
-/* fuse-button — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* fuse-button — pill buttons drawn by blobs in a goo layer (only the blobs melt; labels stay sharp above).
+   Roles paint the blobs and labels: surface (Cancelar), trigger (Eliminar), primary, success, error.
+   The engine sets the footprint (width = the widest state) so nothing around it reflows. */
 .mk-fuse-button,
 mk-fuse-button {
-  --mk-fuse-button-radius: var(--mk-radius-lg);
-  display: block;
-  border-radius: var(--mk-fuse-button-radius);
+  --mk-fuse-height: 2.75rem;
+  --mk-fuse-gap: 0.5rem;
+  --mk-fuse-pad: 1.25rem;
+  --mk-fuse-font-size: 0.9375rem;
+  --mk-fuse-surface: var(--mk-surface-4);
+  --mk-fuse-text: var(--mk-text);
+  --mk-fuse-primary: var(--mk-text);
+  --mk-fuse-on-primary: var(--mk-bg);
+  --mk-fuse-trigger-text: var(--mk-fuse-text);
+  --mk-fuse-success: #1f9d5b;
+  --mk-fuse-on-success: #ffffff;
+  --mk-fuse-error: var(--mk-error);
+  --mk-fuse-on-error: var(--mk-on-error);
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  flex: none;
+  height: var(--mk-fuse-height);
+  vertical-align: middle;
+  font-family: var(--mk-font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* danger: the confirming pill and the opening label take the error colour (a destructive action). */
+:is(.mk-fuse-button, mk-fuse-button)[data-mk-tone='danger'] {
+  --mk-fuse-primary: var(--mk-error);
+  --mk-fuse-on-primary: var(--mk-on-error);
+  --mk-fuse-trigger-text: var(--mk-error);
+}
+
+[data-mk-fuse-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-mk-fuse-blob] {
+  --mk-fuse-fill: var(--mk-fuse-surface);
+  --mk-fuse-ink: var(--mk-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--mk-radius-full);
+  background: color-mix(in srgb, var(--mk-fuse-fill), var(--mk-fuse-ink) var(--mk-fuse-hovered, 0%));
+  transform-origin: 50% 50%;
+  transition:
+    background-color 0.32s ease,
+    scale 0.45s var(--mk-ease-swatch);
+  will-change: transform, width;
+}
+
+[data-mk-fuse-blob][data-mk-role='trigger'] {
+  --mk-fuse-fill: var(--mk-fuse-surface);
+}
+[data-mk-fuse-blob][data-mk-role='primary'] {
+  --mk-fuse-fill: var(--mk-fuse-primary);
+  --mk-fuse-ink: var(--mk-bg);
+}
+[data-mk-fuse-blob][data-mk-role='success'] {
+  --mk-fuse-fill: var(--mk-fuse-success);
+  --mk-fuse-ink: var(--mk-bg);
+}
+[data-mk-fuse-blob][data-mk-role='error'] {
+  --mk-fuse-fill: var(--mk-fuse-error);
+  --mk-fuse-ink: var(--mk-bg);
+}
+
+/* The buttons: transparent hit areas over their blobs, carrying the labels. */
+[data-mk-fuse-part] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: var(--mk-fuse-height);
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--mk-radius-full);
+  background: transparent;
+  color: var(--mk-fuse-text);
+  font: 500 var(--mk-fuse-font-size) / 1 var(--mk-font);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.28s ease;
+}
+
+[data-mk-fuse-part][hidden] {
+  display: none;
+}
+
+[data-mk-fuse-part][data-mk-role='trigger'] {
+  color: var(--mk-fuse-trigger-text);
+}
+[data-mk-fuse-part][data-mk-role='primary'] {
+  color: var(--mk-fuse-on-primary);
+}
+[data-mk-fuse-part][data-mk-role='success'] {
+  color: var(--mk-fuse-on-success);
+}
+[data-mk-fuse-part][data-mk-role='error'] {
+  color: var(--mk-fuse-on-error);
+}
+
+[data-mk-fuse-part]:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+[data-mk-fuse-part][aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Hover: the blob under the pointer lifts a step and swells a little. */
+@media (hover: hover) {
+  :is(.mk-fuse-button, mk-fuse-button):has([data-mk-fuse-part='a']:hover:not(:disabled, [aria-disabled='true'])) [data-mk-fuse-blob='a'],
+  :is(.mk-fuse-button, mk-fuse-button):has([data-mk-fuse-part='b']:hover:not(:disabled, [aria-disabled='true'])) [data-mk-fuse-blob='b'] {
+    --mk-fuse-hovered: 9%;
+    scale: 1.03;
+  }
+}
+
+:is(.mk-fuse-button, mk-fuse-button)[data-mk-disabled] {
+  opacity: 0.45;
+}
+:is(.mk-fuse-button, mk-fuse-button)[data-mk-disabled] [data-mk-fuse-part] {
+  cursor: not-allowed;
+}
+
+/* Content: icon + text, padded like a pill. The probes use the same box to measure each state. */
+:is([data-mk-fuse-content], [data-mk-fuse-probe]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 var(--mk-fuse-pad);
+  font: 500 var(--mk-fuse-font-size) / 1 var(--mk-font);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+[data-mk-fuse-icon] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  overflow: visible;
+}
+
+[data-mk-fuse-spinner] {
+  transform-origin: 50% 50%;
+  animation: mk-fuse-spin 0.8s linear infinite;
+}
+
+@keyframes mk-fuse-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+[data-mk-fuse-measure] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-mk-fuse-probe] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+}
+
+[data-mk-fuse-probe='height'] {
+  width: 1px;
+  height: var(--mk-fuse-height);
+  padding: 0;
+}
+
+[data-mk-fuse-probe='gap'] {
+  width: var(--mk-fuse-gap);
+  height: 1px;
+  padding: 0;
+}
+
+[data-mk-fuse-measure] [data-mk-fuse-spinner] {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-fuse-button,
-  mk-fuse-button {
+  [data-mk-fuse-blob],
+  [data-mk-fuse-part] {
     transition: none;
+  }
+  [data-mk-fuse-spinner] {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-fuse-blob] {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+  }
+  [data-mk-fuse-part] {
+    color: ButtonText;
   }
 }

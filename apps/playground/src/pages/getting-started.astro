@@ -3,6 +3,7 @@ import { CodeBlock } from '@yewdiel21/motion-kit/react';
 import Layout from '../layouts/Layout.astro';
 import InstallCommand from '../components/InstallCommand.astro';
 import { CURRENT_VERSION } from '../lib/releases';
+import { recipes } from '../lib/recipes';
 
 const toc = [
   { id: 'instalacion', label: 'Instalación' },
@@ -137,7 +138,7 @@ export function ShowcaseTabs() {
   );
 }`;
 
-const cliCode = `# Listar las 154 entradas disponibles en el registro
+const cliCode = `# Listar las ${recipes.length} entradas disponibles en el registro
 npx @yewdiel21/motion-kit list
 
 # Copiar componentes concretos con su adaptador React y Custom Element
@@ -315,7 +316,7 @@ setMode('dark');`;
     <nav class="doc-pager" aria-label="Siguiente paso">
       <a class="doc-pager__link" href="/components/">
         <span class="doc-pager__dir">← Explorar catálogo</span>
-        <span class="doc-pager__name">Todos los componentes (154)</span>
+        <span class="doc-pager__name">Todos los componentes ({recipes.length})</span>
       </a>
       <a class="doc-pager__link doc-pager__link--next" href="/design/">
         <span class="doc-pager__dir">Sistema visual →</span>

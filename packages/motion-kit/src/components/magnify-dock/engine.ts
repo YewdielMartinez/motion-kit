@@ -142,8 +142,19 @@ export function createMagnifyDock(root: HTMLElement | null, options: MagnifyDock
   const wanted = options.labelPosition ?? 'auto';
   const side = wanted === 'none' ? null : wanted === away ? away : grow;
 
-  // Snapshot first: everything written later is undone by restoring these.
-  scope.attr(root, 'style', root.getAttribute('style'));
+  /** Put back only the inline properties the engine writes (React may own the rest of the style). */
+  const keepStyle = (el: HTMLElement, props: string[]) => {
+    const had = el.hasAttribute('style');
+    const saved = props.map((prop) => [prop, el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)] as const);
+    scope.add(() => {
+      for (const [prop, value, priority] of saved) {
+        if (value) el.style.setProperty(prop, value, priority);
+        else el.style.removeProperty(prop);
+      }
+      if (!had && el.getAttribute('style') === '') el.removeAttribute('style');
+    });
+  };
+  keepStyle(root, ['--mk-magnify-dock-size', '--mk-magnify-dock-gap', '--mk-magnify-dock-padding']);
 
   // ── Items from options ──────────────────────────────────────────────────────
   if (options.items?.length) {
@@ -232,14 +243,15 @@ export function createMagnifyDock(root: HTMLElement | null, options: MagnifyDock
 
   for (const item of items) {
     labels.set(item, labelOf(item));
-    scope.attr(item, 'style', item.getAttribute('style'));
+    keepStyle(item, ['transform', '--mk-dock-k']);
     scope.attr(item, 'data-mk-dock-item', '');
     scope.attr(item, 'tabindex', '-1');
     if (item instanceof HTMLButtonElement) scope.attr(item, 'type', item.getAttribute('type') ?? 'button');
     // A title would show the browser's tooltip over ours.
     if (item.title) scope.attr(item, 'title', null);
     let tile = [...item.children].find((child): child is HTMLElement => child instanceof HTMLElement && child.hasAttribute('data-mk-dock-tile'));
-    if (tile) scope.attr(tile, 'style', tile.getAttribute('style'));
+    // GSAP writes the transform (and resets the individual translate/rotate/scale) on the tile.
+    if (tile) keepStyle(tile, ['transform', 'translate', 'rotate', 'scale', 'filter', 'opacity']);
     else {
       const wrap = document.createElement('span');
       wrap.dataset.mkDockTile = '';

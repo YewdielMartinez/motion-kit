@@ -1,4 +1,66 @@
 ---
+import '../_shared/ui-demo.css';
+import './demo.css';
 ---
+<div class="ui-demo slide-demo" data-slide-demo>
+  <form class="ui-card slide-demo__card" data-slide-form>
+    <div class="slide-demo__head">
+      <h3>Tu pedido</h3>
+      <span class="slide-demo__count">3 artículos</span>
+    </div>
+    <ul class="slide-demo__lines">
+      <li><span>Auriculares inalámbricos</span><strong>899,00</strong></li>
+      <li><span>Funda de silicona</span><strong>150,00</strong></li>
+      <li><span>Envío exprés</span><strong>200,00</strong></li>
+    </ul>
+    <div class="slide-demo__total">
+      <span>Total</span>
+      <strong>1.249,00<small>MXN</small></strong>
+    </div>
+    <mk-slide-confirm class="mk-slide-confirm" name="pago" reset-after="3200" data-customize-target data-pay>Desliza para pagar</mk-slide-confirm>
+    <div class="slide-demo__foot">
+      <label class="slide-demo__switch">
+        <input type="checkbox" role="switch" class="mk-switch" data-fail />
+        Rechazar el próximo pago
+      </label>
+      <p class="slide-demo__status" data-status>Pago seguro · 3 artículos</p>
+    </div>
+  </form>
+</div>
 
-<mk-slide-confirm class="mk-slide-confirm">SlideConfirm</mk-slide-confirm>
+<script>
+  import type { MkSlideConfirmElement } from '@yewdiel21/motion-kit/elements';
+
+  const root = document.querySelector<HTMLElement>('[data-slide-demo]')!;
+  const pay = root.querySelector<MkSlideConfirmElement>('[data-pay]')!;
+  const fail = root.querySelector<HTMLInputElement>('[data-fail]')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  let order = 2041;
+  const say = (text: string, tone?: 'ok' | 'error') => {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
+  };
+
+  // A fake payment: 1.4 s, then it resolves (or rejects once when the switch is on).
+  pay.onConfirm = () =>
+    new Promise<void>((resolve, reject) => {
+      say('Contactando con el banco…');
+      setTimeout(() => {
+        if (fail.checked) {
+          fail.checked = false;
+          say('Tarjeta rechazada · reintenta', 'error');
+          reject(new Error('rechazado'));
+        } else {
+          order += 1;
+          say(`Pedido #A-${order} confirmado`, 'ok');
+          resolve();
+        }
+      }, 1400);
+    });
+  root.addEventListener('mk:reset', () => {
+    if (status.dataset.tone !== 'error') say('Pago seguro · 3 artículos');
+  });
+  // The form would submit "pago=confirmed" once paid; the demo keeps the page.
+  root.querySelector('[data-slide-form]')!.addEventListener('submit', (event) => event.preventDefault());
+</script>

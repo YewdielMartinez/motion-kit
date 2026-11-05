@@ -330,6 +330,7 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
   gap: 7px;
   border: 0;
   border-radius: 999px;
+  background: transparent;
   color: var(--mk-muted);
   font: 12.5px var(--mk-font);
   cursor: pointer;
@@ -357,7 +358,7 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
     inset 0 1px 0.5px color-mix(in srgb, #fff 28%, transparent),
     inset 0 -1px 1px color-mix(in srgb, #000 22%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 12%, transparent),
-    0 6px 18px -8px rgb(0 0 0 / 0.45);
+    0 6px 18px -8px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.45));
   -webkit-backdrop-filter: blur(10px) saturate(1.6);
   backdrop-filter: blur(10px) saturate(1.6);
   content: '';
@@ -1325,7 +1326,8 @@ html:not([data-mk-mode='light']) .docs-icon-btn__sun {
 }
 
 @media (max-width: 780px) {
-  .docs-nav {
+  .docs-nav,
+  .docs-nav.mk-dock-pill {
     display: none;
   }
   .docs-search-trigger {
@@ -1346,5 +1348,51 @@ html:not([data-mk-mode='light']) .docs-icon-btn__sun {
   }
   .doc-pager {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Command palette (Ctrl K) in the same glass as its trigger: translucent body,
+   lit top rim, pill field that rings on focus. */
+.docs-header [data-mk-command] [data-mk-command-panel],
+[data-global-palette-host] [data-mk-command] [data-mk-command-panel] {
+  background: color-mix(in srgb, var(--mk-surface-1) 72%, transparent);
+  box-shadow:
+    inset 0 1px 0.5px color-mix(in srgb, #fff 20%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, #000 20%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 10%, transparent),
+    0 30px 70px -24px light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.7));
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  backdrop-filter: blur(28px) saturate(1.7);
+}
+[data-global-palette-host] [data-mk-command] [data-mk-command-field] {
+  border-radius: 999px;
+  padding-inline: 1rem 0.6rem;
+  background: color-mix(in srgb, var(--mk-text) 6%, transparent);
+  box-shadow:
+    inset 0 1px 0.5px color-mix(in srgb, #fff 16%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 10%, transparent);
+  transition: box-shadow 0.2s ease;
+}
+[data-global-palette-host] [data-mk-command] [data-mk-command-field]:focus-within {
+  box-shadow:
+    inset 0 1px 0.5px color-mix(in srgb, #fff 16%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 22%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--mk-accent) 28%, transparent);
+}
+
+@media (max-width: 640px) {
+  .docs-search-trigger {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .docs-search-trigger__placeholder,
+  .docs-search-trigger__kbd {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .docs-header__right > a.docs-icon-btn {
+    display: none;
   }
 }

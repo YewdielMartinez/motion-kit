@@ -28,8 +28,8 @@ export default function Demo() {
               data-customize-target=""
               label="Volumen"
               name="volumen"
-              leftIcon={str(c.leftIcon) ?? 'volume_mute'}
-              rightIcon={str(c.rightIcon) ?? 'volume_up'}
+              leftIcon={typeof c.leftIcon === 'string' ? c.leftIcon : 'volume_mute'}
+              rightIcon={typeof c.rightIcon === 'string' ? c.rightIcon : 'volume_up'}
               defaultValue={40}
               min={num(c.min)}
               max={num(c.max)}

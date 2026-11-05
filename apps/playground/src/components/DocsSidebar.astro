@@ -1,6 +1,6 @@
 ---
 import { catalogueEntries, categories } from '../lib/catalogue';
-import { PORTFOLIO_URL } from '../lib/releases';
+import { NEW_SINCE, PORTFOLIO_URL } from '../lib/releases';
 
 interface Props {
   section?: 'home' | 'components' | 'getting-started' | 'design' | 'releases';
@@ -98,7 +98,7 @@ const groups = categories
                     aria-current={currentEntry === item.name ? 'page' : undefined}
                   >
                     <span class="docs-sidebar__item-name">{item.name}</span>
-                    {item.since === '0.19.0' && <span class="docs-sidebar__badge-new">Nuevo</span>}
+                    {item.since === NEW_SINCE && <span class="docs-sidebar__badge-new">Nuevo</span>}
                   </a>
                 </li>
               ))}
@@ -139,7 +139,7 @@ const groups = categories
             <li>
               <a href={`/${item.name}/`} class="docs-sidebar__link docs-sidebar__link--component" aria-current={currentEntry === item.name ? 'page' : undefined}>
                 <span class="docs-sidebar__item-name">{item.name}</span>
-                {item.since === '0.19.0' && <span class="docs-sidebar__badge-new">Nuevo</span>}
+                {item.since === NEW_SINCE && <span class="docs-sidebar__badge-new">Nuevo</span>}
               </a>
             </li>
           ))}

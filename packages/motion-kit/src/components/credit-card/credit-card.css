@@ -1,6 +1,7 @@
-/* credit-card — a dark card that fills in as you type (front: chip, brand, number, holder, expiry; back: stripe and CVC),
-   above Melonmind fields (16 px radius, surface-container, 3 px focus ring). The engine rolls the characters in, glides
-   the frame and turns the card in 3D. */
+/* credit-card — a dark card that fills in as you type (front: chip, brand mark, number, holder, expiry; back: stripe and
+   CVC), above Melonmind fields (16 px radius, surface-container, 3 px focus ring). The engine rolls the characters in,
+   glides the frame, turns the card in 3D and, when the brand is detected, grows a wave of the brand's gradient from the
+   mark's corner (brand morph). Brand gradients: --mk-card-visa, --mk-card-mastercard, --mk-card-amex, --mk-card-discover. */
 .mk-credit-card,
 mk-credit-card {
   --mk-card-width: 22rem;
@@ -8,6 +9,10 @@ mk-credit-card {
   --mk-card-text: #f2f3f5;
   --mk-card-muted: rgb(242 243 245 / 0.55);
   --mk-card-radius: 20px;
+  --mk-card-visa: radial-gradient(120% 95% at 92% 4%, rgb(96 128 255 / 0.42), transparent 58%), linear-gradient(140deg, #1b2f9e 0%, #1a2278 42%, #24175f 100%);
+  --mk-card-mastercard: radial-gradient(85% 80% at 96% 2%, rgb(247 158 27 / 0.5), transparent 60%), radial-gradient(110% 95% at 78% 8%, rgb(235 0 27 / 0.32), transparent 64%), linear-gradient(150deg, #24201e 0%, #121010 55%, #070606 100%);
+  --mk-card-amex: radial-gradient(110% 90% at 92% 4%, rgb(120 220 230 / 0.32), transparent 58%), linear-gradient(140deg, #0e7a80 0%, #0b6191 48%, #0a3f7f 100%);
+  --mk-card-discover: radial-gradient(70% 85% at 100% 50%, rgb(255 96 0 / 0.55), transparent 62%), linear-gradient(150deg, #262321 0%, #131110 55%, #070606 100%);
   display: grid;
   gap: 1.5rem;
   justify-items: center;
@@ -52,6 +57,7 @@ mk-credit-card {
 :is(.mk-credit-card, mk-credit-card) [data-mk-card-face]::before {
   content: '';
   position: absolute;
+  z-index: 1;
   inset: 0;
   background: radial-gradient(120% 80% at 15% 0%, rgb(255 255 255 / 0.1), transparent 55%);
   pointer-events: none;
@@ -75,19 +81,112 @@ mk-credit-card {
     linear-gradient(135deg, #e9e1c4, #b9ad86);
 }
 
-:is(.mk-credit-card, mk-credit-card) [data-mk-card-brand] {
-  position: absolute;
-  top: 11%;
-  right: 7.5%;
-  font-size: clamp(0.9rem, 4.6cqi, 1.35rem);
-  font-style: italic;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+/* Content above the brand waves and the sheen. */
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-face] > :not([data-mk-card-waves]) {
+  z-index: 2;
 }
 
-:is(.mk-credit-card, mk-credit-card) [data-mk-card-face='back'] [data-mk-card-brand] {
+/* Brand morph: each wave is the brand's gradient, clipped to a circle that grows from the mark's corner. */
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-waves] {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-wave] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-wave='visa'] {
+  background: var(--mk-card-visa);
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-wave='mastercard'] {
+  background: var(--mk-card-mastercard);
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-wave='amex'] {
+  background: var(--mk-card-amex);
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-wave='discover'] {
+  background: var(--mk-card-discover);
+}
+
+/* The brand's name stays as text for tools; the mark is what shows. */
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-brand] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-mark] {
+  position: absolute;
+  top: 9.5%;
+  right: 7%;
+  display: grid;
+  justify-items: end;
+  align-items: start;
+  pointer-events: none;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-face='back'] [data-mk-card-mark] {
   top: auto;
-  bottom: 11%;
+  bottom: 10%;
+  align-items: end;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-logo] {
+  display: block;
+  grid-area: 1 / 1;
+  color: var(--mk-card-text);
+  font-family: var(--mk-font);
+  font-weight: 800;
+  line-height: 0;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-logo] svg {
+  display: block;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-logo] text {
+  font-family: var(--mk-font), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-mark] [data-mk-card-logo='visa'] {
+  height: 6.4cqi;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-mark] [data-mk-card-logo='visa'] text {
+  font-style: italic;
+  font-weight: 900;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-mark] [data-mk-card-logo='mastercard'] {
+  height: 9.5cqi;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-mark] [data-mk-card-logo='amex'] {
+  height: 8.6cqi;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-mark] [data-mk-card-logo='discover'] {
+  height: 4.6cqi;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-mark] [data-mk-card-logo='discover'] text {
+  font-weight: 700;
 }
 
 :is(.mk-credit-card, mk-credit-card) [data-mk-card-region] {
@@ -228,6 +327,51 @@ mk-credit-card {
   grid-column: 1 / -1;
 }
 
+/* The number field shares its row with the brand badge, which pops in at its left edge. */
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-label] > [data-mk-card-field]:has(+ [data-mk-card-field-brand]) {
+  grid-area: 2 / 1;
+  transition:
+    box-shadow 0.5s,
+    background-color 0.5s,
+    padding 0.4s var(--mk-ease-swatch, cubic-bezier(0.38, 0.49, 0, 1.5));
+}
+
+:is(.mk-credit-card, mk-credit-card)[data-mk-brand]:not([data-mk-brand='unknown']) [data-mk-card-field]:has(+ [data-mk-card-field-brand]) {
+  padding-left: 3.4rem;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-field-brand] {
+  display: grid;
+  grid-area: 2 / 1;
+  align-self: center;
+  justify-self: start;
+  width: 2rem;
+  height: 1.3125rem;
+  margin-left: 0.875rem;
+  pointer-events: none;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-field-brand] [data-mk-card-logo] {
+  grid-area: 1 / 1;
+  line-height: 0;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-field-brand] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-field-brand] text {
+  font-family: var(--mk-font), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+}
+
+:is(.mk-credit-card, mk-credit-card) [data-mk-card-field-brand] [data-mk-card-logo='visa'] text {
+  font-style: italic;
+  font-weight: 900;
+}
+
 :is(.mk-credit-card, mk-credit-card) [data-mk-card-field] {
   width: 100%;
   min-height: 3rem;
@@ -281,7 +425,8 @@ mk-credit-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.mk-credit-card, mk-credit-card) [data-mk-card-field] {
+  :is(.mk-credit-card, mk-credit-card) [data-mk-card-field],
+  :is(.mk-credit-card, mk-credit-card) [data-mk-card-label] > [data-mk-card-field]:has(+ [data-mk-card-field-brand]) {
     transition: none;
   }
 }

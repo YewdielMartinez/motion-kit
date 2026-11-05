@@ -62,6 +62,17 @@ mk-branch-nav {
   color: color-mix(in srgb, var(--mk-bn-ink) 56%, transparent);
 }
 
+:is(.mk-branch-nav, mk-branch-nav) > :is(ul, ol):not([data-mk-branch-list]) .mk-icon {
+  width: 1.2em;
+  overflow: hidden;
+  font-size: calc(var(--mk-bn-fs) + 3px);
+}
+
+/* The engine hides the source list once it has drawn its own. */
+:is(.mk-branch-nav, mk-branch-nav) > :is(ul, ol)[hidden]:not([data-mk-branch-list]) {
+  display: none;
+}
+
 :is(.mk-branch-nav, mk-branch-nav) [data-mk-branch-rail] {
   position: absolute;
   top: calc(var(--mk-bn-row) * 0.22);

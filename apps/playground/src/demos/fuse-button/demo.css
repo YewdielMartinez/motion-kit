@@ -1,0 +1,129 @@
+/* fuse-button demo: a file list with inline delete confirmation, and a publish confirmation. */
+.fuse-demo {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  font-family: var(--mk-font);
+}
+
+.fuse-files {
+  container-type: inline-size;
+  gap: 0.75rem;
+}
+
+.fuse-files__head {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.fuse-files__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fuse-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--mk-outline-soft);
+}
+
+.fuse-file:first-child {
+  border-top: 0;
+}
+
+.fuse-file .ui-file {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  font-size: 0.6875rem;
+}
+
+.fuse-file__name {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.fuse-file__name strong {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fuse-file__name span {
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+}
+
+.fuse-files__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: var(--mk-surface-2);
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+.fuse-files__empty[hidden] {
+  display: none;
+}
+
+.fuse-publish {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.fuse-publish__text {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.fuse-publish .ui-out {
+  grid-column: 1 / -1;
+}
+
+/* Phone-width list: the action drops under the name, aligned to the end. */
+@container (max-width: 400px) {
+  .fuse-file {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+  .fuse-file .mk-fuse-button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 520px) {
+  .fuse-publish {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fuse-publish .mk-fuse-button {
+    justify-self: start;
+  }
+}
+
+/* Catalogue card (640 × 460): the same controls, a little tighter. */
+html:not([data-preview-mode='full']) .fuse-demo {
+  gap: 0.75rem;
+}
+html:not([data-preview-mode='full']) .fuse-files .ui-meta,
+html:not([data-preview-mode='full']) .fuse-publish .ui-meta {
+  display: none;
+}
+html:not([data-preview-mode='full']) .fuse-file {
+  padding: 0.4rem 0;
+}

@@ -231,6 +231,8 @@ export function createStretchSlider(root: HTMLElement | null, options: StretchSl
     setVar('--mk-stretch-sy', ((1 - 0.2 * shown.squash) * (1 + shown.pulse)).toFixed(4));
     setVar('--mk-stretch-left-s', (shown.ls * shown.lb).toFixed(4));
     setVar('--mk-stretch-right-s', (shown.rs * shown.rb).toFixed(4));
+    // 0…1 of the stretch on the right: the side value makes room for the pushed icon.
+    setVar('--mk-stretch-right-amount', overflow ? clamp(shown.right / overflow, 0, 1).toFixed(4) : '0');
   };
 
   const effects = new Set<gsap.core.Animation>();
@@ -374,6 +376,15 @@ export function createStretchSlider(root: HTMLElement | null, options: StretchSl
       .to(shown, { [side]: 0, squash: 0, [scale]: 1, duration: 0.85, ease: ELASTIC });
   };
 
+  // Keyboard focus shows a ring; focus taken by a press does not (a prevented press
+  // makes the browser's :focus-visible match, so the engine tracks it itself).
+  let pointerFocus = false;
+  scope.on(input, 'focus', () => {
+    if (!pointerFocus && input.matches(':focus-visible')) root.setAttribute('data-mk-focus', '');
+  });
+  scope.on(input, 'blur', () => root.removeAttribute('data-mk-focus'));
+  scope.add(() => root.removeAttribute('data-mk-focus'));
+
   // The pointer: the rail captures it, so the drag goes on outside.
   let drag: { id: number; rect: DOMRect } | null = null;
   scope.attr(root, 'data-mk-dragging', null);
@@ -400,7 +411,10 @@ export function createStretchSlider(root: HTMLElement | null, options: StretchSl
     const down = event as PointerEvent;
     if (input.disabled || down.button !== 0 || drag) return;
     down.preventDefault();
+    pointerFocus = true;
     input.focus({ preventScroll: true });
+    pointerFocus = false;
+    root.removeAttribute('data-mk-focus');
     try {
       rail.setPointerCapture(down.pointerId);
     } catch {
@@ -462,6 +476,7 @@ export function createStretchSlider(root: HTMLElement | null, options: StretchSl
   scope.on(input, 'keydown', (event) => {
     const key = (event as KeyboardEvent).key;
     if (input.disabled) return;
+    if (DOWN.has(key) || UP.has(key)) root.setAttribute('data-mk-focus', '');
     if (DOWN.has(key) && value <= min) nudge('left');
     else if (UP.has(key) && value >= upper) nudge('right');
   });

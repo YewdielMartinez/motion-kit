@@ -1,14 +1,284 @@
-/* slide-confirm — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
+/* slide-confirm — "Desliza para pagar": a tonal pill (60 px) with a round, high-contrast thumb; a fill trails the thumb,
+   the label shimmers and blurs away as it goes. Success wipes the track with the accent; error tints it with danger.
+   The engine writes --mk-slide-p (0…1) and [data-mk-state] on the root. */
 .mk-slide-confirm,
 mk-slide-confirm {
-  --mk-slide-confirm-radius: var(--mk-radius-lg);
+  --mk-slide-height: 60px;
+  --mk-slide-inset: 6px;
+  --mk-slide-thumb-size: calc(var(--mk-slide-height) - 2 * var(--mk-slide-inset));
+  --mk-slide-track: var(--mk-surface-4);
+  --mk-slide-fill: color-mix(in srgb, var(--mk-text) 14%, var(--mk-slide-track));
+  --mk-slide-thumb: var(--mk-text);
+  --mk-slide-icon: var(--mk-bg);
+  --mk-slide-label: var(--mk-muted);
+  --mk-slide-shine: var(--mk-text);
+  --mk-slide-success: var(--mk-accent);
+  --mk-slide-on-success: var(--mk-on-accent);
+  --mk-slide-error: var(--mk-error);
+  --mk-slide-on-error: var(--mk-on-error);
+  --mk-slide-error-soft: color-mix(in srgb, var(--mk-slide-error) 24%, var(--mk-slide-track));
+  --mk-slide-on-error-soft: var(--mk-on-error-soft);
+  --mk-slide-at: clamp(0, var(--mk-slide-p, 0), 1);
+  --mk-slide-travel: calc(100% - var(--mk-slide-thumb-size) - 2 * var(--mk-slide-inset));
+  position: relative;
   display: block;
-  border-radius: var(--mk-slide-confirm-radius);
+  min-width: 12rem;
+  height: var(--mk-slide-height);
+  isolation: isolate;
+  border-radius: var(--mk-radius-full);
+  background: var(--mk-slide-track);
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The trail: from the start to just past the thumb. */
+:is(.mk-slide-confirm, mk-slide-confirm) > [data-mk-part='fill'] {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(2 * var(--mk-slide-inset) + var(--mk-slide-thumb-size) + var(--mk-slide-at) * var(--mk-slide-travel));
+  border-radius: inherit;
+  background: var(--mk-slide-fill);
+  transition: background-color 0.25s ease;
+}
+
+/* Past the threshold the trail warms towards the success colour. */
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-armed] > [data-mk-part='fill'] {
+  background: color-mix(in srgb, var(--mk-slide-success) 26%, var(--mk-slide-track));
+}
+
+/* The outcome colour (the engine wipes or fades it in). */
+:is(.mk-slide-confirm, mk-slide-confirm) > [data-mk-part='sweep'] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mk-slide-success);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm) > [data-mk-part='sweep'][data-mk-tone='error'] {
+  background: var(--mk-slide-error-soft);
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm) > [data-mk-part='label'] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: calc(2 * var(--mk-slide-inset) + var(--mk-slide-thumb-size)) calc(3 * var(--mk-slide-inset));
+  overflow: hidden;
+  color: var(--mk-slide-label);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  opacity: calc(1 - var(--mk-slide-at) * 1.7);
+  filter: blur(calc(var(--mk-slide-at) * 8px));
+  translate: calc(var(--mk-slide-at) * 28px) 0;
+  pointer-events: none;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm) [data-mk-part='text'] {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The shimmer: a light band crossing the text. */
+:is(.mk-slide-confirm, mk-slide-confirm):is([data-mk-state='idle'], [data-mk-state='dragging'], [data-mk-state='loading']):not([data-mk-disabled]) [data-mk-part='text'] {
+  background: linear-gradient(100deg, var(--mk-slide-label) 0 38%, var(--mk-slide-shine) 50%, var(--mk-slide-label) 62% 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mk-slide-confirm-shimmer 2.6s linear infinite;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='loading'] [data-mk-part='text'] {
+  animation-duration: 1.4s;
+}
+
+@keyframes mk-slide-confirm-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* Thumb at the end: the label centres in the space before it and stays put. */
+:is(.mk-slide-confirm, mk-slide-confirm):is([data-mk-state='loading'], [data-mk-state='success'], [data-mk-state='error']) > [data-mk-part='label'] {
+  padding-inline: calc(3 * var(--mk-slide-inset)) calc(2 * var(--mk-slide-inset) + var(--mk-slide-thumb-size));
+  opacity: 1;
+  filter: none;
+  translate: none;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='success'] > [data-mk-part='label'] {
+  color: var(--mk-slide-on-success);
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='error'] > [data-mk-part='label'] {
+  color: var(--mk-slide-on-error-soft);
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm) > [data-mk-part='thumb'] {
+  position: absolute;
+  top: var(--mk-slide-inset);
+  left: calc(var(--mk-slide-inset) + var(--mk-slide-p, 0) * var(--mk-slide-travel));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--mk-slide-thumb-size);
+  height: var(--mk-slide-thumb-size);
+  border-radius: 50%;
+  background: var(--mk-slide-thumb);
+  color: var(--mk-slide-icon);
+  box-shadow:
+    0 0 0 0 color-mix(in srgb, var(--mk-slide-thumb) 18%, transparent),
+    0 2px 10px color-mix(in srgb, var(--mk-shadow-color) 28%, transparent);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.35s var(--mk-ease-swatch);
+}
+
+@media (hover: hover) {
+  :is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='idle']:not([data-mk-disabled]):hover > [data-mk-part='thumb'] {
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--mk-slide-thumb) 14%, transparent),
+      0 2px 10px color-mix(in srgb, var(--mk-shadow-color) 28%, transparent);
+  }
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='dragging'] > [data-mk-part='thumb'] {
+  cursor: grabbing;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--mk-slide-thumb) 14%, transparent),
+    0 4px 16px color-mix(in srgb, var(--mk-shadow-color) 34%, transparent);
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-focus] > [data-mk-part='thumb'] {
+  box-shadow:
+    0 0 0 3px var(--mk-slide-track),
+    0 0 0 5px var(--mk-accent);
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm):is([data-mk-state='loading'], [data-mk-state='success']) > [data-mk-part='thumb'] {
+  cursor: default;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='success'] > [data-mk-part='thumb'] {
+  background: var(--mk-slide-on-success);
+  color: var(--mk-slide-success);
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='error'] > [data-mk-part='thumb'] {
+  background: var(--mk-slide-error);
+  color: var(--mk-slide-on-error);
+}
+
+/* One icon at a time: the arrow, the spinner, the check or the cross pops in. */
+:is(.mk-slide-confirm, mk-slide-confirm) [data-mk-icon] {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.18s ease,
+    scale 0.4s var(--mk-ease-pop);
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm) [data-mk-icon] svg {
+  width: 22px;
+  height: 22px;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm):is([data-mk-state='idle'], [data-mk-state='dragging']) [data-mk-icon='arrow'],
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='loading'] [data-mk-icon='spinner'],
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='success'] [data-mk-icon='check'],
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='error'] [data-mk-icon='error'] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* The arrow nudges now and then; while dragging it leans with the progress. */
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='idle']:not([data-mk-disabled]) [data-mk-icon='arrow'] svg {
+  animation: mk-slide-confirm-nudge 2.8s var(--mk-ease-signature) infinite;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-state='dragging'] [data-mk-icon='arrow'] svg {
+  translate: calc(var(--mk-slide-at) * 3px) 0;
+}
+
+@keyframes mk-slide-confirm-nudge {
+  0%,
+  62%,
+  100% {
+    translate: 0 0;
+  }
+  72% {
+    translate: 4px 0;
+  }
+  82% {
+    translate: -1px 0;
+  }
+  90% {
+    translate: 2px 0;
+  }
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm) [data-mk-icon='spinner'] svg {
+  animation: mk-slide-confirm-spin 0.8s linear infinite;
+}
+
+@keyframes mk-slide-confirm-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Where the thumb lands: the particles leave from here, outside the pill's clip. */
+:is(.mk-slide-confirm, mk-slide-confirm) > [data-mk-part='spark'] {
+  position: absolute;
+  top: var(--mk-slide-inset);
+  right: var(--mk-slide-inset);
+  z-index: 3;
+  width: var(--mk-slide-thumb-size);
+  height: var(--mk-slide-thumb-size);
+  pointer-events: none;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-disabled] {
+  opacity: 0.5;
+}
+
+:is(.mk-slide-confirm, mk-slide-confirm)[data-mk-disabled] > [data-mk-part='thumb'] {
+  cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-slide-confirm,
-  mk-slide-confirm {
+  :is(.mk-slide-confirm, mk-slide-confirm) :is([data-mk-part='text'], [data-mk-icon='arrow'] svg) {
+    animation: none !important;
+  }
+
+  :is(.mk-slide-confirm, mk-slide-confirm) :is([data-mk-part='fill'], [data-mk-part='thumb'], [data-mk-icon]) {
     transition: none;
+  }
+
+  /* The spinner still says "working", only slower. */
+  :is(.mk-slide-confirm, mk-slide-confirm) [data-mk-icon='spinner'] svg {
+    animation-duration: 1.6s;
   }
 }

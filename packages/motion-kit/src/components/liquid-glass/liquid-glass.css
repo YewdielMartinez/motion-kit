@@ -8,7 +8,7 @@ mk-liquid-glass {
   --mk-liquid-radius: var(--mk-radius-lg);
   --mk-liquid-tint: var(--mk-bg);
   --mk-liquid-tint-opacity: 0.16;
-  --mk-liquid-glow: light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 20%));
+  --mk-liquid-glow: light-dark(rgb(255 255 255 / 55%), rgb(255 255 255 / 20%));
   --mk-liquid-rim: light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 34%));
   --mk-liquid-edge: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
   --mk-liquid-sheen: light-dark(rgb(255 255 255 / 60%), rgb(255 255 255 / 16%));

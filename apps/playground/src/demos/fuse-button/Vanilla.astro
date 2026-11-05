@@ -1,4 +1,96 @@
 ---
+import '../_shared/ui-demo.css';
+import './demo.css';
+import { FILES, DELETE_LABELS, PUBLISH_LABELS } from './content';
 ---
+<div class="fuse-demo" data-fuse-demo>
+  <article class="ui-card fuse-files">
+    <div class="fuse-files__head">
+      <h3>Archivos compartidos</h3>
+      <p class="ui-meta">Eliminar se confirma en la propia fila: Esc o un clic fuera lo cancela.</p>
+    </div>
+    <template data-rows>
+      {FILES.map((file) => (
+        <li class="fuse-file" data-file={file.id} data-locked={'locked' in file ? '' : undefined}>
+          <span class="ui-file" aria-hidden="true">{file.kind}</span>
+          <span class="fuse-file__name"><strong>{file.name}</strong><span>{file.meta}</span></span>
+          <mk-fuse-button class="mk-fuse-button" mode="split" labels={JSON.stringify(DELETE_LABELS)} aria-label={`Eliminar ${file.name}`}></mk-fuse-button>
+        </li>
+      ))}
+    </template>
+    <ul class="fuse-files__list" data-files>
+      {FILES.map((file) => (
+        <li class="fuse-file" data-file={file.id} data-locked={'locked' in file ? '' : undefined}>
+          <span class="ui-file" aria-hidden="true">{file.kind}</span>
+          <span class="fuse-file__name"><strong>{file.name}</strong><span>{file.meta}</span></span>
+          <mk-fuse-button class="mk-fuse-button" mode="split" labels={JSON.stringify(DELETE_LABELS)} aria-label={`Eliminar ${file.name}`}></mk-fuse-button>
+        </li>
+      ))}
+    </ul>
+    <div class="fuse-files__empty" data-empty hidden>
+      <span>No quedan archivos.</span>
+      <button type="button" class="ui-pill" data-restore>Restaurar</button>
+    </div>
+  </article>
 
-<mk-fuse-button class="mk-fuse-button">FuseButton</mk-fuse-button>
+  <article class="ui-card fuse-publish">
+    <div class="fuse-publish__text">
+      <h3>¿Publicar los cambios?</h3>
+      <p class="ui-meta">Se verán en la web en unos segundos.</p>
+    </div>
+    <mk-fuse-button class="mk-fuse-button" labels={JSON.stringify(PUBLISH_LABELS)} data-customize-target data-publish></mk-fuse-button>
+    <p class="ui-out" aria-live="polite" data-out>3 cambios sin publicar.</p>
+  </article>
+</div>
+
+<script>
+  import { collapse } from '@yewdiel21/motion-kit';
+  import { request, clock } from './content';
+
+  type ConfirmEvent = CustomEvent<{ waitUntil(promise: unknown): void }>;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-fuse-demo]')) {
+    const list = root.querySelector<HTMLElement>('[data-files]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const restore = root.querySelector<HTMLButtonElement>('[data-restore]')!;
+    const rows = root.querySelector<HTMLTemplateElement>('[data-rows]')!;
+
+    // Delete: the request runs while the merged pill spins; a locked file fails and splits back.
+    list.addEventListener('mk:confirm', (event) => {
+      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-file]');
+      (event as ConfirmEvent).detail.waitUntil(request(row?.hasAttribute('data-locked')));
+    });
+    list.addEventListener('mk:state', (event) => {
+      if ((event as CustomEvent<{ state: string }>).detail.state !== 'success') return;
+      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-file]');
+      if (!row) return;
+      setTimeout(() => {
+        const next = (row.nextElementSibling ?? row.previousElementSibling) as HTMLElement | null;
+        const hadFocus = row.contains(document.activeElement);
+        collapse(row, {
+          onComplete: () => {
+            row.remove();
+            const left = list.children.length;
+            empty.hidden = left > 0;
+            if (hadFocus) (left ? next?.querySelector<HTMLElement>('button:not([hidden])') : restore)?.focus();
+          },
+        });
+      }, 650);
+    });
+    restore.addEventListener('click', () => {
+      list.replaceChildren(rows.content.cloneNode(true));
+      empty.hidden = true;
+      list.querySelector<HTMLElement>('button')?.focus();
+    });
+
+    // Publish: Cancelar keeps the changes, Publicar fuses into the result.
+    const publish = root.querySelector<HTMLElement>('[data-publish]')!;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    publish.addEventListener('mk:confirm', (event) => (event as ConfirmEvent).detail.waitUntil(request(false, 1200)));
+    publish.addEventListener('mk:cancel', () => (out.textContent = 'Sigues con 3 cambios sin publicar.'));
+    publish.addEventListener('mk:state', (event) => {
+      const { state } = (event as CustomEvent<{ state: string }>).detail;
+      if (state === 'success') out.textContent = `Publicado a las ${clock()}.`;
+    });
+  }
+</script>

@@ -16,7 +16,7 @@ import { createGlassFilter, isSurface, mapsFor, supportsLiquidGlass, type Filter
  * the same layers use blur + saturate and a CSS rim, so it still reads as glass.
  *
  * Buttons (.mk-liquid-glass--button, <button>, <a href>) press with the kit's
- * click bounce. `draggable` turns the surface into a lens: pointer drag with
+ * click bounce. `movable` turns the surface into a lens: pointer drag with
  * capture, arrows when focused (Shift: 32 px), kept inside its offset parent;
  * lifting grows it on the pop curve and releasing settles it (interruptible).
  */
@@ -24,9 +24,9 @@ import { createGlassFilter, isSurface, mapsFor, supportsLiquidGlass, type Filter
 export type { LiquidSurface } from './refraction';
 
 export interface LiquidGlassOptions {
-  /** Depth of the flat glass (px). Default 40. */
+  /** Depth of the flat glass (px). Default 48. */
   thickness?: number;
-  /** Width of the curved rim (px), clamped to the corner radius. Default 24. */
+  /** Width of the curved rim (px), clamped to the corner radius. Default 36. */
   bezel?: number;
   /** Refractive index (1 = air). Default 1.9. */
   ior?: number;
@@ -51,10 +51,10 @@ export interface LiquidGlassOptions {
   /** 'force' always uses the blur fallback. Default 'auto' (SVG in Chromium). */
   fallback?: 'auto' | 'force';
   /** Pointer and arrow keys move it inside its offset parent (a lens). */
-  draggable?: boolean;
-  /** Accessible name of a draggable lens. Default 'Lente de cristal'. */
+  movable?: boolean;
+  /** Accessible name of a movable lens. Default 'Lente de cristal'. */
   label?: string;
-  /** A draggable lens moved (offset from where it was laid out, px). */
+  /** A movable lens moved (offset from where it was laid out, px). */
   onMove?: (position: { x: number; y: number }) => void;
 }
 
@@ -65,14 +65,14 @@ export interface LiquidGlassInstance extends Instance {
   setOptions(options: LiquidGlassOptions): void;
   /** Measure again and rebuild the maps if the shape changed. */
   refresh(): void;
-  /** Move a draggable lens to an offset (px); animated unless `instant`. */
+  /** Move a movable lens to an offset (px); animated unless `instant`. */
   moveTo(x: number, y: number, instant?: boolean): void;
   readonly position: { x: number; y: number };
 }
 
 const DEFAULTS = {
-  thickness: 40,
-  bezel: 24,
+  thickness: 48,
+  bezel: 36,
   ior: 1.9,
   blur: 0.6,
   specularOpacity: 0.6,
@@ -230,7 +230,7 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
     });
   }
 
-  // A draggable lens.
+  // A movable lens.
   const position = { x: 0, y: 0 };
   let glide: gsap.core.Tween | null = null;
   const place = () => {
@@ -278,7 +278,7 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
     keep(glide);
   };
 
-  if (options.draggable) {
+  if (options.movable) {
     scope.attr(root, 'data-mk-liquid-drag', '');
     if (!root.matches('a[href], button, input, select, textarea, [tabindex]')) scope.attr(root, 'tabindex', '0');
     if (!root.hasAttribute('role')) scope.attr(root, 'role', 'group');
@@ -325,6 +325,7 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
       place();
     });
     scope.on(root, 'pointerup', end);
+    scope.on(root, 'dragstart', (event) => event.preventDefault());
     scope.on(root, 'pointercancel', end);
     scope.on(root, 'lostpointercapture', end);
     scope.add(() => {
@@ -354,7 +355,7 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
       if (scope.disposed) return;
       const before = opts;
       // Keys passed as undefined go back to their defaults; keys left out stay.
-      given = { ...given, ...next, draggable: options.draggable };
+      given = { ...given, ...next, movable: options.movable };
       opts = resolveLiquidOptions(given);
       paintVars();
       if (before.fallback !== opts.fallback) startFilter();

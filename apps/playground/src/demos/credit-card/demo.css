@@ -1,0 +1,89 @@
+/* credit-card demo: card and fields side by side when there is room, test numbers and the pay button below. */
+.card-demo {
+  container-type: inline-size;
+  gap: 1rem;
+  width: min(100%, 52rem);
+  margin-inline: auto;
+}
+
+.card-demo .mk-credit-card {
+  align-items: center;
+}
+
+@container (min-width: 540px) {
+  .card-demo .mk-credit-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.card-demo__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-demo__tests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.card-demo__tests .mk-chip {
+  gap: 0.4rem;
+  padding: 0 12px;
+}
+
+.card-demo__last4 {
+  color: var(--mk-muted);
+  font-family: var(--mk-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+}
+
+.card-demo__tests .mk-chip[aria-pressed='true'] .card-demo__last4 {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.card-demo__pay {
+  min-width: 9.5rem;
+}
+
+.card-demo__out {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+/* The 640 × 460 catalogue card keeps every control; the card scales with its column. */
+html:not([data-preview-mode='full']) .card-demo {
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+html:not([data-preview-mode='full']) .card-demo .mk-credit-card {
+  gap: 1.25rem;
+}
+
+html:not([data-preview-mode='full']) .card-demo [data-mk-card-fields] {
+  gap: 0.6rem;
+}
+
+html:not([data-preview-mode='full']) .card-demo [data-mk-card-field] {
+  min-height: 2.75rem;
+}
+
+html:not([data-preview-mode='full']) .card-demo__out {
+  display: none;
+}
+
+html:not([data-preview-mode='full']) .card-demo__tests .mk-chip {
+  padding: 0 10px;
+}
+
+html:not([data-preview-mode='full']) .card-demo__last4 {
+  display: none;
+}

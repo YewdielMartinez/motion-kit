@@ -1,0 +1,308 @@
+/* magnify-dock demo — a small desktop on the theme surfaces: menu bar, app windows and the dock at the bottom. */
+.dock-demo {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.dock-desk {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 25rem;
+  overflow: hidden;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: 32px;
+  background:
+    radial-gradient(70% 60% at 18% 8%, color-mix(in srgb, var(--mk-accent) 16%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 92% 30%, color-mix(in srgb, var(--mk-text) 9%, transparent), transparent 70%),
+    radial-gradient(90% 60% at 50% 120%, color-mix(in srgb, var(--mk-accent-soft) 38%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--mk-surface-2), var(--mk-surface-1));
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+  isolation: isolate;
+}
+
+/* Soft shapes behind the glass shelf, so its blur has something to blur. */
+.dock-desk::before,
+.dock-desk::after {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  content: '';
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.dock-desk::before {
+  right: 12%;
+  bottom: -5.5rem;
+  width: 15rem;
+  height: 15rem;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--mk-text) 22%, transparent), color-mix(in srgb, var(--mk-text) 4%, transparent) 70%);
+}
+
+.dock-desk::after {
+  bottom: -3rem;
+  left: 8%;
+  width: 10rem;
+  height: 10rem;
+  background: radial-gradient(circle at 60% 35%, color-mix(in srgb, var(--mk-accent) 30%, transparent), transparent 70%);
+}
+
+.dock-desk__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2rem;
+  padding: 0 1.1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--mk-text) 6%, transparent);
+  background: color-mix(in srgb, var(--mk-surface-2) 55%, transparent);
+  font-size: 0.75rem;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.dock-desk__bar .mk-icon {
+  font-size: 15px;
+}
+
+.dock-desk__app {
+  font-weight: 600;
+}
+
+.dock-desk__menu {
+  color: var(--mk-muted);
+}
+
+.dock-desk__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  color: var(--mk-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-desk__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mk-text) 8%, transparent);
+  color: var(--mk-text);
+}
+
+.dock-desk__screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 1rem 1rem 6.5rem;
+}
+
+.dock-desk__empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  max-width: 17rem;
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.dock-desk__empty[hidden] {
+  display: none;
+}
+
+.dock-desk__empty strong {
+  color: var(--mk-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.dock-desk__empty kbd {
+  padding: 0 0.35rem;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: 6px;
+  font-family: var(--mk-font-mono);
+  font-size: 0.6875rem;
+}
+
+/* App windows, cascaded; the front one carries the shadow. */
+.dock-win {
+  position: absolute;
+  top: calc(1rem + var(--i, 0) * 1.1rem);
+  left: calc(50% - 8.5rem + var(--i, 0) * 1.4rem - var(--n, 0) * 0.7rem);
+  display: grid;
+  gap: 0.75rem;
+  width: 17rem;
+  padding: 0.6rem 0.6rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--mk-text) 10%, transparent);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--mk-surface-2) 88%, transparent);
+  box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--mk-shadow-color) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition:
+    top 0.45s var(--mk-ease-swatch),
+    left 0.45s var(--mk-ease-swatch),
+    opacity 0.3s ease;
+}
+
+.dock-win:not([data-front]) > * {
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+}
+
+.dock-win__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.dock-win__close {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mk-text) 7%, transparent);
+  color: var(--mk-muted);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dock-win__close .mk-icon {
+  font-size: 16px;
+}
+
+.dock-win__close:hover {
+  background: color-mix(in srgb, var(--mk-text) 13%, transparent);
+  color: var(--mk-text);
+}
+
+.dock-win__close:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.dock-win__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--mk-surface-1) 70%, transparent);
+}
+
+.dock-win__tile {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 23%;
+  background: var(--tile);
+  color: var(--glyph);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+}
+
+.dock-win__tile .mk-icon {
+  --mk-icon-fill: 1;
+  font-size: 22px;
+}
+
+.dock-win__body p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.dock-win__body small {
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+.dock-desk__dock {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Customised to a side: the dock stands at that edge, centred. */
+.dock-desk:is([data-dock='left'], [data-dock='right']) .dock-desk__dock {
+  top: calc(50% + 1rem);
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+.dock-desk[data-dock='left'] .dock-desk__dock {
+  left: 0.85rem;
+}
+
+.dock-desk[data-dock='right'] .dock-desk__dock {
+  right: 0.85rem;
+  left: auto;
+}
+
+.dock-desk:is([data-dock='left'], [data-dock='right']) .dock-desk__screen {
+  padding-bottom: 1rem;
+}
+
+/* The vertical example (full page). */
+.dock-side {
+  grid-template-rows: none;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 21rem;
+}
+
+.dock-side .dock-desk__dock {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  align-self: center;
+  margin-left: 0.85rem;
+  translate: none;
+}
+
+.dock-side .dock-desk__screen {
+  padding: 1.25rem 1.25rem 1.25rem 7rem;
+}
+
+.dock-demo__note {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+
+@container (max-width: 520px) {
+  .dock-desk__menu {
+    display: none;
+  }
+  .dock-desk__dock:not(.dock-side .dock-desk__dock) {
+    --mk-magnify-dock-size: 36px;
+    --mk-magnify-dock-gap: 4px;
+    --mk-magnify-dock-padding: 6px;
+  }
+  .dock-win {
+    width: 15rem;
+    left: calc(50% - 7.5rem + var(--i, 0) * 0.9rem - var(--n, 0) * 0.45rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-win {
+    transition: none;
+  }
+}

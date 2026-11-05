@@ -173,11 +173,16 @@ export function createBlobNav(root: HTMLElement | null, options: BlobNavOptions 
   root.prepend(layer);
   const goo = createGoo(root, layer, { strength: Math.max(0, finite(options.gooStrength, 6)), margin: Math.max(reach, 48) + 24 });
   const loose = new Set<gsap.core.Animation>();
+  /** The droplets of the last splash, so a new leap can dissolve them. */
+  const splashing = new Map<gsap.core.Timeline, HTMLElement>();
   let leap: gsap.core.Timeline | null = null;
   let cooling: gsap.core.Tween | null = null;
+  let leaving: gsap.core.Tween | null = null;
   scope.add(() => {
     leap?.kill();
     cooling?.kill();
+    leaving?.kill();
+    for (const element of items) element.removeAttribute('data-mk-leaving');
     for (const animation of loose) animation.kill();
     loose.clear();
     gsap.killTweensOf(blob);
@@ -264,43 +269,73 @@ export function createBlobNav(root: HTMLElement | null, options: BlobNavOptions 
     loose.add(timeline);
   };
 
-  /** Droplets burst around the landing blob and fall back into it. */
+  /** Droplets burst out of the landing blob's edge and fall back into it. */
   const splash = (target: Box, at: number) => {
     if (!count) return 0;
-    const centreX = (target.l + target.r) / 2;
-    const width = root.clientWidth;
+    const half = (target.r - target.l) / 2;
+    const centreX = target.l + half;
+    // Sideways they stay over the bar; up and down they stay close to it.
+    const room = { left: target.l + 4, right: root.clientWidth - target.r + 4 };
     let longest = 0;
     for (let i = 0; i < count; i++) {
       const dot = document.createElement('span');
       dot.dataset.mkBlobNavDrop = '';
       dot.style.background = colors[i % colors.length]!;
       layer.append(dot);
-      const size = target.h * random(0.3, 0.5);
-      const angle = (i / count) * Math.PI * 2 + random(-0.25, 0.25);
-      const out = reach * random(0.55, 1);
-      const turn = ((Math.random() < 0.5 ? -1 : 1) * swirl * random(0.5, 1) * Math.PI) / 180;
-      const clampX = (x: number) => Math.max(-16, Math.min(width + 16, x));
-      // The pill is wide and flat: the burst is an ellipse, kept within the bar's ends.
-      const startX = centreX + Math.cos(angle) * (target.r - target.l) * 0.25;
-      const startY = target.cy + Math.sin(angle) * target.h * 0.15;
-      const peakX = clampX(centreX + Math.cos(angle) * (out + (target.r - target.l) / 2));
-      const peakY = target.cy + Math.sin(angle) * out * 0.5;
-      const backX = clampX(centreX + Math.cos(angle + turn) * settle);
-      const backY = target.cy + Math.sin(angle + turn) * settle * 0.5;
-      const life = time * 1.1 + random(0, variance);
+      const size = target.h * random(0.28, 0.46);
+      const angle = (i / count) * Math.PI * 2 + random(-0.3, 0.3);
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const out = reach * random(0.5, 1);
+      const startX = centreX + cos * Math.max(0, half - size * 0.6);
+      const startY = target.cy + sin * Math.max(0, target.h / 2 - size * 0.6);
+      const peakX = centreX + cos * half + cos * Math.min(out * 0.6, cos >= 0 ? room.right : room.left);
+      const peakY = target.cy + sin * Math.min(target.h / 2 + out * 0.26, target.h * 0.9);
+      // On the way back each droplet swirls by up to particleR degrees and lands inside the blob.
+      const back = angle + ((Math.random() < 0.5 ? -1 : 1) * swirl * random(0.5, 1) * Math.PI) / 180;
+      const inner = Math.max(0, Math.min(settle, target.h / 2 - size / 2));
+      const backX = centreX + Math.cos(back) * Math.min(half * 0.5 + inner, Math.max(0, half - size / 2));
+      const backY = target.cy + Math.sin(back) * inner;
+      const life = time * random(0.85, 1.05) + random(0, variance);
       longest = Math.max(longest, life);
-      gsap.set(dot, { x: startX - size / 2, y: startY - size / 2, width: size, height: size, scale: 0.4 });
-      const timeline = gsap.timeline({ delay: at, onComplete: () => finish(), onInterrupt: () => finish() });
+      gsap.set(dot, { x: startX - size / 2, y: startY - size / 2, width: size, height: size, scale: 0 });
+      const timeline = gsap.timeline({ delay: at + random(0, 0.06), onComplete: () => finish() });
       const finish = () => {
         loose.delete(timeline);
+        splashing.delete(timeline);
         dot.remove();
       };
+      splashing.set(timeline, dot);
+      const outward = life * 0.36;
       timeline
-        .to(dot, { x: peakX - size / 2, y: peakY - size / 2, scale: random(0.85, 1.15), duration: life * 0.38, ease: 'power3.out' }, 0)
-        .to(dot, { x: backX - size / 2, y: backY - size / 2, scale: 0, duration: life * 0.62, ease: 'power2.in' }, life * 0.38);
+        .set(dot, { scale: 0.5 }, 0)
+        .to(dot, { x: peakX - size / 2, y: peakY - size / 2, scale: random(0.8, 1.1), duration: outward, ease: 'power3.out' }, 0)
+        // x and y on different curves: the way back bends.
+        .to(dot, { x: backX - size / 2, duration: life - outward, ease: 'power2.in' }, outward)
+        .to(dot, { y: backY - size / 2, duration: life - outward, ease: 'sine.inOut' }, outward)
+        .to(dot, { scale: 0.2, duration: life - outward, ease: 'power1.in' }, outward);
       loose.add(timeline);
     }
-    return at + longest;
+    return at + 0.06 + longest;
+  };
+
+  /** A new leap: droplets still waiting go, the flying ones shrink away where they are. */
+  const dissolve = () => {
+    for (const [timeline, dot] of [...splashing]) {
+      const started = timeline.time() > 0;
+      timeline.kill();
+      splashing.delete(timeline);
+      loose.delete(timeline);
+      if (!started) {
+        dot.remove();
+        continue;
+      }
+      const fade = gsap.to(dot, { scale: 0, duration: 0.18, ease: 'power2.in', onComplete: () => {
+        loose.delete(fade);
+        dot.remove();
+      } });
+      loose.add(fade);
+    }
   };
 
   /** The leap from wherever the blob is now to `element`. */
@@ -321,15 +356,22 @@ export function createBlobNav(root: HTMLElement | null, options: BlobNavOptions 
     const distance = Math.abs((target.l + target.r) / 2 - (from.l + from.r) / 2);
     const lift = -Math.min(target.h * 0.28, 4 + distance * 0.05);
     const T = time;
+    // Overshoots in px (not a share of the distance): long leaps do not fly past the bar.
+    const sign = forward ? 1 : -1;
+    const reachOver = sign * Math.min(12, target.h * 0.3);
+    const trailOver = sign * Math.min(10, (target.r - target.l) * 0.12);
     goo.warm(0.1);
+    dissolve();
     dropAt(from, forward ? 1 : -1);
     root.style.setProperty('--mk-blob-nav-arrive', `${Math.round(T * 280)}ms`);
     leap = gsap.timeline({ onUpdate: draw });
     leap
       // The leading edge reaches out first and overshoots the new item a little…
-      .to(shape, { [lead]: forward ? target.r : target.l, duration: T * 0.46, ease: EASE.swatch }, 0)
-      // …the trailing edge lets go and catches up, so the blob stretches across.
-      .to(shape, { [trail]: forward ? target.l : target.r, duration: T * 0.56, ease: EASE.swatch }, T * 0.16)
+      .to(shape, { [lead]: (forward ? target.r : target.l) + reachOver, duration: T * 0.34, ease: 'power3.out' }, 0)
+      .to(shape, { [lead]: forward ? target.r : target.l, duration: T * 0.5, ease: EASE.swatch }, T * 0.34)
+      // …the trailing edge lets go and catches up, so the blob stretches across, and wobbles in.
+      .to(shape, { [trail]: (forward ? target.l : target.r) + trailOver, duration: T * 0.42, ease: 'power3.inOut' }, T * 0.16)
+      .to(shape, { [trail]: forward ? target.l : target.r, duration: T * 0.7, ease: ELASTIC }, T * 0.58)
       // Thin while stretched, round again on landing.
       .to(shape, { h: target.h * 0.7, cy: target.cy, duration: T * 0.24, ease: 'power2.out' }, 0)
       .to(shape, { h: target.h, duration: T * 0.9, ease: ELASTIC }, T * 0.3)
@@ -355,8 +397,16 @@ export function createBlobNav(root: HTMLElement | null, options: BlobNavOptions 
       if (!reduced() && !leap?.isActive()) gsap.fromTo(blob, { scaleX: 0.94, scaleY: 0.88 }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' });
       return;
     }
+    const left = items[index]!;
     index = next;
     paint();
+    if (!reduced()) {
+      // The old label keeps the inverse colour until the blob's trailing edge lets go of it.
+      left.setAttribute('data-mk-leaving', '');
+      leaving?.kill();
+      leaving = gsap.delayedCall(time * 0.3, () => left.removeAttribute('data-mk-leaving'));
+      for (const element of items) if (element !== left) element.removeAttribute('data-mk-leaving');
+    }
     jump(element);
     if (!notify) return;
     const item = describe(element, next);

@@ -9,6 +9,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import DocsSidebar from '../components/DocsSidebar.astro';
 import DocsToc, { type TocItem } from '../components/DocsToc.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { recipes } from '../lib/recipes';
 import '../styles/site.css';
 import '../styles/docs.css';
 
@@ -25,7 +26,7 @@ interface Props {
 
 const {
   title,
-  description = 'Documentación interactiva, catálogo de 154 componentes, línea de diseño y changelog de Motion Kit para Vanilla, Astro y React.',
+  description = `Documentación interactiva, catálogo de ${recipes.length} componentes, línea de diseño y changelog de Motion Kit para Vanilla, Astro y React.`,
   catalogue = false,
   section = 'components',
   variant = 'docs',

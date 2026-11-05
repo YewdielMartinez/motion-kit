@@ -1,11 +1,123 @@
 ---
+import '../_shared/ui-demo.css';
+import './demo.css';
 ---
-<div class="otp-demo" style="display:grid;gap:2rem;justify-items:center;padding:4rem 0">
-  <p class="demo-label">Un input real · seis posiciones</p><h2>Escribe tu código</h2><p class="demo-label">Prueba pegar 012345. Esta demo no envía datos.</p>
-  <mk-input-otp class="mk-input-otp" length="6"><span data-mk-otp-slots aria-hidden="true"></span><input data-mk-otp-input type="text" name="code" aria-label="Código de verificación" /></mk-input-otp>
-  <output aria-live="polite">Esperando 6 dígitos</output>
+<div class="otp-demo" data-otp-demo>
+  <div class="ui-card otp-demo__card">
+    <span class="otp-demo__badge" aria-hidden="true"><span class="mk-icon">sms</span></span>
+    <div class="otp-demo__head">
+      <h3>Verifica tu teléfono</h3>
+      <p>Enviamos un código de <span data-length>6</span> dígitos al +34 600 ·· ·· 21.</p>
+      <p>Código de prueba <kbd class="otp-demo__kbd" data-expected>123456</kbd></p>
+    </div>
+    <mk-input-otp class="mk-input-otp" length="6" status="idle" data-customize-target data-verify>
+      <span data-mk-otp-slots aria-hidden="true"></span>
+      <input data-mk-otp-input type="text" name="code" aria-label="Código de un solo uso" />
+    </mk-input-otp>
+    <div class="otp-demo__foot">
+      <output class="otp-demo__readout" data-state="idle" aria-live="polite" data-readout><span><span class="otp-demo__count" data-count>0</span> de <span data-length>6</span> dígitos</span></output>
+      <button type="button" class="mk-button mk-button--tonal mk-button--sm" data-resend><span class="mk-icon" aria-hidden="true">refresh</span>Reenviar código</button>
+    </div>
+  </div>
+  <div class="ui-card otp-demo__pin">
+    <div>
+      <h3>PIN de la app</h3>
+      <p class="otp-demo__pin-state" aria-live="polite" data-pin-state>0 de 4 · oculto</p>
+    </div>
+    <mk-input-otp class="mk-input-otp" length="4" mask label="PIN de 4 dígitos" data-pin>
+      <span data-mk-otp-slots aria-hidden="true"></span>
+      <input data-mk-otp-input type="text" name="pin" />
+    </mk-input-otp>
+  </div>
 </div>
+
 <script>
-  const root=document.querySelector('.otp-demo');
-  root?.addEventListener('mk:change',(e)=>{const {value,complete}=(e as CustomEvent).detail;root.querySelector('output')!.textContent=complete?'Código completo':`${value.length} de 6 dígitos`;});
+  import { press, rollDigits } from '@yewdiel21/motion-kit';
+
+  const demo = document.querySelector<HTMLElement>('[data-otp-demo]')!;
+  const otp = demo.querySelector<HTMLElement>('[data-verify]')!;
+  const readout = demo.querySelector<HTMLElement>('[data-readout]')!;
+  const pin = demo.querySelector<HTMLElement>('[data-pin]')!;
+  const pinState = demo.querySelector<HTMLElement>('[data-pin-state]')!;
+  let timer: number | undefined;
+  let shown = 0;
+
+  const slotCount = () => Number(otp.getAttribute('length')) || 6;
+  const expected = () => Array.from({ length: slotCount() }, (_, i) => String((i + 1) % 10)).join('');
+  const syncCopy = () => {
+    demo.querySelectorAll('[data-length]').forEach((element) => (element.textContent = String(slotCount())));
+    demo.querySelector('[data-expected]')!.textContent = expected();
+  };
+
+  /** The readout: a count that rolls, or a sentence for checking / wrong / verified. */
+  const say = (state: 'idle' | 'checking' | 'error' | 'success', text?: string) => {
+    readout.dataset.state = state;
+    if (text) {
+      readout.textContent = text;
+      shown = -1;
+      return;
+    }
+    const count = (otp as HTMLElement & { instance?: { value: string } }).instance?.value.length ?? 0;
+    let figure = readout.querySelector<HTMLElement>('[data-count]');
+    if (!figure) {
+      readout.innerHTML = '<span><span class="otp-demo__count" data-count></span> de <span data-length></span> dígitos</span>';
+      figure = readout.querySelector<HTMLElement>('[data-count]')!;
+      figure.textContent = String(count);
+      syncCopy();
+    } else if (shown !== count) rollDigits(figure, String(count), count > shown ? 1 : -1);
+    shown = count;
+  };
+
+  otp.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    // Every edit, also the clear at the end of a reject, puts the status back to idle.
+    otp.setAttribute('status', 'idle');
+    if (value.length < slotCount()) window.clearTimeout(timer);
+    if (value || readout.dataset.state !== 'error') say('idle');
+  });
+  otp.addEventListener('mk:complete', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    say('checking', 'Comprobando…');
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      const right = value === expected();
+      otp.setAttribute('status', right ? 'success' : 'error');
+      say(right ? 'success' : 'error', right ? 'Teléfono verificado' : 'Código incorrecto. Prueba otra vez.');
+    }, 420);
+  });
+  demo.querySelector<HTMLButtonElement>('[data-resend]')!.addEventListener('click', (event) => {
+    press(event.currentTarget as HTMLElement);
+    window.clearTimeout(timer);
+    otp.setAttribute('status', 'idle');
+    otp.setAttribute('value', '');
+    otp.removeAttribute('value');
+    say('idle', 'Te hemos enviado un código nuevo');
+    otp.querySelector<HTMLInputElement>('[data-mk-otp-input]')!.focus();
+  });
+
+  // Attributes changed by the "Personalizar" panel recreate the element: keep the copy in step.
+  new MutationObserver(syncCopy).observe(otp, { attributes: true, attributeFilter: ['length'] });
+  // caret defaults to true, so the panel's toggle is wired by hand.
+  window.addEventListener('mk:customize', (event) => {
+    const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+    if (values.caret === false) otp.setAttribute('caret', 'false');
+    else otp.removeAttribute('caret');
+  });
+
+  pin.addEventListener('mk:change', (event) => {
+    const { value } = (event as CustomEvent<{ value: string }>).detail;
+    pinState.textContent = `${value.length} de 4 · oculto`;
+  });
+  pin.addEventListener('mk:complete', () => {
+    pin.setAttribute('status', 'success');
+    pinState.innerHTML = 'PIN guardado · <button type="button" class="otp-demo__link">Cambiar</button>';
+    pinState.querySelector('button')!.addEventListener('click', (event) => {
+      press(event.currentTarget as HTMLElement);
+      pin.setAttribute('status', 'idle');
+      pin.setAttribute('value', '');
+      pin.removeAttribute('value');
+      pinState.textContent = '0 de 4 · oculto';
+      pin.querySelector<HTMLInputElement>('[data-mk-otp-input]')!.focus();
+    });
+  });
 </script>

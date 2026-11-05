@@ -66,7 +66,7 @@ export default function Demo() {
   ) : verdict === 'resent' && !code ? (
     'Te hemos enviado un código nuevo'
   ) : (
-    <>
+    <span>
       <span
         className="otp-demo__count"
         ref={(element) => {
@@ -75,7 +75,7 @@ export default function Demo() {
         }}
       />
       {` de ${length} dígitos`}
-    </>
+    </span>
   );
 
   return (
@@ -86,8 +86,9 @@ export default function Demo() {
         </span>
         <div className="otp-demo__head">
           <h3>Verifica tu teléfono</h3>
+          <p>Enviamos un código de {length} dígitos al +34 600 ·· ·· 21.</p>
           <p>
-            Enviamos un código de {length} dígitos al +34 600 ·· ·· 21. Código de prueba: <kbd className="otp-demo__kbd">{expected}</kbd>
+            Código de prueba <kbd className="otp-demo__kbd">{expected}</kbd>
           </p>
         </div>
         <InputOtp

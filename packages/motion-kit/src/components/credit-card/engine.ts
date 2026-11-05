@@ -3,13 +3,17 @@ import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { blurIn, shake } from '../../motion/micro';
+import { BADGE_MARKS, CARD_MARKS } from './brand-marks';
 import { BRAND_LABELS, cardGroups, cardLength, cvcLength, detectBrand, formatNumber, luhn, parseExpiry, type CardBrand } from './card';
 
 /*
  * Credit card: native fields (cc-number, cc-name, cc-exp, cc-csc autocomplete)
  * beside a dark card that fills in as you type. Each new character rolls into
  * its slot (y 100 % → 0 out of a blur); a frame glides to the part of the card
- * being edited; the brand appears by prefix (as text, no logos); the CVC field
+ * being edited. The brand is detected by prefix: its mark pops in at the card's
+ * corner and as a badge inside the number field, and a colour wave grows from the
+ * mark's corner across both faces into the brand's gradient (clearing the brand
+ * recedes it to the neutral card). The CVC field
  * turns the card around in 3D (0.8 s, Melonmind's swing) and leaving it turns it
  * back. A fine pointer tilts the card a little. Fields validate on blur (Luhn,
  * a future expiry, CVC length) and shake when wrong. Nothing is charged: the
@@ -35,6 +39,10 @@ export interface CreditCardOptions {
   names?: Partial<Record<CreditCardField, string>>;
   /** Tilt the card with a fine pointer (default true). */
   tilt?: boolean;
+  /** Brand morph: a colour wave from the mark's corner into the brand's gradient (default true; false swaps at once). */
+  morph?: boolean;
+  /** Seconds the wave takes to cover the card (default 0.75). */
+  waveDuration?: number;
   onChange?: (state: { brand: CardBrand; complete: boolean; valid: boolean }) => void;
   onComplete?: () => void;
 }
@@ -51,6 +59,8 @@ export interface CreditCardInstance extends Instance {
   readonly brand: CardBrand;
   readonly valid: boolean;
   focus(field: CreditCardField): void;
+  /** Write fields from code (test numbers, restored drafts): they format, roll in and emit like typing. */
+  setValues(values: Partial<CreditCardValues>, animate?: boolean): void;
   /** Turn the card (true: the back). */
   flip(back?: boolean): void;
 }
@@ -78,7 +88,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 };
 
 export function createCreditCard(root: HTMLElement | null, options: CreditCardOptions = {}): CreditCardInstance {
-  if (!root) return inert({ values: { number: '', name: '', expiry: '', cvc: '' }, brand: 'unknown', valid: false, focus() {}, flip() {} });
+  if (!root) return inert({ values: { number: '', name: '', expiry: '', cvc: '' }, brand: 'unknown', valid: false, focus() {}, setValues() {}, flip() {} });
   registerMotion();
   const scope = createScope();
   const labels = { ...LABELS, ...options.labels };
@@ -109,13 +119,18 @@ export function createCreditCard(root: HTMLElement | null, options: CreditCardOp
   const frame = el('span', { 'data-mk-card-frame': '' });
   const numberRegion = el('span', { 'data-mk-card-region': 'number' });
   numberRegion.append(number);
-  front.append(chip, brand, numberRegion, holder, valid, frame);
+  // Brand waves under the content, and the mark's place (the label text stays for tools).
+  const frontWaves = el('span', { 'data-mk-card-waves': '' });
+  const backWaves = el('span', { 'data-mk-card-waves': '' });
+  const frontMark = el('span', { 'data-mk-card-mark': '' });
+  const backMark = el('span', { 'data-mk-card-mark': '' });
+  front.append(frontWaves, chip, brand, frontMark, numberRegion, holder, valid, frame);
   const stripe = el('span', { 'data-mk-card-stripe': '' });
   const signature = el('span', { 'data-mk-card-signature': '' });
   const cvc = el('span', { 'data-mk-card-cvc': '' });
   signature.append(cvc);
   const backBrand = el('span', { 'data-mk-card-brand': '' });
-  back.append(stripe, signature, backBrand);
+  back.append(backWaves, stripe, signature, backBrand, backMark);
   inner.append(front, back);
   visual.append(inner);
 
@@ -140,6 +155,10 @@ export function createCreditCard(root: HTMLElement | null, options: CreditCardOp
   }
   root.prepend(visual);
   if (!grid.isConnected) root.append(grid);
+  // The brand badge sits inside the number field when the field is in a grid label (the made ones).
+  const numberLabel = fields.number.parentElement;
+  const fieldMark = numberLabel?.hasAttribute('data-mk-card-label') ? own(el('span', { 'data-mk-card-field-brand': '', 'aria-hidden': 'true' })) : null;
+  if (fieldMark) fields.number.after(fieldMark);
 
   const attrs: Record<CreditCardField, Record<string, string>> = {
     number: { inputmode: 'numeric', autocomplete: 'cc-number', placeholder: '0000 0000 0000 0000' },
@@ -167,6 +186,7 @@ export function createCreditCard(root: HTMLElement | null, options: CreditCardOp
     for (const effect of effects) effect.kill();
     effects.clear();
     gsap.killTweensOf([inner, visual, frame]);
+    for (const host of [frontWaves, backWaves, frontMark, backMark, fieldMark]) if (host) gsap.killTweensOf([...host.children]);
   });
 
   /** Write text into `target` one span per character; changed characters roll in. */
@@ -188,11 +208,91 @@ export function createCreditCard(root: HTMLElement | null, options: CreditCardOp
       if (char === ' ') next.dataset.mkSpace = '';
       if (span) span.replaceWith(next);
       else target.append(next);
-      if (!empty && char !== '•' && char !== ' ' && !reduced()) keep(gsap.fromTo(next, { yPercent: 70, opacity: 0, filter: 'blur(4px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.35, ease: EASE.signature, clearProps: 'all' }));
+      if (!empty && char !== '•' && char !== ' ' && ready && !reduced()) keep(gsap.fromTo(next, { yPercent: 70, opacity: 0, filter: 'blur(4px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.35, ease: EASE.signature, clearProps: 'all' }));
     }
   };
 
   const state = { number: '', name: '', expiry: '', cvc: '', brand: 'unknown' as CardBrand };
+  let shownBrand: CardBrand = 'unknown';
+  /** False while the first render paints what the fields already hold (no animation). */
+  let ready = false;
+
+  /**
+   * Brand morph: a wave of the brand's gradient grows from the mark's corner over each face
+   * (the back's origin is the same corner seen from behind). Newer waves stack on top and the
+   * older ones go once a newer one covers the card; clearing the brand recedes them all.
+   */
+  const waveDuration = Number.isFinite(options.waveDuration) ? Math.max(0, options.waveDuration!) : 0.75;
+  const morph = (to: CardBrand, animate: boolean) => {
+    const motion = animate && options.morph !== false && waveDuration > 0 && !reduced();
+    const width = visual.offsetWidth || 352;
+    const height = visual.offsetHeight || width / 1.586;
+    const reach = Math.hypot(0.88 * width, 0.86 * height) + 8;
+    const layers: Array<[HTMLElement, string]> = [
+      [frontWaves, '88% 14%'],
+      [backWaves, '12% 14%'],
+    ];
+    for (const [layer, at] of layers) {
+      const older = [...layer.children] as HTMLElement[];
+      if (to === 'unknown') {
+        for (const wave of older) {
+          gsap.killTweensOf(wave);
+          if (!motion) wave.remove();
+          else keep(gsap.to(wave, { clipPath: `circle(0px at ${at})`, duration: waveDuration * 0.7, ease: 'power2.inOut', onComplete: () => wave.remove() }));
+        }
+        continue;
+      }
+      const wave = el('span', { 'data-mk-card-wave': to });
+      layer.append(wave);
+      const drop = () =>
+        older.forEach((item) => {
+          gsap.killTweensOf(item);
+          item.remove();
+        });
+      if (!motion) {
+        drop();
+        continue;
+      }
+      keep(
+        gsap.fromTo(
+          wave,
+          { clipPath: `circle(0px at ${at})` },
+          {
+            clipPath: `circle(${reach}px at ${at})`,
+            duration: waveDuration,
+            ease: EASE.wipe,
+            onComplete: () => {
+              drop();
+              gsap.set(wave, { clearProps: 'clipPath' });
+            },
+          },
+        ),
+      );
+    }
+  };
+
+  /** The brand's mark on both faces and in the number field: the old one leaves, the new one pops in. */
+  const marks = (to: CardBrand, animate: boolean) => {
+    const motion = animate && !reduced();
+    const hosts: Array<[HTMLElement | null, Record<Exclude<CardBrand, 'unknown'>, string>, number]> = [
+      [frontMark, CARD_MARKS, 0.12],
+      [backMark, CARD_MARKS, 0.12],
+      [fieldMark, BADGE_MARKS, 0],
+    ];
+    for (const [host, set, delay] of hosts) {
+      if (!host) continue;
+      for (const old of [...host.children] as HTMLElement[]) {
+        gsap.killTweensOf(old);
+        if (!motion) old.remove();
+        else keep(gsap.to(old, { opacity: 0, scale: 0.7, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in', onComplete: () => old.remove() }));
+      }
+      if (to === 'unknown') continue;
+      const mark = el('span', { 'data-mk-card-logo': to });
+      mark.innerHTML = set[to];
+      host.append(mark);
+      if (motion) keep(blurIn(mark, { from: 'pop', delay }));
+    }
+  };
   let flipped = false;
   let lastComplete = false;
   let lastSignature = '';
@@ -228,7 +328,11 @@ export function createCreditCard(root: HTMLElement | null, options: CreditCardOp
     if (brand.textContent !== label) {
       brand.textContent = label;
       backBrand.textContent = label;
-      keep(blurIn(label ? [brand] : null, { from: 'pop' }));
+    }
+    if (shownBrand !== state.brand) {
+      shownBrand = state.brand;
+      morph(state.brand, ready);
+      marks(state.brand, ready);
     }
     scope.attr(root, 'data-mk-brand', state.brand);
     fields.cvc.maxLength = cvcLength(state.brand);
@@ -388,6 +492,7 @@ export function createCreditCard(root: HTMLElement | null, options: CreditCardOp
     fields[flipped ? 'cvc' : region ?? 'number'].focus();
   });
   render();
+  ready = true;
   lastSignature = '';
   lastComplete = Object.values(checks()).every(Boolean);
 
@@ -403,6 +508,22 @@ export function createCreditCard(root: HTMLElement | null, options: CreditCardOp
     },
     focus(field) {
       fields[field]?.focus();
+    },
+    setValues(values, animate = true) {
+      if (scope.disposed) return;
+      // The number first: its brand sets the CVC length.
+      for (const field of FIELDS) {
+        const next = values[field];
+        if (typeof next !== 'string') continue;
+        fields[field].value = next;
+        read(field, false);
+        if (fields[field].getAttribute('aria-invalid') === 'true' && checks()[field]) setInvalid(field, null);
+      }
+      const was = ready;
+      ready = animate;
+      render();
+      ready = was;
+      emit();
     },
     flip: (toBack) => flip(toBack ?? !flipped),
     destroy: () => scope.dispose(),

@@ -16,7 +16,7 @@ export default defineConfig({
   format: ['esm'],
   target: 'es2022',
   dts: true,
-  sourcemap: true,
+  sourcemap: false,
   splitting: true,
   clean: true,
   external: ['gsap', 'react', '@material/material-color-utilities'],

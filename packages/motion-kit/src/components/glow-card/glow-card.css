@@ -1,14 +1,137 @@
-/* glow-card — styles on the --mk-* tokens; parts are [data-mk-part="…"]. */
-.mk-glow-card,
+/* glow-card — a light that follows the pointer: a soft radial glow in the fill and a brighter one on the border
+   (a ring masked to the edge). The engine marks every card it drives with [data-mk-glow] and writes
+   --mk-glow-x/-y (px), --mk-glow-on (fill) and --mk-glow-edge (border, 0–1); the layers fade on the flow curve.
+   .mk-glow-card adds the kit's card (tonal surface, hairline, 24 px corners). Existing cards (an <a> in a grid)
+   only need the engine: the layers sit inside their border, so overflow: hidden keeps working.
+   Every colour falls back to the theme: set the custom properties on the card, the group or any ancestor. */
 mk-glow-card {
-  --mk-glow-card-radius: var(--mk-radius-lg);
   display: block;
-  border-radius: var(--mk-glow-card-radius);
+}
+
+.mk-glow-card {
+  --mk-glow-inset: calc(-1 * var(--mk-glow-line-width, 1px));
+  position: relative;
+  isolation: isolate;
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.5rem;
+  border: var(--mk-glow-line-width, 1px) solid var(--mk-glow-line, var(--mk-outline-soft));
+  border-radius: var(--mk-glow-radius, 24px);
+  background: var(--mk-glow-bg, var(--mk-surface-1));
+  color: var(--mk-text);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  transition:
+    transform var(--mk-dur-press) var(--mk-ease-press),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+:is(a, button).mk-glow-card {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.mk-glow-card {
+  width: 100%;
+  margin: 0;
+  appearance: none;
+}
+
+:is(a, button).mk-glow-card:active {
+  transform: scale(0.985);
+}
+
+.mk-glow-card:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+
+.mk-glow-card:is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+/* The light. Default colour: the theme ink in dark themes, the accent toward the ink in light ones. */
+[data-mk-glow] {
+  --mk-glow-ink: var(--mk-glow-color, light-dark(color-mix(in oklab, var(--mk-accent) 60%, var(--mk-text)), var(--mk-text)));
+}
+
+[data-mk-glow]::before,
+[data-mk-glow]::after {
+  position: absolute;
+  inset: var(--mk-glow-inset, 0px);
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+}
+
+/* Fill: a wide, faint pool of light under the content. */
+[data-mk-glow]::before {
+  z-index: -1;
+  background: radial-gradient(
+    circle var(--mk-glow-size, 320px) at var(--mk-glow-x, 50%) var(--mk-glow-y, 50%),
+    light-dark(color-mix(in srgb, var(--mk-glow-ink) 8%, transparent), color-mix(in srgb, var(--mk-glow-ink) 13%, transparent)),
+    transparent 72%
+  );
+  opacity: calc(var(--mk-glow-on, 0) * var(--mk-glow-intensity, 1) * var(--mk-glow-fill, 1));
+  transition: opacity 0.5s var(--mk-ease-flow);
+}
+
+/* Border: a tighter, brighter light, masked to a ring as wide as --mk-glow-border-width. */
+[data-mk-glow]::after {
+  z-index: 1;
+  box-sizing: border-box;
+  padding: var(--mk-glow-border-width, 1.5px);
+  background: radial-gradient(
+    circle calc(var(--mk-glow-size, 320px) * 0.75) at var(--mk-glow-x, 50%) var(--mk-glow-y, 50%),
+    var(--mk-glow-ink),
+    color-mix(in srgb, var(--mk-glow-ink) 45%, transparent) 30%,
+    transparent 72%
+  );
+  opacity: calc(var(--mk-glow-edge, 0) * var(--mk-glow-intensity, 1));
+  transition: opacity 0.4s var(--mk-ease-flow);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Keyboard focus lights the whole border; the fill glows from the centre. */
+[data-mk-glow]:focus-visible::after {
+  background: color-mix(in srgb, var(--mk-glow-ink) 85%, transparent);
+  opacity: var(--mk-glow-intensity, 1);
+}
+
+[data-mk-glow]:focus-visible::before {
+  opacity: calc(0.8 * var(--mk-glow-intensity, 1) * var(--mk-glow-fill, 1));
+}
+
+[data-mk-glow]:is(:disabled, [aria-disabled='true'])::before,
+[data-mk-glow]:is(:disabled, [aria-disabled='true'])::after {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mk-glow-card,
-  mk-glow-card {
+  [data-mk-glow]::before,
+  [data-mk-glow]::after {
     transition: none;
+  }
+  :is(a, button).mk-glow-card:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-mk-glow]::before,
+  [data-mk-glow]::after {
+    display: none;
   }
 }

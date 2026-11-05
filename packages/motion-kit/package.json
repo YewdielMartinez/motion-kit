@@ -1,8 +1,10 @@
 {
   "name": "@yewdiel21/motion-kit",
-  "version": "0.19.2",
+  "version": "0.20.0",
   "description": "Motion toolkit for vanilla, Astro and React: GSAP recipes, accessible components, 19 themes, CSS controls and optional WebGL effects.",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "license": "UNLICENSED",
   "homepage": "https://motion-kit-playground.vercel.app",
   "bugs": {
@@ -54,18 +56,10 @@
       "types": "./css.d.ts",
       "default": "./dist/css/*.css"
     },
-    "./package.json": "./package.json",
-    "./registry.json": "./registry.json"
-  },
-  "bin": {
-    "motion-kit": "bin/motion-kit.mjs"
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "src",
-    "registry.json",
-    "bin",
-    "skills",
     "NOTICE",
     "css.d.ts"
   ],

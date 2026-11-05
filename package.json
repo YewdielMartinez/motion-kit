@@ -3,11 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Workspace for @yewdiel21/motion-kit. Running it with npx exposes the copy CLI.",
+  "description": "Workspace for @yewdiel21/motion-kit.",
   "packageManager": "pnpm@11.2.2",
-  "bin": {
-    "motion-kit": "packages/motion-kit/bin/motion-kit.mjs"
-  },
   "scripts": {
     "build": "pnpm --filter @yewdiel21/motion-kit build",
     "test": "pnpm --filter @yewdiel21/motion-kit test",

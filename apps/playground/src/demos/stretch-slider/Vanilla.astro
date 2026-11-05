@@ -63,11 +63,4 @@ import './demo.css';
   });
   root.addEventListener('mk:input', paint);
   root.addEventListener('mk:change', paint);
-
-  // "Personalizar": showValue has no attribute of its own (it defaults to true), so it is wired here.
-  window.addEventListener('mk:customize', (event) => {
-    const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
-    if (values.showValue === false) volume.setAttribute('show-value', 'false');
-    else volume.removeAttribute('show-value');
-  });
 </script>

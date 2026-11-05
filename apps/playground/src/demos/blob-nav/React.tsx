@@ -84,7 +84,7 @@ export default function Demo() {
 
       <article className="ui-card blobnav-compact">
         <div className="blobnav-compact__figure">
-          <span className="ui-meta">Visitas · {RANGES[range]!.label.toLowerCase()}</span>
+          <span className="blobnav-compact__label">Visitas · {RANGES[range]!.label.toLowerCase()}</span>
           <strong ref={figure}>{RANGES[1].visits}</strong>
         </div>
         <BlobNav
