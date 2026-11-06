@@ -29,9 +29,15 @@ export interface Goo {
 
 /**
  * `layer` gets `filter: url(#id)` while the goo is warm. `margin` (px) is how far
- * shapes may travel outside the layer's box and still be drawn.
+ * shapes may travel outside the layer's box and still be drawn. `crisp` draws the
+ * shapes themselves sharp over the goo, so only the necks between them melt: for
+ * shapes of different colours, whose blurred colours would otherwise smear.
  */
-export function createGoo(host: HTMLElement, layer: HTMLElement, { strength = 7, margin = 96 }: { strength?: number; margin?: number } = {}): Goo {
+export function createGoo(
+  host: HTMLElement,
+  layer: HTMLElement,
+  { strength = 7, margin = 96, crisp = false }: { strength?: number; margin?: number; crisp?: boolean } = {},
+): Goo {
   const id = `mk-goo-${++sequence}`;
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('aria-hidden', 'true');
@@ -50,6 +56,16 @@ export function createGoo(host: HTMLElement, layer: HTMLElement, { strength = 7,
   matrix.setAttribute('type', 'matrix');
   matrix.setAttribute('values', '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9');
   filter.append(blur, matrix);
+  if (crisp) {
+    matrix.setAttribute('result', 'goo');
+    const merge = document.createElementNS(SVG, 'feMerge');
+    for (const input of ['goo', 'SourceGraphic']) {
+      const node = document.createElementNS(SVG, 'feMergeNode');
+      node.setAttribute('in', input);
+      merge.append(node);
+    }
+    filter.append(merge);
+  }
   const defs = document.createElementNS(SVG, 'defs');
   defs.append(filter);
   svg.append(defs);

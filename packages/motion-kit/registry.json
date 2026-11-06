@@ -1427,10 +1427,11 @@
     },
     "fuse-button": {
       "kind": "component",
-      "description": "Botones que se funden en una píldora al confirmar (modo fuse) o se dividen en dos opciones (modo split), con estados de carga, éxito y error.",
-      "files": ["components/blob-nav/goo.ts", "components/fuse-button/engine.ts", "components/fuse-button/fuse-button.css", "components/fuse-button/README.md"],
+      "description": "Botones que se funden en una píldora al confirmar (fuse), se dividen en dos opciones (split) o dejan nacer su contenido como un líquido (bloom: fotos, personas u opciones que salen del botón), con estados de carga, progreso, éxito y error.",
+      "files": ["components/scroll-area/scroll-area.css", "components/blob-nav/goo.ts", "components/fuse-button/shared.ts", "components/fuse-button/bloom.ts", "components/fuse-button/engine.ts", "components/fuse-button/fuse-button.css", "components/fuse-button/README.md"],
       "element": "components/fuse-button/element.ts",
       "react": "components/fuse-button/react.tsx",
+      "requires": ["scroll-area"],
       "since": "0.20.0"
     },
     "voice-aura": {
@@ -1447,7 +1448,7 @@
       "files": ["components/blob-nav/goo.ts", "components/ai-mascot/engine.ts", "components/ai-mascot/ai-mascot.css", "components/ai-mascot/README.md"],
       "element": "components/ai-mascot/element.ts",
       "react": "components/ai-mascot/react.tsx",
-      "since": "0.21.0"
+      "since": "0.20.1"
     },
     "lens-picker": {
       "kind": "component",
@@ -1455,7 +1456,7 @@
       "files": ["components/lens-picker/engine.ts", "components/lens-picker/lens-picker.css", "components/lens-picker/README.md"],
       "element": "components/lens-picker/element.ts",
       "react": "components/lens-picker/react.tsx",
-      "since": "0.21.0"
+      "since": "0.20.1"
     },
     "ambient-bar": {
       "kind": "component",
@@ -1463,7 +1464,7 @@
       "files": ["components/ambient-bar/engine.ts", "components/ambient-bar/ambient-bar.css", "components/ambient-bar/README.md"],
       "element": "components/ambient-bar/element.ts",
       "react": "components/ambient-bar/react.tsx",
-      "since": "0.21.0"
+      "since": "0.20.1"
     }
   }
 }

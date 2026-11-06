@@ -433,6 +433,17 @@ describe('fuse-button: bloom', () => {
     });
   }
 
+  test('the goo draws the shapes sharp over the liquid, so the white pill does not smear into the panel', () => {
+    const root = setup();
+    createFuseButton(root, { mode: 'bloom', items: PEOPLE });
+    const nodes = [...root.querySelectorAll('[data-mk-goo] filter feMergeNode')].map((node) => node.getAttribute('in'));
+    expect(nodes).toEqual(['goo', 'SourceGraphic']);
+    // The other modes keep the plain goo: same-colour blobs melt as before.
+    const plain = setup();
+    createFuseButton(plain, { mode: 'fuse' });
+    expect(plain.querySelector('[data-mk-goo] feMerge')).toBeNull();
+  });
+
   test('starts idle with one pill that names and controls its panel', () => {
     const { root, fuse } = bloom();
     expect(fuse.state).toBe('idle');

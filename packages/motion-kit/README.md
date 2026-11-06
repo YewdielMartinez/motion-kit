@@ -4,6 +4,22 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.20.1
+
+Three components, each with a vanilla engine, a custom element and a React wrapper, and a new mode for `fuse-button`:
+
+- **`lens-picker`:** pick an option by turning a camera lens ring: a 3D arc with depth of field, a tick scale, inertia on release, full keyboard and a cross-faded preview.
+- **`ambient-bar`:** a floating tab bar that takes the light of what scrolls under it (an image, video or canvas), with a sliding, draggable pill, badges and hide-on-scroll.
+- **`ai-mascot`:** a soft assistant character that breathes, blinks, follows the pointer and changes mood (listening, thinking, speaking, happy, error, asleep); while typing it melts into three bouncing dots.
+- **`fuse-button` bloom:** `mode="bloom"` lets the content grow out of the button like a liquid (photos, people or options) as a stack, list or grid, with progress, success and secondary actions.
+
+```tsx
+import { AiMascot, LensPicker } from '@yewdiel21/motion-kit/react';
+
+<LensPicker options={['24 mm', '35 mm', '50 mm', '85 mm']} defaultValue="50 mm" />
+<AiMascot state="thinking" size={48} />
+```
+
 ## New in 0.20.0
 
 Eleven components, each with a vanilla engine, a custom element and a React wrapper:

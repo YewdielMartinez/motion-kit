@@ -1,8 +1,10 @@
 import { recipes } from './recipes.ts';
 
-export const CURRENT_VERSION = '0.20.0';
+export const CURRENT_VERSION = '0.20.1';
 /** The minor line whose additions carry the "Nuevo" badge. */
 export const NEW_SINCE = CURRENT_VERSION.replace(/\.\d+$/, '.0');
+/** True for anything added in the current minor line (0.20.0, 0.20.1…). */
+export const isNew = (since?: string) => !!since && since.replace(/\.\d+$/, '') === CURRENT_VERSION.replace(/\.\d+$/, '');
 export const NPM_PACKAGE = '@yewdiel21/motion-kit';
 export const NPM_URL = `https://www.npmjs.com/package/${NPM_PACKAGE}/v/${CURRENT_VERSION}`;
 export const REPO_URL = 'https://github.com/YewdielMartinez/motion-kit';
@@ -28,6 +30,30 @@ const bySince = (version: string) =>
     .sort((a, b) => a.localeCompare(b));
 
 export const releases: ReleaseInfo[] = [
+  {
+    version: '0.20.1',
+    date: '6 nov 2026',
+    isoDate: '2026-11-06',
+    tag: 'patch',
+    title: 'Objetivo de cámara, barra ambiental, mascota de IA y botones que florecen',
+    summary: 'Tres componentes nuevos y un modo bloom para fuse-button: el contenido nace del botón como un líquido.',
+    highlights: [
+      'lens-picker elige una opción girando el anillo de un objetivo: arco 3D con profundidad de campo, escala de marcas, inercia al soltar, teclado y vista previa con fundido.',
+      'ambient-bar es una barra de pestañas flotante que toma la luz de lo que pasa por debajo (imagen, vídeo o lienzo), con píldora que se desliza y se arrastra, insignias y ocultación al hacer scroll.',
+      'ai-mascot es un personaje blando que respira, parpadea, sigue el puntero con la mirada y cambia de ánimo (escucha, piensa, habla, feliz, error, duerme); al escribir se funde en tres puntos.',
+      'fuse-button suma el modo bloom: fotos, personas u opciones salen del botón como un líquido, en pila, lista o rejilla, con progreso, éxito y acciones secundarias.',
+      'El título de la navbar usa Slow Play, como el hero y el footer.',
+    ],
+    added: bySince('0.20.1'),
+    updated: ['fuse-button'],
+    code: {
+      lang: 'tsx',
+      title: 'lens-picker.tsx',
+      snippet: `import { LensPicker } from '@yewdiel21/motion-kit/react';
+
+<LensPicker options={['24 mm', '35 mm', '50 mm', '85 mm']} defaultValue="50 mm" />`,
+    },
+  },
   {
     version: '0.20.0',
     date: '6 nov 2026',

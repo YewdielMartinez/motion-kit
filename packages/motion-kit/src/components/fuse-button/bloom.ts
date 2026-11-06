@@ -273,7 +273,7 @@ export function createBloomButton(root: HTMLElement, options: FuseButtonOptions)
   root.append(layer, ...(closeButton ? [closeButton] : []), ...secondary.map((part) => part.button), mainButton, panel, measure, status);
   mainButton.setAttribute('aria-expanded', 'false');
   mainButton.setAttribute('aria-controls', panel.id);
-  const goo = createGoo(root, layer, { strength: Math.max(0, finite(options.gooStrength, 10)), margin: 56 });
+  const goo = createGoo(root, layer, { strength: Math.max(0, finite(options.gooStrength, 10)), margin: 56, crisp: true });
 
   // ── Animation bookkeeping ──────────────────────────────────────────────────
   const timers = new Set<gsap.core.Tween>();
