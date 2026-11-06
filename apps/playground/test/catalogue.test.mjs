@@ -379,10 +379,9 @@ test('built home presentation (/), docs catalogue (/components/), portfolio link
   assert.match(homeHtml, /data-home-bento/);
   assert.equal(homeHtml.match(/data-home-door data-mk-fade-item/g)?.length, 4);
   assert.match(homeHtml, /<mk-fade-content/);
-  // Personal-use fonts (public/local-fonts/, git-ignored) are used only when their files exist.
-  const heroFont = existsSync(resolve(process.cwd(), 'public/local-fonts/porkys.ttf'));
-  if (heroFont) assert.match(homeHtml, /dataset\.heroFont='local'/);
-  else assert.doesNotMatch(homeHtml, /local-fonts/);
+  // Hero and footer titles use Slow Play, shipped with the site (free for commercial use).
+  assert.ok(existsSync(resolve(process.cwd(), 'public/fonts/slow-play.woff2')));
+  assert.doesNotMatch(homeHtml, /local-fonts/);
   assert.match(homeHtml, /data-mk="stretch-footer"/);
   assert.match(homeHtml, /data-mk-phantom/);
   assert.match(homeHtml, /data-mk-footer-title/);

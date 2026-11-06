@@ -170,8 +170,21 @@ export function createGlassSwitch(root: HTMLElement | null, options: GlassSwitch
   const paint = () => root.style.setProperty('--mk-glass-switch-p', String(Number(state.p.toFixed(4))));
   let glide: gsap.core.Tween | null = null;
   let held = false;
+  /*
+   * Squash and stretch go through the independent `scale` property, never through
+   * GSAP's scale tweens: those write `transform` plus `translate: none` inline,
+   * which cancelled the CSS translate that places the thumb, so it stayed put until
+   * the wobble ended (~0.9 s) and then jumped.
+   */
+  const shape = { x: 1, y: 1 };
+  const drawShape = () => {
+    if (Math.abs(shape.x - 1) < 0.001 && Math.abs(shape.y - 1) < 0.001) thumb.style.removeProperty('scale');
+    else thumb.style.scale = `${shape.x.toFixed(4)} ${shape.y.toFixed(4)}`;
+  };
+  const squash = (x: number, y: number, vars: gsap.TweenVars) => gsap.to(shape, { x, y, ...vars, onUpdate: drawShape, onComplete: drawShape });
   scope.add(() => {
     glide?.kill();
+    gsap.killTweensOf(shape);
     gsap.killTweensOf(thumb);
   });
 
@@ -190,12 +203,12 @@ export function createGlassSwitch(root: HTMLElement | null, options: GlassSwitch
     keep(glide);
     if (held || distance < 0.2) return;
     // Liquid: it stretches as it sets off, then settles with a wobble.
-    gsap.killTweensOf(thumb, 'scaleX,scaleY');
+    gsap.killTweensOf(shape);
     keep(
       gsap
-        .timeline()
-        .to(thumb, { scaleX: 1.35, scaleY: 0.88, duration: 0.14, ease: 'power2.out' })
-        .to(thumb, { scaleX: 1, scaleY: 1, duration: 0.75, ease: ELASTIC, clearProps: 'scale,transform' }),
+        .timeline({ onUpdate: drawShape, onComplete: drawShape })
+        .to(shape, { x: 1.35, y: 0.88, duration: 0.14, ease: 'power2.out' })
+        .to(shape, { x: 1, y: 1, duration: 0.75, ease: ELASTIC }),
     );
   };
   root.toggleAttribute('data-mk-checked', box.checked);
@@ -216,12 +229,8 @@ export function createGlassSwitch(root: HTMLElement | null, options: GlassSwitch
     held = on;
     root.toggleAttribute('data-mk-pressed', on);
     if (reduced()) return;
-    gsap.killTweensOf(thumb, 'scaleX,scaleY');
-    keep(
-      on
-        ? gsap.to(thumb, { scaleX: 1.3, scaleY: 1.12, duration: 0.3, ease: EASE.click })
-        : gsap.to(thumb, { scaleX: 1, scaleY: 1, duration: 0.8, ease: ELASTIC, clearProps: 'scale,transform' }),
-    );
+    gsap.killTweensOf(shape);
+    keep(on ? squash(1.3, 1.12, { duration: 0.3, ease: EASE.click }) : squash(1, 1, { duration: 0.8, ease: ELASTIC }));
   };
 
   // Clicks: a <label> toggles natively; any other root forwards clicks to the checkbox.
@@ -293,7 +302,7 @@ export function createGlassSwitch(root: HTMLElement | null, options: GlassSwitch
     drag.velocity = drag.velocity * 0.6 + v * 0.4;
     drag.lastX = e.clientX;
     drag.lastT = e.timeStamp;
-    if (!reduced()) keep(gsap.to(thumb, { scaleX: 1.3 * (1 + Math.min(0.22, Math.abs(drag.velocity) * 0.05)), scaleY: 1.12 * (1 - Math.min(0.08, Math.abs(drag.velocity) * 0.02)), duration: 0.18, ease: 'power3.out', overwrite: 'auto' }));
+    if (!reduced()) keep(squash(1.3 * (1 + Math.min(0.22, Math.abs(drag.velocity) * 0.05)), 1.12 * (1 - Math.min(0.08, Math.abs(drag.velocity) * 0.02)), { duration: 0.18, ease: 'power3.out', overwrite: 'auto' }));
   });
   scope.on(rail, 'pointerup', (event) => release(event as PointerEvent, false));
   scope.on(rail, 'pointercancel', (event) => release(event as PointerEvent, true));

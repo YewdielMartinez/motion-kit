@@ -20,10 +20,11 @@ interface Face {
 
 const FACES: Face[] = [
   { family: "'Pinyon Script', cursive", tracking: '0em' },
-  { family: "'Bagel Fat One', var(--mk-font)", tracking: '-0.03em' },
-  { family: 'var(--mk-font)', weight: 800, tracking: '-0.075em' },
   { family: "'Unbounded', var(--mk-font)", weight: 800, tracking: '-0.06em' },
   { family: "'Instrument Serif', Georgia, serif", style: 'italic', weight: 400, tracking: '-0.035em' },
+  { family: 'var(--mk-font)', weight: 800, tracking: '-0.075em' },
+  // The title's face: the intro lands on it.
+  { family: "'Slow Play', var(--mk-font)", weight: 400, tracking: '0.01em' },
 ];
 
 const applyFace = (el: HTMLElement, face: Face) => {
@@ -34,30 +35,9 @@ const applyFace = (el: HTMLElement, face: Face) => {
 };
 
 /** Wait for the intro faces, but never longer than `limit` ms. */
-/*
- * Local hero font (lib/local-fonts.ts): when public/local-fonts/porkys.ttf exists the
- * layout declares it and flags <html data-hero-font="local">; the intro then lands on
- * it and the title uses it (home.css). ?hero=serif shows the serif title to compare.
- */
-const HERO_FACE: Face = { family: `"Porky's", var(--mk-font)`, weight: 400, style: 'normal', tracking: '-0.01em' };
-async function loadHeroFont(): Promise<Face | null> {
-  const root = document.documentElement;
-  if (root.dataset.heroFont !== 'local') return null;
-  if (new URLSearchParams(location.search).get('hero') === 'serif') {
-    delete root.dataset.heroFont;
-    return null;
-  }
-  try {
-    await document.fonts.load(`400 64px "Porky's"`, 'motion kit');
-    return document.fonts.check(`400 64px "Porky's"`, 'motion') ? HERO_FACE : null;
-  } catch {
-    return null;
-  }
-}
-
 async function fontsReady(limit: number) {
   if (!('fonts' in document)) return;
-  const loads = ['Pinyon Script', 'Bagel Fat One', 'Unbounded', 'Instrument Serif'].map((family) =>
+  const loads = ['Pinyon Script', 'Unbounded', 'Instrument Serif', 'Slow Play'].map((family) =>
     document.fonts.load(`${family === 'Instrument Serif' ? 'italic 400' : family === 'Unbounded' ? '800' : '400'} 64px "${family}"`, 'motion').catch(() => []),
   );
   await Promise.race([Promise.all(loads), new Promise((resolve) => setTimeout(resolve, limit))]);
@@ -154,13 +134,10 @@ export function initHome(): () => void {
       stopSkip();
     });
 
-    void Promise.all([fontsReady(1400), loadHeroFont()]).then(([, trial]) => {
-      // The intro lands on the trial face (the last face is shared by the timeline's calls).
-      if (trial) Object.assign(FACES[FACES.length - 1]!, trial);
+    void fontsReady(1400).then(() => {
       if (!abort.signal.aborted) tl.play();
     });
   } else {
-    void loadHeroFont();
     delete root.dataset.homeIntro;
     const hero = [motion, kit, ...enter].filter((el): el is HTMLElement => !!el);
     const anim = blurIn(hero, { from: 'rise', stagger: 0.07 });

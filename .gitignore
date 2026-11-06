@@ -23,10 +23,8 @@ scripts
 !apps/playground/src/scripts/
 !apps/playground/scripts/
 
-# Personal-use fonts for local tests only (not licensed for the public site)
-apps/playground/public/local-fonts/
-/porky_s.zip
-/yellow_banana.zip
+# Font archives dropped in the repo root (the site ships the WOFF2 in apps/playground/public/fonts/)
+/*.zip
 
 # Browser automation output
 .playwright-cli/

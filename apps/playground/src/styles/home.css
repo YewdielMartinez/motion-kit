@@ -121,19 +121,14 @@ html[data-home-intro='play'] .site-footer {
   line-height: 0.92;
   color: var(--mk-text);
 }
-.home-hero__motion {
-  display: inline-block;
-  font-family: 'Instrument Serif', 'DM Serif Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  padding-inline: 0.04em 0.06em;
-}
+/* Both words in Slow Play (rounded, bouncy lowercase; public/fonts/SLOW-PLAY.txt). */
+.home-hero__motion,
 .home-hero__kit {
   display: inline-block;
-  font-family: var(--mk-font);
-  font-weight: 700;
-  letter-spacing: -0.075em;
+  font-family: 'Slow Play', var(--mk-font);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 /* CLI: package manager pills over one command line */
@@ -598,14 +593,4 @@ html[data-home-intro='play'] .site-footer {
   .home-door__theme {
     transition: none;
   }
-}
-
-/* Local hero font (lib/local-fonts.ts, only when the file is present). */
-html[data-hero-font='local'] .home-hero__motion,
-html[data-hero-font='local'] .home-hero__kit {
-  font-family: "Porky's", var(--mk-font);
-  font-style: normal;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  padding-inline: 0;
 }

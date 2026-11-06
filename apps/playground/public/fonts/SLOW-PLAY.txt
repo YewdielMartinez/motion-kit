@@ -1,0 +1,3 @@
+Slow Play — Khurasan Studio (khurasanstudio.com · hi@khurasanstudio.com)
+"This product 100% free for personal use & commercial use" (More Info.txt, as distributed).
+Used for the playground's hero and footer titles. Converted to WOFF2 from the distributed OTF.

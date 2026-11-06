@@ -44,6 +44,14 @@ export function createFitText(el: HTMLElement | null, options: FitTextOptions = 
     )
     .observe(parent);
   refit();
+  // A web font that arrives later changes the text's width, not the box's: refit then too.
+  const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+  if (fonts) {
+    void fonts.ready.then(() => {
+      if (!scope.disposed) refit();
+    });
+    scope.on(fonts as unknown as EventTarget, 'loadingdone', refit);
+  }
   el.dataset.mkReady = '';
   scope.add(() => {
     el.style.fontSize = previousSize;

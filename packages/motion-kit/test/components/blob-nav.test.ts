@@ -245,3 +245,13 @@ describe('blob-nav', () => {
     expect(nav.index).toBe(0);
   });
 });
+
+describe('BlobNav (React) without items', () => {
+  test('renders an empty nav instead of throwing (plain JS, or a list still loading)', async () => {
+    const { createElement } = await import('react');
+    const { renderToString } = await import('react-dom/server');
+    const { BlobNav } = await import('../../src/components/blob-nav/react');
+    const Untyped = BlobNav as unknown as (props: Record<string, unknown>) => ReturnType<typeof BlobNav>;
+    expect(() => renderToString(createElement(Untyped, {}))).not.toThrow();
+  });
+});

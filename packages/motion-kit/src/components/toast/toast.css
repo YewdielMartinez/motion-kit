@@ -11,6 +11,9 @@
   border: 0;
   background: transparent;
   pointer-events: none;
+  /* The deck is page-wide: a toaster placed inside a hidden panel (a collapsed tab)
+     must still show the toasts it renders, so it does not inherit visibility. */
+  visibility: visible;
 }
 
 .mk-toaster:popover-open {

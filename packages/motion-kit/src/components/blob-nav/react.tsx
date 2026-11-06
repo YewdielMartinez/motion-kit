@@ -19,7 +19,8 @@ export interface BlobNavProps extends Omit<HTMLAttributes<HTMLElement>, 'onChang
  * Items with href render links (aria-current); without, buttons. mode="tabs" renders tabs (aria-selected).
  */
 export function BlobNav({
-  items,
+  // Without items (plain JS, a list still loading) it renders an empty nav instead of throwing.
+  items = [],
   active,
   initialActive,
   onChange,

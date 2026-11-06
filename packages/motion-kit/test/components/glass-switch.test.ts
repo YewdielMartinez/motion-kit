@@ -351,3 +351,21 @@ describe('glass-switch', () => {
     }).not.toThrow();
   });
 });
+
+describe('glass-switch: the thumb keeps its CSS position while it squashes', () => {
+  test('pressing never writes translate: none (it would freeze the thumb until the wobble ends)', async () => {
+    const { createGlassSwitch } = await import('../../src/components/glass-switch/engine');
+    document.body.innerHTML = '<label class="mk-glass-switch">Wi-Fi</label>';
+    const root = document.querySelector<HTMLElement>('.mk-glass-switch')!;
+    const instance = createGlassSwitch(root, { solid: true });
+    const rail = root.querySelector<HTMLElement>('[data-mk-glass-switch-thumb]')!.parentElement!;
+    const thumb = root.querySelector<HTMLElement>('[data-mk-glass-switch-thumb]')!;
+    rail.setPointerCapture = () => {};
+    rail.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 1, bubbles: true, clientX: 10 }));
+    instance.setChecked(true);
+    await new Promise((done) => setTimeout(done, 120));
+    expect(thumb.style.translate).not.toBe('none');
+    expect(thumb.style.transform).toBe('');
+    instance.destroy();
+  });
+});

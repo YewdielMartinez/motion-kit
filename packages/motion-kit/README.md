@@ -21,9 +21,9 @@ import { SlideConfirm, VoiceAura } from '@yewdiel21/motion-kit/react';
 <VoiceAura state="speaking" />
 ```
 
-Improved: `input-otp` lands each digit on a spring, drains on error and fuses into one pill on success; a filled slot is selected whole, so it can be replaced or deleted. `credit-card` identifies Visa, Mastercard, Amex and Discover with a brand colour wave.
+Improved: `input-otp` lands each digit on a spring, drains on error and, on success, fuses into one pill in the theme colour that then turns green with a check and «Correcto» (`successLabel`, `--mk-otp-success`); a filled slot is selected whole, so it can be replaced or deleted. `credit-card` identifies Visa, Mastercard, Amex and Discover with a brand colour wave.
 
-Fixed: `hover-card` places itself with its real size near the viewport edge; `scroll-island` no longer draws over a hidden scroller; the indeterminate `progress` bar stays inside its track; `joined-cta` keeps equal spaces between its words.
+Fixed: `hover-card` stays inside the viewport and any clipping container; `scroll-island` no longer draws over a hidden scroller; the indeterminate `progress` bar stays inside its track; `joined-cta` keeps equal spaces between its words; the `glass-switch` thumb follows the value at once (it used to wait for its wobble); a toaster inside a hidden panel still shows its toasts; `fit-text` refits when a web font arrives.
 
 ## Fixed in 0.19.1
 

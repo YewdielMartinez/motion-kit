@@ -399,9 +399,10 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
     verdict.append(document.createTextNode(successLabel));
     slots.append(verdict);
     if (animate && live()) {
-      keep(gsap.fromTo(verdict, { opacity: 0, scale: 0.7, filter: 'blur(12px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.42, ease: EASE.pop, clearProps: 'filter' }));
+      // The digits blur away first (CSS, .3 s); the word comes in once they are gone.
+      keep(gsap.fromTo(verdict, { opacity: 0, scale: 0.7, filter: 'blur(12px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.42, delay: 0.24, ease: EASE.pop, clearProps: 'filter' }));
       const path = verdict.querySelector('path');
-      if (path) keep(gsap.fromTo(path, { strokeDasharray: 24, strokeDashoffset: 24 }, { strokeDashoffset: 0, duration: 0.36, delay: 0.12, ease: 'power2.out' }));
+      if (path) keep(gsap.fromTo(path, { strokeDasharray: 24, strokeDashoffset: 24 }, { strokeDashoffset: 0, duration: 0.36, delay: 0.36, ease: 'power2.out' }));
     }
   };
   const hideVerdict = () => {
