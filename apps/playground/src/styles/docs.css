@@ -175,7 +175,7 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
   margin: 0 0 0 -6px;
   display: inline-flex;
   align-items: center;
-  gap: 0.18em;
+  gap: 0.26em;
   border-radius: 999px;
   text-decoration: none;
   color: var(--mk-text);
@@ -183,18 +183,15 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
   line-height: 1;
   white-space: nowrap;
 }
-.docs-brand__motion {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.12em;
-  letter-spacing: -0.02em;
-  translate: 0 0.04em;
-}
+/* The brand in the hero and footer's face (Slow Play), so the three titles match. */
+.docs-brand__motion,
 .docs-brand__kit {
-  font-family: var(--mk-font);
-  font-weight: 700;
-  letter-spacing: -0.06em;
+  font-family: 'Slow Play', var(--mk-font);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: 0.01em;
+  translate: 0 0.03em;
 }
 .docs-brand:focus-visible {
   outline: 2px solid var(--mk-accent);
@@ -1423,4 +1420,11 @@ html[data-mk-mode='light'] .docs-theme-switch__icon[data-theme-icon='light'] {
 }
 .docs-theme-switch .mk-switch:checked:active::before {
   left: 18px;
+}
+
+/* The mobile drawer's title in the brand face. */
+.docs-drawer-brand {
+  font-family: 'Slow Play', var(--mk-font);
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }

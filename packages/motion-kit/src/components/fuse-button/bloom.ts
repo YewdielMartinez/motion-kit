@@ -1275,7 +1275,11 @@ export function createBloomButton(root: HTMLElement, options: FuseButtonOptions)
       skipUntil = 0;
       if (down.button > 0 || disabled || state !== 'idle') return;
       holding = { id: down.pointerId, at: performance.now(), away: false };
-      mainButton.setPointerCapture?.(down.pointerId);
+      try {
+        mainButton.setPointerCapture(down.pointerId);
+      } catch {
+        // A pointer that is not active (a synthetic event) cannot be captured.
+      }
       press(mainButton);
       open(true, true);
     });

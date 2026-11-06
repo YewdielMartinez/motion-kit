@@ -149,3 +149,9 @@ html:not([data-preview-mode='full']) :is(.fuse-publish, .fuse-mail .ui-meta, .fu
 html:not([data-preview-mode='full']) :is(.fuse-mail, .fuse-album) {
   gap: 0.625rem;
 }
+/* The album goes first, in one row: the reply opens upwards in full and the photos downwards. */
+html:not([data-preview-mode='full']) .fuse-album {
+  order: -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}

@@ -257,6 +257,10 @@ mk-fuse-button {
 [data-mk-mode='bloom'] [data-mk-fuse-blob='item'][data-mk-arrived] {
   --mk-fuse-fill: var(--mk-fuse-item);
 }
+/* Confirming, the drops go back into the button in its colour. */
+[data-mk-mode='bloom'][data-mk-fused] [data-mk-fuse-blob='item'] {
+  --mk-fuse-fill: var(--mk-fuse-primary);
+}
 [data-mk-layout='stack'] [data-mk-fuse-blob='item'] {
   border-radius: 16px;
 }
