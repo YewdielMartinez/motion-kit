@@ -82,6 +82,7 @@ export { Quantity, type QuantityProps } from '../components/quantity/react';
 export { Pagination, type PaginationProps } from '../components/pagination/react';
 export { HoverCard, type HoverCardProps } from '../components/hover-card/react';
 export { InputOtp, type InputOtpProps } from '../components/input-otp/react';
+export type { InputOtpStatus } from '../components/input-otp/engine';
 export { useJoinedCta } from './use-joined-cta';
 export { useImageZoom } from './use-image-zoom';
 export { useFontCycle } from './use-font-cycle';
@@ -192,8 +193,9 @@ export { MorphingPageDots, type MorphingPageDotsProps } from '../components/morp
 export { NotFound, type NotFoundProps } from '../components/not-found/react';
 export { ScrollArea, type ScrollAreaProps } from '../components/scroll-area/react';
 export { BranchNav, type BranchNavProps } from '../components/branch-nav/react';
+export type { BranchNavItem, BranchNavChild } from '../components/branch-nav/engine';
 export { FadeContent, type FadeContentProps } from '../components/fade-content/react';
-export { MagnifyDock, type MagnifyDockProps } from '../components/magnify-dock/react';
+export { MagnifyDock, type MagnifyDockProps, type MagnifyDockReactItem } from '../components/magnify-dock/react';
 export { GlowCard, type GlowCardProps } from '../components/glow-card/react';
 export { StretchSlider, type StretchSliderProps } from '../components/stretch-slider/react';
 export { BlobNav, type BlobNavProps } from '../components/blob-nav/react';

@@ -83,6 +83,7 @@
   margin-left: auto;
   color: var(--mk-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .dock-desk__count {
@@ -290,10 +291,11 @@
   .dock-desk__menu {
     display: none;
   }
+  /* Eight tiles, a divider and the shelf padding always fit the desk. */
   .dock-desk__dock:not(.dock-side .dock-desk__dock) {
-    --mk-magnify-dock-size: 36px;
-    --mk-magnify-dock-gap: 4px;
-    --mk-magnify-dock-padding: 6px;
+    --mk-magnify-dock-size: min(36px, calc((100cqi - 64px) / 8));
+    --mk-magnify-dock-gap: 3px;
+    --mk-magnify-dock-padding: 5px;
   }
   .dock-win {
     width: 15rem;

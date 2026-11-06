@@ -61,14 +61,18 @@ export function createGlowCard(root: HTMLElement | null, options: GlowCardOption
 
   /** Put back only the inline properties the engine writes (React may own the rest of the style). */
   const keepStyle = (el: HTMLElement, props: string[]) => {
-    const had = el.hasAttribute('style');
+    const attribute = el.getAttribute('style');
+    const css = el.style.cssText;
     const saved = props.map((prop) => [prop, el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)] as const);
     return () => {
       for (const [prop, value, priority] of saved) {
         if (value) el.style.setProperty(prop, value, priority);
         else el.style.removeProperty(prop);
       }
-      if (!had && el.getAttribute('style') === '') el.removeAttribute('style');
+      // Nobody else changed it: the attribute goes back byte for byte.
+      if (el.style.cssText !== css) return;
+      if (attribute === null) el.removeAttribute('style');
+      else el.setAttribute('style', attribute);
     };
   };
 
@@ -118,7 +122,7 @@ export function createGlowCard(root: HTMLElement | null, options: GlowCardOption
     for (const card of cards) if (!next.includes(card)) detach(card);
     for (const card of next) if (!undo.has(card)) attach(card);
     cards = next;
-    if (group) scope.attr(root, 'data-mk-glow-group', '');
+    scope.attr(root, 'data-mk-glow-group', group ? '' : null);
   };
   scope.add(() => {
     for (const card of [...undo.keys()]) detach(card);

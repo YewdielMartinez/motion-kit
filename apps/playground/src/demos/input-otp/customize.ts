@@ -1,8 +1,8 @@
 import type { CustomizeSpec } from '../../lib/customize';
 
 /*
- * InputOtp props. Colours default to theme tokens (written as var(--mk-…), valid as CSS values) so
- * every theme looks right in light and dark; a picked colour replaces the token. Timing props go to
+ * InputOtp props. A colour's default here is only the swatch the panel starts on (the token as OLED
+ * dark resolves it): untouched colours keep the theme token, in every theme. Timing props go to
  * attributes (the element recreates its engine and keeps the code); `caret` defaults to true, so the
  * Vanilla demo wires it from the mk:customize event instead of an attribute.
  */
@@ -26,11 +26,11 @@ const spec: CustomizeSpec = {
     { name: 'caret', type: 'boolean', default: true, description: 'Caret parpadeante en el hueco activo.', control: { kind: 'toggle' } },
     { name: 'disabled', type: 'boolean', default: false, description: 'Atenúa la fila e ignora la entrada.', control: { kind: 'toggle' }, attr: 'disabled' },
     { name: 'autoFocus', type: 'boolean', default: false, description: 'Enfoca el input al montar.' },
-    { name: 'accentColor', type: 'string', default: 'var(--mk-accent)', description: 'Relleno de una cifra asentada, anillo del hueco activo y mancha de éxito.', control: { kind: 'color' }, css: '--mk-otp-accent' },
-    { name: 'inkColor', type: 'string', default: 'var(--mk-text)', description: 'Caret y tinte del hueco activo.', control: { kind: 'color' }, css: '--mk-otp-ink' },
-    { name: 'slotColor', type: 'string', default: 'var(--mk-surface-4)', description: 'Superficie de un hueco vacío.', control: { kind: 'color' }, css: '--mk-otp-slot' },
-    { name: 'digitColor', type: 'string', default: 'var(--mk-on-accent)', description: 'Color de la cifra sobre el relleno.', control: { kind: 'color' }, css: '--mk-otp-digit' },
-    { name: 'dangerColor', type: 'string', default: 'var(--mk-error)', description: 'Anillo y relleno mientras el estado es error.', control: { kind: 'color' }, css: '--mk-otp-danger' },
+    { name: 'accentColor', type: 'string', default: '#ffffff', description: 'Relleno de una cifra asentada, anillo del hueco activo y mancha de éxito (por defecto --mk-accent).', control: { kind: 'color' }, css: '--mk-otp-accent' },
+    { name: 'inkColor', type: 'string', default: '#ffffff', description: 'Caret y tinte del hueco activo (por defecto --mk-text).', control: { kind: 'color' }, css: '--mk-otp-ink' },
+    { name: 'slotColor', type: 'string', default: '#1a1a1a', description: 'Superficie de un hueco vacío (por defecto --mk-surface-4).', control: { kind: 'color' }, css: '--mk-otp-slot' },
+    { name: 'digitColor', type: 'string', default: '#000000', description: 'Color de la cifra sobre el relleno (por defecto --mk-on-accent).', control: { kind: 'color' }, css: '--mk-otp-digit' },
+    { name: 'dangerColor', type: 'string', default: '#ffb4ab', description: 'Anillo y relleno mientras el estado es error (por defecto --mk-error).', control: { kind: 'color' }, css: '--mk-otp-danger' },
     { name: 'slotSize', type: 'number', default: 44, description: 'Ancho del hueco en px; el alto y la cifra lo siguen.', control: { kind: 'range', min: 32, max: 64, step: 1, unit: 'px' }, css: '--mk-otp-size' },
     { name: 'gap', type: 'number', default: 8, description: 'Separación entre huecos en px.', control: { kind: 'range', min: 0, max: 20, step: 1, unit: 'px' }, css: '--mk-otp-gap' },
     { name: 'radius', type: 'number', default: 12, description: 'Radio de las esquinas en px, limitado a la mitad del hueco.', control: { kind: 'range', min: 0, max: 32, step: 1, unit: 'px' }, css: '--mk-otp-radius' },

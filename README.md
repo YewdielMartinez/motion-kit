@@ -99,29 +99,16 @@ Los componentes incluyen motor, CSS, custom element, componente React y README e
 - 19 temas con 37 roles de color, modos claro, oscuro y sistema.
 - Variables semánticas `--mk-*` para color, tipografía, forma, espacio y movimiento.
 - `setTheme()`, `setMode()` e inicialización sin destello.
-- `applyTheme(seed)` y CLI para generar una paleta desde un color.
-- Referencia en [design.md](packages/motion-kit/skills/motion-kit/reference/design.md) y ejemplos en `/design` del playground.
+- `applyTheme(seed)` para generar una paleta desde un color.
+- Referencia completa en [DESIGN.md](DESIGN.md) y ejemplos en `/design` del playground.
 
 ## Instalar
-
-### Como paquete
 
 ```sh
 npm i @yewdiel21/motion-kit gsap
 ```
 
 La instalación pública no requiere token ni `.npmrc`. Si antes usabas GitHub Packages, elimina la antigua regla `@yewdielmartinez:registry=https://npm.pkg.github.com` del `.npmrc` del proyecto o usuario. El nombre en npm es `@yewdiel21/motion-kit`. React es un peer opcional; el generador de temas requiere además `npm i -D @material/material-color-utilities@^0.3.0`.
-
-### Como código propio
-
-```sh
-npx @yewdiel21/motion-kit list
-npx @yewdiel21/motion-kit add tabs slot-text theme-picker --react --elements --dir src/motion-kit
-npx @yewdiel21/motion-kit add theme neogreen oled
-npx @yewdiel21/motion-kit add controls
-```
-
-`add` copia lo pedido, lo que requiere, solo el núcleo que importa y la CSS base, con imports relativos: compila tal cual y a partir de ahí el código es tuyo. No sobrescribe sin `--force`.
 
 ## Usar
 

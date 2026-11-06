@@ -29,7 +29,7 @@ export const SURFACES: Record<LiquidSurface, (x: number) => number> = {
   },
 };
 
-export const isSurface = (value: unknown): value is LiquidSurface => typeof value === 'string' && value in SURFACES;
+export const isSurface = (value: unknown): value is LiquidSurface => typeof value === 'string' && Object.hasOwn(SURFACES, value);
 
 /**
  * Lateral shift (px) of a ray crossing the glass at each of `samples` points of

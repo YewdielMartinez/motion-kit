@@ -288,9 +288,21 @@ export function createFuseButton(root: HTMLElement | null, options: FuseButtonOp
     timers.add(call);
     return call;
   };
+  /** Waits in progress: a killed timer never fires, so clearing wakes them. */
+  const waiting = new Set<() => void>();
+  const pause = (seconds: number) =>
+    new Promise<void>((resolve) => {
+      waiting.add(resolve);
+      later(seconds, () => {
+        waiting.delete(resolve);
+        resolve();
+      });
+    });
   const clearTimers = () => {
     for (const call of timers) call.kill();
     timers.clear();
+    for (const resolve of waiting) resolve();
+    waiting.clear();
   };
   scope.add(() => {
     move?.kill();
@@ -502,7 +514,7 @@ export function createFuseButton(root: HTMLElement | null, options: FuseButtonOp
       ok = false;
     }
     // The fuse lands before the result shows.
-    await new Promise<void>((resolve) => later(reduced() ? 0 : D * 0.7, resolve));
+    await pause(reduced() ? 0 : D * 0.7);
     if (scope.disposed || token !== run) return false;
     if (ok) {
       go('success');

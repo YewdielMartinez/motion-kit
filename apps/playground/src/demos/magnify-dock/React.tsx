@@ -11,7 +11,7 @@ const ITEMS = [
   { value: TRASH.value, label: TRASH.label, icon: TRASH.icon, tile: TRASH.tile, color: TRASH.color },
 ];
 
-const clock = () => new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+const clock = () => new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 function Window({ value, index, count, front, closing, onClose, onFocus, onGone }: { value: string; index: number; count: number; front: boolean; closing: boolean; onClose: () => void; onFocus: () => void; onGone: () => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -63,6 +63,8 @@ export default function Demo() {
   const open = windows.filter((value) => !closing.includes(value));
   const front = open[open.length - 1];
   const shown = useRef(open.length);
+  // rollDigits owns this text after the first paint: React must not rewrite it first.
+  const firstCount = useRef(open.length).current;
 
   useEffect(() => {
     const id = setInterval(() => setTime(clock()), 15000);
@@ -88,7 +90,7 @@ export default function Demo() {
           <span className="dock-desk__menu">Archivo · Edición · Ver</span>
           <span className="dock-desk__status">
             <span className="dock-desk__count" aria-label={`${open.length} apps abiertas`}>
-              <span ref={countRef}>{open.length}</span> {open.length === 1 ? 'abierta' : 'abiertas'}
+              <span ref={countRef}>{firstCount}</span> {open.length === 1 ? 'abierta' : 'abiertas'}
             </span>
             <span>{time}</span>
           </span>

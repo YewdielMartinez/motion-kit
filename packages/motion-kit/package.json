@@ -1,6 +1,6 @@
 {
   "name": "@yewdiel21/motion-kit",
-  "version": "0.20.0",
+  "version": "0.19.2",
   "description": "Motion toolkit for vanilla, Astro and React: GSAP recipes, accessible components, 19 themes, CSS controls and optional WebGL effects.",
   "type": "module",
   "main": "./dist/index.js",
@@ -10,7 +10,15 @@
   "bugs": {
     "url": "https://github.com/YewdielMartinez/motion-kit/issues"
   },
-  "keywords": ["animation", "gsap", "react", "astro", "webgl", "motion", "ui"],
+  "keywords": [
+    "animation",
+    "gsap",
+    "react",
+    "astro",
+    "webgl",
+    "motion",
+    "ui"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/YewdielMartinez/motion-kit.git",

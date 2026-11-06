@@ -352,14 +352,9 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
   };
 
   const reject = () => {
-    const filled = cells.filter((cell) => cell.shown && visible(cell));
-    // Digits still waiting for their turn in a cascade never land.
-    for (const cell of cells)
-      if (cell.shown && !filled.includes(cell)) {
-        cell.shown = '';
-        cell.fill.removeAttribute('data-mk-on');
-        rest(cell);
-      }
+    // A digit still landing (a verdict right after a paste) is set down so the whole code drains.
+    const filled = cells.filter((cell) => cell.shown);
+    filled.forEach(rest);
     status = 'error';
     scope.attr(root, 'data-mk-status', 'error');
     scope.attr(input, 'aria-invalid', 'true');

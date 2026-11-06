@@ -122,16 +122,6 @@ export function Tabs() {
 
 Hooks create the engine after mount and destroy it on unmount. Import themes separately from `/css/themes`, fonts from `/css/fonts`, and theme utilities from `/theme`.
 
-## Copy source with the CLI
-
-```sh
-npx @yewdiel21/motion-kit list
-npx @yewdiel21/motion-kit add tabs island drag-ruler --react --elements --dir src/motion-kit
-npx @yewdiel21/motion-kit skill
-```
-
-The CLI copies the selected components, their dependencies and CSS. Each copied folder includes its README. It does not overwrite files without `--force`.
-
 ## Entry points
 
 | Import | Contents |

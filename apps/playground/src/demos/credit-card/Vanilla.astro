@@ -1,23 +1,65 @@
 ---
 import '../_shared/ui-demo.css';
+import './demo.css';
+
+const tests = [
+  { brand: 'visa', label: 'Visa', number: '4242 4242 4242 4242' },
+  { brand: 'mastercard', label: 'Mastercard', number: '5555 5555 5555 4444' },
+  { brand: 'amex', label: 'Amex', number: '3782 822463 10005' },
+  { brand: 'discover', label: 'Discover', number: '6011 1111 1111 1117' },
+];
 ---
-<form class="ui-card ui-form" data-card-demo style="justify-items: center" novalidate>
-  <mk-credit-card class="mk-credit-card"></mk-credit-card>
-  <button type="submit" class="mk-button" data-pay disabled style="width: min(100%, 22rem)">Pagar 49,00 €</button>
-  <p class="ui-out" aria-live="polite" data-out>Prueba 4242 4242 4242 4242 · 12/30 · 123</p>
+<form class="ui-card card-demo" data-card-demo novalidate>
+  <mk-credit-card class="mk-credit-card" data-customize-target labels='{"name":"Nombre en la tarjeta"}'></mk-credit-card>
+  <div class="card-demo__bar">
+    <div class="card-demo__tests" role="group" aria-label="Números de prueba">
+      {tests.map((test) => (
+        <button type="button" class="mk-chip mk-chip--filter" aria-pressed="false" data-brand={test.brand} data-number={test.number}>
+          {test.label}
+          <span class="card-demo__last4">{test.number.slice(-4)}</span>
+        </button>
+      ))}
+    </div>
+    <button type="submit" class="mk-button mk-button--primary card-demo__pay" data-pay disabled>Pagar 49,00 €</button>
+  </div>
+  <p class="card-demo__out" aria-live="polite" data-out>Elige un número de prueba o escribe el tuyo.</p>
 </form>
 
 <script>
+  import { press, type CreditCardValues } from '@yewdiel21/motion-kit';
+
   const form = document.querySelector<HTMLFormElement>('[data-card-demo]')!;
+  const card = form.querySelector('mk-credit-card') as HTMLElement & { setValues(values: Partial<CreditCardValues>): void };
   const pay = form.querySelector<HTMLButtonElement>('[data-pay]')!;
   const out = form.querySelector<HTMLElement>('[data-out]')!;
+  const chips = [...form.querySelectorAll<HTMLButtonElement>('[data-number]')];
+  const names: Record<string, string> = { visa: 'Visa', mastercard: 'Mastercard', amex: 'Amex', discover: 'Discover' };
+  let valid = false;
+
   form.addEventListener('mk:change', (event) => {
-    const { brand, complete, valid } = (event as CustomEvent<{ brand: string; complete: boolean; valid: boolean }>).detail;
+    const detail = (event as CustomEvent<{ brand: string; complete: boolean; valid: boolean }>).detail;
+    valid = detail.valid;
     pay.disabled = !valid;
-    out.textContent = valid ? 'Tarjeta lista' : complete ? 'Revisa los datos marcados' : brand !== 'unknown' ? `Tarjeta ${brand}` : 'Escribe los datos de la tarjeta';
+    pay.textContent = 'Pagar 49,00 €';
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.brand === detail.brand));
+    out.textContent = valid
+      ? 'Todo correcto: ya puedes pagar.'
+      : detail.complete
+        ? 'Revisa los datos marcados.'
+        : detail.brand !== 'unknown'
+          ? `${names[detail.brand]} detectada. Completa titular, caducidad (MM/AA) y CVC.`
+          : 'Elige un número de prueba o escribe el tuyo.';
   });
+  for (const chip of chips)
+    chip.addEventListener('click', () => {
+      press(chip);
+      card.setValues({ number: chip.dataset.number });
+    });
+  pay.addEventListener('click', () => press(pay));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    out.textContent = 'Pago simulado: la app enviaría el formulario a su procesador.';
+    if (!valid) return;
+    pay.textContent = 'Pagado';
+    out.textContent = 'Pago simulado: ningún dato sale del navegador.';
   });
 </script>

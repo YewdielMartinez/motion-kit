@@ -2,6 +2,7 @@ import {
   blurIn,
   createCommandSearch,
   createDrawer,
+  createLiquidGlass,
   createScrollArea,
   createStickyHeader,
   createTabs,
@@ -38,9 +39,8 @@ type ViewTransitionDoc = Document & {
 
 /**
  * Animated Dark <-> Light mode transition:
- * - Elastic press() on the trigger button
+ * - Elastic press() on the trigger (the header's glass switch answers on its own)
  * - Circular clip-path reveal from the trigger coordinates via View Transitions API (with smooth CSS fade fallback)
- * - GSAP rotation + blur-in on the sun/moon icon
  */
 export function toggleColorModeWithTransition(
   origin?: HTMLElement | null,
@@ -48,7 +48,7 @@ export function toggleColorModeWithTransition(
 ): void {
   const modeBtn = document.querySelector<HTMLElement>('[data-mode-toggle]');
   const trigger = origin ?? modeBtn;
-  if (trigger) press(trigger);
+  if (trigger && trigger !== modeBtn) press(trigger);
 
   const currentResolved = getTheme().resolved;
   const nextMode: ThemeMode = explicitMode ?? (currentResolved === 'dark' ? 'light' : 'dark');
@@ -56,22 +56,6 @@ export function toggleColorModeWithTransition(
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const doc = document as ViewTransitionDoc;
   const root = document.documentElement;
-
-  const animateToggleIcon = () => {
-    if (!modeBtn || reduced) return;
-    const resolved = getTheme().resolved;
-    const icon = modeBtn.querySelector<SVGElement>(
-      resolved === 'light' ? '.docs-icon-btn__sun' : '.docs-icon-btn__moon',
-    );
-    if (icon) {
-      gsap.killTweensOf(icon);
-      gsap.fromTo(
-        icon,
-        { rotate: -72, scale: 0.45, filter: 'blur(4px)' },
-        { rotate: 0, scale: 1, filter: 'blur(0px)', duration: 0.46, ease: EASE.swatch, clearProps: 'filter' },
-      );
-    }
-  };
 
   if (!reduced && typeof doc.startViewTransition === 'function' && trigger) {
     const rect = trigger.getBoundingClientRect();
@@ -102,7 +86,6 @@ export function toggleColorModeWithTransition(
               pseudoElement: '::view-transition-new(root)',
             },
           );
-          animateToggleIcon();
         })
         .catch(() => {});
       vt.finished
@@ -123,12 +106,15 @@ export function toggleColorModeWithTransition(
     }, 360);
   }
   setMode(nextMode);
-  animateToggleIcon();
 }
 
 export function initDocsShell(): () => void {
   registerMotion();
-  defineElements(['mk-select', 'mk-wheel-picker', 'mk-theme-picker']);
+  // The switch starts on the saved mode (the head script already applied it).
+  document
+    .querySelector('[data-mode-toggle]')
+    ?.toggleAttribute('checked', document.documentElement.dataset.mkMode !== 'light');
+  defineElements(['mk-select', 'mk-wheel-picker', 'mk-theme-picker', 'mk-glass-switch']);
   initTheme({ default: 'oled', mode: 'dark' });
 
   const abort = new AbortController();
@@ -142,7 +128,7 @@ export function initDocsShell(): () => void {
   if (headerEl) {
     const stickyHeader = createStickyHeader(headerEl, {
       expandedHeight: 60,
-      compactHeight: 46,
+      compactHeight: 52,
       threshold: 8,
       range: 64,
       top: 0,
@@ -190,12 +176,23 @@ export function initDocsShell(): () => void {
   syncColorScheme();
   document.addEventListener('mk:theme', syncColorScheme, listen);
 
-  const modeBtn = document.querySelector<HTMLButtonElement>('[data-mode-toggle]');
-  if (modeBtn) {
-    modeBtn.addEventListener(
-      'click',
+  // The glass switch only reports (on = dark); the shell owns the theme, and the
+  // switch follows changes from elsewhere (design page, another tab).
+  const modeSwitch = document.querySelector<HTMLElement & { checked: boolean }>('[data-mode-toggle]');
+  if (modeSwitch) {
+    modeSwitch.addEventListener(
+      'mk:change',
+      event => {
+        const { checked } = (event as CustomEvent<{ checked: boolean }>).detail;
+        toggleColorModeWithTransition(modeSwitch, checked ? 'dark' : 'light');
+      },
+      listen,
+    );
+    document.addEventListener(
+      'mk:theme',
       () => {
-        toggleColorModeWithTransition(modeBtn);
+        const dark = getTheme().resolved === 'dark';
+        if (modeSwitch.checked !== dark) modeSwitch.checked = dark;
       },
       listen,
     );
@@ -356,12 +353,22 @@ export function initDocsShell(): () => void {
   const cataloguePaletteBtn = document.querySelector<HTMLButtonElement>('[data-catalogue] [data-palette]');
 
   if (paletteHost && searchTrigger) {
+    // Small pill: a shallow, narrow rim. Its engine also gives the press.
+    disposables.push(
+      createLiquidGlass(searchTrigger, {
+        thickness: 20,
+        bezel: 12,
+        ior: 1.7,
+        blur: 0.4,
+        specularOpacity: 0.75,
+        specularSaturation: 3,
+      }),
+    );
     if (cataloguePaletteBtn) {
       searchTrigger.addEventListener(
         'click',
         event => {
           event.preventDefault();
-          press(searchTrigger);
           cataloguePaletteBtn.click();
         },
         listen,
@@ -405,7 +412,6 @@ export function initDocsShell(): () => void {
         'click',
         event => {
           event.preventDefault();
-          press(searchTrigger);
           palette.open(searchTrigger);
         },
         listen,

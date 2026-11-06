@@ -1,0 +1,73 @@
+/* fade-content demo: release notes that fade in as they scroll into a kit scroll-area. */
+.fc-card {
+  gap: 0.75rem;
+}
+
+.fc-head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.fc-head > div {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.fc-head .mk-button {
+  flex: none;
+}
+
+.fc-scroll {
+  height: 22rem;
+  border-radius: 16px;
+}
+
+.fc-list {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.125rem 0.875rem 0.125rem 0;
+}
+
+.fc-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem 0.875rem;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  border-radius: 16px;
+  background: var(--mk-surface-2);
+}
+
+.fc-note .mk-icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--mk-surface-4);
+  font-size: 1.25rem;
+}
+
+.fc-note h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.fc-note p {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* Catalogue card (640 × 460). */
+html[data-preview-name='fade-content']:not([data-preview-mode='full']) .fc-scroll {
+  height: 18.5rem;
+}

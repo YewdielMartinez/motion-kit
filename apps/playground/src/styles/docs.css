@@ -86,20 +86,22 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
 .docs-header [data-mk-sticky-surface] {
   position: absolute;
   inset: 0 0 auto;
-  max-width: 1480px;
+  max-width: 1640px;
   width: 100%;
   margin-inline: auto;
   height: 60px;
+  /* padding-block 0: the kit's surface brings 16 px, which pushes the grid row out
+     of the bar as it shrinks and leaves every control below the capsule's centre. */
+  padding-block: 0;
   padding-inline: 24px;
   /* Three columns: the nav is centred on the page, not between unequal groups. */
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   border-radius: 0px;
   background: color-mix(in srgb, var(--mk-bg) 88%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid transparent;
   border-bottom-color: color-mix(in srgb, var(--mk-outline-soft) 75%, transparent);
   pointer-events: auto;
@@ -113,10 +115,24 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
     box-shadow 0.38s var(--mk-ease-signature);
 }
 
+/* The bar's blur lives on a layer of its own: a backdrop-filter on the bar itself would
+   make it the backdrop root of everything inside, and the search glass could not see
+   the page. */
+.docs-header [data-mk-sticky-surface]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  content: '';
+  pointer-events: none;
+}
+
 .docs-header[data-mk-compact='true'] [data-mk-sticky-surface] {
   top: 10px;
   width: calc(100% - 28px);
-  max-width: 980px;
+  max-width: 1120px;
   border-radius: 999px !important;
   background: color-mix(in srgb, var(--mk-surface-1) 88%, transparent);
   border-color: var(--mk-outline-soft);
@@ -127,10 +143,7 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
 .docs-header[data-mk-compact='true'] .docs-cta {
   display: none;
 }
-.docs-header[data-mk-compact='true'] [data-mk-sticky-surface] {
-  max-width: 1080px;
-  padding-inline: 10px 8px;
-}
+
 
 .docs-header__left {
   display: flex;
@@ -156,7 +169,7 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
 /* Brand: the hero's pairing in small — serif italic "motion", bold grotesk "kit".
    A fixed-height flex box centres the glyphs on the header's axis (line-height 1
    left them riding high). */
-.docs-brand.docs-brand[data-mk-sticky-title] {
+.docs-brand {
   height: 32px;
   padding: 0 6px;
   margin: 0 0 0 -6px;
@@ -314,58 +327,27 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
     translate: 2px 0;
   }
 }
-@media (max-width: 1519px) {
+@media (max-width: 1639px) {
   .docs-cta {
     display: none;
   }
 }
 
-.docs-search-trigger {
-  position: relative;
+.docs-header .docs-search-trigger {
   width: 176px;
+  min-height: 0;
   height: 34px;
   padding: 0 5px 0 12px;
-  display: flex;
-  align-items: center;
   gap: 7px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
+  justify-content: flex-start;
   color: var(--mk-muted);
   font: 12.5px var(--mk-font);
-  cursor: pointer;
-  transition: color 0.16s ease;
+  transition:
+    color 0.16s ease,
+    width 0.34s var(--mk-ease-signature);
 }
-.docs-search-trigger:hover {
+.docs-header .docs-search-trigger:hover {
   color: var(--mk-text);
-}
-.docs-search-trigger:focus-visible {
-  outline: 2px solid var(--mk-accent);
-  outline-offset: 2px;
-}
-.docs-search-trigger > * {
-  position: relative;
-  z-index: 2;
-}
-/* Glass body: tinted, blurred backdrop with a lit rim (top) and a shaded rim (bottom). */
-.docs-search-trigger::before {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--mk-text) 6%, transparent);
-  box-shadow:
-    inset 0 1px 0.5px color-mix(in srgb, #fff 28%, transparent),
-    inset 0 -1px 1px color-mix(in srgb, #000 22%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--mk-text) 12%, transparent),
-    0 6px 18px -8px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.45));
-  -webkit-backdrop-filter: blur(10px) saturate(1.6);
-  backdrop-filter: blur(10px) saturate(1.6);
-  content: '';
-  transition: background-color 0.2s ease;
-}
-.docs-search-trigger:hover::before {
-  background: color-mix(in srgb, var(--mk-text) 10%, transparent);
 }
 .docs-search-trigger__placeholder {
   flex: 1;
@@ -389,6 +371,17 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
   font-family: var(--mk-font-mono);
   font-size: 10.5px;
   letter-spacing: 0.02em;
+}
+
+/* Folded to its icon: the capsule, and narrow headers. */
+.docs-header[data-mk-compact='true'] .docs-search-trigger {
+  width: 34px;
+  padding: 0;
+  justify-content: center;
+}
+.docs-header[data-mk-compact='true'] .docs-search-trigger__placeholder,
+.docs-header[data-mk-compact='true'] .docs-search-trigger__kbd {
+  display: none;
 }
 
 /* Framework Switcher (Vanilla | React) */
@@ -437,13 +430,6 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
   color: var(--mk-text);
   border-color: var(--mk-outline);
   background: var(--mk-surface-2);
-}
-
-html[data-mk-mode='light'] .docs-icon-btn__moon {
-  display: none;
-}
-html:not([data-mk-mode='light']) .docs-icon-btn__sun {
-  display: none;
 }
 
 /* Page Curtain above Fixed Stretch Footer */
@@ -1325,19 +1311,27 @@ html:not([data-mk-mode='light']) .docs-icon-btn__sun {
   }
 }
 
-@media (max-width: 780px) {
-  .docs-nav,
-  .docs-nav.mk-dock-pill {
-    display: none;
+/* Header, narrowing: search folds to its icon, then the version goes, then the nav
+   (the drawer button already covers it from 1040 px). */
+@media (max-width: 1430px) {
+  .docs-header .docs-search-trigger {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
   }
-  .docs-search-trigger {
-    width: auto;
-    padding-inline: 10px;
-  }
+  .docs-search-trigger__placeholder,
   .docs-search-trigger__kbd {
     display: none;
   }
 }
+@media (max-width: 1040px) {
+  .docs-version-picker,
+  .docs-nav,
+  .docs-nav.mk-dock-pill {
+    display: none;
+  }
+}
+
 
 @media (max-width: 640px) {
   .docs-version-picker {
@@ -1380,19 +1374,9 @@ html:not([data-mk-mode='light']) .docs-icon-btn__sun {
     0 0 0 3px color-mix(in srgb, var(--mk-accent) 28%, transparent);
 }
 
-@media (max-width: 640px) {
-  .docs-search-trigger {
-    width: 34px;
-    padding: 0;
-    justify-content: center;
-  }
-  .docs-search-trigger__placeholder,
-  .docs-search-trigger__kbd {
-    display: none;
-  }
-}
 @media (max-width: 420px) {
-  .docs-header__right > a.docs-icon-btn {
+  .docs-header__right > a.docs-icon-btn,
+  .docs-framework-switch.mk-segmented {
     display: none;
   }
 }

@@ -1,4 +1,80 @@
 ---
+import './demo.css';
+import { PERIODS, PLANS, START_PERIOD, START_PLAN, STATS } from './data';
+const [main, ...compact] = PLANS;
 ---
+<div class="glow-demo" data-glow-demo>
+  <mk-glow-card class="glow-demo__grid" proximity="160" data-customize-target data-glow-group>
+    <article class="mk-glow-card glow-demo__main" aria-label={`Plan ${main!.name}`} data-plan-card={main!.value}>
+      <p class="glow-demo__eyebrow">{main!.name}<span class="glow-demo__tag" data-tag hidden={main!.value !== START_PLAN}>Tu plan</span></p>
+      <p class="glow-demo__price">{main!.price}</p>
+      <p class="glow-demo__note">{main!.note}</p>
+      <ul class="glow-demo__list">
+        {main!.features!.map((feature) => <li><span class="mk-icon" aria-hidden="true">check</span>{feature}</li>)}
+      </ul>
+      <button type="button" class:list={['mk-button mk-button--sm glow-demo__pick', main!.value === START_PLAN ? 'mk-button--primary' : 'mk-button--tonal']} aria-pressed={String(main!.value === START_PLAN)} aria-label={`Elegir ${main!.name}`} data-pick={main!.value}>{main!.value === START_PLAN ? 'Elegido' : 'Elegir'}</button>
+    </article>
+    {STATS.map((stat) => (
+      <button type="button" class="mk-glow-card glow-demo__stat" data-stat={stat.value}>
+        <span class="glow-demo__eyebrow">{stat.label}</span>
+        <span class="glow-demo__figure" data-figure>{stat.figures[START_PERIOD]}</span>
+        <span class="glow-demo__period"><span class="mk-icon" aria-hidden="true">schedule</span><span data-period>{PERIODS[START_PERIOD]}</span></span>
+        <span class="mk-sr-only">Cambiar periodo</span>
+      </button>
+    ))}
+    {compact.map((item) => (
+      <article class="mk-glow-card glow-demo__row" aria-label={`Plan ${item.name}`} data-plan-card={item.value}>
+        <span class="glow-demo__compact"><strong>{item.name} · {item.price}</strong><span>{item.note}</span></span>
+        <button type="button" class:list={['mk-button mk-button--sm glow-demo__pick', item.value === START_PLAN ? 'mk-button--primary' : 'mk-button--tonal']} aria-pressed={String(item.value === START_PLAN)} aria-label={`Elegir ${item.name}`} data-pick={item.value}>{item.value === START_PLAN ? 'Elegido' : 'Elegir'}</button>
+      </article>
+    ))}
+  </mk-glow-card>
+</div>
 
-<mk-glow-card class="mk-glow-card">GlowCard</mk-glow-card>
+<script>
+  import { press, rollDigits } from '@yewdiel21/motion-kit';
+  import { PERIODS, START_PERIOD, STATS } from './data';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-glow-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const group = root.querySelector<HTMLElement>('[data-glow-group]')!;
+    let period = START_PERIOD;
+
+    root.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      const pick = target.closest<HTMLButtonElement>('[data-pick]');
+      if (pick) {
+        press(pick);
+        for (const button of root.querySelectorAll<HTMLButtonElement>('[data-pick]')) {
+          const chosen = button === pick;
+          button.textContent = chosen ? 'Elegido' : 'Elegir';
+          button.setAttribute('aria-pressed', String(chosen));
+          button.classList.toggle('mk-button--primary', chosen);
+          button.classList.toggle('mk-button--tonal', !chosen);
+          const tag = button.closest('[data-plan-card]')?.querySelector<HTMLElement>('[data-tag]');
+          if (tag) tag.hidden = !chosen;
+        }
+        return;
+      }
+      const card = target.closest<HTMLElement>('[data-stat]');
+      if (!card) return;
+      press(card.querySelector('[data-figure]'));
+      const before = period;
+      period = (period + 1) % PERIODS.length;
+      for (const stat of STATS) {
+        const el = root.querySelector<HTMLElement>(`[data-stat="${stat.value}"]`)!;
+        rollDigits(el.querySelector<HTMLElement>('[data-figure]'), stat.figures[period]!, period > before ? 1 : -1);
+        el.querySelector<HTMLElement>('[data-period]')!.textContent = PERIODS[period]!;
+      }
+    });
+
+    // `fill` defaults to true: the panel would remove the attribute for false, so it is wired by hand.
+    window.addEventListener('mk:customize', (event) => {
+      const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+      const next = typeof values.fill === 'boolean' ? String(values.fill) : null;
+      if (next === null) group.removeAttribute('fill');
+      else if (group.getAttribute('fill') !== next) group.setAttribute('fill', next);
+    });
+  }
+</script>

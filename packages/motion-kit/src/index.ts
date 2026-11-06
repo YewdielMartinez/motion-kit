@@ -181,7 +181,7 @@ export { createIsland, type IslandOptions, type IslandInstance } from './compone
 export { createQuantity, type QuantityOptions, type QuantityInstance } from './components/quantity/engine';
 export { createPagination, type PaginationOptions, type PaginationInstance } from './components/pagination/engine';
 export { createHoverCard, type HoverCardOptions, type HoverCardInstance } from './components/hover-card/engine';
-export { createInputOtp, type InputOtpOptions, type InputOtpInstance } from './components/input-otp/engine';
+export { createInputOtp, type InputOtpOptions, type InputOtpInstance, type InputOtpStatus } from './components/input-otp/engine';
 export { createJoinedCta, type JoinedCtaOptions, type JoinedCtaInstance } from './recipes/joined-cta/create-joined-cta';
 export { createImageZoom, type ImageZoomOptions, type ImageZoomInstance } from './recipes/image-zoom/create-image-zoom';
 export { createFontCycle, type FontCycleOptions, type FontCycleInstance } from './recipes/font-cycle/create-font-cycle';
@@ -310,9 +310,9 @@ export { createBadgeButton, type BadgeButtonOptions, type BadgeButtonInstance } 
 export { createMorphingPageDots, type MorphingPageDotsOptions, type MorphingPageDotsInstance } from './components/morphing-page-dots/engine';
 export { createNotFound, type NotFoundOptions, type NotFoundInstance } from './components/not-found/engine';
 export { createScrollArea, type ScrollAreaOptions, type ScrollAreaInstance, type ScrollAreaVisibility, type ScrollAreaAxis } from './components/scroll-area/engine';
-export { createBranchNav, type BranchNavOptions, type BranchNavInstance } from './components/branch-nav/engine';
+export { createBranchNav, type BranchNavOptions, type BranchNavInstance, type BranchNavItem, type BranchNavChild } from './components/branch-nav/engine';
 export { createFadeContent, type FadeContentOptions, type FadeContentInstance } from './components/fade-content/engine';
-export { createMagnifyDock, type MagnifyDockOptions, type MagnifyDockInstance } from './components/magnify-dock/engine';
+export { createMagnifyDock, type MagnifyDockOptions, type MagnifyDockInstance, type MagnifyDockItem, type MagnifyDockSelectDetail, type MagnifyDockPosition, type MagnifyDockLabelPosition } from './components/magnify-dock/engine';
 export { createGlowCard, type GlowCardOptions, type GlowCardInstance } from './components/glow-card/engine';
 export { createStretchSlider, type StretchSliderOptions, type StretchSliderInstance } from './components/stretch-slider/engine';
 export { createBlobNav, type BlobNavOptions, type BlobNavInstance } from './components/blob-nav/engine';

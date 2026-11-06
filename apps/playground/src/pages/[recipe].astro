@@ -35,7 +35,7 @@ const nextEntry = currentIndex >= 0 && currentIndex < ordered.length - 1 ? order
 const toc = [
   { id: 'uso', label: 'Uso' },
   ...(customize ? [{ id: 'props', label: 'Props' }] : []),
-  { id: 'instalacion', label: 'Instalación y CLI' },
+  { id: 'instalacion', label: 'Instalación' },
   ...(docs.intro.length ? [{ id: 'anatomia', label: 'Movimiento' }] : []),
   ...docs.sections.map(sec => ({
     id: sec.id,
@@ -208,7 +208,7 @@ const isLongSnippet =
     )}
 
     <section class="doc-section" id="instalacion" aria-labelledby="instalacion-title">
-      <h2 class="doc-section__title" id="instalacion-title">Instalación y CLI</h2>
+      <h2 class="doc-section__title" id="instalacion-title">Instalación</h2>
       <InstallCommand name={recipe.name} kind={recipe.kind} />
     </section>
 

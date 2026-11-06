@@ -144,14 +144,18 @@ export function createMagnifyDock(root: HTMLElement | null, options: MagnifyDock
 
   /** Put back only the inline properties the engine writes (React may own the rest of the style). */
   const keepStyle = (el: HTMLElement, props: string[]) => {
-    const had = el.hasAttribute('style');
+    const attribute = el.getAttribute('style');
+    const css = el.style.cssText;
     const saved = props.map((prop) => [prop, el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)] as const);
     scope.add(() => {
       for (const [prop, value, priority] of saved) {
         if (value) el.style.setProperty(prop, value, priority);
         else el.style.removeProperty(prop);
       }
-      if (!had && el.getAttribute('style') === '') el.removeAttribute('style');
+      // Nobody else changed it: the attribute goes back byte for byte.
+      if (el.style.cssText !== css) return;
+      if (attribute === null) el.removeAttribute('style');
+      else el.setAttribute('style', attribute);
     });
   };
   keepStyle(root, ['--mk-magnify-dock-size', '--mk-magnify-dock-gap', '--mk-magnify-dock-padding']);

@@ -1,4 +1,5 @@
-import { blurIn, EASE, gsap, press, registerMotion, rollDigits } from '@yewdiel21/motion-kit';
+import { blurIn, createGlowCard, EASE, gsap, press, registerMotion, rollDigits } from '@yewdiel21/motion-kit';
+import { defineElements } from '@yewdiel21/motion-kit/elements';
 
 /*
  * Landing choreography (reference: culturetrends.siriusxmmedia.com).
@@ -57,10 +58,15 @@ export function initHome(): () => void {
   const docs = document.querySelector<HTMLElement>('[data-home-docs]');
   const footer = document.querySelector<HTMLElement>('.site-footer');
 
+  // The doors' entrance waits for the page: on a tall screen they are in view from
+  // the start, and an observer running behind the intro would spend it unseen.
+  const startDoors = () => defineElements(['mk-fade-content']);
+
   const finish = () => {
     delete root.dataset.homeIntro;
     gsap.set([header, motion, kit, ...enter, docs, footer].filter(Boolean), { clearProps: 'opacity,transform,filter,visibility' });
     if (word) gsap.set(word, { clearProps: 'all' });
+    startDoors();
   };
 
   if (root.dataset.homeIntro === 'play' && intro && word && motion && kit) {
@@ -74,7 +80,7 @@ export function initHome(): () => void {
 
     const tl = gsap.timeline({ paused: true, onComplete: finish });
     tweens.push(tl);
-    const hold = 0.34;
+    const hold = 0.27;
 
     applyFace(word, FACES[0]!);
     tl.fromTo(word, { opacity: 0, scale: 0.92, filter: 'blur(28px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.55, ease: EASE.signature });
@@ -135,7 +141,10 @@ export function initHome(): () => void {
     const hero = [motion, kit, ...enter].filter((el): el is HTMLElement => !!el);
     const anim = blurIn(hero, { from: 'rise', stagger: 0.07 });
     if (anim) tweens.push(anim);
+    startDoors();
   }
+
+  const glow = createGlowCard(document.querySelector<HTMLElement>('[data-home-bento]'), { selector: '[data-home-door]' });
 
   // Doors: count rolls up the first time the bento shows; press on activation.
   const count = document.querySelector<HTMLElement>('[data-home-count]');
@@ -161,6 +170,7 @@ export function initHome(): () => void {
   return () => {
     abort.abort();
     tweens.forEach((tween) => tween.kill());
+    glow.destroy();
     finish();
   };
 }

@@ -1,4 +1,48 @@
 ---
+import { NOTES } from './data';
+import '../_shared/ui-demo.css';
+import './demo.css';
 ---
+<div class="ui-demo" data-fc-demo>
+  <article class="ui-card fc-card">
+    <header class="fc-head">
+      <div>
+        <h3>Notas de la versión</h3>
+        <p class="ui-meta">Desplázate: cada bloque entra al aparecer.</p>
+      </div>
+      <button type="button" class="mk-button mk-button--tonal mk-button--sm" data-fc-replay><span class="mk-icon">replay</span>Repetir</button>
+    </header>
+    <mk-scroll-area class="mk-scroll-area fc-scroll" label="Notas de la versión" axis="y">
+      <mk-fade-content class="mk-fade-content fc-list" scroll-root="[data-mk-scroll-viewport]" data-customize-target>
+        {NOTES.map((note) => (
+          <section class="fc-note" data-mk-fade-item>
+            <span class="mk-icon" aria-hidden="true">{note.icon}</span>
+            <h4>{note.title}</h4>
+            <p>{note.text}</p>
+          </section>
+        ))}
+      </mk-fade-content>
+    </mk-scroll-area>
+  </article>
+</div>
 
-<mk-fade-content class="mk-fade-content">FadeContent</mk-fade-content>
+<script>
+  import { press, type ScrollAreaInstance } from '@yewdiel21/motion-kit';
+  import { defineElements } from '@yewdiel21/motion-kit/elements';
+
+  defineElements(['mk-scroll-area', 'mk-fade-content']);
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-fc-demo]')) {
+    const fade = demo.querySelector<HTMLElement & { play(): void; reset(): void }>('mk-fade-content')!;
+    const area = demo.querySelector<HTMLElement & { instance: ScrollAreaInstance | null }>('mk-scroll-area')!;
+    const replay = demo.querySelector<HTMLButtonElement>('[data-fc-replay]')!;
+    replay.addEventListener('click', () => {
+      press(replay);
+      area.instance?.scrollTo({ top: 0 }, { animate: false });
+      fade.reset();
+      // Only trigger="view" comes back by itself, when the observer reports what shows.
+      const trigger = fade.getAttribute('trigger');
+      if (trigger === 'load' || trigger === 'manual') fade.play();
+    });
+  }
+</script>

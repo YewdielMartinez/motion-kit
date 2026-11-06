@@ -5,10 +5,10 @@ import { CURRENT_VERSION, releases } from '../lib/releases';
 import '../styles/home.css';
 
 const PM_COMMANDS = [
-  { id: 'npm', label: 'npm', cmd: 'npx @yewdiel21/motion-kit@latest add all' },
-  { id: 'pnpm', label: 'pnpm', cmd: 'pnpm dlx @yewdiel21/motion-kit@latest add all' },
-  { id: 'yarn', label: 'yarn', cmd: 'yarn dlx @yewdiel21/motion-kit@latest add all' },
-  { id: 'bun', label: 'bun', cmd: 'bun x @yewdiel21/motion-kit@latest add all' },
+  { id: 'npm', label: 'npm', cmd: 'npm i @yewdiel21/motion-kit gsap' },
+  { id: 'pnpm', label: 'pnpm', cmd: 'pnpm add @yewdiel21/motion-kit gsap' },
+  { id: 'yarn', label: 'yarn', cmd: 'yarn add @yewdiel21/motion-kit gsap' },
+  { id: 'bun', label: 'bun', cmd: 'bun add @yewdiel21/motion-kit gsap' },
 ];
 
 const THEMES = [
@@ -114,8 +114,9 @@ const INTRO_FONTS =
         <h2 class="home-docs__title" id="home-docs-title">Cuatro puertas al kit</h2>
       </header>
 
+      <mk-fade-content class="mk-fade-content" blur="12" rise="16" stagger="60">
       <div class="home-bento" data-home-bento>
-        <a class="home-door home-door--components" href="/components/" data-home-door>
+        <a class="home-door home-door--components" href="/components/" data-home-door data-mk-fade-item>
           <span class="home-door__num">01</span>
           <div class="home-door__body">
             <p class="home-door__role">Catálogo interactivo</p>
@@ -133,18 +134,18 @@ const INTRO_FONTS =
           <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
         </a>
 
-        <a class="home-door home-door--guide" href="/getting-started/" data-home-door>
+        <a class="home-door home-door--guide" href="/getting-started/" data-home-door data-mk-fade-item>
           <span class="home-door__num">02</span>
           <div class="home-door__body">
-            <p class="home-door__role">HTML · Astro · React · CLI</p>
+            <p class="home-door__role">HTML · Astro · React</p>
             <h3 class="home-door__title">Guía Vanilla y React</h3>
-            <p class="home-door__desc">Atributos data-mk con autoInit(), hooks tipados para React y copia de código con el CLI.</p>
+            <p class="home-door__desc">Instalación del paquete, atributos data-mk con autoInit(), Custom Elements y hooks tipados para React.</p>
           </div>
           <code class="home-door__code" aria-hidden="true"><span>import</span> {'{'} autoInit {'}'} <span>from</span> '@yewdiel21/motion-kit';</code>
           <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
         </a>
 
-        <a class="home-door home-door--design" href="/design/" data-home-door>
+        <a class="home-door home-door--design" href="/design/" data-home-door data-mk-fade-item>
           <span class="home-door__num">03</span>
           <div class="home-door__body">
             <p class="home-door__role">Tokens · Temas · Curvas</p>
@@ -156,7 +157,7 @@ const INTRO_FONTS =
           <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
         </a>
 
-        <a class="home-door home-door--releases" href="/releases/" data-home-door>
+        <a class="home-door home-door--releases" href="/releases/" data-home-door data-mk-fade-item>
           <span class="home-door__num">04</span>
           <div class="home-door__body">
             <p class="home-door__role">{latest ? latest.date ?? 'Changelog' : 'Changelog'}</p>
@@ -166,6 +167,7 @@ const INTRO_FONTS =
           <span class="home-door__go" aria-hidden="true"><span class="mk-icon">arrow_outward</span></span>
         </a>
       </div>
+      </mk-fade-content>
     </section>
   </div>
 

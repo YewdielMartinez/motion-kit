@@ -416,7 +416,7 @@
     },
     "input-otp": {
       "kind": "component",
-      "description": "Código OTP con input nativo, slots animados, pegado y autocompletado.",
+      "description": "Código de un solo uso con input nativo: cada cifra cae a su hueco con resorte, el error drena la fila y el éxito funde los huecos en una sola mancha.",
       "files": ["components/input-otp/engine.ts", "components/input-otp/input-otp.css", "components/input-otp/README.md"],
       "element": "components/input-otp/element.ts",
       "react": "components/input-otp/react.tsx",
@@ -635,8 +635,8 @@
     },
     "credit-card": {
       "kind": "component",
-      "description": "Tarjeta de crédito que se rellena al escribir y gira en 3D al llegar al CVC, con campos nativos y validación.",
-      "files": ["components/credit-card/engine.ts", "components/credit-card/card.ts", "components/credit-card/credit-card.css", "components/credit-card/README.md"],
+      "description": "Tarjeta de crédito que se rellena al escribir, identifica la marca con una ola de color y gira en 3D al llegar al CVC, con campos nativos y validación.",
+      "files": ["components/credit-card/engine.ts", "components/credit-card/card.ts", "components/credit-card/brand-marks.ts", "components/credit-card/credit-card.css", "components/credit-card/README.md"],
       "element": "components/credit-card/element.ts",
       "react": "components/credit-card/react.tsx",
       "since": "0.12.0"
@@ -1355,7 +1355,7 @@
     },
     "branch-nav": {
       "kind": "component",
-      "description": "BranchNav component (describe it).",
+      "description": "Menú en árbol con raíl, tronco y ramas curvas: la línea de acento viaja dibujándose hasta el hijo activo y las secciones se pliegan con blur.",
       "files": ["components/branch-nav/engine.ts", "components/branch-nav/branch-nav.css", "components/branch-nav/README.md"],
       "element": "components/branch-nav/element.ts",
       "react": "components/branch-nav/react.tsx",
@@ -1363,7 +1363,7 @@
     },
     "fade-content": {
       "kind": "component",
-      "description": "FadeContent component (describe it).",
+      "description": "Contenedor que aparece con blur y fundido al entrar en pantalla, con subida opcional, entrada escalonada de sus hijos y repetición al volver.",
       "files": ["components/fade-content/engine.ts", "components/fade-content/fade-content.css", "components/fade-content/README.md"],
       "element": "components/fade-content/element.ts",
       "react": "components/fade-content/react.tsx",
@@ -1371,7 +1371,7 @@
     },
     "magnify-dock": {
       "kind": "component",
-      "description": "MagnifyDock component (describe it).",
+      "description": "Dock de iconos al estilo macOS: crecen según la distancia al puntero con una caída suave, muestran etiqueta flotante, rebotan al abrirse y marcan las apps abiertas, con teclado y tacto.",
       "files": ["components/magnify-dock/engine.ts", "components/magnify-dock/magnify-dock.css", "components/magnify-dock/README.md"],
       "element": "components/magnify-dock/element.ts",
       "react": "components/magnify-dock/react.tsx",
@@ -1379,7 +1379,7 @@
     },
     "glow-card": {
       "kind": "component",
-      "description": "GlowCard component (describe it).",
+      "description": "Tarjeta con una luz radial que sigue al puntero en el relleno y el borde; en grupo, el borde de las tarjetas vecinas se ilumina por proximidad.",
       "files": ["components/glow-card/engine.ts", "components/glow-card/glow-card.css", "components/glow-card/README.md"],
       "element": "components/glow-card/element.ts",
       "react": "components/glow-card/react.tsx",
@@ -1387,7 +1387,7 @@
     },
     "stretch-slider": {
       "kind": "component",
-      "description": "StretchSlider component (describe it).",
+      "description": "Deslizador elástico sobre un input range nativo: la pista se estira con resistencia de goma más allá de los extremos y vuelve con rebote, con valor que rueda sus cifras y modo escalonado.",
       "files": ["components/stretch-slider/engine.ts", "components/stretch-slider/stretch-slider.css", "components/stretch-slider/README.md"],
       "element": "components/stretch-slider/element.ts",
       "react": "components/stretch-slider/react.tsx",
@@ -1395,31 +1395,31 @@
     },
     "blob-nav": {
       "kind": "component",
-      "description": "BlobNav component (describe it).",
-      "files": ["components/blob-nav/engine.ts", "components/blob-nav/blob-nav.css", "components/blob-nav/README.md"],
+      "description": "Barra en píldora, de navegación o pestañas, cuyo elemento activo vive en un blob líquido que salta al siguiente con gotas y efecto gooey.",
+      "files": ["components/blob-nav/engine.ts", "components/blob-nav/goo.ts", "components/blob-nav/blob-nav.css", "components/blob-nav/README.md"],
       "element": "components/blob-nav/element.ts",
       "react": "components/blob-nav/react.tsx",
       "since": "0.20.0"
     },
     "liquid-glass": {
       "kind": "component",
-      "description": "LiquidGlass component (describe it).",
-      "files": ["components/liquid-glass/engine.ts", "components/liquid-glass/liquid-glass.css", "components/liquid-glass/README.md"],
+      "description": "Superficie de cristal que refracta el fondo con un filtro SVG en Chromium, con respaldo de desenfoque en el resto y modo lente arrastrable.",
+      "files": ["components/liquid-glass/engine.ts", "components/liquid-glass/refraction.ts", "components/liquid-glass/liquid-glass.css", "components/liquid-glass/README.md"],
       "element": "components/liquid-glass/element.ts",
       "react": "components/liquid-glass/react.tsx",
       "since": "0.20.0"
     },
     "glass-switch": {
       "kind": "component",
-      "description": "GlassSwitch component (describe it).",
-      "files": ["components/glass-switch/engine.ts", "components/glass-switch/glass-switch.css", "components/glass-switch/README.md"],
+      "description": "Interruptor sobre un checkbox nativo con role switch, pista de cristal, pulgar líquido que se vuelve lente al pulsar y variante sol/luna.",
+      "files": ["components/liquid-glass/engine.ts", "components/liquid-glass/refraction.ts", "components/glass-switch/engine.ts", "components/glass-switch/glass-switch.css", "components/glass-switch/README.md"],
       "element": "components/glass-switch/element.ts",
       "react": "components/glass-switch/react.tsx",
       "since": "0.20.0"
     },
     "slide-confirm": {
       "kind": "component",
-      "description": "SlideConfirm component (describe it).",
+      "description": "Control «desliza para confirmar» con pulgar arrastrable, umbral, estados de carga, éxito y error según una promesa, y teclado completo.",
       "files": ["components/slide-confirm/engine.ts", "components/slide-confirm/slide-confirm.css", "components/slide-confirm/README.md"],
       "element": "components/slide-confirm/element.ts",
       "react": "components/slide-confirm/react.tsx",
@@ -1427,8 +1427,8 @@
     },
     "fuse-button": {
       "kind": "component",
-      "description": "FuseButton component (describe it).",
-      "files": ["components/fuse-button/engine.ts", "components/fuse-button/fuse-button.css", "components/fuse-button/README.md"],
+      "description": "Botones que se funden en una píldora al confirmar (modo fuse) o se dividen en dos opciones (modo split), con estados de carga, éxito y error.",
+      "files": ["components/blob-nav/goo.ts", "components/fuse-button/engine.ts", "components/fuse-button/fuse-button.css", "components/fuse-button/README.md"],
       "element": "components/fuse-button/element.ts",
       "react": "components/fuse-button/react.tsx",
       "since": "0.20.0"

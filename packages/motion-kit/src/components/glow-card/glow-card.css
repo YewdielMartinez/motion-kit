@@ -104,12 +104,12 @@ button.mk-glow-card {
 }
 
 /* Keyboard focus lights the whole border; the fill glows from the centre. */
-[data-mk-glow]:focus-visible::after {
+[data-mk-glow]:is(:focus-visible, :has(:focus-visible))::after {
   background: color-mix(in srgb, var(--mk-glow-ink) 85%, transparent);
   opacity: var(--mk-glow-intensity, 1);
 }
 
-[data-mk-glow]:focus-visible::before {
+[data-mk-glow]:is(:focus-visible, :has(:focus-visible))::before {
   opacity: calc(0.8 * var(--mk-glow-intensity, 1) * var(--mk-glow-fill, 1));
 }
 

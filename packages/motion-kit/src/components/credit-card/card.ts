@@ -5,7 +5,7 @@
 
 export type CardBrand = 'visa' | 'mastercard' | 'amex' | 'discover' | 'unknown';
 
-/** Text shown on the card for each brand (no logos). */
+/** Name of each brand (the marks that show on the card are in brand-marks.ts). */
 export const BRAND_LABELS: Record<CardBrand, string> = { visa: 'VISA', mastercard: 'Mastercard', amex: 'AMEX', discover: 'Discover', unknown: '' };
 
 const only = (text: string) => String(text ?? '').replace(/\D/g, '');

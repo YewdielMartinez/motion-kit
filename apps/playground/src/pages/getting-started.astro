@@ -9,7 +9,6 @@ const toc = [
   { id: 'instalacion', label: 'Instalación' },
   { id: 'vanilla', label: 'Vanilla JS y Astro' },
   { id: 'react', label: 'React y Next.js' },
-  { id: 'cli', label: 'CLI de copia directa' },
   { id: 'estilos-y-temas', label: 'Estilos y temas' },
   { id: 'puntos-de-entrada', label: 'Puntos de entrada' },
 ];
@@ -243,16 +242,6 @@ setMode('dark');`;
         </p>
       </div>
       <CodeBlock client:visible code={reactHookCode} language="tsx" title="ShowcaseTabs.tsx" lineNumbers />
-    </section>
-
-    <section class="doc-section" id="cli" aria-labelledby="cli-title">
-      <h2 class="doc-section__title" id="cli-title">Copiar código fuente con el CLI</h2>
-      <div class="docs-prose">
-        <p>
-          Si prefieres ser dueño del código fuente dentro de tu repositorio, el CLI integrado copia únicamente los componentes elegidos junto con sus dependencias internas, sus estilos CSS y su README de referencia (sin sobrescribir tus archivos salvo que pases <code>--force</code>).
-        </p>
-      </div>
-      <CodeBlock client:visible code={cliCode} language="sh" title="terminal" />
     </section>
 
     <section class="doc-section" id="estilos-y-temas" aria-labelledby="estilos-title">

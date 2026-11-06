@@ -17,7 +17,6 @@ interface Props {
 const { name, kind, compact = false } = Astro.props;
 const PKG = '@yewdiel21/motion-kit';
 const COMMAND = `${compact ? 'npm i' : 'npm install'} ${PKG} gsap`;
-const CLI_COMMAND = name ? `npx ${PKG} add ${name} --react --elements` : null;
 const pascal = (value: string) => value.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
 
 /** Entries whose exports do not follow create<Name> / <Name> / mk-<name>. */
@@ -60,15 +59,6 @@ const imports = lines.join('\n');
       )}
     </button>
   </div>
-  {!compact && CLI_COMMAND && (
-    <div class="install-row">
-      <span class="install-prompt" aria-hidden="true">$</span>
-      <code class="install-code" data-copy-source>{CLI_COMMAND}</code>
-      <button type="button" class="mk-button mk-button--tonal install-copy" data-copy aria-label="Copiar comando CLI">
-        Copiar CLI
-      </button>
-    </div>
-  )}
   {imports && (
     <CodeBlock client:visible code={imports} language="ts" title={name ? `${name}.ts` : 'motion-kit.ts'} copyLabel="Copiar imports" />
   )}

@@ -1,0 +1,161 @@
+/* glow-card demo — a pricing bento on the theme surfaces: one tall plan, two live figures, two compact plans.
+   The accent only marks the chosen plan. */
+.glow-demo {
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--mk-text);
+  font-family: var(--mk-font);
+}
+
+.glow-demo__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.glow-demo__grid > .mk-glow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+}
+
+.glow-demo__grid > .glow-demo__main {
+  grid-column: span 6;
+  grid-row: span 3;
+  gap: 0.85rem;
+  padding: 1.25rem;
+}
+
+.glow-demo__grid > .glow-demo__stat {
+  grid-column: span 3;
+  gap: 0.5rem;
+}
+
+.glow-demo__grid > .glow-demo__row {
+  flex-direction: row;
+  grid-column: span 6;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.glow-demo__eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.glow-demo__tag {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--mk-accent);
+  color: var(--mk-on-accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.glow-demo__tag[hidden] {
+  display: none;
+}
+
+.glow-demo__price {
+  margin: 0;
+  font-size: clamp(2.25rem, 8cqi, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.glow-demo__note {
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.8125rem;
+}
+
+.glow-demo__list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.15rem 0 auto;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.glow-demo__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.glow-demo__list .mk-icon {
+  color: var(--mk-muted);
+  font-size: 17px;
+}
+
+.glow-demo__figure {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.glow-demo__period {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+.glow-demo__period .mk-icon {
+  font-size: 14px;
+}
+
+.glow-demo__compact {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.glow-demo__compact strong {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.glow-demo__compact span {
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.glow-demo__pick {
+  flex: none;
+  min-width: 5.25rem;
+}
+
+.glow-demo__main .glow-demo__pick {
+  width: 100%;
+}
+
+@container (max-width: 520px) {
+  .glow-demo__grid > :is(.glow-demo__main, .glow-demo__row) {
+    grid-column: span 12;
+    grid-row: auto;
+  }
+  .glow-demo__grid > .glow-demo__stat {
+    grid-column: span 6;
+  }
+  .glow-demo__list {
+    margin-bottom: 0.25rem;
+  }
+}
