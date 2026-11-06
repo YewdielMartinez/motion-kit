@@ -132,3 +132,20 @@ describe('scroll island', () => {
     expect(root.style.scrollBehavior).toBe('smooth');
   });
 });
+
+describe('scroll island over a hidden scroller', () => {
+  test('stays hidden while the scroller is hidden (a collapsed tab) and returns when it shows', () => {
+    const { root, scrollTo } = scroller();
+    let visible = false;
+    (root as HTMLElement & { checkVisibility: () => boolean }).checkVisibility = () => visible;
+    createScrollIsland(root, { persistent: true });
+    expect(island().dataset.mkState).toBe('hidden');
+    scrollTo(450);
+    expect(island().dataset.mkState).toBe('hidden');
+    pointer(490, 250);
+    expect(island().dataset.mkState).toBe('hidden');
+    visible = true;
+    window.dispatchEvent(new Event('resize'));
+    expect(island().dataset.mkState).toBe('bar');
+  });
+});

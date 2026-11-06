@@ -110,6 +110,7 @@ import { MkLiquidGlassElement } from '../components/liquid-glass/element';
 import { MkGlassSwitchElement } from '../components/glass-switch/element';
 import { MkSlideConfirmElement } from '../components/slide-confirm/element';
 import { MkFuseButtonElement } from '../components/fuse-button/element';
+import { MkVoiceAuraElement } from '../components/voice-aura/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -225,6 +226,7 @@ export { MkLiquidGlassElement } from '../components/liquid-glass/element';
 export { MkGlassSwitchElement } from '../components/glass-switch/element';
 export { MkSlideConfirmElement } from '../components/slide-confirm/element';
 export { MkFuseButtonElement } from '../components/fuse-button/element';
+export { MkVoiceAuraElement } from '../components/voice-aura/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -340,6 +342,7 @@ export const ELEMENTS = {
   'mk-glass-switch': MkGlassSwitchElement,
   'mk-slide-confirm': MkSlideConfirmElement,
   'mk-fuse-button': MkFuseButtonElement,
+  'mk-voice-aura': MkVoiceAuraElement,
   // new-component:entries
 } as const;
 

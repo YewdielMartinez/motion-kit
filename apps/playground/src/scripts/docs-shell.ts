@@ -111,10 +111,9 @@ export function toggleColorModeWithTransition(
 export function initDocsShell(): () => void {
   registerMotion();
   // The switch starts on the saved mode (the head script already applied it).
-  document
-    .querySelector('[data-mode-toggle]')
-    ?.toggleAttribute('checked', document.documentElement.dataset.mkMode !== 'light');
-  defineElements(['mk-select', 'mk-wheel-picker', 'mk-theme-picker', 'mk-glass-switch']);
+  const modeInput = document.querySelector<HTMLInputElement>('input[data-mode-toggle]');
+  if (modeInput) modeInput.checked = document.documentElement.dataset.mkMode !== 'light';
+  defineElements(['mk-select', 'mk-wheel-picker', 'mk-theme-picker']);
   initTheme({ default: 'oled', mode: 'dark' });
 
   const abort = new AbortController();
@@ -176,23 +175,19 @@ export function initDocsShell(): () => void {
   syncColorScheme();
   document.addEventListener('mk:theme', syncColorScheme, listen);
 
-  // The glass switch only reports (on = dark); the shell owns the theme, and the
-  // switch follows changes from elsewhere (design page, another tab).
-  const modeSwitch = document.querySelector<HTMLElement & { checked: boolean }>('[data-mode-toggle]');
-  if (modeSwitch) {
-    modeSwitch.addEventListener(
-      'mk:change',
-      event => {
-        const { checked } = (event as CustomEvent<{ checked: boolean }>).detail;
-        toggleColorModeWithTransition(modeSwitch, checked ? 'dark' : 'light');
-      },
+  // A plain switch (native checkbox, on = dark): it flips at once and the page follows
+  // with the circular reveal. It also follows changes from elsewhere (design page).
+  if (modeInput) {
+    modeInput.addEventListener(
+      'change',
+      () => toggleColorModeWithTransition(modeInput, modeInput.checked ? 'dark' : 'light'),
       listen,
     );
     document.addEventListener(
       'mk:theme',
       () => {
         const dark = getTheme().resolved === 'dark';
-        if (modeSwitch.checked !== dark) modeSwitch.checked = dark;
+        if (modeInput.checked !== dark) modeInput.checked = dark;
       },
       listen,
     );
@@ -282,12 +277,31 @@ export function initDocsShell(): () => void {
       focusable: false,
     });
     disposables.push(scrollArea);
-    const activeLink = sidebarScroll.querySelector<HTMLElement>('.docs-sidebar__link--component[aria-current="page"]');
+    // The sidebar keeps its place from page to page, and the current entry is always
+    // in view: restore the last scroll, then centre the entry if it is off screen.
+    // (Positions come from boxes: links sit in positioned groups, so offsetTop would be
+    // relative to the group and the sidebar used to jump back to the top.)
+    const viewport = sidebarScroll.querySelector<HTMLElement>('[data-mk-scroll-viewport]') ?? sidebarScroll;
+    const SIDEBAR_KEY = 'mk-docs-sidebar-scroll';
+    try {
+      const saved = Number(sessionStorage.getItem(SIDEBAR_KEY));
+      if (Number.isFinite(saved) && saved > 0) viewport.scrollTop = saved;
+    } catch {}
+    const activeLink = sidebarScroll.querySelector<HTMLElement>('.docs-sidebar__link[aria-current="page"]');
     if (activeLink) {
-      const viewport = sidebarScroll.querySelector<HTMLElement>('[data-mk-scroll-viewport]') ?? sidebarScroll;
-      const offset = activeLink.offsetTop - viewport.clientHeight / 2 + activeLink.clientHeight / 2;
-      if (offset > 40) viewport.scrollTop = offset;
+      const frame = viewport.getBoundingClientRect();
+      const box = activeLink.getBoundingClientRect();
+      if (box.top < frame.top + 24 || box.bottom > frame.bottom - 24) {
+        viewport.scrollTop += box.top - frame.top - (frame.height - box.height) / 2;
+      }
     }
+    const saveSidebar = () => {
+      try {
+        sessionStorage.setItem(SIDEBAR_KEY, String(Math.round(viewport.scrollTop)));
+      } catch {}
+    };
+    viewport.addEventListener('scroll', saveSidebar, { passive: true, signal: abort.signal });
+    window.addEventListener('pagehide', saveSidebar, listen);
 
     const sidebarNav = sidebarScroll.querySelector<HTMLElement>('[data-sidebar-nav]');
     const sidebarPill = sidebarScroll.querySelector<HTMLElement>('[data-sidebar-hover-pill]');

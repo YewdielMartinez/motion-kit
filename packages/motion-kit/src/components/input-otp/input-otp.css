@@ -13,6 +13,8 @@ mk-input-otp {
 }
 
 :is(.mk-input-otp, mk-input-otp) [data-mk-otp-slots] {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--mk-otp-gap);
@@ -174,6 +176,7 @@ mk-input-otp {
 /* The native input: transparent, its characters spaced to sit over the slots so clicks place the caret. */
 :is(.mk-input-otp, mk-input-otp) [data-mk-otp-input] {
   position: absolute;
+  z-index: 2;
   inset: 0;
   box-sizing: border-box;
   width: 100%;
@@ -233,4 +236,18 @@ mk-input-otp {
   .mk-input-otp__slot[data-mk-active]:not([data-mk-filled]) > .mk-input-otp__caret {
     animation: none !important;
   }
+}
+
+/* Success fuse: the blobs behind the slots that melt into the gaps (engine, goo filter). */
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-fuse] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+:is(.mk-input-otp, mk-input-otp) [data-mk-otp-fuse] > span {
+  position: absolute;
+  background: var(--mk-otp-accent, var(--mk-accent));
+  transform-origin: 50% 50%;
 }

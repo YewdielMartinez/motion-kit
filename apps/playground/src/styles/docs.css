@@ -1380,3 +1380,47 @@ html[data-doc-framework='react'] [data-framework-only='vanilla'] {
     display: none;
   }
 }
+
+/* Light / dark: a plain kit switch between a sun and a moon. */
+.docs-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  cursor: pointer;
+}
+.docs-theme-switch .mk-switch {
+  width: 44px;
+  height: 26px;
+}
+.docs-theme-switch .mk-switch::before {
+  left: 6px;
+  width: 13px;
+  height: 13px;
+}
+.docs-theme-switch .mk-switch:checked::before {
+  left: 21px;
+  width: 19px;
+  height: 19px;
+}
+.docs-theme-switch__icon {
+  font-size: 16px;
+  color: var(--mk-muted);
+  transition: color 0.2s ease;
+}
+html:not([data-mk-mode='light']) .docs-theme-switch__icon[data-theme-icon='dark'],
+html[data-mk-mode='light'] .docs-theme-switch__icon[data-theme-icon='light'] {
+  color: var(--mk-text);
+}
+@media (max-width: 640px) {
+  .docs-theme-switch__icon {
+    display: none;
+  }
+}
+.docs-theme-switch .mk-switch:active::before {
+  width: 22px;
+  height: 22px;
+}
+.docs-theme-switch .mk-switch:checked:active::before {
+  left: 18px;
+}

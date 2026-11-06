@@ -1,0 +1,175 @@
+/* voice-aura — a living colour field anchored to the bottom of its container (a voice assistant's aura).
+   Decorative: never takes clicks and sits under the content. The engine writes transforms and opacity only;
+   the colours crossfade here through registered custom properties. Palettes come from the theme's roles. */
+@property --mk-voice-aura-c1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --mk-voice-aura-c2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --mk-voice-aura-c3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+.mk-voice-aura,
+mk-voice-aura {
+  --mk-voice-aura-height: 55%;
+  --mk-voice-aura-fade: 0.9s;
+  /* idle: the accent at rest. */
+  --mk-voice-aura-idle-1: var(--mk-accent);
+  --mk-voice-aura-idle-2: var(--md-sys-color-tertiary, var(--mk-accent));
+  --mk-voice-aura-idle-3: color-mix(in oklab, var(--mk-accent) 55%, var(--mk-secondary-soft));
+  /* listening: the user's voice, accent and secondary. */
+  --mk-voice-aura-listening-1: var(--mk-accent);
+  --mk-voice-aura-listening-2: var(--md-sys-color-secondary, var(--mk-accent));
+  --mk-voice-aura-listening-3: color-mix(in oklab, var(--mk-accent) 70%, var(--mk-text));
+  /* speaking: the assistant's voice, led by the tertiary role. */
+  --mk-voice-aura-speaking-1: var(--md-sys-color-tertiary, var(--mk-accent));
+  --mk-voice-aura-speaking-2: var(--mk-accent);
+  --mk-voice-aura-speaking-3: color-mix(in oklab, var(--md-sys-color-tertiary, var(--mk-accent)) 60%, var(--mk-accent-soft));
+  /* thinking: a quieter mix that shimmers. */
+  --mk-voice-aura-thinking-1: color-mix(in oklab, var(--mk-accent) 70%, var(--mk-bg));
+  --mk-voice-aura-thinking-2: color-mix(in oklab, var(--md-sys-color-tertiary, var(--mk-accent)) 60%, var(--mk-bg));
+  --mk-voice-aura-thinking-3: var(--mk-secondary-soft);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+  height: var(--mk-voice-aura-height);
+  overflow: hidden;
+  opacity: var(--mk-voice-aura-strength, 1);
+  border-radius: inherit;
+  pointer-events: none;
+  contain: layout paint style;
+  -webkit-mask-image: linear-gradient(to top, #000 42%, rgb(0 0 0 / 0.55) 70%, transparent);
+  mask-image: linear-gradient(to top, #000 42%, rgb(0 0 0 / 0.55) 70%, transparent);
+}
+
+/* On a light surface the same colours read heavier: a lighter touch. */
+@media (prefers-color-scheme: light) {
+  :where(:root:not([data-mk-mode='dark'])) :is(.mk-voice-aura, mk-voice-aura) {
+    --mk-voice-aura-strength: 0.78;
+  }
+}
+
+:where(:root[data-mk-mode='light']) :is(.mk-voice-aura, mk-voice-aura) {
+  --mk-voice-aura-strength: 0.78;
+}
+
+[data-mk-aura-field] {
+  --mk-voice-aura-c1: var(--mk-voice-aura-idle-1);
+  --mk-voice-aura-c2: var(--mk-voice-aura-idle-2);
+  --mk-voice-aura-c3: var(--mk-voice-aura-idle-3);
+  position: absolute;
+  inset: 0;
+  display: block;
+  isolation: isolate;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    --mk-voice-aura-c1 var(--mk-voice-aura-fade) var(--mk-ease-flow),
+    --mk-voice-aura-c2 var(--mk-voice-aura-fade) var(--mk-ease-flow),
+    --mk-voice-aura-c3 var(--mk-voice-aura-fade) var(--mk-ease-flow);
+  will-change: transform, opacity;
+}
+
+:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='listening'] /* On a light surface the same colours read heavier: a lighter touch. */
+@media (prefers-color-scheme: light) {
+  :where(:root:not([data-mk-mode='dark'])) :is(.mk-voice-aura, mk-voice-aura) {
+    --mk-voice-aura-strength: 0.78;
+  }
+}
+
+:where(:root[data-mk-mode='light']) :is(.mk-voice-aura, mk-voice-aura) {
+  --mk-voice-aura-strength: 0.78;
+}
+
+[data-mk-aura-field] {
+  --mk-voice-aura-c1: var(--mk-voice-aura-listening-1);
+  --mk-voice-aura-c2: var(--mk-voice-aura-listening-2);
+  --mk-voice-aura-c3: var(--mk-voice-aura-listening-3);
+}
+
+:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='speaking'] /* On a light surface the same colours read heavier: a lighter touch. */
+@media (prefers-color-scheme: light) {
+  :where(:root:not([data-mk-mode='dark'])) :is(.mk-voice-aura, mk-voice-aura) {
+    --mk-voice-aura-strength: 0.78;
+  }
+}
+
+:where(:root[data-mk-mode='light']) :is(.mk-voice-aura, mk-voice-aura) {
+  --mk-voice-aura-strength: 0.78;
+}
+
+[data-mk-aura-field] {
+  --mk-voice-aura-c1: var(--mk-voice-aura-speaking-1);
+  --mk-voice-aura-c2: var(--mk-voice-aura-speaking-2);
+  --mk-voice-aura-c3: var(--mk-voice-aura-speaking-3);
+}
+
+:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='thinking'] /* On a light surface the same colours read heavier: a lighter touch. */
+@media (prefers-color-scheme: light) {
+  :where(:root:not([data-mk-mode='dark'])) :is(.mk-voice-aura, mk-voice-aura) {
+    --mk-voice-aura-strength: 0.78;
+  }
+}
+
+:where(:root[data-mk-mode='light']) :is(.mk-voice-aura, mk-voice-aura) {
+  --mk-voice-aura-strength: 0.78;
+}
+
+[data-mk-aura-field] {
+  --mk-voice-aura-c1: var(--mk-voice-aura-thinking-1);
+  --mk-voice-aura-c2: var(--mk-voice-aura-thinking-2);
+  --mk-voice-aura-c3: var(--mk-voice-aura-thinking-3);
+}
+
+/* Soft blobs: a radial falloff to nothing at their edge, so no blur filter is needed. */
+[data-mk-aura-blob] {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--mk-aura-color) 0%,
+    color-mix(in oklab, var(--mk-aura-color) 72%, transparent) 30%,
+    color-mix(in oklab, var(--mk-aura-color) 26%, transparent) 62%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+
+/* The bright floor that anchors the field to the edge. */
+[data-mk-aura-floor] {
+  position: absolute;
+  right: -15%;
+  bottom: 0;
+  left: -15%;
+  display: block;
+  height: 34%;
+  background: radial-gradient(
+    farthest-side at 50% 100%,
+    var(--mk-voice-aura-c1) 0%,
+    color-mix(in oklab, var(--mk-voice-aura-c2) 55%, transparent) 46%,
+    transparent 100%
+  );
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mk-aura-field] {
+    --mk-voice-aura-fade: 0.2s;
+  }
+}

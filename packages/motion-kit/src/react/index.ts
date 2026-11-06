@@ -203,3 +203,4 @@ export { LiquidGlass, type LiquidGlassProps } from '../components/liquid-glass/r
 export { GlassSwitch, type GlassSwitchProps } from '../components/glass-switch/react';
 export { SlideConfirm, type SlideConfirmProps } from '../components/slide-confirm/react';
 export { FuseButton, type FuseButtonProps } from '../components/fuse-button/react';
+export { VoiceAura, type VoiceAuraProps } from '../components/voice-aura/react';

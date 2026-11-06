@@ -135,3 +135,20 @@ describe('hover-card', () => {
     instance.destroy();
   });
 });
+
+describe('hover-card edge placement', () => {
+  test('it shifts by the panel layout width, not its scaled entrance box', () => {
+    const root = mount('<div><button data-mk-hover-trigger>Preview</button><section data-mk-hover-panel hidden>x</section></div>').firstElementChild as HTMLElement;
+    const panel = root.querySelector<HTMLElement>('section')!;
+    const box = (left: number, width: number) => () => ({ left, width, right: left + width, top: 300, bottom: 340, height: 40, x: left, y: 300, toJSON: () => ({}) }) as DOMRect;
+    root.getBoundingClientRect = box(innerWidth - 100, 100);
+    root.querySelector('button')!.getBoundingClientRect = box(innerWidth - 100, 100);
+    panel.getBoundingClientRect = box(innerWidth - 100, 210); // scale(.7) of 300
+    Object.defineProperty(panel, 'offsetWidth', { value: 300 });
+    Object.defineProperty(panel, 'offsetHeight', { value: 100 });
+    const instance = createHoverCard(root, { openDelay: 0 });
+    instance.open();
+    expect(root.style.getPropertyValue('--mk-hover-shift')).toBe(`${innerWidth - 12 - 300 - (innerWidth - 100)}px`);
+    instance.destroy();
+  });
+});

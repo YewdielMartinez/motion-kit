@@ -320,3 +320,4 @@ export { createLiquidGlass, type LiquidGlassOptions, type LiquidGlassInstance } 
 export { createGlassSwitch, type GlassSwitchOptions, type GlassSwitchInstance } from './components/glass-switch/engine';
 export { createSlideConfirm, type SlideConfirmOptions, type SlideConfirmInstance } from './components/slide-confirm/engine';
 export { createFuseButton, type FuseButtonOptions, type FuseButtonInstance } from './components/fuse-button/engine';
+export { createVoiceAura, VOICE_AURA_STATES, type VoiceAuraOptions, type VoiceAuraInstance, type VoiceAuraState, type VoiceAuraColors, type VoiceAuraConnectOptions } from './components/voice-aura/engine';

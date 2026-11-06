@@ -13,14 +13,66 @@ import '../_shared/ui-demo.css';
     </div>
     <p class="ui-out" aria-live="polite" data-out>Nada confirmado</p>
   </article>
+  <article class="ui-card" data-trash>
+    <div>
+      <h3>Vaciar la papelera</h3>
+      <p class="ui-meta" data-trash-meta>3 elementos se borrarán para siempre.</p>
+    </div>
+    <ul class="ui-summary" data-trash-list></ul>
+    <p class="ui-meta" data-trash-empty hidden>La papelera está vacía.</p>
+    <div class="ui-row">
+      <mk-hold-confirm class="mk-hold-confirm" duration="1200" holding-label="Sigue pulsando…" done-label="Papelera vacía" data-trash-hold><button>Vaciar papelera</button></mk-hold-confirm>
+      <button type="button" class="mk-button mk-button--text" data-trash-restore>Restaurar</button>
+    </div>
+  </article>
 </div>
 
 <script>
+  import { cascadeOut, popIn, TRASH } from './trash';
   const root = document.querySelector<HTMLElement>('[data-hold-demo]')!;
   const out = root.querySelector<HTMLElement>('[data-out]')!;
+  const trash = root.querySelector<HTMLElement>('[data-trash]')!;
+  const list = trash.querySelector<HTMLElement>('[data-trash-list]')!;
+  const meta = trash.querySelector<HTMLElement>('[data-trash-meta]')!;
+  const empty = trash.querySelector<HTMLElement>('[data-trash-empty]')!;
+  const hold = trash.querySelector<HTMLElement>('[data-trash-hold]')!;
   let count = 0;
+  let cancel = () => {};
+
+  const fill = () => {
+    cancel();
+    list.replaceChildren(
+      ...TRASH.map((name) => {
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = name;
+        const size = document.createElement('strong');
+        size.textContent = '12 KB';
+        li.append(label, size);
+        return li;
+      }),
+    );
+    empty.hidden = true;
+    meta.textContent = `${TRASH.length} elementos se borrarán para siempre.`;
+    hold.removeAttribute('disabled');
+  };
+  fill();
+
   root.addEventListener('mk:confirm', (event) => {
+    const target = event.target as HTMLElement;
+    if (target === hold) {
+      cancel();
+      cancel = cascadeOut([...list.children] as HTMLElement[], () => {
+        list.replaceChildren();
+        empty.hidden = false;
+        meta.textContent = 'Nada que borrar.';
+        hold.setAttribute('disabled', '');
+        popIn(empty);
+      });
+      return;
+    }
     count += 1;
-    out.textContent = `${count} ${count === 1 ? 'confirmación' : 'confirmaciones'} · última: ${(event.target as HTMLElement).getAttribute('done-label')}`;
+    out.textContent = `${count} ${count === 1 ? 'confirmación' : 'confirmaciones'} · última: ${target.getAttribute('done-label')}`;
   });
+  trash.querySelector('[data-trash-restore]')!.addEventListener('click', fill);
 </script>

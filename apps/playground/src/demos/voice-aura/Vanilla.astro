@@ -1,0 +1,157 @@
+---
+import './demo.css';
+import { LINES, PALETTES, STATES, STATUS } from './content';
+---
+<div class="aura-demo" data-aura-demo data-state="idle">
+  <section class="aura-demo__stage" aria-label="Asistente de voz">
+    <mk-voice-aura class="mk-voice-aura" data-customize-target data-aura></mk-voice-aura>
+    <div class="aura-demo__head">
+      <p class="aura-demo__eyebrow">Asistente</p>
+      <p class="aura-demo__status" role="status" data-aura-status>{STATUS.idle}</p>
+    </div>
+    <p class="aura-demo__line" data-aura-line>{LINES.idle}</p>
+    <div class="aura-demo__dock">
+      <button type="button" class="aura-demo__mic" aria-pressed="false" aria-label="Micrófono" data-aura-mic>
+        <span class="mk-icon" aria-hidden="true">mic</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="aura-demo__controls">
+    <div class="aura-demo__row">
+      <div class="mk-segmented" aria-label="Probar un estado" data-aura-states>
+        {STATES.map((item, i) => <button type="button" data-mk-tab data-value={item.value} aria-selected={i === 0 ? 'true' : undefined}>{item.label}</button>)}
+        <span data-mk-indicator></span>
+      </div>
+      <div class="mk-segmented" aria-label="Colores" data-aura-palette>
+        {PALETTES.map((item, i) => <button type="button" data-mk-tab data-value={item.value} aria-selected={i === 0 ? 'true' : undefined}>{item.label}</button>)}
+        <span data-mk-indicator></span>
+      </div>
+    </div>
+    <div class="aura-demo__sliders">
+      <div class="aura-demo__field">
+        <span class="aura-demo__label" aria-hidden="true">Velocidad</span>
+        <mk-range-slider class="mk-range-slider" min="0" max="3" step="0.1" label="Velocidad" data-aura-speed>
+          <div data-mk-range-track><input type="range" min="0" max="3" step="0.1" value="1" data-mk-range-input /></div>
+          <output data-mk-range-output></output>
+        </mk-range-slider>
+      </div>
+      <div class="aura-demo__field">
+        <span class="aura-demo__label" aria-hidden="true">Expresividad</span>
+        <mk-range-slider class="mk-range-slider" min="0" max="1" step="0.05" label="Expresividad" data-aura-expressiveness>
+          <div data-mk-range-track><input type="range" min="0" max="1" step="0.05" value="0.6" data-mk-range-input /></div>
+          <output data-mk-range-output></output>
+        </mk-range-slider>
+      </div>
+    </div>
+    <p class="aura-demo__note">El micrófono se analiza en tu navegador (nada sale de él). «Habla» y «Escucha» sin micrófono usan una voz simulada.</p>
+  </div>
+</div>
+
+<script>
+  import { createTabs, press, shake, type VoiceAuraState } from '@yewdiel21/motion-kit';
+  import type { MkRangeSliderElement, MkVoiceAuraElement } from '@yewdiel21/motion-kit/elements';
+  import { LINES, MIC_DENIED, SPECTRUM, STATES, STATUS } from './content';
+  import { speak, type Speech } from './speech';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-aura-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const aura = root.querySelector<MkVoiceAuraElement>('[data-aura]')!;
+    const status = root.querySelector<HTMLElement>('[data-aura-status]')!;
+    const line = root.querySelector<HTMLElement>('[data-aura-line]')!;
+    const mic = root.querySelector<HTMLButtonElement>('[data-aura-mic]')!;
+    const speed = root.querySelector<MkRangeSliderElement>('[data-aura-speed]')!;
+    const expressiveness = root.querySelector<MkRangeSliderElement>('[data-aura-expressiveness]')!;
+    let speech: Speech | null = null;
+    let micOn = false;
+    let asking = false;
+    let syncing = false;
+
+    const show = (state: VoiceAuraState, text = STATUS[state]) => {
+      root.dataset.state = state;
+      delete root.dataset.error;
+      aura.state = state;
+      status.textContent = text;
+      line.textContent = LINES[state];
+    };
+    const stopMic = () => {
+      if (!micOn) return;
+      micOn = false;
+      // The aura asked for the microphone, so disconnect() also stops its tracks.
+      aura.disconnect();
+      mic.setAttribute('aria-pressed', 'false');
+    };
+    /** A state picked in the segmented control: speaking and listening (without a mic) get a simulated voice. */
+    const preview = (state: VoiceAuraState) => {
+      speech?.stop();
+      speech = null;
+      if (state !== 'listening') stopMic();
+      show(state);
+      if (state === 'speaking') speech = speak((level) => aura.setLevel(level));
+      else if (state === 'listening' && !micOn) speech = speak((level) => aura.setLevel(level), { energy: 0.7 });
+    };
+    const states = createTabs(root.querySelector<HTMLElement>('[data-aura-states]'), {
+      onSelect: (_index, tab) => {
+        if (!syncing) preview(tab.dataset.value as VoiceAuraState);
+      },
+    });
+    const select = (state: VoiceAuraState) => {
+      syncing = true;
+      states.select(STATES.findIndex((item) => item.value === state));
+      syncing = false;
+    };
+
+    createTabs(root.querySelector<HTMLElement>('[data-aura-palette]'), {
+      onSelect: (_index, tab) => {
+        if (tab.dataset.value === 'spectrum') aura.setAttribute('colors', JSON.stringify(SPECTRUM));
+        else aura.removeAttribute('colors');
+      },
+    });
+
+    mic.addEventListener('click', async () => {
+      if (asking) return;
+      press(mic);
+      if (micOn) {
+        stopMic();
+        select('idle');
+        show('idle');
+        return;
+      }
+      speech?.stop();
+      speech = null;
+      asking = true;
+      mic.setAttribute('aria-busy', 'true');
+      try {
+        await aura.connectMicrophone();
+        micOn = true;
+        mic.setAttribute('aria-pressed', 'true');
+        select('listening');
+        show('listening');
+      } catch {
+        shake(mic);
+        select('idle');
+        show('idle', MIC_DENIED);
+        root.dataset.error = '';
+      } finally {
+        asking = false;
+        mic.removeAttribute('aria-busy');
+      }
+    });
+
+    // Sliders answer while you drag.
+    root.addEventListener('mk:input', (event) => {
+      const value = (event as CustomEvent<{ value: number }>).detail.value;
+      if (event.target === speed) aura.setAttribute('speed', String(value));
+      else if (event.target === expressiveness) aura.setAttribute('expressiveness', String(value));
+    });
+
+    // The page's «Personalizar» panel writes the same attributes: keep these sliders in step.
+    window.addEventListener('mk:customize', (event) => {
+      const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+      if (!speed.instance || !expressiveness.instance) return;
+      if (typeof values.speed === 'number' && speed.value !== values.speed) speed.setValue(values.speed, false);
+      if (typeof values.expressiveness === 'number' && expressiveness.value !== values.expressiveness) expressiveness.setValue(values.expressiveness, false);
+    });
+  }
+</script>

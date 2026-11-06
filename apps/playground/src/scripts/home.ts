@@ -34,6 +34,30 @@ const applyFace = (el: HTMLElement, face: Face) => {
 };
 
 /** Wait for the intro faces, but never longer than `limit` ms. */
+/*
+ * Local font trial (dev only). Fonts dropped in src/local-fonts/ (git-ignored) can be
+ * tried on the hero: the intro lands on them and the title uses them. The block is
+ * dropped from production builds (import.meta.env.DEV is false there), so the files
+ * never ship. Porky's is personal-use only: publishing it needs a commercial licence.
+ * ?hero=serif shows the published title for comparison.
+ */
+const TRIAL = { family: `"Porky's"`, file: 'porkys.ttf', name: "Porky's" };
+async function loadTrialFont(): Promise<Face | null> {
+  if (!import.meta.env.DEV) return null;
+  if (new URLSearchParams(location.search).get('hero') === 'serif') return null;
+  const files = import.meta.glob<string>('../local-fonts/*.{ttf,otf,woff,woff2}', { query: '?url', import: 'default' });
+  const load = files[`../local-fonts/${TRIAL.file}`];
+  if (!load) return null;
+  try {
+    const face = new FontFace(TRIAL.name, `url(${await load()})`);
+    document.fonts.add(await face.load());
+    document.documentElement.dataset.heroFont = 'trial';
+    return { family: `${TRIAL.family}, var(--mk-font)`, weight: 400, style: 'normal', tracking: '-0.01em' };
+  } catch {
+    return null;
+  }
+}
+
 async function fontsReady(limit: number) {
   if (!('fonts' in document)) return;
   const loads = ['Pinyon Script', 'Bagel Fat One', 'Unbounded', 'Instrument Serif'].map((family) =>
@@ -133,10 +157,13 @@ export function initHome(): () => void {
       stopSkip();
     });
 
-    void fontsReady(1400).then(() => {
+    void Promise.all([fontsReady(1400), loadTrialFont()]).then(([, trial]) => {
+      // The intro lands on the trial face (the last face is shared by the timeline's calls).
+      if (trial) Object.assign(FACES[FACES.length - 1]!, trial);
       if (!abort.signal.aborted) tl.play();
     });
   } else {
+    void loadTrialFont();
     delete root.dataset.homeIntro;
     const hero = [motion, kit, ...enter].filter((el): el is HTMLElement => !!el);
     const anim = blurIn(hero, { from: 'rise', stagger: 0.07 });

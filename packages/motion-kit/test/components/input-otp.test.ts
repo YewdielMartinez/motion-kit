@@ -45,9 +45,12 @@ describe('input-otp', () => {
     input.setSelectionRange(6, 6);
     fireEvent.input(input, { inputType: 'insertReplacementText' });
     expect(instance.value).toBe('098765');
+    // Arrows move a held slot: ArrowLeft from the end holds the last digit (typing replaces it, Backspace deletes it).
     const arrow = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
     input.dispatchEvent(arrow);
-    expect(arrow.defaultPrevented).toBe(false);
+    expect(arrow.defaultPrevented).toBe(true);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([5, 6]);
+    expect(slots.children[5]!.hasAttribute('data-mk-active')).toBe(true);
     input.setSelectionRange(2, 2);
     fireEvent.keyUp(input, { key: 'ArrowLeft' });
     expect(slots.children[2]!.hasAttribute('data-mk-active')).toBe(true);
@@ -130,5 +133,42 @@ describe('input-otp', () => {
     view.rerender(createElement(InputOtp, { length: 4, defaultValue: '0012', mask: true }));
     expect(input.value).toBe('0456');
     expect(view.container.querySelector('[data-mk-otp-slots]')!.textContent).toBe('••••');
+  });
+});
+
+
+describe('input-otp: held slots', () => {
+  test('a click on a filled slot holds its digit, so the first digit can be replaced or deleted', () => {
+    const { root, input, slots } = setup();
+    const instance = createInputOtp(root);
+    input.focus();
+    input.value = '4567';
+    input.setSelectionRange(4, 4);
+    fireEvent.input(input, { inputType: 'insertText' });
+    [...slots.children].forEach((slot, i) => {
+      (slot as HTMLElement).getBoundingClientRect = () => ({ left: i * 50, right: i * 50 + 44, top: 0, bottom: 56, width: 44, height: 56, x: i * 50, y: 0, toJSON() {} }) as DOMRect;
+    });
+    fireEvent.click(input, { clientX: 10 });
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 1]);
+    expect(slots.children[0]!.hasAttribute('data-mk-active')).toBe(true);
+    // Backspace on the held first digit deletes it (natively: the selection is removed).
+    input.value = '567';
+    input.setSelectionRange(0, 0);
+    fireEvent.input(input, { inputType: 'deleteContentBackward' });
+    expect(instance.value).toBe('567');
+    // Typing over a held digit replaces it and holds the next one.
+    fireEvent.click(input, { clientX: 60 });
+    expect([input.selectionStart, input.selectionEnd]).toEqual([1, 2]);
+    input.value = '597';
+    input.setSelectionRange(2, 2);
+    fireEvent.input(input, { inputType: 'insertText' });
+    expect(instance.value).toBe('597');
+    expect([input.selectionStart, input.selectionEnd]).toEqual([2, 3]);
+    // Home holds the first digit; End leaves a caret after the last.
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 1]);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3]);
+    instance.destroy();
   });
 });

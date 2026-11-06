@@ -101,13 +101,11 @@ const versionOptions = releases.slice(0, 10);
         <span data-mk-indicator></span>
       </div>
 
-      <mk-glass-switch
-        class="mk-glass-switch docs-theme-switch"
-        data-mode-toggle
-        icons="theme"
-        label="Modo oscuro"
-        checked
-      ></mk-glass-switch>
+      <label class="docs-theme-switch" title="Modo oscuro">
+        <span class="mk-icon docs-theme-switch__icon" data-theme-icon="light" aria-hidden="true">light_mode</span>
+        <input type="checkbox" role="switch" class="mk-switch" data-mode-toggle aria-label="Modo oscuro" checked />
+        <span class="mk-icon docs-theme-switch__icon" data-theme-icon="dark" aria-hidden="true">dark_mode</span>
+      </label>
 
       <a
         class="docs-icon-btn"

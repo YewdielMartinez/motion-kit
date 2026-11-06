@@ -57,7 +57,8 @@ export default function Demo() {
   // Windows in stacking order (last = front); closing ones stay until their exit ends.
   const [windows, setWindows] = useState<string[]>(['archivos']);
   const [closing, setClosing] = useState<string[]>([]);
-  const [time, setTime] = useState(clock);
+  // The server has no clock of the visitor: both first renders agree, then it ticks.
+  const [time, setTime] = useState('--:--');
   const countRef = useRef<HTMLSpanElement>(null);
   const appRef = useRef<HTMLElement>(null);
   const open = windows.filter((value) => !closing.includes(value));
@@ -67,6 +68,7 @@ export default function Demo() {
   const firstCount = useRef(open.length).current;
 
   useEffect(() => {
+    setTime(clock());
     const id = setInterval(() => setTime(clock()), 15000);
     return () => clearInterval(id);
   }, []);

@@ -94,6 +94,18 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
     const box = frame();
     return { top: box.top + INSET, height: Math.max(0, box.height - INSET * 2), right: box.right, left: box.left, bottom: box.bottom };
   };
+  /**
+   * The overlay lives in <body>, so it would draw over a scroller that is hidden
+   * (visibility: hidden, display: none, a collapsed tab): it only shows while the
+   * scroller does.
+   */
+  const shown = () => {
+    if (page) return true;
+    if (!root.isConnected) return false;
+    const check = (root as HTMLElement & { checkVisibility?: (options?: { visibilityProperty?: boolean }) => boolean }).checkVisibility;
+    return check ? check.call(root, { visibilityProperty: true }) : getComputedStyle(root).visibility !== 'hidden';
+  };
+  const rest = (): State => (options.persistent ? 'bar' : 'hidden');
   const range = () => Math.max(0, scroller.scrollHeight - scroller.clientHeight);
   const scrollable = () => range() > 1;
   const progress = () => (range() ? Math.min(1, Math.max(0, scroller.scrollTop / range())) : 0);
@@ -158,7 +170,7 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
 
   /** Move to a state; `follow` keeps the thumb on the position without a tween (while scrolling or dragging). */
   const go = (next: State, follow = false) => {
-    if (!scrollable()) next = 'hidden';
+    if (!scrollable() || !shown()) next = 'hidden';
     const changed = next !== state;
     state = next;
     island.dataset.mkState = next;
@@ -191,7 +203,8 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   scope.on(page ? window : root, 'scroll', onScroll, { passive: true });
   // A scroller inside the page moves with the page: the overlay follows it.
   if (!page) scope.on(window, 'scroll', () => state !== 'hidden' && place(), { passive: true, capture: true });
-  scope.on(window, 'resize', () => go(state, true));
+  // Resizes also come from tabs and panels showing the scroller again: a persistent bar returns.
+  scope.on(window, 'resize', () => go(state === 'hidden' ? rest() : state, true));
 
   const near = (x: number, y: number) => {
     if (state === 'island') {
@@ -213,7 +226,7 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
       onScroll();
       return;
     }
-    if (near(move.clientX, move.clientY)) {
+    if (near(move.clientX, move.clientY) && shown()) {
       if (state !== 'island' && scrollable()) {
         clearTimeout(hideTimer);
         paintText();
@@ -266,7 +279,7 @@ export function createScrollIsland(root: HTMLElement | null, options: ScrollIsla
   });
 
   paintText();
-  go(options.persistent ? 'bar' : 'hidden');
+  go(rest());
   if (typeof ResizeObserver === 'function') {
     const observer = scope.observe(new ResizeObserver(() => { paintText(); go(state, true); }));
     observer.observe(root);

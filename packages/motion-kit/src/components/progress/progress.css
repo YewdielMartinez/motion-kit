@@ -48,6 +48,12 @@ mk-progress {
   translate: -50% -50%;
 }
 
+/* Indeterminate: the segment sweeps through the track, so the track clips it
+   (only here: the head's light may overflow a determinate bar). */
+:is(.mk-progress, mk-progress)[data-mk-indeterminate] span[data-mk-part='track'] {
+  overflow: hidden;
+}
+
 :is(.mk-progress, mk-progress)[data-mk-indeterminate] [data-mk-part='bar'] {
   clip-path: none;
   width: 38%;

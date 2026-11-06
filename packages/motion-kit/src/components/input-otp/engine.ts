@@ -1,8 +1,9 @@
-import { gsap, EASE, registerMotion } from '../../core/gsap';
+import { gsap, EASE, ELASTIC, registerMotion } from '../../core/gsap';
 import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { inert, type Instance } from '../../core/types';
 import { press, ringPulse, shake } from '../../motion/micro';
+import { createGoo } from '../blob-nav/goo';
 
 /*
  * input-otp ("code slots"). One real input (one-time-code autofill, paste, native
@@ -263,12 +264,13 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
     const on = focused() && status !== 'success';
     const start = Math.min(length, input.selectionStart ?? value.length);
     const end = Math.min(length, input.selectionEnd ?? start);
-    const active = on && start === end ? Math.min(length - 1, start) : -1;
+    // A one-digit selection is how a filled slot is held (takeSlot): it reads as the active slot.
+    const active = on && end - start <= 1 ? Math.min(length - 1, start) : -1;
     cells.forEach((cell, i) => {
       const text = value[i] ? (options.mask ? '•' : value[i]!) : '';
       if (cell.char.textContent !== text) cell.char.textContent = text;
       cell.el.toggleAttribute('data-mk-active', i === active);
-      cell.el.toggleAttribute('data-mk-selected', on && start !== end && i >= start && i < end);
+      cell.el.toggleAttribute('data-mk-selected', on && end - start > 1 && i >= start && i < end);
       cell.el.toggleAttribute('data-mk-filled', i < value.length);
     });
     scope.attr(root, 'data-mk-complete', value.length === length ? '' : null);
@@ -328,9 +330,57 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
     );
   };
 
+  /**
+   * Success, the fuse-button way: behind the slots, one blob per filled slot bulges
+   * into the gaps under the kit's goo filter, so the separate fills melt into one
+   * shape; the wash (merge) then squares it off and the layer leaves. The digits
+   * stay crisp: only the blobs are filtered.
+   */
+  const fusing = new Set<() => void>();
+  const fuse = () => {
+    const filled = cells.filter((cell) => cell.shown);
+    if (filled.length < 2 || !root.getBoundingClientRect().width) return;
+    const layer = document.createElement('span');
+    layer.dataset.mkOtpFuse = '';
+    layer.setAttribute('aria-hidden', 'true');
+    const box = root.getBoundingClientRect();
+    const radius = getComputedStyle(cells[0]!.el).borderRadius;
+    const blobs = filled.map((cell) => {
+      const at = cell.el.getBoundingClientRect();
+      const blob = document.createElement('span');
+      Object.assign(blob.style, { left: `${at.left - box.left}px`, top: `${at.top - box.top}px`, width: `${at.width}px`, height: `${at.height}px`, borderRadius: radius });
+      layer.append(blob);
+      return { blob, width: at.width };
+    });
+    root.insertBefore(layer, slots);
+    const goo = createGoo(root, layer, { strength: 6, margin: 32 });
+    const gap = parseFloat(getComputedStyle(slots).columnGap) || 8;
+    const stretch = 1 + (gap * 1.5) / Math.max(1, blobs[0]!.width);
+    const end = () => {
+      timeline.kill();
+      goo.destroy();
+      layer.remove();
+      fusing.delete(end);
+    };
+    fusing.add(end);
+    goo.warm(0.12);
+    const timeline = gsap
+      .timeline({ onComplete: end })
+      .to(blobs.map((item) => item.blob), { scaleX: stretch, scaleY: 0.86, duration: 0.26, ease: 'power2.out', stagger: { each: 0.035, from: 'center' } }, 0)
+      .to(blobs.map((item) => item.blob), { scaleY: 1, duration: 0.7, ease: ELASTIC }, 0.26)
+      .call(() => merge(true, true), [], 0.3)
+      .call(() => goo.cool(0, 0.3), [], 0.55)
+      .to(layer, { opacity: 0, duration: 0.25, ease: 'power1.out' }, 0.95);
+    keep(timeline);
+  };
+  scope.add(() => {
+    for (const end of [...fusing]) end();
+  });
+
   /** Leave the current status's visuals (no reject is started or finished here). */
   const leave = (animate: boolean) => {
     if (status === 'success') {
+      for (const end of [...fusing]) end();
       merge(false, animate);
       scope.attr(input, 'readonly', baseReadonly);
     }
@@ -407,7 +457,8 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
       status = 'success';
       scope.attr(root, 'data-mk-status', 'success');
       scope.attr(input, 'readonly', '');
-      merge(true, animate);
+      if (animate && live() && cells.filter((cell) => cell.shown).length > 1) fuse();
+      else merge(true, animate);
       if (animate && live()) {
         keep(ringPulse(slots, 'color-mix(in srgb, var(--mk-otp-accent, var(--mk-accent)) 32%, transparent)'));
         keep(gsap.fromTo(slots, { scale: 1 }, { keyframes: { scale: [1, 1.035, 1] }, duration: 0.5, ease: EASE.pop, clearProps: 'scale,transform' }));
@@ -434,17 +485,54 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
     clearRejected();
   };
 
+  /**
+   * A filled slot is held whole, as native one-time-code fields do: the caret
+   * becomes a one-digit selection, so typing replaces that digit and Backspace or
+   * Delete removes it (a bare caret before the first digit could delete nothing).
+   * Past the last digit it is a plain caret.
+   */
+  const takeSlot = (index: number) => {
+    if (!focused()) return;
+    const at = Math.max(0, Math.min(index, value.length));
+    if (at < value.length) input.setSelectionRange(at, at + 1);
+    else input.setSelectionRange(value.length, value.length);
+    paint();
+  };
+  const slotAt = (x: number) =>
+    cells.findIndex((item) => {
+      const box = item.el.getBoundingClientRect();
+      return x >= box.left - 4 && x <= box.right + 4;
+    });
+
   scope.on(input, 'input', (event) => {
     if ((event as InputEvent).isComposing) return;
     const raw = input.value;
     const at = input.selectionStart ?? raw.length;
     const caret = clean(raw.slice(0, at)).length;
+    const type = (event as InputEvent).inputType ?? '';
     // A letter or symbol typed into a numeric code nudges the slot instead of landing.
-    if (/[^0-9]/.test(raw.slice(0, at)) && ((event as InputEvent).inputType ?? '').startsWith('insert')) keep(shake(cells[Math.min(length - 1, caret)]?.el, 3));
+    if (/[^0-9]/.test(raw.slice(0, at)) && type.startsWith('insert')) keep(shake(cells[Math.min(length - 1, caret)]?.el, 3));
     edited();
     setValue(raw);
-    input.setSelectionRange(caret, caret);
+    // Typing moves on to hold the next digit (to overwrite it); deleting leaves a caret.
+    if (type.startsWith('insert')) takeSlot(caret);
+    else input.setSelectionRange(caret, caret);
     paint();
+  });
+  scope.on(input, 'keydown', (event) => {
+    const key = event as KeyboardEvent;
+    if (key.shiftKey || key.altKey || key.ctrlKey || key.metaKey || input.disabled || status === 'success') return;
+    const start = input.selectionStart ?? value.length;
+    const end = input.selectionEnd ?? start;
+    const held = end - start === 1;
+    let to: number | null = null;
+    if (key.key === 'ArrowLeft') to = held || start === end ? start - 1 : start;
+    else if (key.key === 'ArrowRight') to = held ? start + 1 : end;
+    else if (key.key === 'Home' || key.key === 'ArrowUp') to = 0;
+    else if (key.key === 'End' || key.key === 'ArrowDown') to = value.length;
+    if (to === null) return;
+    key.preventDefault();
+    takeSlot(Math.max(0, to));
   });
   scope.on(input, 'compositionend', () => {
     edited();
@@ -478,7 +566,11 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
   scope.on(input, 'focus', refresh);
   scope.on(input, 'blur', refresh);
   scope.on(input, 'keyup', refresh);
-  scope.on(input, 'click', refresh);
+  scope.on(input, 'click', (event) => {
+    const index = slotAt((event as MouseEvent).clientX);
+    if (index >= 0 && status !== 'success' && !input.disabled) takeSlot(index);
+    else refresh();
+  });
   scope.on(document, 'selectionchange', () => {
     if (focused()) render();
   });

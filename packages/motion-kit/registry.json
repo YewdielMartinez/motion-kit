@@ -417,7 +417,7 @@
     "input-otp": {
       "kind": "component",
       "description": "Código de un solo uso con input nativo: cada cifra cae a su hueco con resorte, el error drena la fila y el éxito funde los huecos en una sola mancha.",
-      "files": ["components/input-otp/engine.ts", "components/input-otp/input-otp.css", "components/input-otp/README.md"],
+      "files": ["components/blob-nav/goo.ts", "components/input-otp/engine.ts", "components/input-otp/input-otp.css", "components/input-otp/README.md"],
       "element": "components/input-otp/element.ts",
       "react": "components/input-otp/react.tsx",
       "since": "0.10.0"
@@ -1431,6 +1431,14 @@
       "files": ["components/blob-nav/goo.ts", "components/fuse-button/engine.ts", "components/fuse-button/fuse-button.css", "components/fuse-button/README.md"],
       "element": "components/fuse-button/element.ts",
       "react": "components/fuse-button/react.tsx",
+      "since": "0.20.0"
+    },
+    "voice-aura": {
+      "kind": "component",
+      "description": "VoiceAura component (describe it).",
+      "files": ["components/voice-aura/engine.ts", "components/voice-aura/voice-aura.css", "components/voice-aura/README.md"],
+      "element": "components/voice-aura/element.ts",
+      "react": "components/voice-aura/react.tsx",
       "since": "0.20.0"
     }
   }

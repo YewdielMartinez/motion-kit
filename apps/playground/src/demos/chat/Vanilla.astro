@@ -1,15 +1,18 @@
 <div class="demo-stack">
   <div class="chat-box">
     <mk-chat id="chat-vanilla" background mic placeholder="Escribe un mensaje...">
+      <mk-voice-aura class="mk-voice-aura" height="48%"></mk-voice-aura>
       <div data-mk-message data-mk-role="assistant"><span data-mk-text>Hola. Escríbeme algo para probar el chat.</span></div>
     </mk-chat>
   </div>
-  <p class="out">Respuestas simuladas entre 0.2 y 1.6 s: si tardan más de 500 ms aparece «Pensando…» y se transforma en la respuesta. Escribe «borrar» para ver la barra de confirmación.</p>
+  <p class="out" role="status" id="chat-vanilla-voice">Aura en espera</p>
+  <p class="out">Respuestas simuladas entre 0.2 y 1.6 s: si tardan más de 500 ms aparece «Pensando…» y se transforma en la respuesta. Mientras piensa, el aura brilla despacio; cuando responde, sube con su voz simulada; con el micrófono, sigue tu voz. Escribe «borrar» para ver la barra de confirmación.</p>
 </div>
 
 <script>
-  import { audioEnergy, chatBackgroundOf, type AudioEnergy } from '@yewdiel21/motion-kit';
-  import type { MkChatElement } from '@yewdiel21/motion-kit/elements';
+  import { audioEnergy, chatBackgroundOf, type AudioEnergy, type VoiceAuraState } from '@yewdiel21/motion-kit';
+  import type { MkChatElement, MkVoiceAuraElement } from '@yewdiel21/motion-kit/elements';
+  import { speak, type Speech } from '../voice-aura/speech';
 
   const ANSWERS = [
     'Hecho. Lo apunto para mañana a primera hora.',
@@ -17,15 +20,67 @@
     'Listo, lo he movido a «Hecho».',
     'Puedo ayudarte con eso: ¿lo quieres como tarea o como nota?',
   ];
+  const VOICE: Record<VoiceAuraState, string> = {
+    idle: 'Aura en espera',
+    listening: 'Micrófono activo: el aura sigue tu voz',
+    thinking: 'El asistente está pensando',
+    speaking: 'El asistente está respondiendo',
+  };
   const chat = document.getElementById('chat-vanilla') as MkChatElement;
+  const aura = chat.querySelector<MkVoiceAuraElement>('mk-voice-aura')!;
+  const voice = document.getElementById('chat-vanilla-voice')!;
   let turn = 0;
+
+  // The aura: thinking while the answer is on its way, speaking while it is "read", then back to rest
+  // (listening again when the microphone is still on).
+  let meter: AudioEnergy | null = null;
+  let stream: MediaStream | null = null;
+  let speech: Speech | null = null;
+  let busy = false;
+  const setVoice = (state: VoiceAuraState) => {
+    aura.state = state;
+    voice.textContent = VOICE[state];
+  };
+  const rest = () => {
+    busy = false;
+    if (stream) {
+      setVoice('listening');
+      void aura.connect(stream);
+    } else setVoice('idle');
+  };
+  const think = () => {
+    busy = true;
+    speech?.stop();
+    speech = null;
+    // The microphone's level would cover the assistant's: it rests while the assistant has the turn.
+    aura.disconnect();
+    setVoice('thinking');
+  };
+  const talk = (text: string) => {
+    busy = true;
+    speech?.stop();
+    aura.disconnect();
+    setVoice('speaking');
+    // About 15 characters a second, like a voice reading the answer.
+    speech = speak((level) => aura.setLevel(level), {
+      duration: Math.min(9000, 900 + text.length * 62),
+      onEnd: () => {
+        speech = null;
+        rest();
+      },
+    });
+  };
+
   chat.addEventListener('mk:send', (event) => {
     const { text } = (event as CustomEvent<{ text: string }>).detail;
     chat.add('user', text);
     chat.pending();
+    think();
     const wait = 200 + Math.random() * 1400;
     setTimeout(() => {
-      const reply = chat.reply(ANSWERS[turn++ % ANSWERS.length]!);
+      const answer = ANSWERS[turn++ % ANSWERS.length]!;
+      const reply = chat.reply(answer);
+      talk(answer);
       if (/borrar/i.test(text) && reply) {
         const bar = document.createElement('div');
         bar.dataset.mkPart = 'confirm';
@@ -37,9 +92,7 @@
     }, wait);
   });
 
-  // The microphone drives the background (and the recording pulse).
-  let meter: AudioEnergy | null = null;
-  let stream: MediaStream | null = null;
+  // The microphone drives the background (and the recording pulse) and the aura.
   chat.addEventListener('click', async (event) => {
     if (!(event.target as Element).closest('[data-mk-part="mic"]')) return;
     const background = chatBackgroundOf(chat.querySelector('mk-chat-background'));
@@ -47,15 +100,22 @@
       meter.stop();
       stream?.getTracks().forEach((track) => track.stop());
       meter = null;
+      stream = null;
       background?.setEnergy(0);
       chat.setRecording(false);
+      if (!busy) {
+        aura.disconnect();
+        setVoice('idle');
+      }
       return;
     }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       meter = audioEnergy(stream, (energy) => background?.setEnergy(energy));
       chat.setRecording(true);
+      if (!busy) rest();
     } catch {
+      stream = null;
       chat.add('system', 'No hay micrófono disponible.');
     }
   });

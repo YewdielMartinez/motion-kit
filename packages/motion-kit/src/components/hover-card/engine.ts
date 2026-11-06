@@ -58,7 +58,11 @@ export function createHoverCard(root: HTMLElement | null, options: HoverCardOpti
     if (!opened || scope.disposed) return;
     root.style.removeProperty('--mk-hover-shift');
     const anchor = root.getBoundingClientRect();
-    const box = panel.getBoundingClientRect();
+    // Layout size, not the box on screen: during the entrance the panel is scaled (.7),
+    // which made it look narrower and the edge shift too small. (No layout box, e.g.
+    // jsdom: the measured box.)
+    const measured = panel.offsetWidth ? null : panel.getBoundingClientRect();
+    const box = measured ? { width: measured.width, height: measured.height } : { width: panel.offsetWidth, height: panel.offsetHeight };
     const view = { width: innerWidth, height: innerHeight };
     const need = box.height + GAP + EDGE;
     const above = anchor.top;

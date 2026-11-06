@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { GlassSwitch } from '@yewdiel21/motion-kit/react';
 import { useCustomize } from '../../lib/use-customize';
 import { ROWS } from './rows';
@@ -6,11 +6,13 @@ import './demo.css';
 
 type Name = (typeof ROWS)[number]['name'];
 
-const pageDark = () => typeof document === 'undefined' || document.documentElement.dataset.mkMode !== 'light';
+const pageDark = () => document.documentElement.dataset.mkMode !== 'light';
 
 export default function Demo() {
   const c = useCustomize();
-  const [values, setValues] = useState<Record<Name, boolean>>(() => ({ wifi: true, bluetooth: false, dark: pageDark(), airplane: false }));
+  const [values, setValues] = useState<Record<Name, boolean>>({ wifi: true, bluetooth: false, dark: true, airplane: false });
+  // The page's mode exists only in the browser: render dark like the server, then match it.
+  useEffect(() => setValues((all) => ({ ...all, dark: pageDark() })), []);
 
   const size = (c.size as 'sm' | 'md' | 'lg' | undefined) ?? 'md';
   const solid = (c.solid as boolean | undefined) ?? false;
