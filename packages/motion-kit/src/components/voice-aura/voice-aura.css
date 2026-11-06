@@ -84,52 +84,19 @@ mk-voice-aura {
   will-change: transform, opacity;
 }
 
-:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='listening'] /* On a light surface the same colours read heavier: a lighter touch. */
-@media (prefers-color-scheme: light) {
-  :where(:root:not([data-mk-mode='dark'])) :is(.mk-voice-aura, mk-voice-aura) {
-    --mk-voice-aura-strength: 0.78;
-  }
-}
-
-:where(:root[data-mk-mode='light']) :is(.mk-voice-aura, mk-voice-aura) {
-  --mk-voice-aura-strength: 0.78;
-}
-
-[data-mk-aura-field] {
+:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='listening'] [data-mk-aura-field] {
   --mk-voice-aura-c1: var(--mk-voice-aura-listening-1);
   --mk-voice-aura-c2: var(--mk-voice-aura-listening-2);
   --mk-voice-aura-c3: var(--mk-voice-aura-listening-3);
 }
 
-:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='speaking'] /* On a light surface the same colours read heavier: a lighter touch. */
-@media (prefers-color-scheme: light) {
-  :where(:root:not([data-mk-mode='dark'])) :is(.mk-voice-aura, mk-voice-aura) {
-    --mk-voice-aura-strength: 0.78;
-  }
-}
-
-:where(:root[data-mk-mode='light']) :is(.mk-voice-aura, mk-voice-aura) {
-  --mk-voice-aura-strength: 0.78;
-}
-
-[data-mk-aura-field] {
+:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='speaking'] [data-mk-aura-field] {
   --mk-voice-aura-c1: var(--mk-voice-aura-speaking-1);
   --mk-voice-aura-c2: var(--mk-voice-aura-speaking-2);
   --mk-voice-aura-c3: var(--mk-voice-aura-speaking-3);
 }
 
-:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='thinking'] /* On a light surface the same colours read heavier: a lighter touch. */
-@media (prefers-color-scheme: light) {
-  :where(:root:not([data-mk-mode='dark'])) :is(.mk-voice-aura, mk-voice-aura) {
-    --mk-voice-aura-strength: 0.78;
-  }
-}
-
-:where(:root[data-mk-mode='light']) :is(.mk-voice-aura, mk-voice-aura) {
-  --mk-voice-aura-strength: 0.78;
-}
-
-[data-mk-aura-field] {
+:is(.mk-voice-aura, mk-voice-aura)[data-mk-state='thinking'] [data-mk-aura-field] {
   --mk-voice-aura-c1: var(--mk-voice-aura-thinking-1);
   --mk-voice-aura-c2: var(--mk-voice-aura-thinking-2);
   --mk-voice-aura-c3: var(--mk-voice-aura-thinking-3);

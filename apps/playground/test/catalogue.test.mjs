@@ -365,16 +365,22 @@ test('built home presentation (/), docs catalogue (/components/), portfolio link
   const homeHtml = readFileSync(resolve(distDir, 'index.html'), 'utf8');
   const componentsHtml = readFileSync(resolve(distDir, 'components/index.html'), 'utf8');
 
-  // Home presentation (/) has full-width home-shell, mouse-reactive dot grid, Animate-UI hero with rotating text and CLI tabs, cascade docs, interactive lab, stretch-footer, sticky pill header, and portfolio links
+  // Home presentation (/): full-width home-shell, mouse-reactive dot grid, the typeface intro that settles into
+  // the "motion kit" title, package-manager tabs, the four-door bento (glow + fade entrance), stretch-footer,
+  // sticky pill header and portfolio links
   assert.match(homeHtml, /class="home-shell"/);
   assert.match(homeHtml, /data-home-bg/);
   assert.match(homeHtml, /data-dot-grid/);
-  assert.match(homeHtml, /data-hero-headline/);
-  assert.match(homeHtml, /data-hero-rotator/);
+  assert.match(homeHtml, /data-home-intro/);
+  assert.match(homeHtml, /data-intro-word/);
+  assert.match(homeHtml, /data-hero-motion/);
+  assert.match(homeHtml, /data-hero-kit/);
   assert.match(homeHtml, /data-hero-pm-tabs/);
-  assert.match(homeHtml, /data-mk="cascade"/);
-  assert.match(homeHtml, /data-home-lab/);
-  assert.match(homeHtml, /<mk-wheel-picker/);
+  assert.match(homeHtml, /data-home-bento/);
+  assert.equal(homeHtml.match(/data-home-door data-mk-fade-item/g)?.length, 4);
+  assert.match(homeHtml, /<mk-fade-content/);
+  // Personal-use trial fonts never ship: the hero's dev-only trial loads them by path, outside the bundle.
+  assert.doesNotMatch(homeHtml, /local-fonts|\.ttf/);
   assert.match(homeHtml, /data-mk="stretch-footer"/);
   assert.match(homeHtml, /data-mk-phantom/);
   assert.match(homeHtml, /data-mk-footer-title/);

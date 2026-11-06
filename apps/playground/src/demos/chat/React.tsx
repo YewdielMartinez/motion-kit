@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Chat, ChatBackground, MkIcon, VoiceAura } from '@yewdiel21/motion-kit/react';
 import { audioEnergy, chatBackgroundOf, type AudioEnergy, type VoiceAuraInstance, type VoiceAuraState } from '@yewdiel21/motion-kit';
 import { speak, type Speech } from '../voice-aura/speech';
+import { SPECTRUM } from '../voice-aura/content';
 
 interface Line {
   id: number;
@@ -100,7 +101,7 @@ export default function Demo() {
       <div className="chat-box" ref={box}>
         <Chat.Root onSend={send}>
           <ChatBackground />
-          <VoiceAura instanceRef={aura} state={shown} source={shown === 'listening' ? stream : null} height="48%" />
+          <VoiceAura instanceRef={aura} state={shown} source={shown === 'listening' ? stream : null} height="48%" colors={SPECTRUM} />
           <Chat.Messages pending={pending}>
             {lines.map((line) => (
               <Chat.Message key={line.id} role={line.role}>

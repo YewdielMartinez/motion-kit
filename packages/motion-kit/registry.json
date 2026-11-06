@@ -1435,7 +1435,7 @@
     },
     "voice-aura": {
       "kind": "component",
-      "description": "VoiceAura component (describe it).",
+      "description": "Aura de voz: un campo de color vivo que sube desde el borde inferior y respira, escucha, piensa o habla siguiendo el nivel del micrófono o de un audio.",
       "files": ["components/voice-aura/engine.ts", "components/voice-aura/voice-aura.css", "components/voice-aura/README.md"],
       "element": "components/voice-aura/element.ts",
       "react": "components/voice-aura/react.tsx",

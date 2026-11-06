@@ -45,11 +45,10 @@ const TRIAL = { family: `"Porky's"`, file: 'porkys.ttf', name: "Porky's" };
 async function loadTrialFont(): Promise<Face | null> {
   if (!import.meta.env.DEV) return null;
   if (new URLSearchParams(location.search).get('hero') === 'serif') return null;
-  const files = import.meta.glob<string>('../local-fonts/*.{ttf,otf,woff,woff2}', { query: '?url', import: 'default' });
-  const load = files[`../local-fonts/${TRIAL.file}`];
-  if (!load) return null;
+  // The dev server serves project files by path: the font never goes through the
+  // bundler, so a build can't pick it up (a glob import would emit it as an asset).
   try {
-    const face = new FontFace(TRIAL.name, `url(${await load()})`);
+    const face = new FontFace(TRIAL.name, `url(/src/local-fonts/${TRIAL.file})`);
     document.fonts.add(await face.load());
     document.documentElement.dataset.heroFont = 'trial';
     return { family: `${TRIAL.family}, var(--mk-font)`, weight: 400, style: 'normal', tracking: '-0.01em' };
