@@ -152,3 +152,23 @@ describe('hover-card edge placement', () => {
     instance.destroy();
   });
 });
+
+describe('hover-card inside a clipping container', () => {
+  test('stays inside an ancestor with overflow: hidden, not only inside the viewport', () => {
+    const clip = mount('<div style="overflow:hidden"><div><button data-mk-hover-trigger>Junto al borde</button><section data-mk-hover-panel hidden>x</section></div></div>').firstElementChild as HTMLElement;
+    const root = clip.firstElementChild as HTMLElement;
+    const panel = root.querySelector<HTMLElement>('section')!;
+    const box = (left: number, width: number) => () => ({ left, width, right: left + width, top: 100, bottom: 140, height: 40, x: left, y: 100, toJSON: () => ({}) }) as DOMRect;
+    // A 300 px wide card (x 0–300) in a wider window; the trigger sits at x 200.
+    clip.getBoundingClientRect = () => ({ left: 0, width: 300, right: 300, top: 0, bottom: 600, height: 600, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    root.getBoundingClientRect = box(200, 90);
+    root.querySelector('button')!.getBoundingClientRect = box(200, 90);
+    Object.defineProperty(panel, 'offsetWidth', { value: 240 });
+    Object.defineProperty(panel, 'offsetHeight', { value: 160 });
+    const instance = createHoverCard(root, { openDelay: 0 });
+    instance.open();
+    // The panel's right edge (200 + 240 + shift) stays 12 px inside the card's 300.
+    expect(root.style.getPropertyValue('--mk-hover-shift')).toBe(`${300 - 12 - 240 - 200}px`);
+    instance.destroy();
+  });
+});

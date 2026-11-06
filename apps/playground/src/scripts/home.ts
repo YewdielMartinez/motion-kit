@@ -35,23 +35,21 @@ const applyFace = (el: HTMLElement, face: Face) => {
 
 /** Wait for the intro faces, but never longer than `limit` ms. */
 /*
- * Local font trial (dev only). Fonts dropped in src/local-fonts/ (git-ignored) can be
- * tried on the hero: the intro lands on them and the title uses them. The block is
- * dropped from production builds (import.meta.env.DEV is false there), so the files
- * never ship. Porky's is personal-use only: publishing it needs a commercial licence.
- * ?hero=serif shows the published title for comparison.
+ * Local hero font (lib/local-fonts.ts): when public/local-fonts/porkys.ttf exists the
+ * layout declares it and flags <html data-hero-font="local">; the intro then lands on
+ * it and the title uses it (home.css). ?hero=serif shows the serif title to compare.
  */
-const TRIAL = { family: `"Porky's"`, file: 'porkys.ttf', name: "Porky's" };
-async function loadTrialFont(): Promise<Face | null> {
-  if (!import.meta.env.DEV) return null;
-  if (new URLSearchParams(location.search).get('hero') === 'serif') return null;
-  // The dev server serves project files by path: the font never goes through the
-  // bundler, so a build can't pick it up (a glob import would emit it as an asset).
+const HERO_FACE: Face = { family: `"Porky's", var(--mk-font)`, weight: 400, style: 'normal', tracking: '-0.01em' };
+async function loadHeroFont(): Promise<Face | null> {
+  const root = document.documentElement;
+  if (root.dataset.heroFont !== 'local') return null;
+  if (new URLSearchParams(location.search).get('hero') === 'serif') {
+    delete root.dataset.heroFont;
+    return null;
+  }
   try {
-    const face = new FontFace(TRIAL.name, `url(/src/local-fonts/${TRIAL.file})`);
-    document.fonts.add(await face.load());
-    document.documentElement.dataset.heroFont = 'trial';
-    return { family: `${TRIAL.family}, var(--mk-font)`, weight: 400, style: 'normal', tracking: '-0.01em' };
+    await document.fonts.load(`400 64px "Porky's"`, 'motion kit');
+    return document.fonts.check(`400 64px "Porky's"`, 'motion') ? HERO_FACE : null;
   } catch {
     return null;
   }
@@ -156,13 +154,13 @@ export function initHome(): () => void {
       stopSkip();
     });
 
-    void Promise.all([fontsReady(1400), loadTrialFont()]).then(([, trial]) => {
+    void Promise.all([fontsReady(1400), loadHeroFont()]).then(([, trial]) => {
       // The intro lands on the trial face (the last face is shared by the timeline's calls).
       if (trial) Object.assign(FACES[FACES.length - 1]!, trial);
       if (!abort.signal.aborted) tl.play();
     });
   } else {
-    void loadTrialFont();
+    void loadHeroFont();
     delete root.dataset.homeIntro;
     const hero = [motion, kit, ...enter].filter((el): el is HTMLElement => !!el);
     const anim = blurIn(hero, { from: 'rise', stagger: 0.07 });

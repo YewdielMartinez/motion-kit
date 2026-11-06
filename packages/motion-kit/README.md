@@ -4,6 +4,27 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.20.0
+
+Eleven components, each with a vanilla engine, a custom element and a React wrapper:
+
+- **Glass:** `liquid-glass` refracts what is behind it (a physical displacement map and a specular rim through an SVG backdrop filter in Chromium, a frosted fallback elsewhere); `glass-switch` is a glass toggle with a liquid thumb and a sun/moon variant.
+- **Voice:** `voice-aura`, a living colour field rising from the bottom edge that listens (microphone), thinks or speaks (audio level), with speed and expressiveness.
+- **Navigation:** `branch-nav` (a tree whose accent line draws itself to the active item), `blob-nav` (the selection leaps like a liquid) and `magnify-dock` (a desktop-style dock with magnification).
+- **Actions:** `slide-confirm` (slide to pay), `fuse-button` (buttons that fuse into one and split again) and `stretch-slider` (an elastic slider with rubber-band resistance).
+- **Surfaces:** `glow-card` (a light that follows the pointer and lights neighbouring borders) and `fade-content` (a blur-and-fade entrance on scroll).
+
+```tsx
+import { SlideConfirm, VoiceAura } from '@yewdiel21/motion-kit/react';
+
+<SlideConfirm label="Slide to pay" onConfirm={() => pay()} />
+<VoiceAura state="speaking" />
+```
+
+Improved: `input-otp` lands each digit on a spring, drains on error and fuses into one pill on success; a filled slot is selected whole, so it can be replaced or deleted. `credit-card` identifies Visa, Mastercard, Amex and Discover with a brand colour wave.
+
+Fixed: `hover-card` places itself with its real size near the viewport edge; `scroll-island` no longer draws over a hidden scroller; the indeterminate `progress` bar stays inside its track; `joined-cta` keeps equal spaces between its words.
+
 ## Fixed in 0.19.1
 
 - `pill-button` keeps SVG and `.mk-icon` icons within the 18 px slot and centred during hover.

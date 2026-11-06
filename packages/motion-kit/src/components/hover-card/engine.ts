@@ -54,6 +54,37 @@ export function createHoverCard(root: HTMLElement | null, options: HoverCardOpti
   scope.attr(root, 'style', root.getAttribute('style'));
   scope.attr(root, 'data-mk-ready', '');
 
+  /**
+   * Where the panel can be seen: the viewport, cut by every ancestor that clips
+   * (overflow other than visible), e.g. a card with overflow: hidden. Keeping
+   * inside only the viewport let such a card cut the panel at its edge.
+   */
+  const bounds = () => {
+    let left = 0;
+    let top = 0;
+    let right = innerWidth;
+    let bottom = innerHeight;
+    for (let node = root.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      // The longhands, or the shorthand where they are not expanded (jsdom).
+      const [shortX, shortY = shortX] = (style.overflow || 'visible').trim().split(/\s+/);
+      const clipX = (style.overflowX && style.overflowX !== 'visible' ? style.overflowX : shortX) !== 'visible';
+      const clipY = (style.overflowY && style.overflowY !== 'visible' ? style.overflowY : shortY) !== 'visible';
+      if (!clipX && !clipY) continue;
+      const box = node.getBoundingClientRect();
+      if (!box.width && !box.height) continue;
+      if (clipX) {
+        left = Math.max(left, box.left);
+        right = Math.min(right, box.right);
+      }
+      if (clipY) {
+        top = Math.max(top, box.top);
+        bottom = Math.min(bottom, box.bottom);
+      }
+    }
+    return { left, top, right, bottom };
+  };
+
   const place = () => {
     if (!opened || scope.disposed) return;
     root.style.removeProperty('--mk-hover-shift');
@@ -63,19 +94,19 @@ export function createHoverCard(root: HTMLElement | null, options: HoverCardOpti
     // jsdom: the measured box.)
     const measured = panel.offsetWidth ? null : panel.getBoundingClientRect();
     const box = measured ? { width: measured.width, height: measured.height } : { width: panel.offsetWidth, height: panel.offsetHeight };
-    const view = { width: innerWidth, height: innerHeight };
+    const area = bounds();
     const need = box.height + GAP + EDGE;
-    const above = anchor.top;
-    const below = view.height - anchor.bottom;
+    const above = anchor.top - area.top;
+    const below = area.bottom - anchor.bottom;
     let side = preferred;
     if (preferred === 'top' && above < need && below > above) side = 'bottom';
     if (preferred === 'bottom' && below < need && above > below) side = 'top';
     scope.attr(root, 'data-mk-side', side);
-    // The panel starts at the root's left edge; move it back inside the viewport.
+    // The panel starts at the root's left edge; move it back inside the visible area.
     const left = anchor.left;
     let shift = 0;
-    if (left + box.width > view.width - EDGE) shift = view.width - EDGE - box.width - left;
-    if (left + shift < EDGE) shift = EDGE - left;
+    if (left + box.width > area.right - EDGE) shift = area.right - EDGE - box.width - left;
+    if (left + shift < area.left + EDGE) shift = area.left + EDGE - left;
     if (shift) root.style.setProperty('--mk-hover-shift', `${Math.round(shift)}px`);
     // The panel grows from (and folds back into) the trigger's centre.
     const target = trigger.getBoundingClientRect();

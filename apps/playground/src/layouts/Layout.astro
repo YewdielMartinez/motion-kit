@@ -10,6 +10,7 @@ import DocsSidebar from '../components/DocsSidebar.astro';
 import DocsToc, { type TocItem } from '../components/DocsToc.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { recipes } from '../lib/recipes';
+import { FOOTER_FONT, HERO_FONT, fontFace } from '../lib/local-fonts';
 import '../styles/site.css';
 import '../styles/docs.css';
 
@@ -36,6 +37,12 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, 'https://motion-kit-playground.vercel.app');
+// Personal-use fonts present locally (lib/local-fonts.ts): faces and the rules that use them.
+const localFontCss = [
+  ...(FOOTER_FONT ? [fontFace(FOOTER_FONT), `.site-footer__title{font-family:"${FOOTER_FONT.family}",var(--mk-font);letter-spacing:-0.02em}`] : []),
+  ...(HERO_FONT && variant === 'home' ? [fontFace(HERO_FONT)] : []),
+].join('');
+const heroFontFlag = HERO_FONT && variant === 'home' ? `document.documentElement.dataset.heroFont='local';` : '';
 const headInit =
   themeHeadScript({ default: 'oled', mode: 'dark' }) +
   `;(function(){try{var f=localStorage.getItem('mk-doc-framework');if(f==='react'||f==='vanilla')document.documentElement.dataset.docFramework=f;}catch(e){}})();`;
@@ -55,6 +62,8 @@ const headInit =
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap&text=motion" />
     <script is:inline set:html={headInit} />
     <script is:inline set:html={MK_HEAD_SCRIPT} />
+    {localFontCss && <style is:inline set:html={localFontCss} />}
+    {heroFontFlag && <script is:inline set:html={heroFontFlag} />}
     <slot name="head" />
   </head>
   <body class="mk-app">

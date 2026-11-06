@@ -39,6 +39,8 @@ export interface InputOtpOptions {
   autoFocus?: boolean;
   /** Accessible name of the input (default "Código de un solo uso" when it has none). */
   ariaLabel?: string;
+  /** Word shown on the green wash when the code is right (default 'Correcto'); '' keeps the digits. */
+  successLabel?: string;
   /** Fill of a landed digit, the active ring and the success wash (default --mk-accent). */
   accentColor?: string;
   /** Caret and the tint of the active slot (default --mk-text). */
@@ -377,10 +379,45 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
     for (const end of [...fusing]) end();
   });
 
+  /**
+   * The verdict after success: the fused wash takes the success colour (green by
+   * default) and the digits blur away for a check and a word ("Correcto"), so the
+   * row first answers in the theme's colour and then says it was right.
+   */
+  const successLabel = options.successLabel ?? 'Correcto';
+  let verdict: HTMLSpanElement | null = null;
+  let verdictCall: gsap.core.Tween | null = null;
+  const showVerdict = (animate: boolean) => {
+    if (scope.disposed || status !== 'success') return;
+    scope.attr(root, 'data-mk-verified', '');
+    if (!successLabel) return;
+    verdict?.remove();
+    verdict = document.createElement('span');
+    verdict.className = 'mk-input-otp__verdict';
+    verdict.setAttribute('aria-hidden', 'true');
+    verdict.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    verdict.append(document.createTextNode(successLabel));
+    slots.append(verdict);
+    if (animate && live()) {
+      keep(gsap.fromTo(verdict, { opacity: 0, scale: 0.7, filter: 'blur(12px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.42, ease: EASE.pop, clearProps: 'filter' }));
+      const path = verdict.querySelector('path');
+      if (path) keep(gsap.fromTo(path, { strokeDasharray: 24, strokeDashoffset: 24 }, { strokeDashoffset: 0, duration: 0.36, delay: 0.12, ease: 'power2.out' }));
+    }
+  };
+  const hideVerdict = () => {
+    verdictCall?.kill();
+    verdictCall = null;
+    verdict?.remove();
+    verdict = null;
+    scope.attr(root, 'data-mk-verified', null);
+  };
+  scope.add(hideVerdict);
+
   /** Leave the current status's visuals (no reject is started or finished here). */
   const leave = (animate: boolean) => {
     if (status === 'success') {
       for (const end of [...fusing]) end();
+      hideVerdict();
       merge(false, animate);
       scope.attr(input, 'readonly', baseReadonly);
     }
@@ -459,6 +496,9 @@ export function createInputOtp(root: HTMLElement | null, options: InputOtpOption
       scope.attr(input, 'readonly', '');
       if (animate && live() && cells.filter((cell) => cell.shown).length > 1) fuse();
       else merge(true, animate);
+      // Theme colour first (the fuse), then the verdict in green.
+      if (animate && live()) verdictCall = keep(gsap.delayedCall(0.85, () => showVerdict(true)));
+      else showVerdict(false);
       if (animate && live()) {
         keep(ringPulse(slots, 'color-mix(in srgb, var(--mk-otp-accent, var(--mk-accent)) 32%, transparent)'));
         keep(gsap.fromTo(slots, { scale: 1 }, { keyframes: { scale: [1, 1.035, 1] }, duration: 0.5, ease: EASE.pop, clearProps: 'scale,transform' }));

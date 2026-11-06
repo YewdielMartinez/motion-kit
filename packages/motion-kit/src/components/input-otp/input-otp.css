@@ -251,3 +251,49 @@ mk-input-otp {
   background: var(--mk-otp-accent, var(--mk-accent));
   transform-origin: 50% 50%;
 }
+
+/* Verdict (success, after the fuse): the wash turns to the success colour and the digits leave for a
+   check and a word. --mk-otp-success sets the colour (default: a green that reads in both modes). */
+:is(.mk-input-otp, mk-input-otp)[data-mk-verified] .mk-input-otp__slot {
+  --_accent: var(--mk-otp-success, light-dark(#1f9d55, #30d158));
+  color: var(--mk-otp-on-success, #fff);
+}
+
+:is(.mk-input-otp, mk-input-otp)[data-mk-verified] .mk-input-otp__fill {
+  transition: background-color 0.45s var(--mk-ease-signature, ease);
+}
+
+:is(.mk-input-otp, mk-input-otp)[data-mk-verified]:has(.mk-input-otp__verdict) .mk-input-otp__char,
+:is(.mk-input-otp, mk-input-otp)[data-mk-verified]:has(.mk-input-otp__verdict) .mk-input-otp__fill::after {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+
+.mk-input-otp__verdict {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  color: var(--mk-otp-on-success, #fff);
+  font-size: calc(var(--mk-otp-size) * 0.42);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+.mk-input-otp__verdict svg {
+  flex: none;
+  font-size: 1.15em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-input-otp, mk-input-otp)[data-mk-verified] .mk-input-otp__fill {
+    transition: none;
+  }
+}

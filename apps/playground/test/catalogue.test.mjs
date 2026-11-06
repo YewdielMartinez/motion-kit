@@ -379,8 +379,10 @@ test('built home presentation (/), docs catalogue (/components/), portfolio link
   assert.match(homeHtml, /data-home-bento/);
   assert.equal(homeHtml.match(/data-home-door data-mk-fade-item/g)?.length, 4);
   assert.match(homeHtml, /<mk-fade-content/);
-  // Personal-use trial fonts never ship: the hero's dev-only trial loads them by path, outside the bundle.
-  assert.doesNotMatch(homeHtml, /local-fonts|\.ttf/);
+  // Personal-use fonts (public/local-fonts/, git-ignored) are used only when their files exist.
+  const heroFont = existsSync(resolve(process.cwd(), 'public/local-fonts/porkys.ttf'));
+  if (heroFont) assert.match(homeHtml, /dataset\.heroFont='local'/);
+  else assert.doesNotMatch(homeHtml, /local-fonts/);
   assert.match(homeHtml, /data-mk="stretch-footer"/);
   assert.match(homeHtml, /data-mk-phantom/);
   assert.match(homeHtml, /data-mk-footer-title/);

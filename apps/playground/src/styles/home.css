@@ -600,9 +600,9 @@ html[data-home-intro='play'] .site-footer {
   }
 }
 
-/* Local font trial (dev only; scripts/home.ts loads it from src/local-fonts/). */
-html[data-hero-font='trial'] .home-hero__motion,
-html[data-hero-font='trial'] .home-hero__kit {
+/* Local hero font (lib/local-fonts.ts, only when the file is present). */
+html[data-hero-font='local'] .home-hero__motion,
+html[data-hero-font='local'] .home-hero__kit {
   font-family: "Porky's", var(--mk-font);
   font-style: normal;
   font-weight: 400;
