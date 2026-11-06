@@ -111,6 +111,9 @@ import { MkGlassSwitchElement } from '../components/glass-switch/element';
 import { MkSlideConfirmElement } from '../components/slide-confirm/element';
 import { MkFuseButtonElement } from '../components/fuse-button/element';
 import { MkVoiceAuraElement } from '../components/voice-aura/element';
+import { MkAiMascotElement } from '../components/ai-mascot/element';
+import { MkLensPickerElement } from '../components/lens-picker/element';
+import { MkAmbientBarElement } from '../components/ambient-bar/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -227,6 +230,9 @@ export { MkGlassSwitchElement } from '../components/glass-switch/element';
 export { MkSlideConfirmElement } from '../components/slide-confirm/element';
 export { MkFuseButtonElement } from '../components/fuse-button/element';
 export { MkVoiceAuraElement } from '../components/voice-aura/element';
+export { MkAiMascotElement, defineAiMascot } from '../components/ai-mascot/element';
+export { MkLensPickerElement, defineLensPicker } from '../components/lens-picker/element';
+export { MkAmbientBarElement, defineAmbientBar } from '../components/ambient-bar/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -343,6 +349,9 @@ export const ELEMENTS = {
   'mk-slide-confirm': MkSlideConfirmElement,
   'mk-fuse-button': MkFuseButtonElement,
   'mk-voice-aura': MkVoiceAuraElement,
+  'mk-ai-mascot': MkAiMascotElement,
+  'mk-lens-picker': MkLensPickerElement,
+  'mk-ambient-bar': MkAmbientBarElement,
   // new-component:entries
 } as const;
 

@@ -1,0 +1,158 @@
+---
+import './demo.css';
+import { AVATAR, ROOM_NOTES, ROOM_SOURCES, ROOM_TABS, TABS } from './feed';
+---
+<div class="ambient-demo" data-ambient-demo>
+  <div class="ambient-demo__grid">
+    <section class="ambient-phone" aria-label="App de ejemplo con la barra sobre el contenido">
+      <mk-scroll-area class="mk-scroll-area ambient-phone__scroll" fade="false" label="Contenido" data-ambient-scroll="vanilla">
+        <div class="ambient-feed" role="tabpanel" aria-label="Inicio" data-feed></div>
+      </mk-scroll-area>
+      <mk-ambient-bar class="mk-ambient-bar" mode="tabs" label="Secciones" default-value="inicio" scroller="[data-ambient-scroll='vanilla']" data-customize-target data-bar>
+        {TABS.map((tab) => (
+          <button data-value={tab.value} data-badge={tab.value === 'perfil' ? '2' : tab.badge}>
+            {tab.avatar ? <img src={AVATAR} alt="" /> : <span class="mk-icon" aria-hidden="true">{tab.icon}</span>}
+            <span data-mk-ambient-label>{tab.label}</span>
+          </button>
+        ))}
+      </mk-ambient-bar>
+    </section>
+
+    <section class="ambient-room" aria-label="La barra toma la luz de una pantalla">
+      <mk-select class="mk-select" label="Fuente"><select data-room-source>{ROOM_SOURCES.map(({ value, label }) => <option value={value}>{label}</option>)}</select></mk-select>
+      <div class="ambient-room__screen">
+        <canvas width="640" height="360" role="img" aria-label="Tráiler: luces de colores en movimiento" data-room-canvas="vanilla"></canvas>
+        <img alt="" hidden data-room-image="vanilla" />
+      </div>
+      <p class="ambient-room__note" aria-live="polite" data-room-note>{ROOM_NOTES.ver}</p>
+      <mk-ambient-bar class="mk-ambient-bar" mode="tabs" label="Reproductor" default-value="ver" source="[data-room-canvas='vanilla']" items={JSON.stringify(ROOM_TABS)} data-customize-target data-room-bar></mk-ambient-bar>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { blurIn, press, type AmbientBarChangeDetail, type AmbientBarInstance, type ScrollAreaInstance } from '@yewdiel21/motion-kit';
+  import { AVATAR, CLIPS, POSTERS, ROOM_NOTES, SAVED_AT_START, TABS, byId, runTrailer, type Poster } from './feed';
+
+  type Bar = HTMLElement & { instance: AmbientBarInstance | null };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ambient-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const feed = root.querySelector<HTMLElement>('[data-feed]')!;
+    const area = root.querySelector<HTMLElement & { instance: ScrollAreaInstance | null }>('[data-ambient-scroll]')!;
+    const bar = root.querySelector<Bar>('[data-bar]')!;
+    const saved = new Set(SAVED_AT_START);
+    let tab = 'inicio';
+    let query = '';
+
+    const card = (poster: Poster) => `
+      <button type="button" class="ambient-poster" aria-pressed="${saved.has(poster.id)}" aria-label="${poster.title}, guardar en Mi lista" data-poster="${poster.id}">
+        <img src="${poster.art}" alt="" draggable="false" />
+        <span class="ambient-poster__mark" aria-hidden="true"><span class="mk-icon">check</span></span>
+        <span class="ambient-poster__title">${poster.title}</span>
+      </button>`;
+    const grid = (posters: Poster[]) => `<div class="ambient-grid">${posters.map(card).join('')}</div>`;
+    const results = () => {
+      const needle = query.trim().toLowerCase();
+      const found = POSTERS.filter((poster) => `${poster.title} ${poster.meta}`.toLowerCase().includes(needle));
+      return found.length ? grid(found) : `<p class="ambient-empty"><strong>Sin resultados</strong>Prueba con otro título o género.</p>`;
+    };
+    const mine = () => [...saved].map((id) => byId(id)!);
+    const profile = () => (saved.size ? grid(mine()) : `<p class="ambient-empty"><strong>Tu lista está vacía</strong>Toca un cartel en Inicio para guardarlo.</p>`);
+
+    const views: Record<string, () => string> = {
+      inicio: () => {
+        const lead = POSTERS[0]!;
+        return `
+          <h3 class="ambient-feed__title">Para ti</h3>
+          <article class="ambient-hero">
+            <img src="${lead.art}" alt="" draggable="false" />
+            <div class="ambient-hero__copy">
+              <div><strong>${lead.title}</strong><small>${lead.meta}</small></div>
+              <button type="button" class="ambient-hero__save" data-poster="${lead.id}" aria-pressed="${saved.has(lead.id)}">${saved.has(lead.id) ? 'En Mi lista' : 'Mi lista'}</button>
+            </div>
+          </article>
+          <section class="ambient-feed__row"><h4>Tendencias</h4>${grid(POSTERS.slice(1, 7))}</section>
+          <section class="ambient-feed__row"><h4>Recién llegados</h4>${grid(POSTERS.slice(6))}</section>`;
+      },
+      clips: () => `
+        <h3 class="ambient-feed__title">Clips</h3>
+        <div class="ambient-clips">
+          ${CLIPS.map((clip) => `
+            <article class="ambient-clip">
+              <img src="${byId(clip.id)!.art}" alt="" draggable="false" />
+              <span class="ambient-clip__play" aria-hidden="true"><span class="mk-icon">play_arrow</span></span>
+              <div class="ambient-clip__copy">${clip.title}<small>${clip.time}</small></div>
+            </article>`).join('')}
+        </div>`,
+      buscar: () => `
+        <h3 class="ambient-feed__title">Buscar</h3>
+        <div class="ambient-search">
+          <label class="mk-field"><span class="mk-field__label">Título o género</span><input type="search" autocomplete="off" value="${query}" data-search /></label>
+        </div>
+        <div data-results>${results()}</div>`,
+      perfil: () => `
+        <div class="ambient-profile">
+          <img src="${AVATAR}" alt="" />
+          <div><strong>Alex Rivera</strong><span data-count>${saved.size === 1 ? '1 título' : `${saved.size} títulos`} en Mi lista</span></div>
+        </div>
+        <div data-list>${profile()}</div>`,
+    };
+
+    const show = (animate: boolean) => {
+      feed.innerHTML = views[tab]!();
+      feed.setAttribute('aria-label', TABS.find((item) => item.value === tab)?.label ?? tab);
+      if (animate) blurIn([...feed.children], { stagger: 0.04, duration: 0.4 });
+    };
+
+    bar.addEventListener('mk:change', (event) => {
+      tab = (event as CustomEvent<AmbientBarChangeDetail>).detail.value;
+      // Seen: the clips badge goes.
+      if (tab === 'clips') bar.instance?.setBadge('clips', 0);
+      area.instance?.scrollTo({ top: 0 }, { animate: false });
+      show(true);
+    });
+    feed.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('[data-poster]');
+      if (!button) return;
+      const id = button.dataset.poster!;
+      if (saved.has(id)) saved.delete(id);
+      else saved.add(id);
+      press(button);
+      for (const copy of feed.querySelectorAll<HTMLElement>(`[data-poster='${id}']`)) copy.setAttribute('aria-pressed', String(saved.has(id)));
+      if (button.classList.contains('ambient-hero__save')) button.textContent = saved.has(id) ? 'En Mi lista' : 'Mi lista';
+      bar.instance?.setBadge('perfil', saved.size);
+      if (tab === 'perfil') {
+        feed.querySelector('[data-list]')!.innerHTML = profile();
+        feed.querySelector('[data-count]')!.textContent = `${saved.size === 1 ? '1 título' : `${saved.size} títulos`} en Mi lista`;
+      }
+    });
+    feed.addEventListener('input', (event) => {
+      query = (event.target as HTMLInputElement).value;
+      feed.querySelector('[data-results]')!.innerHTML = results();
+    });
+    show(false);
+
+    // The room: the same bar, now with a source.
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-room-canvas]')!;
+    const image = root.querySelector<HTMLImageElement>('[data-room-image]')!;
+    const roomBar = root.querySelector<Bar>('[data-room-bar]')!;
+    const note = root.querySelector<HTMLElement>('[data-room-note]')!;
+    let stop = runTrailer(canvas);
+    root.querySelector('mk-select')!.addEventListener('mk:change', (event) => {
+      const { value } = (event as CustomEvent<{ value: string }>).detail;
+      const trailer = value === 'trailer';
+      stop();
+      stop = trailer ? runTrailer(canvas) : () => {};
+      canvas.hidden = !trailer;
+      image.hidden = trailer;
+      if (!trailer) image.src = byId(value)!.art;
+      roomBar.instance?.setSource(trailer ? canvas : image);
+    });
+    roomBar.addEventListener('mk:change', (event) => {
+      note.textContent = ROOM_NOTES[(event as CustomEvent<AmbientBarChangeDetail>).detail.value] ?? '';
+      blurIn(note, { from: 'soft', duration: 0.35 });
+    });
+  }
+</script>

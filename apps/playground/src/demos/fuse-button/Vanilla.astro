@@ -1,35 +1,60 @@
 ---
 import '../_shared/ui-demo.css';
 import './demo.css';
-import { FILES, DELETE_LABELS, PUBLISH_LABELS } from './content';
+import { PHOTOS, PHOTO_LABELS, RECIPIENTS, REPLY_LABELS, REPLY_ACTIONS, PUBLISH_LABELS } from './content';
 ---
 <div class="fuse-demo" data-fuse-demo>
-  <article class="ui-card fuse-files">
-    <div class="fuse-files__head">
-      <h3>Archivos compartidos</h3>
-      <p class="ui-meta">Eliminar se confirma en la propia fila: Esc o un clic fuera lo cancela.</p>
+  <article class="ui-card fuse-mail">
+    <header class="fuse-mail__head">
+      <span class="fuse-mail__avatar" aria-hidden="true">LO</span>
+      <span class="fuse-mail__from"><strong>Lucía Ortega</strong><span>para Equipo de producto, Joaquín Rey y 4 más</span></span>
+      <span class="fuse-mail__time">09:42</span>
+    </header>
+    <div class="fuse-mail__body">
+      <h3>Revisión del lanzamiento de otoño</h3>
+      <p class="ui-meta">Os dejo el calendario final y las piezas que faltan. ¿Podéis confirmar antes del jueves quién se encarga de cada una?</p>
+      <ul class="fuse-mail__files" aria-label="Adjuntos">
+        <li><span class="mk-icon" aria-hidden="true">description</span>calendario.pdf</li>
+        <li><span class="mk-icon" aria-hidden="true">image</span>piezas-otono.png</li>
+      </ul>
     </div>
-    <template data-rows>
-      {FILES.map((file) => (
-        <li class="fuse-file" data-file={file.id} data-locked={'locked' in file ? '' : undefined}>
-          <span class="ui-file" aria-hidden="true">{file.kind}</span>
-          <span class="fuse-file__name"><strong>{file.name}</strong><span>{file.meta}</span></span>
-          <mk-fuse-button class="mk-fuse-button" mode="split" labels={JSON.stringify(DELETE_LABELS)} aria-label={`Eliminar ${file.name}`}></mk-fuse-button>
-        </li>
-      ))}
-    </template>
-    <ul class="fuse-files__list" data-files>
-      {FILES.map((file) => (
-        <li class="fuse-file" data-file={file.id} data-locked={'locked' in file ? '' : undefined}>
-          <span class="ui-file" aria-hidden="true">{file.kind}</span>
-          <span class="fuse-file__name"><strong>{file.name}</strong><span>{file.meta}</span></span>
-          <mk-fuse-button class="mk-fuse-button" mode="split" labels={JSON.stringify(DELETE_LABELS)} aria-label={`Eliminar ${file.name}`}></mk-fuse-button>
-        </li>
-      ))}
-    </ul>
-    <div class="fuse-files__empty" data-empty hidden>
-      <span>No quedan archivos.</span>
-      <button type="button" class="ui-pill" data-restore>Restaurar</button>
+    <div class="fuse-foot">
+      <p class="ui-out" aria-live="polite" data-reply-out>Abre «Responder a todos» para ver a quién llega.</p>
+      <mk-fuse-button
+        class="mk-fuse-button"
+        mode="bloom"
+        icon="reply_all"
+        columns="2"
+        aria-label="Responder al correo"
+        items={JSON.stringify(RECIPIENTS)}
+        labels={JSON.stringify(REPLY_LABELS)}
+        secondary={JSON.stringify(REPLY_ACTIONS)}
+        data-customize-target
+        data-reply
+      ></mk-fuse-button>
+    </div>
+  </article>
+
+  <article class="ui-card fuse-album">
+    <div class="fuse-album__head">
+      <span class="fuse-album__icon mk-icon" aria-hidden="true">photo_library</span>
+      <span class="fuse-album__text">
+        <h3>Viaje a la sierra</h3>
+        <span class="ui-meta">Álbum compartido. Abre las fotos, quita las que sobren y súbelas.</span>
+      </span>
+    </div>
+    <div class="fuse-foot">
+      <p class="ui-out" aria-live="polite" data-photos-out>Nada subido todavía.</p>
+      <mk-fuse-button
+        class="mk-fuse-button"
+        mode="bloom"
+        layout="stack"
+        icon="upload"
+        aria-label="Fotos para subir"
+        items={JSON.stringify(PHOTOS)}
+        labels={JSON.stringify(PHOTO_LABELS)}
+        data-photos
+      ></mk-fuse-button>
     </div>
   </article>
 
@@ -38,49 +63,59 @@ import { FILES, DELETE_LABELS, PUBLISH_LABELS } from './content';
       <h3>¿Publicar los cambios?</h3>
       <p class="ui-meta">Se verán en la web en unos segundos.</p>
     </div>
-    <mk-fuse-button class="mk-fuse-button" labels={JSON.stringify(PUBLISH_LABELS)} data-customize-target data-publish></mk-fuse-button>
+    <mk-fuse-button class="mk-fuse-button" labels={JSON.stringify(PUBLISH_LABELS)} data-publish></mk-fuse-button>
     <p class="ui-out" aria-live="polite" data-out>3 cambios sin publicar.</p>
   </article>
 </div>
 
 <script>
-  import { collapse } from '@yewdiel21/motion-kit';
-  import { request, clock } from './content';
+  import { request, upload, clock, PHOTOS, RECIPIENTS } from './content';
 
-  type ConfirmEvent = CustomEvent<{ waitUntil(promise: unknown): void }>;
+  type ConfirmEvent = CustomEvent<{ waitUntil(promise: unknown): void; progress(value: number): void }>;
+  type StateEvent = CustomEvent<{ state: string }>;
+  type Item = { label: string; count?: number };
+  type BloomElement = HTMLElement & { setItems(items: unknown[]): void; readonly items: Item[] };
+
+  const people = (items: Item[]) => items.reduce((sum, item) => sum + (item.count ?? 1), 0);
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-fuse-demo]')) {
-    const list = root.querySelector<HTMLElement>('[data-files]')!;
-    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
-    const restore = root.querySelector<HTMLButtonElement>('[data-restore]')!;
-    const rows = root.querySelector<HTMLTemplateElement>('[data-rows]')!;
+    // Reply to everyone: the people come out of the button; take someone out before sending.
+    const reply = root.querySelector<BloomElement>('[data-reply]')!;
+    const replyOut = root.querySelector<HTMLElement>('[data-reply-out]')!;
+    let replyState = 'idle';
+    let sentTo = 0;
+    reply.addEventListener('mk:confirm', (event) => {
+      sentTo = people(reply.items);
+      (event as ConfirmEvent).detail.waitUntil(request(false, 1200));
+    });
+    reply.addEventListener('mk:secondary', () => (replyOut.textContent = 'Responder solo a Lucía: listo para escribir.'));
+    reply.addEventListener('mk:remove', (event) => {
+      const { item } = (event as CustomEvent<{ item: Item }>).detail;
+      replyOut.textContent = `${item.label} ya no recibirá la respuesta.`;
+    });
+    reply.addEventListener('mk:state', (event) => {
+      const { state } = (event as StateEvent).detail;
+      if (state === 'success') replyOut.textContent = `Enviado a ${sentTo === 1 ? '1 persona' : `${sentTo} personas`} a las ${clock()}.`;
+      // Once the result has gone, everyone is back so it can be tried again.
+      if (state === 'idle' && replyState === 'success') reply.setItems(RECIPIENTS);
+      replyState = state;
+    });
 
-    // Delete: the request runs while the merged pill spins; a locked file fails and splits back.
-    list.addEventListener('mk:confirm', (event) => {
-      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-file]');
-      (event as ConfirmEvent).detail.waitUntil(request(row?.hasAttribute('data-locked')));
+    // Upload photos: they fan out of the button; the pill fills while they upload.
+    const photos = root.querySelector<BloomElement>('[data-photos]')!;
+    const photosOut = root.querySelector<HTMLElement>('[data-photos-out]')!;
+    let photosState = 'idle';
+    let uploaded = 0;
+    photos.addEventListener('mk:confirm', (event) => {
+      const { detail } = event as ConfirmEvent;
+      uploaded = photos.items.length;
+      detail.waitUntil(upload(detail.progress));
     });
-    list.addEventListener('mk:state', (event) => {
-      if ((event as CustomEvent<{ state: string }>).detail.state !== 'success') return;
-      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-file]');
-      if (!row) return;
-      setTimeout(() => {
-        const next = (row.nextElementSibling ?? row.previousElementSibling) as HTMLElement | null;
-        const hadFocus = row.contains(document.activeElement);
-        collapse(row, {
-          onComplete: () => {
-            row.remove();
-            const left = list.children.length;
-            empty.hidden = left > 0;
-            if (hadFocus) (left ? next?.querySelector<HTMLElement>('button:not([hidden])') : restore)?.focus();
-          },
-        });
-      }, 650);
-    });
-    restore.addEventListener('click', () => {
-      list.replaceChildren(rows.content.cloneNode(true));
-      empty.hidden = true;
-      list.querySelector<HTMLElement>('button')?.focus();
+    photos.addEventListener('mk:state', (event) => {
+      const { state } = (event as StateEvent).detail;
+      if (state === 'success') photosOut.textContent = `${uploaded === 1 ? '1 foto subida' : `${uploaded} fotos subidas`} a las ${clock()}.`;
+      if (state === 'idle' && photosState === 'success') photos.setItems(PHOTOS);
+      photosState = state;
     });
 
     // Publish: Cancelar keeps the changes, Publicar fuses into the result.
@@ -89,8 +124,7 @@ import { FILES, DELETE_LABELS, PUBLISH_LABELS } from './content';
     publish.addEventListener('mk:confirm', (event) => (event as ConfirmEvent).detail.waitUntil(request(false, 1200)));
     publish.addEventListener('mk:cancel', () => (out.textContent = 'Sigues con 3 cambios sin publicar.'));
     publish.addEventListener('mk:state', (event) => {
-      const { state } = (event as CustomEvent<{ state: string }>).detail;
-      if (state === 'success') out.textContent = `Publicado a las ${clock()}.`;
+      if ((event as StateEvent).detail.state === 'success') out.textContent = `Publicado a las ${clock()}.`;
     });
   }
 </script>

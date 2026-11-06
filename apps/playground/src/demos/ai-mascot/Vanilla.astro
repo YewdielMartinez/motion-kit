@@ -1,0 +1,165 @@
+---
+import './demo.css';
+import { GREETING, HELLO, ONLINE, QUESTIONS, SIZES, STATES, STATUS } from './content';
+---
+<div class="mascot-demo" data-mascot-demo>
+  <div class="mascot-demo__top">
+    <section class="mascot-demo__stage" aria-label="Mascota">
+      <p class="mascot-demo__status" role="status" data-state="idle" data-mascot-status>{STATUS.idle}</p>
+      <mk-ai-mascot class="mk-ai-mascot" size="148" interactive data-customize-target data-mascot></mk-ai-mascot>
+      <p class="mascot-demo__hint">Tócala y mira cómo salta</p>
+    </section>
+
+    <section class="mascot-demo__card" aria-label="Asistente de ejemplo">
+      <div class="mascot-demo__who">
+        <mk-ai-mascot class="mk-ai-mascot" size="44" data-mascot-assistant></mk-ai-mascot>
+        <div>
+          <p class="mascot-demo__name">Asistente</p>
+          <p class="mascot-demo__presence" data-mascot-presence>{ONLINE}</p>
+        </div>
+      </div>
+      <div class="mascot-demo__log" aria-live="polite" data-mascot-log>
+        <p class="mascot-demo__bubble" data-role="assistant">{HELLO}</p>
+      </div>
+      <form class="mascot-demo__composer" data-mascot-form>
+        <label class="mk-field">
+          <span class="mk-sr-only">Mensaje</span>
+          <input type="text" autocomplete="off" placeholder="Escribe un mensaje…" value={QUESTIONS[0]} data-mascot-input />
+        </label>
+        <button type="submit" class="mk-button mk-button--primary mascot-demo__send" aria-label="Enviar" data-mascot-send>
+          <span class="mk-icon" aria-hidden="true">arrow_upward</span>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <div class="mk-segmented mascot-demo__states" aria-label="Estado de la mascota" data-mascot-states>
+    {STATES.map((item, i) => <button type="button" data-mk-tab data-value={item.value} aria-selected={i === 0 ? 'true' : undefined}>{item.label}</button>)}
+    <span data-mk-indicator></span>
+  </div>
+
+  <div class="mascot-demo__sizes" aria-label="Tamaños">
+    <div class="mascot-demo__line">
+      <mk-ai-mascot class="mk-ai-mascot" size="32" data-mascot-small></mk-ai-mascot>
+      <p class="mascot-demo__bubble" data-role="assistant">{GREETING}</p>
+    </div>
+    {SIZES.slice(1).map((size) => (
+      <span class="mascot-demo__size">
+        <mk-ai-mascot class="mk-ai-mascot" size={size} data-mascot-small></mk-ai-mascot>
+        {size}
+      </span>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { blurIn, createTabs, press, shake } from '@yewdiel21/motion-kit';
+  import type { MkAiMascotElement } from '@yewdiel21/motion-kit/elements';
+  import { ONLINE, PRESENCE, QUESTIONS, REPLIES, STATES, STATUS, type MascotState } from './content';
+  import { speak, type Speech } from '../voice-aura/speech';
+  import { runTurn } from './turn';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-mascot-demo]')) {
+    if (root.dataset.initialized) continue;
+    root.dataset.initialized = '';
+    const mascot = root.querySelector<MkAiMascotElement>('[data-mascot]')!;
+    const small = [...root.querySelectorAll<MkAiMascotElement>('[data-mascot-small]')];
+    const status = root.querySelector<HTMLElement>('[data-mascot-status]')!;
+    const assistant = root.querySelector<MkAiMascotElement>('[data-mascot-assistant]')!;
+    const presence = root.querySelector<HTMLElement>('[data-mascot-presence]')!;
+    const log = root.querySelector<HTMLElement>('[data-mascot-log]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-mascot-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-mascot-input]')!;
+    const send = root.querySelector<HTMLButtonElement>('[data-mascot-send]')!;
+    let speech: Speech | null = null;
+    let busy = false;
+    let asked = 0;
+
+    // The state picker: the large one and the row of sizes change together.
+    createTabs(root.querySelector<HTMLElement>('[data-mascot-states]'), {
+      onSelect: (index) => {
+        const state = STATES[index]!.value;
+        for (const each of [mascot, ...small]) each.state = state;
+        status.dataset.state = state;
+        status.textContent = STATUS[state];
+        speech?.stop();
+        speech = state === 'speaking' || state === 'listening' ? speak((level) => mascot.setLevel(level), { energy: state === 'listening' ? 0.7 : 1 }) : null;
+      },
+    });
+
+    const show = (state: MascotState) => {
+      assistant.state = state;
+      presence.textContent = PRESENCE[state] ?? ONLINE;
+      if (state === 'error') presence.dataset.error = '';
+      else delete presence.dataset.error;
+    };
+    const bubble = (role: 'user' | 'assistant', text: string) => {
+      const line = document.createElement('p');
+      line.className = 'mascot-demo__bubble';
+      line.dataset.role = role;
+      line.textContent = text;
+      log.append(line);
+      blurIn(line, { from: 'soft' });
+      return line;
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (busy) return;
+      const text = input.value.trim();
+      if (!text) {
+        shake(form);
+        show('error');
+        setTimeout(() => {
+          if (!busy) show('idle');
+        }, 1400);
+        return;
+      }
+      press(send);
+      busy = true;
+      send.disabled = true;
+      input.value = '';
+      log.replaceChildren();
+      bubble('user', text);
+      let reply: HTMLElement | null = null;
+      runTurn(REPLIES[asked % REPLIES.length]!, {
+        state: show,
+        level: (level) => assistant.setLevel(level),
+        text: (sofar) => {
+          reply ??= bubble('assistant', sofar);
+          reply.textContent = sofar;
+        },
+        done: () => {
+          asked += 1;
+          busy = false;
+          send.disabled = false;
+          if (!input.value) input.value = QUESTIONS[asked % QUESTIONS.length]!;
+        },
+      });
+    });
+
+    // It listens while you write: each key pricks up its ears.
+    input.addEventListener('focus', () => {
+      if (!busy) show('listening');
+    });
+    input.addEventListener('blur', () => {
+      if (!busy) show('idle');
+    });
+    input.addEventListener('input', () => {
+      if (busy) return;
+      assistant.setLevel(0.9);
+      setTimeout(() => assistant.setLevel(0), 90);
+    });
+
+    // The page's «Personalizar» panel: `interactive`, `follow` and `blink` are written with their value.
+    window.addEventListener('mk:customize', (event) => {
+      const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+      for (const name of ['interactive', 'follow', 'blink']) {
+        const value = values[name];
+        if (typeof value !== 'boolean') continue;
+        if (name === 'interactive') mascot.toggleAttribute('interactive', value);
+        else mascot.setAttribute(name, String(value));
+      }
+    });
+  }
+</script>

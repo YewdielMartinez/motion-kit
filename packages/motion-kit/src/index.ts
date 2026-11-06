@@ -321,3 +321,6 @@ export { createGlassSwitch, type GlassSwitchOptions, type GlassSwitchInstance } 
 export { createSlideConfirm, type SlideConfirmOptions, type SlideConfirmInstance } from './components/slide-confirm/engine';
 export { createFuseButton, type FuseButtonOptions, type FuseButtonInstance } from './components/fuse-button/engine';
 export { createVoiceAura, VOICE_AURA_STATES, type VoiceAuraOptions, type VoiceAuraInstance, type VoiceAuraState, type VoiceAuraColors, type VoiceAuraConnectOptions } from './components/voice-aura/engine';
+export { createAiMascot, AI_MASCOT_STATES, type AiMascotOptions, type AiMascotInstance, type AiMascotState, type AiMascotLabels } from './components/ai-mascot/engine';
+export { createLensPicker, focusAt, type LensPickerOptions, type LensPickerInstance, type LensPickerOption, type LensPickerSide, type LensPickerUpdate } from './components/lens-picker/engine';
+export { createAmbientBar, type AmbientBarOptions, type AmbientBarInstance, type AmbientBarItem, type AmbientBarChangeDetail, type AmbientBarBadge, type AmbientBarSource, type AmbientBarScroller } from './components/ambient-bar/engine';

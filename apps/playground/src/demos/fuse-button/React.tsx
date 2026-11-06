@@ -1,22 +1,29 @@
 import { useRef, useState } from 'react';
 import { FuseButton } from '@yewdiel21/motion-kit/react';
-import { collapse } from '@yewdiel21/motion-kit';
+import type { FuseButtonInstance } from '@yewdiel21/motion-kit';
 import { useCustomize } from '../../lib/use-customize';
-import { FILES, DELETE_LABELS, PUBLISH_LABELS, request, clock, type DemoFile } from './content';
+import { PHOTOS, PHOTO_LABELS, RECIPIENTS, REPLY_LABELS, REPLY_ACTIONS, PUBLISH_LABELS, request, upload, clock } from './content';
 import '../_shared/ui-demo.css';
 import './demo.css';
 
 const num = (value: unknown) => (typeof value === 'number' ? value : undefined);
 const str = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
+const one = <T extends string>(value: unknown, options: readonly T[]) => (options.includes(value as T) ? (value as T) : undefined);
+const people = (items: ReadonlyArray<{ count?: number }>) => items.reduce((sum, item) => sum + (item.count ?? 1), 0);
 
 export default function Demo() {
   const custom = useCustomize();
-  const [files, setFiles] = useState<readonly DemoFile[]>(FILES);
+  const [replyNote, setReplyNote] = useState('Abre «Responder a todos» para ver a quién llega.');
+  const [photosNote, setPhotosNote] = useState('Nada subido todavía.');
   const [note, setNote] = useState('3 cambios sin publicar.');
-  const list = useRef<HTMLUListElement>(null);
-  const restore = useRef<HTMLButtonElement>(null);
+  const reply = useRef<FuseButtonInstance | null>(null);
+  const photos = useRef<FuseButtonInstance | null>(null);
+  const replyState = useRef('idle');
+  const photosState = useRef('idle');
+  const sentTo = useRef(0);
+  const uploaded = useRef(0);
 
-  // Shared look from the panel (every instance), behaviour only on the publish pair.
+  // The panel drives the reply button (the Customize target); the photos keep their stack.
   const look = {
     gooStrength: num(custom.gooStrength),
     duration: num(custom.duration),
@@ -27,80 +34,124 @@ export default function Demo() {
     textColor: str(custom.textColor),
     primaryTextColor: str(custom.primaryTextColor),
     successColor: str(custom.successColor),
-  };
-
-  const removeRow = (id: string) => {
-    const row = list.current?.querySelector<HTMLElement>(`[data-file="${id}"]`);
-    if (!row) return;
-    const hadFocus = row.contains(document.activeElement);
-    const next = (row.nextElementSibling ?? row.previousElementSibling) as HTMLElement | null;
-    setTimeout(() => {
-      collapse(row, {
-        onComplete: () => {
-          setFiles((all) => all.filter((file) => file.id !== id));
-          if (!hadFocus) return;
-          requestAnimationFrame(() => (next?.querySelector<HTMLElement>('button:not([hidden])') ?? restore.current)?.focus());
-        },
-      });
-    }, 650);
+    panelColor: str(custom.panelColor),
+    itemColor: str(custom.itemColor),
+    warnColor: str(custom.warnColor),
   };
 
   return (
     <div className="fuse-demo">
-      <article className="ui-card fuse-files">
-        <div className="fuse-files__head">
-          <h3>Archivos compartidos</h3>
-          <p className="ui-meta">Eliminar se confirma en la propia fila: Esc o un clic fuera lo cancela.</p>
-        </div>
-        <ul className="fuse-files__list" ref={list}>
-          {files.map((file) => (
-            <li key={file.id} className="fuse-file" data-file={file.id}>
-              <span className="ui-file" aria-hidden="true">
-                {file.kind}
+      <article className="ui-card fuse-mail">
+        <header className="fuse-mail__head">
+          <span className="fuse-mail__avatar" aria-hidden="true">
+            LO
+          </span>
+          <span className="fuse-mail__from">
+            <strong>Lucía Ortega</strong>
+            <span>para Equipo de producto, Joaquín Rey y 4 más</span>
+          </span>
+          <span className="fuse-mail__time">09:42</span>
+        </header>
+        <div className="fuse-mail__body">
+          <h3>Revisión del lanzamiento de otoño</h3>
+          <p className="ui-meta">Os dejo el calendario final y las piezas que faltan. ¿Podéis confirmar antes del jueves quién se encarga de cada una?</p>
+          <ul className="fuse-mail__files" aria-label="Adjuntos">
+            <li>
+              <span className="mk-icon" aria-hidden="true">
+                description
               </span>
-              <span className="fuse-file__name">
-                <strong>{file.name}</strong>
-                <span>{file.meta}</span>
-              </span>
-              <FuseButton
-                {...look}
-                mode="split"
-                labels={DELETE_LABELS}
-                aria-label={`Eliminar ${file.name}`}
-                onConfirm={() => request('locked' in file)}
-                onStateChange={(state) => state === 'success' && removeRow(file.id)}
-              />
+              calendario.pdf
             </li>
-          ))}
-        </ul>
-        <div className="fuse-files__empty" hidden={files.length > 0}>
-          <span>No quedan archivos.</span>
-          <button
-            type="button"
-            className="ui-pill"
-            ref={restore}
-            onClick={() => {
-              setFiles(FILES);
-              requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('button')?.focus());
+            <li>
+              <span className="mk-icon" aria-hidden="true">
+                image
+              </span>
+              piezas-otono.png
+            </li>
+          </ul>
+        </div>
+        <div className="fuse-foot">
+          <p className="ui-out" aria-live="polite">
+            {replyNote}
+          </p>
+          <FuseButton
+            {...look}
+            mode="bloom"
+            icon="reply_all"
+            columns={num(custom.columns) ?? 2}
+            layout={one(custom.layout, ['list', 'grid', 'stack'] as const)}
+            trigger={one(custom.trigger, ['click', 'hold'] as const)}
+            side={one(custom.side, ['auto', 'top', 'bottom'] as const)}
+            align={one(custom.align, ['start', 'center', 'end'] as const)}
+            tone={one(custom.tone, ['neutral', 'danger'] as const)}
+            selectable={custom.selectable === true}
+            resetAfter={num(custom.resetAfter)}
+            disabled={custom.disabled === true}
+            aria-label="Responder al correo"
+            items={RECIPIENTS}
+            labels={REPLY_LABELS}
+            secondary={REPLY_ACTIONS}
+            instanceRef={reply}
+            data-customize-target=""
+            onConfirm={() => {
+              sentTo.current = people(reply.current?.items ?? []);
+              return request(false, 1200);
             }}
-          >
-            Restaurar
-          </button>
+            onSecondary={() => setReplyNote('Responder solo a Lucía: listo para escribir.')}
+            onRemove={(item) => setReplyNote(`${item.label} ya no recibirá la respuesta.`)}
+            onStateChange={(state) => {
+              const sent = sentTo.current;
+              if (state === 'success') setReplyNote(`Enviado a ${sent === 1 ? '1 persona' : `${sent} personas`} a las ${clock()}.`);
+              // Once the result has gone, everyone is back so it can be tried again.
+              if (state === 'idle' && replyState.current === 'success') reply.current?.setItems(RECIPIENTS);
+              replyState.current = state;
+            }}
+          />
         </div>
       </article>
 
-      <article className="ui-card fuse-publish" data-customize-target>
+      <article className="ui-card fuse-album">
+        <div className="fuse-album__head">
+          <span className="fuse-album__icon mk-icon" aria-hidden="true">
+            photo_library
+          </span>
+          <span className="fuse-album__text">
+            <h3>Viaje a la sierra</h3>
+            <span className="ui-meta">Álbum compartido. Abre las fotos, quita las que sobren y súbelas.</span>
+          </span>
+        </div>
+        <div className="fuse-foot">
+          <p className="ui-out" aria-live="polite">
+            {photosNote}
+          </p>
+          <FuseButton
+            mode="bloom"
+            layout="stack"
+            icon="upload"
+            aria-label="Fotos para subir"
+            items={PHOTOS}
+            labels={PHOTO_LABELS}
+            instanceRef={photos}
+            onConfirm={(detail) => {
+              uploaded.current = photos.current?.items.length ?? 0;
+              return upload(detail.progress);
+            }}
+            onStateChange={(state) => {
+              const count = uploaded.current;
+              if (state === 'success') setPhotosNote(`${count === 1 ? '1 foto subida' : `${count} fotos subidas`} a las ${clock()}.`);
+              if (state === 'idle' && photosState.current === 'success') photos.current?.setItems(PHOTOS);
+              photosState.current = state;
+            }}
+          />
+        </div>
+      </article>
+
+      <article className="ui-card fuse-publish">
         <div className="fuse-publish__text">
           <h3>¿Publicar los cambios?</h3>
           <p className="ui-meta">Se verán en la web en unos segundos.</p>
         </div>
         <FuseButton
-          {...look}
-          mode={custom.mode === 'split' ? 'split' : 'fuse'}
-          tone={custom.tone === 'danger' ? 'danger' : custom.tone === 'neutral' ? 'neutral' : undefined}
-          align={custom.align === 'start' || custom.align === 'end' ? custom.align : undefined}
-          resetAfter={num(custom.resetAfter)}
-          disabled={custom.disabled === true}
           labels={PUBLISH_LABELS}
           onConfirm={() => request(false, 1200)}
           onCancel={() => setNote('Sigues con 3 cambios sin publicar.')}

@@ -204,3 +204,6 @@ export { GlassSwitch, type GlassSwitchProps } from '../components/glass-switch/r
 export { SlideConfirm, type SlideConfirmProps } from '../components/slide-confirm/react';
 export { FuseButton, type FuseButtonProps } from '../components/fuse-button/react';
 export { VoiceAura, type VoiceAuraProps } from '../components/voice-aura/react';
+export { AiMascot, type AiMascotProps } from '../components/ai-mascot/react';
+export { LensPicker, type LensPickerProps } from '../components/lens-picker/react';
+export { AmbientBar, type AmbientBarProps, type AmbientBarReactItem } from '../components/ambient-bar/react';

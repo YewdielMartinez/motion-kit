@@ -1,0 +1,93 @@
+---
+import { PROJECTS, FOCALS, SENSORS, angleOf } from './data';
+import './demo.css';
+
+const start = PROJECTS.findIndex((project) => project.value === 'sala');
+const project = PROJECTS[start];
+---
+<div class="lens-demo" data-lens-demo>
+  <section class="lens-card" aria-label="Proyectos">
+    <mk-lens-picker class="mk-lens-picker lens-card__picker" options={JSON.stringify(PROJECTS)} value="sala" name="proyecto" label="Proyecto" data-customize-target data-lens-projects></mk-lens-picker>
+    <footer class="lens-card__foot">
+      <p class="lens-card__count"><b data-lens-count>{String(start + 1).padStart(2, '0')}</b> / {String(PROJECTS.length).padStart(2, '0')}</p>
+      <p class="lens-card__text"><strong data-lens-place>{project.place}</strong><span data-lens-text>{project.text}</span></p>
+      <div class="lens-card__nav">
+        <button type="button" class="mk-button mk-button--tonal mk-button--icon" aria-label="Proyecto anterior" data-lens-step="-1"><span class="mk-icon" aria-hidden="true">arrow_upward</span></button>
+        <button type="button" class="mk-button mk-button--tonal mk-button--icon" aria-label="Proyecto siguiente" data-lens-step="1"><span class="mk-icon" aria-hidden="true">arrow_downward</span></button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="lens-card lens-focal" aria-label="Distancia focal">
+    <div class="lens-focal__read">
+      <h3>Distancia focal</h3>
+      <p class="lens-focal__value"><span data-focal-mm>50</span> <small>mm</small></p>
+      <dl class="lens-focal__facts">
+        <div><dt>Ángulo de visión</dt><dd><span data-focal-angle>{angleOf(50)}</span>°</dd></div>
+        <div><dt>Equivale a</dt><dd><span data-focal-equivalent>50</span> mm</dd></div>
+      </dl>
+      <mk-select class="mk-select" label="Sensor">
+        <select data-focal-sensor>{SENSORS.map((sensor) => <option value={sensor.value}>{sensor.label}</option>)}</select>
+      </mk-select>
+    </div>
+    <mk-lens-picker class="mk-lens-picker lens-focal__ring" side="right" spread="13" visible="4" options={JSON.stringify(FOCALS)} value="50" name="focal" label="Distancia focal" data-lens-focal></mk-lens-picker>
+  </section>
+</div>
+
+<script>
+  import { press, rollDigits } from '@yewdiel21/motion-kit';
+  import { defineElements, type MkLensPickerElement } from '@yewdiel21/motion-kit/elements';
+  import { PROJECTS, angleOf, pad } from './data';
+
+  defineElements(['mk-lens-picker', 'mk-select']);
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-lens-demo]')) {
+    if (demo.dataset.initialized) continue;
+    demo.dataset.initialized = '';
+    const picker = demo.querySelector<MkLensPickerElement>('[data-lens-projects]')!;
+    const count = demo.querySelector<HTMLElement>('[data-lens-count]')!;
+    const place = demo.querySelector<HTMLElement>('[data-lens-place]')!;
+    const text = demo.querySelector<HTMLElement>('[data-lens-text]')!;
+    let position = PROJECTS.findIndex((project) => project.value === 'sala');
+
+    picker.addEventListener('mk:input', (event) => {
+      const next = PROJECTS.findIndex((project) => project.value === (event as CustomEvent).detail.value);
+      rollDigits(count, pad(next + 1), next > position ? 1 : -1);
+      position = next;
+      place.textContent = PROJECTS[next].place;
+      text.textContent = PROJECTS[next].text;
+    });
+    for (const button of demo.querySelectorAll<HTMLElement>('[data-lens-step]')) {
+      button.addEventListener('click', () => {
+        press(button);
+        const next = PROJECTS[Math.min(PROJECTS.length - 1, Math.max(0, position + Number(button.dataset.lensStep)))];
+        picker.setValue(next.value, true);
+      });
+    }
+
+    const focal = demo.querySelector<MkLensPickerElement>('[data-lens-focal]')!;
+    const sensor = demo.querySelector<HTMLSelectElement>('[data-focal-sensor]')!;
+    const mm = demo.querySelector<HTMLElement>('[data-focal-mm]')!;
+    const angle = demo.querySelector<HTMLElement>('[data-focal-angle]')!;
+    const equivalent = demo.querySelector<HTMLElement>('[data-focal-equivalent]')!;
+    let shown = 50;
+    const read = () => {
+      const value = Number(focal.value) || shown, crop = Number(sensor.value), direction = value >= shown ? 1 : -1;
+      rollDigits(mm, String(value), direction);
+      rollDigits(equivalent, String(Math.round(value * crop)), direction);
+      rollDigits(angle, angleOf(value * crop), direction);
+      shown = value;
+    };
+    focal.addEventListener('mk:input', read);
+    sensor.addEventListener('change', read);
+  }
+
+  // A boolean that defaults to true is wired by hand: the panel would only remove the attribute.
+  window.addEventListener('mk:customize', (event) => {
+    const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+    for (const picker of document.querySelectorAll<HTMLElement>('[data-lens-projects]')) {
+      if (typeof values.ticks === 'boolean') picker.setAttribute('ticks', String(values.ticks));
+      else picker.removeAttribute('ticks');
+    }
+  });
+</script>

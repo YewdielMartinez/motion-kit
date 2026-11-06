@@ -4,6 +4,8 @@ import { createScope } from '../../core/scope';
 import { inert, warnOnce, type Instance } from '../../core/types';
 import { burst, press, shake } from '../../motion/micro';
 import { createGoo } from '../blob-nav/goo';
+import { createBloomButton } from './bloom';
+import { ICONS, VARS, finite, isPromise } from './shared';
 
 /*
  * FuseButton: pill buttons that fuse into one like a liquid and split again.
@@ -23,6 +25,7 @@ import { createGoo } from '../blob-nav/goo';
  * footprint (the widest state) never changes, so nothing around it reflows.
  * Every move retargets from where the shapes are. Reduced motion: states
  * change at once, no goo.
+ * - bloom (bloom.ts): one pill the content is born from, as a liquid.
  */
 
 export type FuseButtonState = 'idle' | 'open' | 'loading' | 'success' | 'error';
@@ -40,14 +43,56 @@ export interface FuseButtonLabels {
   error?: string;
   /** split: announced when it opens (default "¿Eliminar? Cancelar o Sí, eliminar"). */
   prompt?: string;
+  /** bloom: second line of the main pill. */
+  sublabel?: string;
+  /** bloom: title of the panel. */
+  header?: string;
+  /** bloom: shown in the panel when no item is left. */
+  empty?: string;
+  /** bloom, hold: on the button while releasing would cancel (default "Suelta para cancelar"). */
+  release?: string;
+  /** bloom: name of the round close button (default "Cerrar"). */
+  close?: string;
+  /** bloom: name of an item's remove button; {label} is the item (default "Quitar {label}"). */
+  remove?: string;
+  /** bloom: announced after removing; {label} and {count} (default "{label} quitado. Quedan {count}."). */
+  removed?: string;
+  /** bloom: announced after choosing; {label} (default "{label} elegido"). */
+  selected?: string;
+}
+
+export interface FuseBloomItem {
+  id: string;
+  label: string;
+  sublabel?: string;
+  /** Picture of the avatar, or the whole tile in the 'stack' layout. */
+  image?: string;
+  /** Letters of the avatar when there is no image. */
+  initials?: string;
+  /** Material Symbols name (needs its font) or an inline <svg> string. */
+  icon?: string;
+  /** 'warn' paints the sublabel (and the header, while any item has it) with the warning colour. */
+  tone?: 'default' | 'warn';
+  removable?: boolean;
+  /** What the item adds to {count} (a list of 12 people: 12; default 1). */
+  count?: number;
+  /** Background of the avatar (default a neutral surface). */
+  color?: string;
+}
+
+export interface FuseBloomAction {
+  id: string;
+  label: string;
+  /** Material Symbols name or an inline <svg> string. With it, the label gives way when the row does not fit. */
+  icon?: string;
 }
 
 export interface FuseButtonOptions {
-  /** 'fuse' (default): two buttons that fuse on confirm. 'split': one button that divides into two choices. */
-  mode?: 'fuse' | 'split';
+  /** 'fuse' (default): two buttons that fuse on confirm. 'split': one button that divides into two choices. 'bloom': one button the content is born from. */
+  mode?: 'fuse' | 'split' | 'bloom';
   labels?: FuseButtonLabels;
   /** Runs on confirm. A promise keeps the spinner until it settles; rejecting (or returning false) shows the error. */
-  onConfirm?: () => unknown;
+  onConfirm?: (detail: FuseConfirmDetail) => unknown;
   onCancel?: () => void;
   onStateChange?: (state: FuseButtonState) => void;
   /** ms in success before splitting again (default 1800; 0 = stays until reset()). */
@@ -70,23 +115,61 @@ export interface FuseButtonOptions {
   /** Duration of a fuse or a split in ms (default 650). */
   duration?: number;
   disabled?: boolean;
+  /** bloom: what comes out of the button. */
+  items?: FuseBloomItem[];
+  /** bloom: 'list' (pills, default), 'grid' (pills in columns) or 'stack' (photos fanned out). */
+  layout?: 'list' | 'grid' | 'stack';
+  /** bloom: 'click' (first activation opens, the next confirms) or 'hold' (previews while pressed). */
+  trigger?: 'click' | 'hold';
+  /** bloom: where the panel prefers to open. It flips when the other side has the room. */
+  side?: 'top' | 'bottom' | 'auto';
+  /** bloom: columns of pills (default 1 in list, 2 in grid; a list that does not fit takes more). */
+  columns?: number;
+  /** bloom: buttons beside the main one. */
+  secondary?: FuseBloomAction[];
+  /** bloom: a round close button buds off the row while open (default true). */
+  closeButton?: boolean;
+  /** bloom: Material Symbols name or an inline <svg> string for the main pill. */
+  icon?: string;
+  /** bloom: choosing an item fires onSelect. */
+  selectable?: boolean;
+  /** bloom: choosing closes the panel (default true). */
+  closeOnSelect?: boolean;
+  onSelect?: (item: FuseBloomItem) => void;
+  onRemove?: (item: FuseBloomItem, items: FuseBloomItem[]) => void;
+  onSecondary?: (id: string) => void;
+  /** bloom: background of the panel (default --mk-surface-3). */
+  panelColor?: string;
+  /** bloom: background of the pills (default --mk-surface-1). */
+  itemColor?: string;
+  /** bloom: colour of the warnings (default --mk-error). */
+  warnColor?: string;
 }
 
 export interface FuseButtonInstance extends Instance {
   /** Run the confirm flow (as a click on the confirming button); resolves true on success. */
   confirm(): Promise<boolean>;
-  /** split: open the two choices. */
+  /** split: open the two choices. bloom: open the panel. */
   open(): void;
   /** Back to the first state (split: closes; after success or error: splits again). */
   cancel(): void;
   reset(): void;
   setDisabled(disabled: boolean): void;
   readonly state: FuseButtonState;
+  /** bloom: replace the items (the ones that stay keep their place and travel). */
+  setItems(items: FuseBloomItem[]): void;
+  /** bloom: remove an item by id, as its remove button does. */
+  remove(id: string): void;
+  /** bloom, while loading: 0 to 1, fills the pill and writes {percent} in labels.loading. */
+  setProgress(value: number): void;
+  readonly items: FuseBloomItem[];
 }
 
 export interface FuseConfirmDetail {
   /** Keep the spinner until `promise` settles; a rejection shows the error. */
   waitUntil(promise: unknown): void;
+  /** bloom: report the progress (0 to 1). Elsewhere it does nothing. */
+  progress(value: number): void;
 }
 
 type Role = 'surface' | 'trigger' | 'primary' | 'success' | 'error';
@@ -98,30 +181,15 @@ interface Span {
   h: number;
 }
 
-const ICONS = {
-  spinner: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="40 14" data-mk-fuse-spinner/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-mk-fuse-draw/>',
-  cross: '<path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" data-mk-fuse-draw/>',
-} as const;
-
 const FUSE_LABELS = { primary: 'Confirmar', secondary: 'Cancelar', confirm: 'Confirmar', loading: 'Procesando', success: 'Hecho', error: 'No se pudo' };
 const SPLIT_LABELS = { primary: 'Eliminar', secondary: 'Cancelar', confirm: 'Sí, eliminar', loading: 'Eliminando', success: 'Eliminado', error: 'No se pudo eliminar' };
-const VARS = {
-  surfaceColor: '--mk-fuse-surface',
-  primaryColor: '--mk-fuse-primary',
-  textColor: '--mk-fuse-text',
-  primaryTextColor: '--mk-fuse-on-primary',
-  successColor: '--mk-fuse-success',
-} as const;
-
-const finite = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
-const isPromise = (value: unknown): value is PromiseLike<unknown> => !!value && typeof (value as PromiseLike<unknown>).then === 'function';
 
 export function createFuseButton(root: HTMLElement | null, options: FuseButtonOptions = {}): FuseButtonInstance {
   if (!root) {
     warnOnce('fuse-button: missing root');
-    return inert({ confirm: async () => false, open() {}, cancel() {}, reset() {}, setDisabled() {}, state: 'idle' });
+    return inert({ confirm: async () => false, open() {}, cancel() {}, reset() {}, setDisabled() {}, state: 'idle', setItems() {}, remove() {}, setProgress() {}, items: [] });
   }
+  if (options.mode === 'bloom') return createBloomButton(root, options);
   registerMotion();
   const scope = createScope();
   const split = options.mode === 'split';
@@ -497,7 +565,7 @@ export function createFuseButton(root: HTMLElement | null, options: FuseButtonOp
   const confirm = async (fromUser = false): Promise<boolean> => {
     if (disabled || state === 'loading' || state === 'success' || scope.disposed) return false;
     const waits: unknown[] = [];
-    const detail: FuseConfirmDetail = { waitUntil: (promise) => waits.push(promise) };
+    const detail: FuseConfirmDetail = { waitUntil: (promise) => waits.push(promise), progress() {} };
     if (!root.dispatchEvent(new CustomEvent('mk:confirm', { bubbles: true, cancelable: true, detail }))) return false;
     const token = ++run;
     clearTimers();
@@ -505,7 +573,7 @@ export function createFuseButton(root: HTMLElement | null, options: FuseButtonOp
     announce(labels.loading);
     let ok = true;
     try {
-      const result = options.onConfirm?.();
+      const result = options.onConfirm?.(detail);
       if (isPromise(result)) waits.push(result);
       else if (result === false) ok = false;
       const settled = await Promise.all(waits.map((wait) => Promise.resolve(wait)));
@@ -621,6 +689,10 @@ export function createFuseButton(root: HTMLElement | null, options: FuseButtonOp
     get state() {
       return state;
     },
+    setItems() {},
+    remove() {},
+    setProgress() {},
+    items: [],
     destroy: () => scope.dispose(),
   };
 }

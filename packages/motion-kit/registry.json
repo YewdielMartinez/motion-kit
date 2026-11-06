@@ -1440,6 +1440,30 @@
       "element": "components/voice-aura/element.ts",
       "react": "components/voice-aura/react.tsx",
       "since": "0.20.0"
+    },
+    "ai-mascot": {
+      "kind": "component",
+      "description": "Mascota de asistente: un personaje blando que respira, parpadea, te sigue con la mirada y cambia de ánimo (escucha, piensa, habla, feliz, error, duerme); al escribir se funde en tres puntos que rebotan.",
+      "files": ["components/blob-nav/goo.ts", "components/ai-mascot/engine.ts", "components/ai-mascot/ai-mascot.css", "components/ai-mascot/README.md"],
+      "element": "components/ai-mascot/element.ts",
+      "react": "components/ai-mascot/react.tsx",
+      "since": "0.21.0"
+    },
+    "lens-picker": {
+      "kind": "component",
+      "description": "Selector de opciones sobre el anillo de un objetivo: arco 3D con profundidad de campo, escala de marcas, inercia, teclado y vista previa con fundido.",
+      "files": ["components/lens-picker/engine.ts", "components/lens-picker/lens-picker.css", "components/lens-picker/README.md"],
+      "element": "components/lens-picker/element.ts",
+      "react": "components/lens-picker/react.tsx",
+      "since": "0.21.0"
+    },
+    "ambient-bar": {
+      "kind": "component",
+      "description": "Barra de pestañas flotante que refleja lo que pasa por debajo: un filo fino que toma la luz del contenido, resplandor opcional desde una imagen, vídeo o lienzo, píldora que se desliza y se arrastra, insignias y ocultación al hacer scroll.",
+      "files": ["components/ambient-bar/engine.ts", "components/ambient-bar/ambient-bar.css", "components/ambient-bar/README.md"],
+      "element": "components/ambient-bar/element.ts",
+      "react": "components/ambient-bar/react.tsx",
+      "since": "0.21.0"
     }
   }
 }
