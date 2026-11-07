@@ -37,7 +37,26 @@ Los chips aparecen con un pop y se pliegan al quitarlos mientras los demás se r
 | `max` | `max` | sin límite | Máximo de opciones. |
 | `closeOnSelect` | `close-on-select` | `false` | Cerrar la lista tras cada elección. |
 | `disabled` | `disabled` | `false` | Desactivado. |
+| `labels` | `labels` (JSON) | textos en español | Textos para otro idioma (ver abajo). |
 | `onChange(values)` | — | — | Cada cambio. |
+
+### Textos (`labels`)
+
+Todo lo que el campo escribe o anuncia se puede cambiar. `{label}`, `{count}` y `{max}` se sustituyen.
+
+| Clave | Por defecto | Dónde |
+|---|---|---|
+| `clearAll` | `'Quitar todo'` | aria-label del botón que vacía el campo |
+| `remove` | `'Quitar {label}'` | aria-label de la × de cada chip |
+| `cleared` | `'Selección vacía'` | anuncio al vaciar |
+| `noResults` | `'Sin coincidencias'` | lista sin resultados |
+| `limit` | `'Máximo {max} opciones'` | anuncio al llegar a `max` |
+| `added` | `'{label} añadida. {count} seleccionadas.'` | anuncio al añadir |
+| `removed` | `'{label} quitada. {count} seleccionadas.'` | anuncio al quitar |
+
+```tsx
+<MultiSelect options={people} labels={{ clearAll: 'Clear all', remove: 'Remove {label}', cleared: 'Selection cleared', noResults: 'No matches', added: '{label} added, {count} selected', removed: '{label} removed, {count} selected', limit: 'Up to {max}' }} placeholder="Search…" label="People" />
+```
 
 ## API y eventos
 

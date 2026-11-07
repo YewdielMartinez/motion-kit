@@ -10,14 +10,15 @@ export interface MultiSelectProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 }
 
 /** <MultiSelect options={people} value={chosen} onChange={setChosen} max={3} />. */
-export function MultiSelect({ options, value, defaultValue, placeholder, label, name, max, closeOnSelect, disabled, onChange, className, ...props }: MultiSelectProps) {
+export function MultiSelect({ options, value, defaultValue, placeholder, label, name, max, closeOnSelect, disabled, labels, onChange, className, ...props }: MultiSelectProps) {
   const ref = useRef<HTMLDivElement>(null);
   const instance = useRef<MultiSelectInstance | null>(null);
   const change = useLatest(onChange);
   const start = useRef(value ?? defaultValue ?? []);
   const optionsKey = JSON.stringify(options ?? null);
+  const labelsKey = JSON.stringify(labels ?? {});
   useIsomorphicLayoutEffect(() => {
-    const created = createMultiSelect(ref.current, { options, value: value ?? start.current, placeholder, label, name, max, closeOnSelect, disabled, onChange: (next) => change.current?.(next) });
+    const created = createMultiSelect(ref.current, { options, value: value ?? start.current, placeholder, label, name, max, closeOnSelect, disabled, labels, onChange: (next) => change.current?.(next) });
     instance.current = created;
     return () => {
       start.current = created.value;
@@ -25,7 +26,7 @@ export function MultiSelect({ options, value, defaultValue, placeholder, label, 
       instance.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placeholder, label, name, max, closeOnSelect, disabled]);
+  }, [placeholder, label, name, max, closeOnSelect, disabled, labelsKey]);
   useIsomorphicLayoutEffect(() => {
     if (options && instance.current) instance.current.setOptions(options);
     // eslint-disable-next-line react-hooks/exhaustive-deps

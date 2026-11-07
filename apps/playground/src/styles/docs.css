@@ -1423,7 +1423,8 @@ html[data-mk-mode='light'] .docs-theme-switch__icon[data-theme-icon='light'] {
 }
 
 /* The mobile drawer's title in the brand face. */
-.docs-drawer-brand {
+/* As specific as the dialog's own title rule (.mk-dialog [data-mk-part='title']), and later. */
+.docs-mobile-drawer .docs-drawer-brand {
   font-family: 'Slow Play', var(--mk-font);
   font-weight: 400;
   letter-spacing: 0.01em;

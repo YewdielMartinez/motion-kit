@@ -21,6 +21,13 @@ afterEach(() => {
 });
 
 describe('password strength', () => {
+  test("hides Edge's own reveal button, so the field has one eye", async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const css = readFileSync(resolve(__dirname, '../../src/components/password-strength/password-strength.css'), 'utf8');
+    expect(css).toMatch(/\[data-mk-password\]::-ms-reveal[\s\S]*?display:\s*none/);
+  });
+
   test('scores grow with length and variety; common passwords, runs and repeats drop', () => {
     expect(scorePassword('').score).toBe(0);
     expect(scorePassword('password').score).toBe(0);

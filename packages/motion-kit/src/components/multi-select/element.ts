@@ -6,9 +6,10 @@ import { createMultiSelect, type MultiSelectInstance } from './engine';
  *   <select multiple name="etiquetas"><option>Diseño</option><option selected>Código</option></select>
  * </mk-multi-select>
  * Or options='[{"value":"ana","label":"Ana"}]' value="ana" name="personas". Emits mk:change ({value}).
+ * Other languages: labels='{"clearAll":"Clear all","remove":"Remove {label}","cleared":"Selection cleared"}'.
  */
 export class MkMultiSelectElement extends MkElement<MultiSelectInstance> {
-  static options: Record<string, OptionType> = { options: 'json', value: 'list', placeholder: 'string', label: 'string', name: 'string', max: 'number', closeOnSelect: 'boolean', disabled: 'boolean' };
+  static options: Record<string, OptionType> = { options: 'json', value: 'list', placeholder: 'string', label: 'string', name: 'string', max: 'number', closeOnSelect: 'boolean', disabled: 'boolean', labels: 'json' };
 
   protected create(options: Record<string, unknown>) {
     return createMultiSelect(this, options);

@@ -11,7 +11,7 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onCh
   children?: never;
   dangerouslySetInnerHTML?: never;
 }
-export function Stepper({ value, defaultValue, items, label, name, variant, linear, disabled, onChange, instanceRef, className, children: _children, dangerouslySetInnerHTML: _html, ...props }: StepperProps) {
+export function Stepper({ value, defaultValue, items, label, name, variant, linear, disabled, readOnly, onChange, instanceRef, className, children: _children, dangerouslySetInnerHTML: _html, ...props }: StepperProps) {
   const root = useRef<HTMLDivElement>(null);
   const engine = useRef<StepperInstance | null>(null);
   const latestValue = useLatest(value);
@@ -24,7 +24,7 @@ export function Stepper({ value, defaultValue, items, label, name, variant, line
   });
   useIsomorphicLayoutEffect(() => {
     const created = createStepper(root.current, {
-      items, label, name, variant, linear, disabled, value: latestValue.current !== undefined ? latestValue.current : current.current, defaultValue: baseline.current,
+      items, label, name, variant, linear, disabled, readOnly, value: latestValue.current !== undefined ? latestValue.current : current.current, defaultValue: baseline.current,
       onChange: (next) => { change.current?.(next); reconcile(); },
       
     });
@@ -46,7 +46,7 @@ export function Stepper({ value, defaultValue, items, label, name, variant, line
     };
     // Callbacks and controlled value are read through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, label, name, variant, linear, disabled]);
+  }, [items, label, name, variant, linear, disabled, readOnly]);
   useIsomorphicLayoutEffect(() => {
     if (value !== undefined) engine.current?.setValue(value, false);
   });
@@ -54,7 +54,7 @@ export function Stepper({ value, defaultValue, items, label, name, variant, line
     if (!instanceRef) return;
     instanceRef.current = engine.current;
     return () => { instanceRef.current = null; };
-  }, [instanceRef, items, label, name, variant, linear, disabled]);
+  }, [instanceRef, items, label, name, variant, linear, disabled, readOnly]);
   return <div {...props} ref={root} className={['mk-stepper', className].filter(Boolean).join(' ')} />;
 }
 

@@ -76,6 +76,48 @@ describe('multi select', () => {
     expect(select.value).toEqual(['ana']);
   });
 
+  test('labels replace every fixed text (aria-labels, announcements, the empty list), in vanilla and React', () => {
+    const labels = {
+      clearAll: 'Clear all',
+      remove: 'Remove {label}',
+      cleared: 'Selection cleared',
+      noResults: 'No matches',
+      limit: 'At most {max}',
+      added: '{label} added, {count} selected',
+      removed: '{label} removed, {count} selected',
+    };
+    const root = host('<div></div>');
+    const select = createMultiSelect(root, { options: PEOPLE, max: 2, labels });
+    const status = root.querySelector('[role="status"]')!;
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    expect(root.querySelector('[data-mk-ms-clear]')!.getAttribute('aria-label')).toBe('Clear all');
+    input.focus();
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(status.textContent).toBe('Ana Gómez added, 1 selected');
+    expect(root.querySelector('[data-mk-chip-remove]')!.getAttribute('aria-label')).toBe('Remove Ana Gómez');
+    select.setValue(['ana', 'luis']);
+    input.value = 'zzz';
+    fireEvent.input(input);
+    const listbox = document.getElementById(input.getAttribute('aria-controls')!)!;
+    expect(listbox.querySelector('[data-mk-listbox-empty]')!.textContent).toBe('No matches');
+    root.querySelector<HTMLButtonElement>('[data-mk-chip-remove]')!.click();
+    expect(status.textContent).toBe('Ana Gómez removed, 1 selected');
+    root.querySelector<HTMLButtonElement>('[data-mk-ms-clear]')!.click();
+    expect(status.textContent).toBe('Selection cleared');
+
+    const view = render(<MultiSelect options={PEOPLE} value={['ana']} labels={{ clearAll: 'Clear all', remove: 'Remove {label}' }} />);
+    expect(view.container.querySelector('[data-mk-ms-clear]')!.getAttribute('aria-label')).toBe('Clear all');
+    expect(view.container.querySelector('[data-mk-chip-remove]')!.getAttribute('aria-label')).toBe('Remove Ana Gómez');
+  });
+
+  test('without labels the Spanish texts stay', () => {
+    const root = host('<div></div>');
+    createMultiSelect(root, { options: PEOPLE, value: ['ana'] });
+    expect(root.querySelector('[data-mk-ms-clear]')!.getAttribute('aria-label')).toBe('Quitar todo');
+    expect(root.querySelector('[data-mk-chip-remove]')!.getAttribute('aria-label')).toBe('Quitar Ana Gómez');
+  });
+
   test('max stops further choices; a chip button removes; clear empties; Escape closes', () => {
     const root = host('<div></div>');
     const select = createMultiSelect(root, { options: PEOPLE, max: 1 });

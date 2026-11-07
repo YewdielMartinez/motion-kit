@@ -17,7 +17,9 @@ control.setValue(2);
 
 ## Opciones y contrato
 
-`items: { label, description?, disabled?, completed?, error? }[]`, `variant: horizontal | vertical | compact | dots` (horizontal), `value` / `defaultValue` (índice desde 0), `linear`, `disabled`, `label`, `name`, `onChange(index)`.
+`items: { label, description?, disabled?, completed?, error? }[]`, `variant: horizontal | vertical | compact | dots` (horizontal), `value` / `defaultValue` (índice desde 0), `linear`, `disabled`, `readOnly`, `label`, `name`, `onChange(index)`.
+
+`readOnly` lo deja como indicador: los pasos son texto (sin botones, sin hover ni paradas de tabulación y sin el aspecto atenuado de `disabled`), el actual lleva aria-current=step y el estado de cada paso se lee en texto oculto. El valor sigue cambiando con `setValue`, `next` y `previous`. Atributo: `read-only`.
 
 Los botones tienen type=button y solo uno lleva aria-current=step. linear permite entrar al siguiente paso habilitado y volver a los visitados. next/previous omiten pasos disabled. setValue permite a la app navegar de forma explícita; las opciones disabled bloquean los gestos del usuario, no las actualizaciones imperativas. name añade un input oculto con el índice. La lista vacía indica que no hay pasos.
 

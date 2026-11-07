@@ -3,7 +3,7 @@ import './demo.css';
 const items = [{label:'Espacio', description:'Ponle nombre'}, {label:'Equipo', description:'A tu medida'}, {label:'Listo', description:'Revisa y comienza'}];
 ---
 <section class="stepper-demo" data-stepper-demo>
-  <header><small>CREA TU ESPACIO</small><mk-select class="mk-select" label="Variante del stepper" data-variant><select><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="compact">Compacto</option><option value="dots">Puntos</option></select></mk-select></header>
+  <header><small>CREA TU ESPACIO</small><div class="stepper-demo__tools"><label class="stepper-demo__toggle"><input type="checkbox" role="switch" class="mk-switch" data-indicator />Solo indicador</label><mk-select class="mk-select" label="Variante del stepper" data-variant><select><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="compact">Compacto</option><option value="dots">Puntos</option></select></mk-select></div></header>
   <mk-stepper class="mk-stepper" items={JSON.stringify(items)} label="Crear espacio" value="0"></mk-stepper>
   <main><h3 data-title>Empieza por un nombre.</h3><p data-copy>Un lugar para tus ideas y los pequeños avances.</p><label data-field>Nombre del espacio<input data-name placeholder="Mi estudio" value="Estudio Norte" /></label><p data-summary hidden></p></main>
   <footer><button type="button" data-action="back" disabled>Atrás</button><button type="button" data-action="next">Continuar →</button></footer>
@@ -40,5 +40,7 @@ const items = [{label:'Espacio', description:'Ponle nombre'}, {label:'Equipo', d
   root.querySelector('[data-action="next"]')!.addEventListener('click', (event) => { press(event.currentTarget as HTMLElement); stepper.setValue(stepper.value === 2 ? 0 : stepper.value + 1); paint(); });
   root.querySelector('[data-action="back"]')!.addEventListener('click', () => { stepper.setValue(stepper.value - 1); paint(); });
   root.querySelector('[data-variant] select')!.addEventListener('change', (event) => { stepper.setAttribute('variant', (event.target as HTMLSelectElement).value); });
+  // Indicator only: the steps stop being buttons; the footer still moves them.
+  root.querySelector<HTMLInputElement>('[data-indicator]')!.addEventListener('change', (event) => { stepper.toggleAttribute('read-only', (event.target as HTMLInputElement).checked); });
   root.querySelector<HTMLInputElement>('[data-name]')!.addEventListener('input', (event) => { name = (event.target as HTMLInputElement).value; });
 </script>

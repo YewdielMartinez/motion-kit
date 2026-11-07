@@ -171,6 +171,29 @@ Hooks create the engine after mount and destroy it on unmount. Import themes sep
 | `/theme/generate` | Optional Material 3 palette generator |
 | `/gl` | Particle hero, liquid blend, matcap, shader grain and blur |
 | `/css`, `/css/themes`, `/css/fonts` | Styles, theme palettes and font imports |
+| `/css/layered`, `/css/layered/*` | The same styles inside `@layer motion-kit` (see below) |
+
+## Overriding styles
+
+Import `/css/layered` instead of `/css` and every kit rule lives in the `motion-kit` cascade layer. Any rule of yours outside that layer wins, whatever its specificity: a class, a Tailwind utility or a selector for an inner part (`[data-mk-stepper-step]`), with no `!important`. Each sheet has a layered twin: `/css/layered/tokens`, `/css/layered/components/<name>`, `/css/layered/themes/<id>`.
+
+```css
+@import '@yewdiel21/motion-kit/css/layered';
+@import '@yewdiel21/motion-kit/css/layered/themes/oled';
+
+.steps [data-mk-stepper-step] { padding: 0.5rem; border-radius: 12px; }
+.steps { --mk-accent: #3c9a5f; }
+```
+
+With Tailwind v4, declare the order first so the kit sits above the reset and below the utilities:
+
+```css
+@layer theme, base, motion-kit, components, utilities;
+@import 'tailwindcss';
+@import '@yewdiel21/motion-kit/css/layered';
+```
+
+Global resets win too (`button { padding: 0 }` would strip the kit's buttons), so move them to a layer declared before `motion-kit`. That is why `/css` stays unlayered and remains the default.
 
 WebGL is optional. Keep accessible text and images in HTML; effects provide a fallback when graphics support is unavailable. Motion recipes respect reduced-motion preferences and return an idempotent `destroy()`.
 

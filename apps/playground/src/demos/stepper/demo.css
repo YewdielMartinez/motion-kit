@@ -1,12 +1,14 @@
 .stepper-demo { width: min(100%, 520px); display: grid; gap: 1.25rem; margin-inline: auto; font-family: var(--mk-font); color: var(--mk-text); }
 .stepper-demo header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.stepper-demo__tools { display: flex; align-items: center; gap: .75rem; }
+.stepper-demo__toggle { display: inline-flex; align-items: center; gap: .5rem; font-size: .8125rem; color: var(--mk-muted); white-space: nowrap; cursor: pointer; }
 .stepper-demo small { font-size: .6875rem; letter-spacing: .08em; color: var(--mk-muted); }
 .stepper-demo input { min-height: 42px; box-sizing: border-box; border: 1px solid var(--mk-outline-soft); border-radius: 12px; background: var(--mk-surface-1); color: var(--mk-text); padding: .65rem .875rem; font: inherit; }
 .stepper-demo main { display: grid; gap: .75rem; padding: .25rem .75rem; }
 .stepper-demo h3 { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.035em; }
 .stepper-demo p { margin: 0; color: var(--mk-muted); font-size: .875rem; }
-.stepper-demo :is(label, .stepper-demo__field) { display: grid; gap: .5rem; font-size: .8125rem; }
-.stepper-demo :is(label, .stepper-demo__field) .mk-select { display: flex; }
+.stepper-demo main :is(label, .stepper-demo__field) { display: grid; gap: .5rem; font-size: .8125rem; }
+.stepper-demo main :is(label, .stepper-demo__field) .mk-select { display: flex; }
 .stepper-demo [hidden] { display: none; }
 .stepper-demo footer { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .stepper-demo button[data-action] { min-height: 44px; padding: .65rem 1.25rem; border: 0; border-radius: 16px; background: var(--mk-surface-2); color: var(--mk-text); font: 500 .875rem var(--mk-font); cursor: pointer; transition: border-radius .35s var(--mk-ease-swatch), background .2s; }
@@ -17,7 +19,7 @@
 .stepper-demo:has([data-mk-variant='vertical']) { grid-template-columns: minmax(130px, .7fr) 1fr; }
 .stepper-demo:has([data-mk-variant='vertical']) header, .stepper-demo:has([data-mk-variant='vertical']) footer { grid-column: 1 / -1; }
 .stepper-demo:has([data-mk-variant='vertical']) main { align-self: center; }
-@media (max-width: 420px) { .stepper-demo:has([data-mk-variant='vertical']) { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .stepper-demo:has([data-mk-variant='vertical']) { grid-template-columns: 1fr; } .stepper-demo header { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .stepper-demo button[data-action] { transition: none; } }
 /* Keep real fields and 44px actions inside the padded 640 × 460 preview. */
 html:not([data-preview-mode='full']) .stepper-demo { gap: .75rem; }

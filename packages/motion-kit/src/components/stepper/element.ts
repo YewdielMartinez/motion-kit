@@ -3,7 +3,7 @@ import { createStepper, type StepperInstance } from './engine';
 
 /** Light DOM; attribute changes keep the current imperative value and reset baseline. */
 export class MkStepperElement extends MkElement<StepperInstance> {
-  static options: Record<string, OptionType> = {"items":"json","value":"number","label":"string","name":"string","variant":"string","linear":"boolean","disabled":"boolean"};
+  static options: Record<string, OptionType> = {"items":"json","value":"number","label":"string","name":"string","variant":"string","linear":"boolean","disabled":"boolean","readOnly":"boolean"};
   private baseline: number | undefined;
   private saved: number | undefined;
   protected create(options: Record<string, unknown>) {

@@ -8,10 +8,10 @@ const titles = ['Empieza por un nombre.', '¿Cómo trabajas?', 'Todo tiene su lu
 const copies = ['Un lugar para tus ideas y los pequeños avances.', 'Elige el tamaño de tu equipo. Puedes cambiarlo después.', 'Tu espacio está listo en esta vista previa.'];
 export default function Demo() {
   const [value, setValue] = useState(0); const [variant, setVariant] = useState<StepperProps['variant']>('horizontal');
-  const [name, setName] = useState('Estudio Norte'); const [team, setTeam] = useState('Solo yo');
+  const [name, setName] = useState('Estudio Norte'); const [team, setTeam] = useState('Solo yo'); const [indicator, setIndicator] = useState(false);
   return <section className="stepper-demo">
-    <header><small>CREA TU ESPACIO</small><Select label="Variante del stepper" options={variants} value={variant} onChange={(next) => setVariant(next as StepperProps['variant'])} /></header>
-    <Stepper items={items} value={value} onChange={setValue} variant={variant} label="Crear espacio" />
+    <header><small>CREA TU ESPACIO</small><div className="stepper-demo__tools"><label className="stepper-demo__toggle"><input type="checkbox" role="switch" className="mk-switch" checked={indicator} onChange={(event) => setIndicator(event.target.checked)} />Solo indicador</label><Select label="Variante del stepper" options={variants} value={variant} onChange={(next) => setVariant(next as StepperProps['variant'])} /></div></header>
+    <Stepper items={items} value={value} onChange={setValue} variant={variant} readOnly={indicator} label="Crear espacio" />
     <main><h3>{titles[value]}</h3><p>{copies[value]}</p>
       {value === 0 && <label>Nombre del espacio<input value={name} placeholder="Mi estudio" onChange={(event) => setName(event.target.value)} /></label>}
       {value === 1 && <div className="stepper-demo__field"><span>Tamaño del equipo</span><Select label="Tamaño del equipo" options={teams} value={team} onChange={setTeam} /></div>}

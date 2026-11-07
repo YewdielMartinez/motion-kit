@@ -10,6 +10,11 @@ export interface StepperOptions {
   variant?: 'horizontal' | 'vertical' | 'compact' | 'dots';
   /** Only the next unfinished step can be entered with the navigation buttons. */
   linear?: boolean; disabled?: boolean;
+  /**
+   * Indicator only: the steps are plain text (no buttons, no hover, no focus
+   * stops, no faded look). The value still moves with setValue/next/previous.
+   */
+  readOnly?: boolean;
   onChange?: (value: number) => void;
 }
 export interface StepperInstance extends Instance {
@@ -36,21 +41,25 @@ export function createStepper(root: HTMLElement | null, options: StepperOptions 
   const list = document.createElement('ol'); list.dataset.mkStepperList = ''; nav.append(list);
   const caption = document.createElement('span'); caption.dataset.mkStepperCaption = ''; caption.setAttribute('aria-live', 'polite'); nav.append(caption);
   root.append(nav); scope.add(() => nav.remove());
-  const buttons: HTMLButtonElement[] = []; const rows: HTMLLIElement[] = []; const marks: HTMLElement[] = [];
+  const readOnly = Boolean(options.readOnly);
+  const buttons: HTMLElement[] = []; const rows: HTMLLIElement[] = []; const marks: HTMLElement[] = []; const states: HTMLElement[] = [];
   items.forEach((item, index) => {
     const row = document.createElement('li'); row.dataset.mkStepperItem = '';
-    const button = document.createElement('button'); button.type = 'button'; button.dataset.mkStepperStep = String(index);
+    const button = document.createElement(readOnly ? 'span' : 'button'); if (button instanceof HTMLButtonElement) button.type = 'button'; button.dataset.mkStepperStep = String(index);
     const marker = document.createElement('span'); marker.dataset.mkStepperMarker = ''; marker.setAttribute('aria-hidden', 'true');
     const copy = document.createElement('span'); copy.dataset.mkStepperCopy = '';
     const title = document.createElement('span'); title.dataset.mkStepperLabel = ''; title.textContent = item.label; copy.append(title);
     if (item.description) { const description = document.createElement('span'); description.dataset.mkStepperDescription = ''; description.textContent = item.description; copy.append(description); }
-    button.append(marker, copy); row.append(button); list.append(row); buttons.push(button); rows.push(row); marks.push(marker);
-    scope.on(button, 'click', () => { if (!button.disabled && !button.matches(':disabled')) choose(index, true); });
+    // Read-only, the state is read out from the text (a span's aria-label is not).
+    const state = document.createElement('span'); state.className = 'mk-sr-only'; if (readOnly) copy.append(state);
+    button.append(marker, copy); row.append(button); list.append(row); buttons.push(button); rows.push(row); marks.push(marker); states.push(state);
+    if (button instanceof HTMLButtonElement) scope.on(button, 'click', () => { if (!button.disabled && !button.matches(':disabled')) choose(index, true); });
   });
   const hidden = options.name ? document.createElement('input') : null;
   if (hidden) { hidden.type = 'hidden'; hidden.name = options.name!; hidden.disabled = Boolean(options.disabled); nav.append(hidden); }
   scope.attr(root, 'data-mk-ready', ''); scope.attr(root, 'data-mk-variant', options.variant ?? 'horizontal');
   scope.attr(root, 'data-mk-disabled', options.disabled ? '' : null);
+  scope.attr(root, 'data-mk-read-only', readOnly ? '' : null);
   const paint = (animate: boolean, before: number) => {
     const nextEnabled = items.findIndex((item, index) => index > furthest && !item.disabled);
     const availableThrough = Math.max(furthest, nextEnabled);
@@ -60,9 +69,12 @@ export function createStepper(root: HTMLElement | null, options: StepperOptions 
       rows[index]!.toggleAttribute('data-mk-complete', Boolean(complete));
       rows[index]!.toggleAttribute('data-mk-error', Boolean(item.error));
       const button = buttons[index]!;
-      button.disabled = Boolean(options.disabled || item.disabled || options.linear && index > availableThrough);
+      const stateText = item.error ? ', requiere atención' : complete ? ', completado' : '';
+      if (button instanceof HTMLButtonElement) {
+        button.disabled = Boolean(options.disabled || item.disabled || options.linear && index > availableThrough);
+        button.setAttribute('aria-label', `${index + 1}. ${item.label}${stateText}`);
+      } else states[index]!.textContent = `${stateText}${selected ? ', paso actual' : ''}`;
       if (selected) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
-      button.setAttribute('aria-label', `${index + 1}. ${item.label}${item.error ? ', requiere atención' : complete ? ', completado' : ''}`);
       marks[index]!.textContent = item.error ? '!' : complete ? '✓' : String(index + 1);
     });
     if (hidden) hidden.value = String(value);
@@ -75,7 +87,7 @@ export function createStepper(root: HTMLElement | null, options: StepperOptions 
     const before = value; value = clamp(next); furthest = Math.max(furthest, value); paint(before !== value, before);
     if (before === value) return;
     if (!reduced() && buttons[value]) {
-      keep(press(buttons[value]));
+      if (!readOnly) keep(press(buttons[value]));
       keep(gsap.fromTo(marks[value]!, { scale: 0.7, filter: 'blur(4px)' }, { scale: 1, filter: 'blur(0px)', duration: 0.4, ease: EASE.pop, overwrite: 'auto', clearProps: 'transform,filter' }));
     }
     if (notify) { const emitted = value; options.onChange?.(emitted); if (!scope.disposed) root.dispatchEvent(new CustomEvent('mk:change', { bubbles: true, detail: { value: emitted } })); }

@@ -10,6 +10,7 @@ const toc = [
   { id: 'vanilla', label: 'Vanilla JS y Astro' },
   { id: 'react', label: 'React y Next.js' },
   { id: 'estilos-y-temas', label: 'Estilos y temas' },
+  { id: 'personalizar-estilos', label: 'Personalizar estilos' },
   { id: 'puntos-de-entrada', label: 'Puntos de entrada' },
 ];
 
@@ -161,6 +162,40 @@ import { initTheme, setTheme, setMode } from '@yewdiel21/motion-kit/theme';
 initTheme({ default: 'oled', mode: 'dark' });
 setTheme('neogreen');
 setMode('dark');`;
+
+const layeredCssCode = `/* app.css: el kit dentro de @layer motion-kit */
+@import '@yewdiel21/motion-kit/css/layered';
+@import '@yewdiel21/motion-kit/css/layered/themes/oled';
+@import '@yewdiel21/motion-kit/css/fonts';
+
+/* Tus reglas ganan al kit sin !important ni más especificidad */
+.pasos [data-mk-stepper-step] {
+  padding: 0.5rem;
+  border-radius: 12px;
+}
+
+/* Los tokens se cambian donde quieras */
+.pasos {
+  --mk-accent: #3c9a5f;
+}`;
+
+const layeredTailwindCode = `/* Tailwind v4: declara el orden antes de importar */
+@layer theme, base, motion-kit, components, utilities;
+@import 'tailwindcss';
+@import '@yewdiel21/motion-kit/css/layered';`;
+
+const layeredReactCode = `<Stepper
+  items={pasos}
+  readOnly
+  className="rounded-2xl [&_[data-mk-stepper-marker]]:bg-emerald-500"
+/>`;
+
+const layeredResetCode = `/* Si tu proyecto tiene resets globales, ponlos en una capa anterior al kit */
+@layer reset, motion-kit;
+
+@layer reset {
+  button { all: unset; }
+}`;
 ---
 
 <Layout
@@ -254,6 +289,34 @@ setMode('dark');`;
       <CodeBlock client:visible code={cssThemeCode} language="ts" title="theme-setup.ts" lineNumbers />
     </section>
 
+    <section class="doc-section" id="personalizar-estilos" aria-labelledby="personalizar-estilos-title">
+      <h2 class="doc-section__title" id="personalizar-estilos-title">Personalizar estilos</h2>
+      <div class="docs-prose">
+        <p>
+          Importa <code>/css/layered</code> en lugar de <code>/css</code> y todo el CSS del kit queda dentro de la capa <code>@layer motion-kit</code>. Cualquier regla tuya fuera de esa capa gana siempre: una clase, una utilidad de Tailwind o un selector de una parte interna, sin <code>!important</code> y sin igualar la especificidad del kit.
+        </p>
+        <p>
+          Cada hoja tiene su versión en capa: <code>/css/layered/tokens</code>, <code>/css/layered/components/&lt;nombre&gt;</code> y <code>/css/layered/themes/&lt;tema&gt;</code>. Las partes internas de cada componente llevan atributos <code>data-mk-*</code> (los ves en el inspector) y los colores, radios y fuentes salen de los tokens <code>--mk-*</code>.
+        </p>
+      </div>
+      <CodeBlock client:visible code={layeredCssCode} language="css" title="app.css" lineNumbers />
+      <div class="docs-prose">
+        <h3>Con Tailwind</h3>
+        <p>
+          Declara el orden de las capas antes de importar Tailwind: la capa del kit va después de <code>base</code> (el reset de Tailwind no la pisa) y antes de <code>utilities</code> (tus clases ganan). En React, <code>className</code> va en la raíz del componente y las partes se alcanzan con variantes arbitrarias.
+        </p>
+      </div>
+      <CodeBlock client:visible code={layeredTailwindCode} language="css" title="globals.css" />
+      <CodeBlock client:visible code={layeredReactCode} language="tsx" title="Pasos.tsx" />
+      <div class="docs-prose">
+        <h3>Resets globales</h3>
+        <p>
+          Lo que está fuera de la capa también gana cuando no quieres: un <code>button &#123; padding: 0 &#125;</code> global deja sin relleno los botones del kit. Mueve esos resets a una capa anterior. Por eso <code>/css</code> sigue sin capa y es el import por defecto.
+        </p>
+      </div>
+      <CodeBlock client:visible code={layeredResetCode} language="css" title="reset.css" />
+    </section>
+
     <section class="doc-section" id="puntos-de-entrada" aria-labelledby="entrypoints-title">
       <h2 class="doc-section__title" id="entrypoints-title">Puntos de entrada del paquete</h2>
       <div class="docs-table">
@@ -295,7 +358,7 @@ setMode('dark');`;
             </tr>
             <tr>
               <td><code>@yewdiel21/motion-kit/css</code></td>
-              <td>Hojas de estilo completas e individuales (<code>/css/tokens</code>, <code>/css/components/*</code>, <code>/css/themes/*</code>, <code>/css/fonts</code>).</td>
+              <td>Hojas de estilo completas e individuales (<code>/css/tokens</code>, <code>/css/components/*</code>, <code>/css/themes/*</code>, <code>/css/fonts</code>) y las mismas dentro de <code>@layer motion-kit</code> en <code>/css/layered</code> y <code>/css/layered/*</code>.</td>
             </tr>
           </tbody>
         </table>

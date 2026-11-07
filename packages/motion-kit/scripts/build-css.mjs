@@ -6,9 +6,14 @@
 //   dist/css/controls.css           every control
 //   dist/css/effects.css            every effect (utilities, frost, float, grain, success)
 //   dist/css/components/<name>.css  one component
+//   dist/css/layered.css and dist/css/layered/**  the same sheets inside `@layer motion-kit`, so any
+//                                   unlayered rule of the app (a class, a Tailwind utility) wins
+//                                   without !important. Not the default: an app's own resets
+//                                   (`button { padding: 0 }`) would win too.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layered, layeredPath } from './css-layer.mjs';
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(pkg, 'src');
@@ -20,10 +25,15 @@ const cssOf = (entry) => entry.files.filter((file) => file.endsWith('.css'));
 // @import must come first in a stylesheet, so it never goes into a concatenation.
 const concat = (files) =>
   [...new Set(files)].map((file) => `/* ${file} */\n${readFileSync(join(src, file), 'utf8').trim()}\n`).join('\n');
-const out = (file, css) => {
+const write = (file, css) => {
   const target = join(dist, file);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, css);
+};
+/** Every sheet twice: as it is, and inside the layer under css/layered/ (css/layered.css for index). */
+const out = (file, css) => {
+  write(file, css);
+  write(layeredPath(file), layered(css));
 };
 
 const byKind = (kind) => entries.filter(([, entry]) => entry.kind === kind);
@@ -43,6 +53,6 @@ for (const [name, entry] of byKind('component')) out(`css/components/${name}.css
 const themes = readdirSync(join(src, 'css', 'themes')).filter((file) => file.endsWith('.css')).sort();
 for (const file of themes) out(`css/themes/${file}`, readFileSync(join(src, 'css', 'themes', file), 'utf8'));
 out('css/themes.css', concat(themes.map((file) => `css/themes/${file}`)));
-out('css/fonts.css', readFileSync(join(src, 'css', 'fonts.css'), 'utf8'));
+write('css/fonts.css', readFileSync(join(src, 'css', 'fonts.css'), 'utf8'));
 
-console.log(`dist/index.css ← ${index.length} files; ${themes.length} themes; ${byKind('component').length} component stylesheets`);
+console.log(`dist/index.css ← ${index.length} files; ${themes.length} themes; ${byKind('component').length} component stylesheets; layered copies in dist/css/layered`);

@@ -64,3 +64,28 @@ test('rejecting controlled linear navigation restores the previous visit boundar
   expect(container.querySelectorAll('button')[0]!.getAttribute('aria-current')).toBe('step');
   expect(container.querySelectorAll('button')[2]!.disabled).toBe(true);
 });
+
+test('readOnly is an indicator: plain steps with no buttons, tab stops or faded look; the value still moves', () => {
+  const { root, instance } = make({ readOnly: true, items: [{ label: 'Cuenta' }, { label: 'Perfil' }, { label: 'Listo' }] });
+  expect(root.querySelectorAll('button')).toHaveLength(0);
+  expect(root.hasAttribute('data-mk-read-only')).toBe(true);
+  const steps = [...root.querySelectorAll<HTMLElement>('[data-mk-stepper-step]')];
+  expect(steps).toHaveLength(3);
+  expect(steps.every((step) => step.tagName === 'SPAN' && !step.hasAttribute('tabindex') && !step.hasAttribute('disabled'))).toBe(true);
+  expect(steps[0]!.getAttribute('aria-current')).toBe('step');
+  expect(steps[0]!.textContent).toContain('paso actual');
+  fireEvent.click(steps[2]!);
+  expect(instance.value).toBe(0);
+  instance.next();
+  expect(instance.value).toBe(1);
+  expect(steps[1]!.getAttribute('aria-current')).toBe('step');
+  expect(steps[0]!.textContent).toContain('completado');
+  instance.setValue(2);
+  expect(steps[2]!.getAttribute('aria-current')).toBe('step');
+});
+
+test('<Stepper readOnly> renders an indicator', () => {
+  const view = render(<Stepper items={[{ label: 'Cuenta' }, { label: 'Perfil' }]} value={1} readOnly />);
+  expect(view.container.querySelectorAll('button')).toHaveLength(0);
+  expect(view.container.querySelectorAll('[data-mk-stepper-step]')[1]!.getAttribute('aria-current')).toBe('step');
+});

@@ -249,7 +249,7 @@ export { createBreadcrumb, type BreadcrumbOptions, type BreadcrumbInstance, type
 export { createEmptyState, type EmptyStateOptions, type EmptyStateInstance, type EmptyIllustration, type EmptyAction } from './components/empty-state/engine';
 export { createStatCard, type StatCardOptions, type StatCardInstance } from './components/stat-card/engine';
 export { createChartTooltip, type ChartTooltipOptions, type ChartTooltipInstance, type ChartTooltipSeries } from './components/chart-tooltip/engine';
-export { createMultiSelect, type MultiSelectOptions, type MultiSelectInstance, type MultiSelectOption } from './components/multi-select/engine';
+export { createMultiSelect, type MultiSelectOptions, type MultiSelectInstance, type MultiSelectOption, type MultiSelectLabels } from './components/multi-select/engine';
 export { createTagInput, type TagInputOptions, type TagInputInstance } from './components/tag-input/engine';
 export { createDateTimePicker, toDateTimeValue, dateTimeKey, type DateTimePickerOptions, type DateTimePickerInstance } from './components/date-time-picker/engine';
 export { createFilterBuilder, type FilterBuilderOptions, type FilterBuilderInstance } from './components/filter-builder/engine';

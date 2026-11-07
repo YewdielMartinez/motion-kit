@@ -22,6 +22,7 @@ research
 scripts
 !apps/playground/src/scripts/
 !apps/playground/scripts/
+!packages/motion-kit/scripts/
 
 # Font archives dropped in the repo root (the site ships the WOFF2 in apps/playground/public/fonts/)
 /*.zip

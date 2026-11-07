@@ -26,6 +26,27 @@ export interface MultiSelectOption {
   disabled?: boolean;
 }
 
+/**
+ * Texts the field writes or announces. `{label}`, `{count}` and `{max}` are
+ * replaced. Without them the Spanish defaults (with their plurals) are used.
+ */
+export interface MultiSelectLabels {
+  /** The button that empties the field (default 'Quitar todo'). */
+  clearAll?: string;
+  /** A chip's remove button (default 'Quitar {label}'). */
+  remove?: string;
+  /** Announced when the field is emptied (default 'Selección vacía'). */
+  cleared?: string;
+  /** Shown when the search matches nothing (default 'Sin coincidencias'). */
+  noResults?: string;
+  /** Announced when `max` is reached (default 'Máximo {max} opciones'). */
+  limit?: string;
+  /** Announced when an option is added (default '{label} añadida. {count} seleccionadas.'). */
+  added?: string;
+  /** Announced when an option is removed (default '{label} quitada. {count} seleccionadas.'). */
+  removed?: string;
+}
+
 export interface MultiSelectOptions {
   /** The options; without them, an authored <select multiple> gives them. */
   options?: MultiSelectOption[];
@@ -41,6 +62,8 @@ export interface MultiSelectOptions {
   /** Close the list after each choice (default false). */
   closeOnSelect?: boolean;
   disabled?: boolean;
+  /** Texts for another language (see MultiSelectLabels). */
+  labels?: MultiSelectLabels;
   onChange?: (values: string[]) => void;
 }
 
@@ -54,6 +77,10 @@ export interface MultiSelectInstance extends Instance {
 
 const CHEVRON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const CLEAR = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
 const readSelect = (select: HTMLSelectElement): MultiSelectOption[] =>
   [...select.options].map((option) => ({
@@ -83,10 +110,12 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
     scope.add(() => [...select.options].forEach((option, i) => (option.selected = before[i] ?? false)));
   }
 
+  const labels = settings.labels ?? {};
   const field = document.createElement('div');
   field.dataset.mkMsField = '';
   const chips = createChips({
     disabled: settings.disabled,
+    removeLabel: (item) => fill(labels.remove ?? 'Quitar {label}', { label: item.label }),
     onRemove: (removed) => toggle(removed, false),
     onExit: () => input.focus(),
   });
@@ -104,7 +133,7 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
   const clear = document.createElement('button');
   clear.type = 'button';
   clear.dataset.mkMsClear = '';
-  clear.setAttribute('aria-label', 'Quitar todo');
+  clear.setAttribute('aria-label', labels.clearAll ?? 'Quitar todo');
   clear.innerHTML = CLEAR;
   clear.disabled = Boolean(settings.disabled);
   const chevron = document.createElement('span');
@@ -132,6 +161,7 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
     host: root,
     multiselectable: true,
     label: labelText,
+    emptyLabel: labels.noResults,
     isSelected: (option) => value.includes(option),
     onPick: (option) => toggle(option.value, !value.includes(option.value), true),
   });
@@ -171,13 +201,14 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
     if (settings.disabled || on === value.includes(option)) return;
     if (on && value.length >= max) {
       shake(field);
-      status.textContent = `Máximo ${max} ${max === 1 ? 'opción' : 'opciones'}`;
+      status.textContent = fill(labels.limit ?? `Máximo {max} ${plural(max, 'opción', 'opciones')}`, { max });
       return;
     }
     value = on ? [...value, option] : value.filter((entry) => entry !== option);
     chips.arm(null);
     sync(true);
-    status.textContent = `${labelOf(option)} ${on ? 'añadida' : 'quitada'}. ${value.length} ${value.length === 1 ? 'seleccionada' : 'seleccionadas'}.`;
+    const said = on ? labels.added : labels.removed;
+    status.textContent = fill(said ?? `{label} ${on ? 'añadida' : 'quitada'}. {count} ${plural(value.length, 'seleccionada', 'seleccionadas')}.`, { label: labelOf(option), count: value.length });
     if (fromList && input.value) {
       input.value = '';
       listbox.show(listed(), '');
@@ -264,7 +295,7 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
     press(clear);
     value = [];
     sync(true);
-    status.textContent = 'Selección vacía';
+    status.textContent = labels.cleared ?? 'Selección vacía';
     input.focus();
     emit();
   });
