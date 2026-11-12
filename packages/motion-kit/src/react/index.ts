@@ -68,7 +68,7 @@ export {
   type ChatMessageProps,
   type ChatComposerProps,
 } from '../components/chat/react';
-export { Nav, type NavProps, type NavItem } from '../components/nav/react';
+export { Nav, NavUserChip, navInitials, type NavProps, type NavItem, type NavUser } from '../components/nav/react';
 export { NAV_STYLES, NAV_STYLE_ALIASES, toNavStyle, type NavStyle, type NavStyleAlias } from '../components/nav/engine';
 export { Steps, type StepsProps } from '../components/steps/react';
 export { Cursor, type CursorProps } from '../components/cursor/react';

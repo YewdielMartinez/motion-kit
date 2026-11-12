@@ -118,6 +118,14 @@ export function radiusFrom(value: string, width: number, height: number) {
 
 let sequence = 0;
 const KEY_STEP = 8;
+/**
+ * While the element keeps resizing (a pill collapsing in a sticky header),
+ * new maps are built at most this often: each build encodes two PNGs on the
+ * main thread (~5-10 ms). The first change builds at once and the final size
+ * always gets its own build.
+ */
+export const RESIZE_REBUILD_MS = 80;
+const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlassOptions = {}): LiquidGlassInstance {
   if (!root) {
@@ -151,6 +159,7 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
   let mode: 'svg' | 'fallback' = 'fallback';
   let shape = '';
   let frame = 0;
+  let lastBuild = -Infinity;
 
   const look = (): FilterLook => ({ blur: opts.blur, scale: opts.scale, specularOpacity: opts.specularOpacity, specularSaturation: opts.specularSaturation });
   const paintVars = () => {
@@ -180,6 +189,7 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
     const key = JSON.stringify(next);
     if (key === shape) return;
     shape = key;
+    lastBuild = clock();
     const maps = mapsFor(next);
     if (!maps) {
       // No 2D canvas: blur instead of a filter that would only shift the backdrop.
@@ -195,9 +205,23 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
     frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(build) : 0;
     if (!frame) build();
   };
+  // Size changes: throttled (leading + trailing), see RESIZE_REBUILD_MS.
+  let resizeTimer: ReturnType<typeof setTimeout> | 0 = 0;
+  const onResize = () => {
+    if (frame || resizeTimer || !filter) return;
+    const wait = lastBuild + RESIZE_REBUILD_MS - clock();
+    if (wait <= 0) schedule();
+    else
+      resizeTimer = setTimeout(() => {
+        resizeTimer = 0;
+        schedule();
+      }, wait);
+  };
   scope.add(() => {
     if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
     frame = 0;
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = 0;
   });
 
   const startFilter = () => {
@@ -219,7 +243,7 @@ export function createLiquidGlass(root: HTMLElement | null, options: LiquidGlass
   });
   paintVars();
   startFilter();
-  if (typeof ResizeObserver === 'function') scope.observe(new ResizeObserver(schedule)).observe(root);
+  if (typeof ResizeObserver === 'function') scope.observe(new ResizeObserver(onResize)).observe(root);
 
   // Buttons press with the kit's click bounce.
   const isButton = root.classList.contains('mk-liquid-glass--button') || root.matches('button, a[href], [role="button"]');

@@ -15,7 +15,7 @@ control.setValue('monthly');
 
 ## Opciones y contrato
 
-`items: { value, label, description?, disabled? }[]`, `variant: pill | card | list` (pill), `value` / `defaultValue` (null), `name`, `label`, `required`, `disabled`, `error`, `onChange(value)`.
+`items: { value, label, description?, disabled? }[]`, `variant: pill | card | list` (pill), `value` / `defaultValue` (null), `name`, `label`, `required`, `disabled`, `error`, `entrance` (true: las opciones entran con blur; false las muestra en reposo), `onChange(value)`.
 
 Un valor desconocido o null limpia la selección. Los valores duplicados de items se omiten. Las opciones disabled conservan su semántica nativa y no se pueden elegir con el usuario. El grupo vacío explica que no hay opciones.
 
@@ -29,13 +29,13 @@ import { RadioGroup } from '@yewdiel21/motion-kit/react';
 <RadioGroup items={items} value={frequency} onChange={setFrequency} name="frequency" variant="pill" />
 ```
 
-`value` controla la instancia; `defaultValue` inicia una instancia que conserva sus propios cambios. Las opciones pueden cambiar sin perder la selección no controlada. `instanceRef` recibe la instancia y admite cambiar de objeto ref. Los children y dangerouslySetInnerHTML no se pasan al host porque el motor posee ese DOM.
+`value` controla la instancia; `defaultValue` inicia una instancia que conserva sus propios cambios. Las opciones pueden cambiar sin perder la selección no controlada. `items` se compara por contenido: un array nuevo con las mismas opciones no reconstruye el grupo; si el contenido (u otra opción) cambia de verdad, se reconstruye sin repetir la entrada. `instanceRef` recibe la instancia y admite cambiar de objeto ref. Los children y dangerouslySetInnerHTML no se pasan al host porque el motor posee ese DOM.
 
 ```html
 <mk-radio-group class="mk-radio-group" items='[{"value":"weekly","label":"Semanal"},{"value":"monthly","label":"Mensual"}]' value="weekly" name="frequency"></mk-radio-group>
 ```
 
-Registra con `defineRadioGroup()` desde `@yewdiel21/motion-kit/elements` o utiliza el auto registro. Los atributos de opciones se pueden cambiar en vivo; el valor imperativo se conserva al cambiar otra opción. `disabled="false"` se lee como false. El elemento expone `value`, `setValue`, `reset`.
+Registra con `defineRadioGroup()` desde `@yewdiel21/motion-kit/elements` o utiliza el auto registro. Los atributos de opciones se pueden cambiar en vivo sin repetir la entrada; el valor imperativo se conserva al cambiar otra opción y un `items` con el mismo JSON (aunque cambie el formato) no reconstruye nada. `disabled="false"` se lee como false. El elemento expone `value`, `setValue`, `reset`.
 
 ## Accesibilidad y lifecycle
 

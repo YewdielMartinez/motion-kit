@@ -28,11 +28,26 @@ Importa también `css/components/dialog.css` (o el CSS completo). La CLI lo copi
 
 Con `open` es controlado. `ref` da `open()` y `close()`.
 
+### Menciones (no modal)
+
+Un campo como disparador abre y cierra el panel según lo que se escribe (no con clics) y conserva el cursor:
+
+```tsx
+<Popover modal={false} open={term !== null} onOpenChange={(open) => !open && setTerm(null)} trigger={<input role="combobox" … />}>
+  <div role="listbox" onMouseDown={(event) => event.preventDefault()}>…</div>
+</Popover>
+```
+
+En HTML: `<mk-popover modal="false">` con `<input data-mk-popover-trigger>` y `popover.open()` / `popover.close()` desde el evento `input`.
+
 ## Opciones
 
 | Opción | Atributo | Por defecto | Qué hace |
 |---|---|---|---|
 | `label` | `label` | el texto del botón | Nombre accesible del panel. |
+| `placement` | `placement` | `'bottom-start'` | Lado y alineación preferidos: `top`, `bottom`, `left`, `right`, solos (centrado) o con `-start` / `-end`. Si no cabe, pasa al lado opuesto (o al costado) y se desliza para quedar a 8 px dentro de la ventana y de los ancestros que recortan. |
+| `modal` | `modal="false"` | `true` | `false`: no modal; abre sin mover el foco (un campo sigue escribiendo), no lo devuelve al cerrar y sigue cerrándose con Escape o con un toque fuera. `aria-expanded` se mantiene. |
+| `anchor` | — | el disparador | Elemento contra el que se coloca (p. ej. el campo donde se escribe la mención). |
 | `onOpenChange(open)` | — | — | Al abrirse o cerrarse. |
 
 ## API y eventos
@@ -41,4 +56,8 @@ Con `open` es controlado. `ref` da `open()` y `close()`.
 
 ## Estilo
 
-Esquinas de 20 px sobre `--mk-surface-1`, tan ancho como su contenido hasta 22rem, con 1rem de relleno. Se estiliza por clase (`.mk-popover-panel`), así la copia que se pliega al cerrar conserva su aspecto. En teléfonos el diálogo anclado se centra. Con movimiento reducido aparece sin crecer.
+## Colocación
+
+Se mide por su tamaño de maquetación al abrir y se vuelve a colocar cuando su contenido cambia de tamaño (ResizeObserver), al hacer scroll y al redimensionar. La ventana visible excluye la barra de scroll del sistema. El lado elegido queda en `data-mk-side` del panel.
+
+Esquinas de 20 px sobre `--mk-surface-1`, tan ancho como su contenido hasta 22rem, con 1rem de relleno. Se estiliza por clase (`.mk-popover-panel`), así la copia que se pliega al cerrar conserva su aspecto. En teléfonos el diálogo anclado (modal) se centra; el no modal sigue junto a su campo. Con movimiento reducido aparece sin crecer.

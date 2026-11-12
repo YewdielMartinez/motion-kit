@@ -61,7 +61,9 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 |---|---|---|---|
 | `variant` | `variant` | `'morph'` | `'liquid'` para la versión líquida; `'sheet'` para la hoja que sube desde abajo; `'drawer'` desliza desde su lado (`data-mk-drawer`, ver [drawer](../drawer/README.md)) |
 | `placement` | `placement` | `'center'` | `'anchor'` junto al botón, `'side'` panel lateral |
-| `anchor` | — | caja del origen | Con `placement: 'anchor'`, función que devuelve la caja (`DOMRect`) junto a la que se coloca; se lee al abrir y al redimensionar ([context-menu](../context-menu/README.md) la usa para el puntero) |
+| `anchor` | — | caja del origen | Con `placement: 'anchor'`, un elemento o una función que devuelve la caja (`DOMRect`) junto a la que se coloca; se lee al abrir, al redimensionar, al hacer scroll y cuando cambia el tamaño de su contenido ([context-menu](../context-menu/README.md) la usa para el puntero). Un elemento también lo limita a sus ancestros que recortan |
+| `anchorPlacement` | — | `'bottom-start'` | Con `placement: 'anchor'`: lado y alineación preferidos; pasa al lado opuesto si no cabe y se desliza a 8 px dentro de la ventana visible |
+| `focus` | — | `true` | `false`: abre sin mover el foco ni devolverlo al cerrar; no modal, se muestra como popover manual, se coloca también en teléfonos y se cierra con Escape o un toque fuera |
 | `backdrop` | `no-backdrop` | `true` | Velo tintado |
 | `closeOnBackdrop` | `persistent` | `true` | Clic fuera cierra |
 | `drag` | `no-drag` | `true` | Arrastrar para cerrar |

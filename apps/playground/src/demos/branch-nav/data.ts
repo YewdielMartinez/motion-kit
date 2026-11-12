@@ -39,7 +39,7 @@ export const PAGES: Record<string, string> = {
 /** Flat order of the docs pages, for the previous / next buttons. */
 export const ORDER = DOCS.flatMap((section) => (section.children ?? []).map((child) => ({ ...child, section: section.label })));
 
-/** The settings menu of the second example: a leaf section and a disabled child. */
+/** The settings menu of the second example: a leaf section, a disabled child and a long name (ellipsis + tooltip). */
 export const SETTINGS: BranchNavItem[] = [
   {
     label: 'Cuenta',
@@ -47,6 +47,7 @@ export const SETTINGS: BranchNavItem[] = [
       { value: 'perfil', label: 'Perfil', icon: 'person' },
       { value: 'seguridad', label: 'Seguridad', icon: 'lock' },
       { value: 'sesiones', label: 'Sesiones', icon: 'devices' },
+      { value: 'notificaciones', label: 'Notificaciones por correo y en el móvil', icon: 'notifications' },
     ],
   },
   {

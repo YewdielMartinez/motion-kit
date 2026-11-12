@@ -68,6 +68,7 @@ export {
   type SortableInstance,
   type SortableLabels,
   type ReorderDetail,
+  type SortableAxis,
 } from './recipes/sortable/create-sortable';
 export { createMaskText, type MaskTextOptions, type MaskTextInstance } from './recipes/mask-text/create-mask-text';
 export { createCascade, type CascadeOptions, type CascadeInstance } from './recipes/cascade/create-cascade';
@@ -120,7 +121,7 @@ export {
   type FloatingOptions,
   type Rect,
 } from './motion/floating';
-export { anchorSurface, clearAnchor, type Viewport } from './motion/anchor';
+export { anchorSurface, clearAnchor, visibleViewport, clippingArea, type Viewport, type AnchorPlacement, type AnchorSide, type AnchorOptions, type AnchorResult } from './motion/anchor';
 export {
   createDialog,
   type DialogOptions,
@@ -216,7 +217,7 @@ export { createChart, type ChartOptions, type ChartInstance, type ChartSeries, t
 export { press, blurIn, blurOut, collapse, shake, ringPulse, burst, rollDigits, type BlurInOptions, type BurstOptions } from './motion/micro';
 export { createCreditCard, type CreditCardOptions, type CreditCardInstance, type CreditCardField, type CreditCardValues, type CreditCardLabels } from './components/credit-card/engine';
 export { detectBrand, formatNumber, luhn, parseExpiry, cardLength, cvcLength, BRAND_LABELS, type CardBrand, type Expiry } from './components/credit-card/card';
-export { createCommandSearch, type CommandSearchOptions, type CommandSearchInstance, type CommandItem } from './components/command-search/engine';
+export { createCommandSearch, type CommandSearchOptions, type CommandSearchInstance, type CommandItem, type CommandSearchLabels } from './components/command-search/engine';
 export { matchScore, type Match } from './components/command-search/match';
 export { createHoldConfirm, type HoldConfirmOptions, type HoldConfirmInstance } from './components/hold-confirm/engine';
 export { createImagePreview, type ImagePreviewOptions, type ImagePreviewInstance } from './components/image-preview/engine';
@@ -259,7 +260,7 @@ export {
 } from './core/filter';
 export { createTimeline, type TimelineOptions, type TimelineInstance, type TimelineEvent, type TimelineStatus } from './components/timeline/engine';
 export { relativeTime, dayLabel, type TimeInput } from './core/relative-time';
-export { createActivityFeed, type ActivityFeedOptions, type ActivityFeedInstance, type ActivityItem, type ActivityActor, type ActivityKind } from './components/activity-feed/engine';
+export { createActivityFeed, type ActivityFeedOptions, type ActivityFeedInstance, type ActivityItem, type ActivityActor, type ActivityKind, type ActivityFeedLabels } from './components/activity-feed/engine';
 export { createTreeView, type TreeViewOptions, type TreeViewInstance } from './components/tree-view/engine';
 export { findNode, checkStates, toggleCheck, searchTree, type TreeNode, type CheckState } from './core/tree';
 export { createFileExplorer, type FileExplorerOptions, type FileExplorerInstance, type FileView, type FileChange } from './components/file-explorer/engine';

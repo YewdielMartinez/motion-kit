@@ -1,11 +1,12 @@
 ---
 import '../_shared/ui-demo.css';
+import './demo.css';
 ---
 <div class="ui-demo" data-popover-demo>
   <article class="ui-card">
     <div class="ui-row" style="justify-content: space-between">
       <h3>Pedidos</h3>
-      <mk-popover class="mk-popover" label="Filtros de pedidos">
+      <mk-popover class="mk-popover" label="Filtros de pedidos" placement="bottom-end">
         <button type="button" class="ui-pill" data-mk-popover-trigger>Filtros</button>
         <form data-mk-popover-content style="display: grid; gap: 0.75rem">
           <strong>Filtrar pedidos</strong>
@@ -26,16 +27,111 @@ import '../_shared/ui-demo.css';
     </div>
     <p class="ui-out" aria-live="polite" data-out>Mostrando todos los pedidos.</p>
   </article>
+
+  <article class="ui-card" data-mentions>
+    <h3>Comentario</h3>
+    <!-- Non-modal: the field keeps the caret while the suggestions follow what is typed after "@". -->
+    <mk-popover class="mk-popover mention-host" label="Personas" modal="false" placement="bottom-start">
+      <input
+        class="mention-field"
+        data-mk-popover-trigger
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="mention-list"
+        aria-label="Comentario"
+        placeholder="Escribe @ para mencionar a alguien"
+        autocomplete="off"
+      />
+      <dialog data-mk-popover-panel class="mention-panel">
+        <div id="mention-list" role="listbox" aria-label="Personas" data-list></div>
+      </dialog>
+    </mk-popover>
+    <p class="ui-meta">Flechas para moverte, Intro o Tab para elegir, Escape para cerrar.</p>
+  </article>
 </div>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-popover-demo]')!;
   const out = root.querySelector<HTMLElement>('[data-out]')!;
-  root.addEventListener('mk:open-change', (event) => {
+  root.querySelector('mk-popover')!.addEventListener('mk:open-change', (event) => {
     if ((event as CustomEvent<{ open: boolean }>).detail.open) return;
     const form = root.querySelector('form')!;
     const estado = (form.elements.namedItem('estado') as HTMLSelectElement).value;
     const mios = (form.elements.namedItem('mios') as HTMLInputElement).checked;
     out.textContent = `Mostrando: ${estado.toLowerCase()}${mios ? ', solo los míos' : ''}.`;
+  });
+
+  // Mentions: a non-modal popover opened and closed by what is typed.
+  const PEOPLE = ['Ana Ruiz', 'Andrés Gil', 'Beatriz Soto', 'Carlos Peña', 'Diana Mora', 'Lucía Fernández', 'Martín Vega'];
+  const card = root.querySelector<HTMLElement>('[data-mentions]')!;
+  const popover = card.querySelector('mk-popover') as HTMLElement & { open(): void; close(): void; isOpen: boolean };
+  const field = card.querySelector<HTMLInputElement>('.mention-field')!;
+  const list = card.querySelector<HTMLElement>('[data-list]')!;
+  let matches: string[] = [];
+  let active = 0;
+  const initials = (name: string) => name.split(' ').map((part) => part[0]).join('');
+  const query = () => /(?:^|\s)@([\p{L}]*)$/u.exec(field.value.slice(0, field.selectionStart ?? field.value.length));
+  const render = () => {
+    list.replaceChildren(
+      ...(matches.length
+        ? matches.map((name, index) => {
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'mention-option';
+            option.id = `mention-${index}`;
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', String(index === active));
+            option.tabIndex = -1;
+            option.dataset.name = name;
+            const avatar = document.createElement('span');
+            avatar.className = 'mention-option__avatar';
+            avatar.textContent = initials(name);
+            option.append(avatar, name);
+            return option;
+          })
+        : [Object.assign(document.createElement('p'), { className: 'mention-empty', textContent: 'Nadie con ese nombre' })]),
+    );
+    if (matches.length) field.setAttribute('aria-activedescendant', `mention-${active}`);
+    else field.removeAttribute('aria-activedescendant');
+  };
+  const update = () => {
+    const found = query();
+    if (!found) {
+      if (popover.isOpen) popover.close();
+      return;
+    }
+    const term = found[1]!.toLocaleLowerCase('es');
+    matches = PEOPLE.filter((name) => name.toLocaleLowerCase('es').split(' ').some((part) => part.startsWith(term)));
+    active = 0;
+    render();
+    if (!popover.isOpen) popover.open();
+  };
+  const pick = (name: string) => {
+    const caret = field.selectionStart ?? field.value.length;
+    const before = field.value.slice(0, caret).replace(/@[\p{L}]*$/u, `@${name} `);
+    field.value = before + field.value.slice(caret);
+    field.setSelectionRange(before.length, before.length);
+    popover.close();
+  };
+  field.addEventListener('input', update);
+  field.addEventListener('keydown', (event) => {
+    if (!popover.isOpen || !matches.length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      active = (active + (event.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length;
+      render();
+    } else if (event.key === 'Enter' || event.key === 'Tab') {
+      event.preventDefault();
+      pick(matches[active]!);
+    }
+  });
+  popover.addEventListener('mk:open-change', (event) => {
+    if (!(event as CustomEvent<{ open: boolean }>).detail.open) field.removeAttribute('aria-activedescendant');
+  });
+  // The caret stays in the field: pressing an option does not take the focus.
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  list.addEventListener('click', (event) => {
+    const option = (event.target as Element).closest<HTMLElement>('[data-name]');
+    if (option) pick(option.dataset.name!);
   });
 </script>

@@ -247,6 +247,138 @@ describe('sortable (keyboard)', () => {
   });
 });
 
+/** A 3-column grid: cells 100 × 80 every 110 px across and 90 px down. */
+function grid(root: HTMLElement) {
+  const place = () =>
+    [...root.querySelectorAll<HTMLElement>('[data-mk-item]')].forEach((item, i) => {
+      item.getBoundingClientRect = () => new DOMRect((i % 3) * 110, Math.floor(i / 3) * 90, 100, 80);
+    });
+  root.getBoundingClientRect = () => new DOMRect(0, 0, 320, 260);
+  place();
+  return place;
+}
+const cells = (ids: string) =>
+  `<ul class="rejilla">${[...ids].map((id) => `<li data-mk-item data-mk-id="${id}">${id}</li>`).join('')}</ul>`;
+const offset = (el: HTMLElement) => [Number(gsap.getProperty(el, 'x')), Number(gsap.getProperty(el, 'y'))];
+
+describe('sortable (grid)', () => {
+  test('auto-detects a wrapping grid: dragging item 0 over item 4’s slot puts it there', () => {
+    media.reduced = true;
+    const host = mount(cells('abcdef'));
+    const root = host.querySelector('ul')!;
+    grid(root);
+    const onReorder = vi.fn();
+    const sortable = createSortable(root, { onReorder });
+    pointer(root.querySelector('[data-mk-id="a"]')!, 'pointerdown', 50, 40);
+    // Item 4 (e) sits at column 1, row 1: centre (160, 130).
+    pointer(window, 'pointermove', 160, 130);
+    pointer(window, 'pointerup', 160, 130);
+    expect(order(root)).toBe('bcdeaf');
+    expect(onReorder).toHaveBeenCalledWith(expect.objectContaining({ id: 'a', fromIndex: 0, toIndex: 4, afterId: 'e' }));
+    sortable.destroy();
+  });
+
+  test('while dragging, the others travel to their new slots in both axes', () => {
+    const host = mount(cells('abcdef'));
+    const root = host.querySelector('ul')!;
+    grid(root);
+    const sortable = createSortable(root);
+    const [a, b, c, d, e, f] = [...root.querySelectorAll<HTMLElement>('[data-mk-item]')];
+    pointer(a!, 'pointerdown', 50, 40);
+    pointer(window, 'pointermove', 160, 130);
+    for (const tween of gsap.getTweensOf([b!, c!, d!, e!])) tween.progress(1);
+    // b → slot 0, c → slot 1, d (row 1 col 0) → slot 2 (row 0 col 2), e → slot 3; f stays.
+    expect(offset(b!)).toEqual([-110, 0]);
+    expect(offset(c!)).toEqual([-110, 0]);
+    expect(offset(d!)).toEqual([220, -90]);
+    expect(offset(e!)).toEqual([-110, 0]);
+    expect(gsap.getTweensOf(f!)).toHaveLength(0);
+    // Outside every cell the nearest slot wins (here f's: 5).
+    pointer(window, 'pointermove', 325, 130);
+    for (const tween of gsap.getTweensOf([b!, c!, d!, e!, f!])) tween.progress(1);
+    expect(offset(f!)).toEqual([-110, 0]);
+    pointer(window, 'pointerup', 325, 130);
+    expect(order(root)).toBe('bcdefa');
+    sortable.destroy();
+    expect(root.querySelector('[data-mk-sortable-clone]')).toBeNull();
+    expect([...root.querySelectorAll('[data-mk-item]')].map((item) => item.getAttribute('style') ?? '')).toEqual(['', '', '', '', '', '']);
+  });
+
+  test('axis: "grid" into another grid opens the next cell past its last item', () => {
+    media.reduced = true;
+    const host = mount(`<div>
+      <ul data-mk-sortable-group="uno"><li data-mk-item data-mk-id="a">a</li><li data-mk-item data-mk-id="b">b</li></ul>
+      <ul data-mk-sortable-group="dos"><li data-mk-item data-mk-id="x">x</li><li data-mk-item data-mk-id="y">y</li><li data-mk-item data-mk-id="z">z</li><li data-mk-item data-mk-id="w">w</li></ul>
+    </div>`);
+    const root = host.firstElementChild as HTMLElement;
+    const [uno, dos] = [...root.querySelectorAll<HTMLElement>('[data-mk-sortable-group]')];
+    uno!.getBoundingClientRect = () => new DOMRect(0, 0, 320, 200);
+    dos!.getBoundingClientRect = () => new DOMRect(400, 0, 320, 200);
+    [uno!, dos!].forEach((group, g) =>
+      [...group.querySelectorAll<HTMLElement>('[data-mk-item]')].forEach((item, i) => {
+        item.getBoundingClientRect = () => new DOMRect(g * 400 + (i % 3) * 110, Math.floor(i / 3) * 90, 100, 80);
+      }),
+    );
+    const onReorder = vi.fn();
+    const sortable = createSortable(root, { axis: 'grid', onReorder });
+    pointer(root.querySelector('[data-mk-id="a"]')!, 'pointerdown', 50, 40);
+    // Slot 4 of «dos» (after w) is column 1, row 1: left 510, top 90.
+    pointer(window, 'pointermove', 560, 130);
+    pointer(window, 'pointerup', 560, 130);
+    expect(onReorder).toHaveBeenCalledWith(expect.objectContaining({ fromGroup: 'uno', toGroup: 'dos', toIndex: 4, afterId: 'w' }));
+    expect(order(dos!)).toBe('xyzwa');
+    sortable.destroy();
+  });
+
+  test('a single row is read as x: the pointer’s x picks the place', () => {
+    media.reduced = true;
+    const host = mount(cells('abc'));
+    const root = host.querySelector('ul')!;
+    grid(root);
+    const sortable = createSortable(root);
+    pointer(root.querySelector('[data-mk-id="a"]')!, 'pointerdown', 50, 40);
+    pointer(window, 'pointermove', 280, 40);
+    pointer(window, 'pointerup', 280, 40);
+    expect(order(root)).toBe('bca');
+    sortable.destroy();
+  });
+
+  test('keyboard: left/right step, up/down change row, past the edge nothing breaks', async () => {
+    media.reduced = true;
+    const host = mount(cells('abcdefg'));
+    const root = host.querySelector('ul')!;
+    const place = grid(root);
+    const onReorder = vi.fn();
+    const sortable = createSortable(root, { onReorder });
+    const b = root.querySelector<HTMLElement>('[data-mk-id="b"]')!;
+    b.focus();
+    const key = async (name: string) => {
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+      await flush();
+      place();
+    };
+    await key(' ');
+    await key('ArrowDown');
+    // b (row 0, col 1) goes to e's slot (row 1, col 1): index 4.
+    expect(order(root)).toBe('acdebfg');
+    expect(onReorder).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'b', fromIndex: 1, toIndex: 4 }));
+    await key('ArrowRight');
+    expect(order(root)).toBe('acdefbg');
+    await key('ArrowDown');
+    // Row 2 holds only g (col 0): the nearest item in that row.
+    expect(order(root)).toBe('acdefgb');
+    await key('ArrowDown');
+    expect(order(root)).toBe('acdefgb');
+    await key('ArrowUp');
+    expect(order(root)).toBe('acdbefg');
+    await key('ArrowLeft');
+    expect(order(root)).toBe('acbdefg');
+    expect(document.querySelector('[aria-live="assertive"]')!.textContent).toBe('Posición 3 de 7.');
+    expect(document.activeElement).toBe(b);
+    sortable.destroy();
+  });
+});
+
 describe('sortable integration', () => {
   test('data-mk="sortable" starts it; moveItem moves an entry', () => {
     const host = mount('<ul data-mk="sortable"><li data-mk-item data-mk-id="x">x</li></ul>');

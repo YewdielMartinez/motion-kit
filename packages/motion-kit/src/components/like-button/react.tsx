@@ -19,8 +19,10 @@ export function LikeButton({ liked, defaultLiked, count = 0, label, hideCount, o
   const instance = useRef<LikeButtonInstance | null>(null);
   const change = useLatest(onChange);
   const start = useRef({ liked: liked ?? defaultLiked ?? false, count });
+  const text = useLatest({ label, hideCount });
+  // Created once: label and hideCount update in place so a running like animation is never cut.
   useIsomorphicLayoutEffect(() => {
-    const created = createLikeButton(ref.current, { ...start.current, label, hideCount, onChange: (next, total) => change.current?.(next, total) });
+    const created = createLikeButton(ref.current, { ...start.current, ...text.current, onChange: (next, total) => change.current?.(next, total) });
     instance.current = created;
     return () => {
       start.current = { liked: created.liked, count: created.count };
@@ -28,7 +30,13 @@ export function LikeButton({ liked, defaultLiked, count = 0, label, hideCount, o
       instance.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [label, hideCount]);
+  }, []);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setLabel(label ?? 'Me gusta');
+  }, [label]);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setHideCount(Boolean(hideCount));
+  }, [hideCount]);
   useIsomorphicLayoutEffect(() => {
     if (liked !== undefined && instance.current && instance.current.liked !== liked) instance.current.setLiked(liked, false);
   }, [liked]);

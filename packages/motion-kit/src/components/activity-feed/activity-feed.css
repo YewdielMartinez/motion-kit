@@ -1,7 +1,7 @@
 /* activity-feed — day headings in small caps, entries on 12 px rows: a 2.25rem avatar (a picture, or initials on a hue
    from the name) with a badge for the kind of action, the sentence, a quote on surface-3, a muted time. New entries
    keep an accent-soft highlight that fades; the "novedades" pill sticks to the top. Give the root a max-height (or
-   --mk-af-height) to scroll inside it. */
+   --mk-af-height) to scroll inside it, or pass `scroller` when the page or a panel scrolls it. */
 .mk-activity-feed,
 mk-activity-feed {
   --mk-af-height: none;
@@ -13,6 +13,13 @@ mk-activity-feed {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--mk-text);
+}
+
+/* scroller: the page or an outer panel scrolls; the feed grows with its entries so the pill sticks to that scroller. */
+:is(.mk-activity-feed, mk-activity-feed)[data-mk-af-external] {
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -9,7 +9,8 @@ import { revealFrom, type RevealHandle } from '../../motion/reveal';
  * engine marks the current page (aria-current="page"), switches styles (and can
  * remember the choice), and on start can reveal the
  * app shell from the first button.
- * Parts: .mk-nav__buttons .mk-nav__button (data-mk-value or href), .mk-nav__button--first.
+ * Parts: .mk-nav__buttons .mk-nav__button (data-mk-value or href), .mk-nav__button--first,
+ * .mk-nav__actions with buttons and an optional user chip (.mk-nav__user: .mk-nav__avatar + .mk-nav__name).
  */
 
 export const NAV_STYLES = ['sidebar', 'pills', 'dock', 'card', 'rail', 'wash', 'magnify'] as const;
@@ -26,6 +27,8 @@ export interface NavOptions {
   style?: NavStyle | NavStyleAlias;
   /** The accent variant: the current page in primary-container. */
   accent?: boolean;
+  /** Divider lines of sidebar, magnify, wash and the first button (default true; data-mk-dividers="false" in the markup also turns them off). */
+  dividers?: boolean;
   /** Reveal the shell from the first button when the nav starts (off by default). */
   reveal?: boolean;
   /** Remember the chosen style in localStorage under this key. */
@@ -39,6 +42,8 @@ export interface NavInstance extends Instance {
   select(target: number | string): void;
   setStyle(style: NavStyle | NavStyleAlias): void;
   setAccent(on: boolean): void;
+  /** Show or hide the divider lines. */
+  setDividers(on: boolean): void;
   readonly index: number;
   readonly style: NavStyle;
   readonly items: HTMLElement[];
@@ -82,7 +87,7 @@ export function revealShell(nav: HTMLElement): RevealHandle | null {
 export function createNav(root: HTMLElement | null, options: NavOptions = {}): NavInstance {
   if (!root) {
     warnOnce('nav: missing root');
-    return inert({ select() {}, setStyle() {}, setAccent() {}, index: -1, style: 'pills', items: [] });
+    return inert({ select() {}, setStyle() {}, setAccent() {}, setDividers() {}, index: -1, style: 'pills', items: [] });
   }
   const scope = createScope();
   const items = () => [...root.querySelectorAll<HTMLElement>(ITEM)];
@@ -102,6 +107,17 @@ export function createNav(root: HTMLElement | null, options: NavOptions = {}): N
   };
   let accent = options.accent ?? root.classList.contains('mk-nav--accent');
   paint(accent);
+
+  const paintDividers = (on: boolean) => scope.attr(root, 'data-mk-dividers', on ? null : 'false');
+  let dividers = options.dividers ?? root.getAttribute('data-mk-dividers') !== 'false';
+  paintDividers(dividers);
+
+  // A user chip collapses to its avatar in rail, dock and on phones: its name stays as a tooltip.
+  for (const user of root.querySelectorAll<HTMLElement>('.mk-nav__user')) {
+    if (user.hasAttribute('title')) continue;
+    const name = (user.querySelector('.mk-nav__user-name') ?? user.querySelector('.mk-nav__name'))?.textContent?.replace(/\s+/g, ' ').trim();
+    if (name) scope.attr(user, 'title', name);
+  }
 
   if (root.localName !== 'nav') scope.attr(root, 'role', 'navigation');
   if (!root.hasAttribute('aria-label') && !root.hasAttribute('aria-labelledby')) scope.attr(root, 'aria-label', options.labels?.nav ?? 'Principal');
@@ -151,6 +167,10 @@ export function createNav(root: HTMLElement | null, options: NavOptions = {}): N
     setAccent(on) {
       accent = on;
       paint(accent);
+    },
+    setDividers(on) {
+      dividers = on;
+      paintDividers(dividers);
     },
     get index() {
       return items().findIndex((item) => item.getAttribute('aria-current') === 'page');

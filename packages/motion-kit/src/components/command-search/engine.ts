@@ -19,6 +19,10 @@ import { matchScore } from './match';
  * Enter picks it (onSelect, mk:select; an href navigates), Escape closes and
  * focus goes back. Combobox + listbox semantics with aria-activedescendant.
  * Long results scroll under the kit's scroll-area bar, kept light on the glass.
+ * Server search: onQueryChange / mk:query report the typed query (optionally
+ * debounced); `filter: false` shows setItems() results as given; `loading`
+ * turns the glass into a spinner, shows skeleton rows instead of "no results"
+ * and sets aria-busy. setItems keeps the query, the focus and the active id.
  */
 
 export interface CommandItem {
@@ -36,6 +40,23 @@ export interface CommandItem {
   icon?: string;
 }
 
+/**
+ * Texts the palette writes or announces. `{count}` is replaced. Without them
+ * the Spanish defaults (with their plurals) are used.
+ */
+export interface CommandSearchLabels {
+  /** Accessible name of the results list (default 'Resultados'). */
+  results?: string;
+  /** Announced result count (default '{count} resultado' / '{count} resultados'). */
+  count?: string;
+  /** Announced while `loading` (default 'Buscando…'). */
+  loading?: string;
+  /** Footer hint for the arrows (default 'Navegar'). */
+  navigate?: string;
+  /** Footer hint for Enter (default 'Seleccionar'). */
+  select?: string;
+}
+
 export interface CommandSearchOptions {
   items?: CommandItem[];
   placeholder?: string;
@@ -46,6 +67,21 @@ export interface CommandSearchOptions {
   shortcut?: boolean;
   /** Most results shown (default 50). */
   limit?: number;
+  /**
+   * Filter and rank the items by the query (default true). false: the items are
+   * already the results (e.g. from a server) and are shown in the given order.
+   */
+  filter?: boolean;
+  /** Mark the matched letters (default: the value of `filter`). */
+  highlight?: boolean;
+  /** Results are on their way: a spinner in the field, skeleton rows instead of the empty state, aria-busy. */
+  loading?: boolean;
+  /** Wait this many ms of quiet typing before onQueryChange / mk:query (default 0: every change). */
+  debounce?: number;
+  /** Texts for another language (see CommandSearchLabels). */
+  labels?: CommandSearchLabels;
+  /** The typed query (also mk:query {query}); '' when a reopen clears it. */
+  onQueryChange?: (query: string) => void;
   onSelect?: (item: CommandItem) => void;
   onOpenChange?: (open: boolean) => void;
 }
@@ -54,13 +90,23 @@ export interface CommandSearchInstance extends Instance {
   /** `origin`: the control it grows from; omitted, the clicked or on-screen trigger; null, none (scale-in). */
   open(origin?: HTMLElement | null): void;
   close(): void;
+  /** Replace the items in place: the query, the focus and (by id) the active result stay. */
   setItems(items: CommandItem[]): void;
+  setLoading(loading: boolean): void;
   readonly isOpen: boolean;
+  readonly query: string;
+  readonly loading: boolean;
 }
 
 const SEARCH_ICON =
-  '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
+  '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-mk-command-glass><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
+  '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" data-mk-command-spinner><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="36 15"/></svg>';
+/** Widths of the skeleton rows shown while loading with nothing to show yet. */
+const BONES = ['58%', '72%', '44%'];
 let sequence = 0;
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text?: string) => {
   const element = document.createElement(tag);
@@ -83,12 +129,18 @@ function marked(text: string, ranges: Array<[number, number]>) {
 }
 
 export function createCommandSearch(root: HTMLElement | null, options: CommandSearchOptions = {}): CommandSearchInstance {
-  if (!root) return inert({ open() {}, close() {}, setItems() {}, isOpen: false });
+  if (!root) return inert({ open() {}, close() {}, setItems() {}, setLoading() {}, isOpen: false, query: '', loading: false });
   registerMotion();
   const scope = createScope();
   const uid = `mk-command-${++sequence}`;
   let items = [...(options.items ?? [])];
   const limit = Number.isFinite(options.limit) && options.limit! > 0 ? Math.floor(options.limit!) : 50;
+  const filtering = options.filter !== false;
+  const highlight = options.highlight ?? filtering;
+  const wait = Number.isFinite(options.debounce) && options.debounce! > 0 ? options.debounce! : 0;
+  const labels = options.labels ?? {};
+  const emptyText = options.emptyLabel ?? 'Sin resultados';
+  let loading = Boolean(options.loading);
 
   const dialog = el('dialog', { 'data-mk-command': '', 'aria-label': options.label ?? 'Buscar' }) as HTMLDialogElement;
   const panel = el('div', { 'data-mk-command-panel': '' });
@@ -107,15 +159,25 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     'aria-label': options.label ?? 'Buscar',
   });
   field.append(glass, input);
-  const list = el('div', { 'data-mk-command-list': '', role: 'listbox', id: `${uid}-list`, 'aria-label': 'Resultados' });
+  const list = el('div', { 'data-mk-command-list': '', role: 'listbox', id: `${uid}-list`, 'aria-label': labels.results ?? 'Resultados' });
   const pill = el('span', { 'data-mk-command-pill': '', 'aria-hidden': 'true' });
-  const empty = el('p', { 'data-mk-command-empty': '' }, options.emptyLabel ?? 'Sin resultados');
+  const empty = el('p', { 'data-mk-command-empty': '' }, emptyText);
   empty.hidden = true;
+  // Skeleton rows: what the results will look like, while there is nothing to show yet.
+  const skeleton = el('div', { 'data-mk-command-skeleton': '', 'aria-hidden': 'true' });
+  for (const width of BONES) {
+    const row = el('div', { 'data-mk-command-bone-row': '' });
+    const line = el('span', { 'data-mk-command-bone': '' });
+    line.style.width = width;
+    row.append(el('span', { 'data-mk-command-bone': 'dot' }), line);
+    skeleton.append(row);
+  }
+  skeleton.hidden = true;
   const live = el('span', { class: 'mk-sr-only', role: 'status' });
   const footer = el('footer', { 'data-mk-command-footer': '', 'aria-hidden': 'true' });
-  footer.append(el('kbd', {}, '↑'), el('kbd', {}, '↓'), el('span', {}, 'Navegar'), el('kbd', {}, '↵'), el('span', {}, 'Seleccionar'));
+  footer.append(el('kbd', {}, '↑'), el('kbd', {}, '↓'), el('span', {}, labels.navigate ?? 'Navegar'), el('kbd', {}, '↵'), el('span', {}, labels.select ?? 'Seleccionar'));
   const scroller = el('div', { 'data-mk-command-scroll': '' });
-  scroller.append(pill, list, empty);
+  scroller.append(pill, list, skeleton, empty);
   panel.append(field, scroller, footer, live);
   dialog.append(panel);
   root.append(dialog);
@@ -186,17 +248,45 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     movePill(animate);
   };
 
-  const render = (animate: boolean) => {
+  /** Empty state, skeleton rows, aria-busy and the announcement, from the results and `loading`. */
+  const paintState = () => {
+    const count = shown.length;
+    root.toggleAttribute('data-mk-loading', loading);
+    dialog.toggleAttribute('data-mk-loading', loading);
+    if (loading) list.setAttribute('aria-busy', 'true');
+    else list.removeAttribute('aria-busy');
+    // While results are on their way, "no results" would be a lie: the skeleton stands in.
+    empty.hidden = count > 0 || loading;
+    skeleton.hidden = count > 0 || !loading;
+    live.textContent = loading
+      ? (labels.loading ?? 'Buscando…')
+      : count
+        ? fill(labels.count ?? `{count} ${count === 1 ? 'resultado' : 'resultados'}`, { count })
+        : emptyText;
+  };
+
+  /**
+   * `stay`: the items changed under the same query (setItems), so the active
+   * result stays by id and only rows that are new blur in; a new query starts
+   * again at the top.
+   */
+  const render = (animate: boolean, stay = false) => {
     const query = input.value;
-    const scored = items
-      .map((item, order) => {
-        const own = matchScore(query, item.label);
-        const extra = own ? null : [item.group ?? '', ...(item.keywords ?? [])].map((word) => matchScore(query, word)).find(Boolean);
-        const result = own ?? (extra ? { score: extra.score - 20, ranges: [] as Array<[number, number]> } : null);
-        return result ? { item, order, ...result } : null;
-      })
-      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
-    if (query.trim()) scored.sort((a, b) => b.score - a.score || a.order - b.order);
+    const activeId = stay ? shown[active]?.id : undefined;
+    const before = stay ? new Set(shown.map((item) => item.id)) : null;
+    const scored = filtering
+      ? items
+          .map((item, order) => {
+            const own = matchScore(query, item.label);
+            const extra = own ? null : [item.group ?? '', ...(item.keywords ?? [])].map((word) => matchScore(query, word)).find(Boolean);
+            const result = own ?? (extra ? { score: extra.score - 20, ranges: [] as Array<[number, number]> } : null);
+            return result ? { item, order, ...result } : null;
+          })
+          .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+      : // The server already chose and ordered them: show them as given, marking what matches.
+        items.map((item, order) => ({ item, order, score: 0, ranges: (highlight && matchScore(query, item.label)?.ranges) || [] }));
+    if (filtering && query.trim()) scored.sort((a, b) => b.score - a.score || a.order - b.order);
+    if (!highlight) for (const entry of scored) entry.ranges = [];
     const top = scored.slice(0, limit);
     shown = top.map((entry) => entry.item);
     list.replaceChildren();
@@ -229,11 +319,39 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
       option.id = `${uid}-o${i}`;
       return item;
     });
-    empty.hidden = top.length > 0;
-    live.textContent = top.length ? `${top.length} ${top.length === 1 ? 'resultado' : 'resultados'}` : (options.emptyLabel ?? 'Sin resultados');
-    setActive(0, false);
-    if (animate) keep(blurIn(options_().slice(0, 12), { stagger: 0.025, duration: 0.35 }));
+    paintState();
+    const kept = activeId === undefined ? -1 : shown.findIndex((item) => item.id === activeId);
+    setActive(Math.max(0, kept), false);
+    if (!animate) return;
+    const rows = options_().filter((_, i) => !before || !before.has(shown[i]!.id));
+    if (rows.length) keep(blurIn(rows.slice(0, 12), { stagger: 0.025, duration: 0.35 }));
   };
+
+  // onQueryChange / mk:query: every change, or after `debounce` ms of quiet.
+  let said = '';
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const announce = () => {
+    timer = undefined;
+    const query = input.value;
+    if (query === said) return;
+    said = query;
+    options.onQueryChange?.(query);
+    root.dispatchEvent(new CustomEvent('mk:query', { bubbles: true, detail: { query } }));
+  };
+  const cancelQuery = () => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+  };
+  const queueQuery = () => {
+    cancelQuery();
+    if (wait) timer = setTimeout(announce, wait);
+    else announce();
+  };
+  scope.add(cancelQuery);
+  paintState();
+  scope.add(() => {
+    root.removeAttribute('data-mk-loading');
+  });
 
   const finish = () => {
     backdropOut?.cancel();
@@ -257,6 +375,9 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     from = originFor(origin);
     isOpen = true;
     input.value = '';
+    // A reopen starts empty: tell the app, so server results follow the field.
+    cancelQuery();
+    announce();
     openModal(dialog);
     // The rows grow with the panel: no entrance of their own on open.
     render(false);
@@ -271,6 +392,7 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
   const close = () => {
     if (!isOpen || closing) return;
     closing = true;
+    cancelQuery();
     // The backdrop fades with the fold; finish() drops this animation once the dialog is closed.
     if (!reduced() && typeof dialog.animate === 'function') {
       try {
@@ -292,7 +414,10 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     if (go) location.assign(item.href!);
   };
 
-  scope.on(input, 'input', () => render(false));
+  scope.on(input, 'input', () => {
+    render(false);
+    queueQuery();
+  });
   scope.on(input, 'keydown', (event) => {
     const key = (event as KeyboardEvent).key;
     const count = options_().length;
@@ -352,10 +477,21 @@ export function createCommandSearch(root: HTMLElement | null, options: CommandSe
     close,
     setItems(next) {
       items = [...next];
-      if (isOpen) render(false);
+      if (isOpen) render(true, true);
+    },
+    setLoading(next) {
+      if (loading === Boolean(next)) return;
+      loading = Boolean(next);
+      paintState();
     },
     get isOpen() {
       return isOpen;
+    },
+    get query() {
+      return input.value;
+    },
+    get loading() {
+      return loading;
     },
     destroy: () => scope.dispose(),
   };

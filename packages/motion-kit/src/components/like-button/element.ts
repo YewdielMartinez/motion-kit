@@ -27,11 +27,13 @@ export class MkLikeButtonElement extends MkElement<LikeButtonInstance> {
     return engine;
   }
 
-  // A new `liked` or `count` attribute updates in place (with the animation).
+  // Every attribute updates in place: a running like animation is never rebuilt away.
   attributeChangedCallback(name: string, previous: string | null, next: string | null) {
     if (previous === next || !this.instance) return;
     if (name === 'liked') this.instance.setLiked(next !== null && next !== 'false', false);
     else if (name === 'count') this.instance.setCount(Number(next));
+    else if (name === 'label') this.instance.setLabel(next ?? 'Me gusta');
+    else if (name === 'hide-count') this.instance.setHideCount(next !== null && next !== 'false');
     else super.attributeChangedCallback(name, previous, next);
   }
 

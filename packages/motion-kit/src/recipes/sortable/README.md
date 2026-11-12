@@ -7,9 +7,10 @@ Arrastre para reordenar listas y mover elementos entre grupos:
 - **Hacer sitio:** los demás no cambian de sitio en el DOM mientras arrastras: se deslizan (0.62 s, resorte .52) para abrir el hueco donde caería.
 - **Soltar:** la copia aterriza en su sitio nuevo (0.42 s, resorte .62) y, si cambia de lista, se funde con una copia con el estilo de la lista nueva (0.28 s).
 - **Bordes:** cerca del borde (56 px) el contenedor que hace scroll se desplaza solo, hasta 16 px por frame.
+- **Rejillas:** en una rejilla (CSS grid o flex-wrap) cada elemento es una casilla medida al empezar; el puntero elige la casilla más cercana y los demás viajan a su nueva casilla en ambos ejes (mismo resorte). Se detecta sola cuando los elementos saltan de fila, o con `axis: 'grid'`.
 - **Cancelar:** Escape (o soltar donde estaba) la devuelve a su sitio.
 
-En pantallas táctiles solo se arrastra desde `[data-mk-sort-handle]`, para que la lista siga haciendo scroll. Teclado: Espacio o Enter levanta, flechas arriba/abajo mueven, izquierda/derecha cambian de lista, Espacio o Enter suelta, Escape lo devuelve; cada paso se anuncia.
+En pantallas táctiles solo se arrastra desde `[data-mk-sort-handle]`, para que la lista siga haciendo scroll. Teclado: Espacio o Enter levanta, flechas arriba/abajo mueven, izquierda/derecha cambian de lista, Espacio o Enter suelta, Escape lo devuelve; cada paso se anuncia. En una fila (`x`) es al revés: izquierda/derecha mueven, arriba/abajo cambian de lista. En una rejilla izquierda/derecha avanzan una posición y arriba/abajo pasan a la fila vecina (al elemento más cercano en horizontal); pasado el borde, a la lista anterior (al final) o siguiente (al principio).
 
 ## HTML / Astro
 
@@ -40,7 +41,17 @@ Varias listas (kanban):
 </div>
 ```
 
-Con JS: `createSortable(el, opciones)`. Atributos de opciones: `data-mk-handle`, `data-mk-mutate="false"`, `data-mk-auto-scroll="false"`.
+Rejilla:
+
+```html
+<ul data-mk="sortable" class="rejilla" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+  <li data-mk-item data-mk-id="fotos">Fotos</li>
+  <li data-mk-item data-mk-id="mapas">Mapas</li>
+  …
+</ul>
+```
+
+Con JS: `createSortable(el, opciones)`. Atributos de opciones: `data-mk-axis="grid"`, `data-mk-handle`, `data-mk-mutate="false"`, `data-mk-auto-scroll="false"`.
 
 ## React
 
@@ -67,6 +78,7 @@ En React el motor no toca el orden del DOM (`mutate: false`): llama `onReorder`,
 | Opción | Por defecto | Qué hace |
 |---|---|---|
 | `mutate` | `true` (`false` en `useSortable`) | El motor mueve el elemento en el DOM al soltar |
+| `axis` | `'auto'` | `'y'` (columna), `'x'` (fila), `'grid'` (rejilla que salta de fila). `auto` lo lee de dónde están los elementos en cada grupo: uno por fila → `y`, una sola fila → `x`, varias filas con varios → `grid`. En `useSortable`, cambiarlo reinicia el motor |
 | `handle` | `false` | Solo se arrastra desde `[data-mk-sort-handle]` (siempre en táctil) |
 | `autoScroll` | `true` | Desplaza el contenedor cerca de los bordes |
 | `follow` | `{ stiffness: 1100, damping: 38 }` | Resorte de la copia flotante |

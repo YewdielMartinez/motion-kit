@@ -36,6 +36,19 @@ mk-heatmap-chart {
     transform 0.3s var(--mk-ease-swatch);
 }
 
+/* Entrance: the days pop in along the diagonal, oldest first; one animation, each cell only sets its delay.
+   The fill stays backwards only, so hover, selection and dimming own the cell once it has landed. */
+[data-mk-chart-type='heatmap'] [data-mk-part='cells'][data-mk-enter] rect {
+  animation: mk-heatmap-pop 0.35s var(--mk-ease-pop) var(--mk-heatmap-delay, 0ms) backwards;
+}
+
+@keyframes mk-heatmap-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
 [data-mk-chart-type='heatmap'] [data-mk-part='cells'] rect[data-mk-on] {
   stroke: var(--mk-text);
   stroke-width: 1.5;
@@ -86,6 +99,10 @@ mk-heatmap-chart {
   [data-mk-chart-type='heatmap'] [data-mk-part='cells'] rect,
   [data-mk-heatmap-scale] i {
     transition: none;
+  }
+
+  [data-mk-chart-type='heatmap'] [data-mk-part='cells'][data-mk-enter] rect {
+    animation: none;
   }
 }
 

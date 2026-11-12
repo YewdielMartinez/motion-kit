@@ -46,9 +46,9 @@ describe('context-menu', () => {
     expect(trigger.getAttribute('tabindex')).toBe('0');
     expect(rightClick(trigger, 1000, 700).defaultPrevented).toBe(true);
     expect(menu.isOpen).toBe(true);
-    // 1024 × 768 viewport, 200 × 300 menu: no room below the pointer, so above it; clamped 16 px from the right.
+    // 1024 × 768 viewport, 200 × 300 menu: no room below the pointer, so above it; clamped 8 px from the right (the anchor's edge margin).
     expect(dialog.style.top).toBe('392px');
-    expect(dialog.style.left).toBe('808px');
+    expect(dialog.style.left).toBe('816px');
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement?.textContent).toBe('Open');
     dialog.dispatchEvent(new Event('cancel', { cancelable: true }));

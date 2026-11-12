@@ -1,0 +1,86 @@
+/* Mentions demo: a field that keeps typing while a non-modal popover suggests people. */
+.mention-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--mk-outline-soft);
+  border-radius: 16px;
+  background: var(--mk-surface-2);
+  color: var(--mk-text);
+  font: inherit;
+  outline: none;
+  transition:
+    border-color 0.15s linear,
+    background-color 0.15s linear;
+}
+
+.mention-field:hover {
+  background: var(--mk-surface-3);
+}
+
+.mention-field:focus-visible {
+  border-color: var(--mk-accent);
+  box-shadow: 0 0 0 1px var(--mk-accent);
+}
+
+.mk-popover.mention-host {
+  display: block;
+  width: 100%;
+}
+
+.mk-dialog.mk-popover-panel.mention-panel {
+  gap: 2px;
+  min-width: 15rem;
+  padding: 6px;
+}
+
+.mention-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--mk-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s linear;
+}
+
+.mention-option:hover {
+  background: color-mix(in srgb, var(--mk-text) 8%, transparent);
+}
+
+.mention-option[aria-selected='true'] {
+  background: var(--mk-accent-soft);
+  color: var(--mk-on-accent-soft);
+}
+
+.mention-option__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mk-secondary-soft);
+  color: var(--mk-on-secondary-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mention-empty {
+  padding: 10px 12px;
+  color: var(--mk-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mention-field,
+  .mention-option {
+    transition: none;
+  }
+}

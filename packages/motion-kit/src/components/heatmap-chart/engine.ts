@@ -1,4 +1,4 @@
-import { gsap, EASE, registerMotion } from '../../core/gsap';
+import { registerMotion } from '../../core/gsap';
 import { addDays, capitalize, dayKey, safeFormat, startOfWeek, toDate, weekdayNames, type DateInput } from '../../core/dates';
 import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
@@ -9,7 +9,7 @@ import { createScrollArea } from '../scroll-area/engine';
 /*
  * Heatmap chart: daily activity on a calendar, a column per week like
  * GitHub's, in chart's family. Each day is a 3 px rounded cell whose colour
- * deepens in steps (four by default) from the track to the accent. The cells
+ * deepens in steps (four by default) from the track to the accent. The cells (one CSS animation, a delay per cell)
  * pop in along the diagonal, oldest first (.35 s, 8 ms apart); new data
  * crossfades their colours. Pointing at a day (or the arrows: up and down a
  * day, left and right a week, PageUp/PageDown four) lifts it with a ring and
@@ -62,7 +62,7 @@ export function createHeatmapChart(root: HTMLElement | null, initial: HeatmapCha
   registerMotion();
   const scope = createScope();
   const frame = chartFrame(root, scope, 'heatmap');
-  const { plot, canvas, keep } = frame;
+  const { plot, canvas } = frame;
   let options: HeatmapChartOptions = { ...initial };
   let selected: number | null = null;
 
@@ -150,9 +150,14 @@ export function createHeatmapChart(root: HTMLElement | null, initial: HeatmapCha
       weekdays.append(text);
     });
     const grid = svg('g', { 'data-mk-part': 'cells' });
+    // The entrance is one CSS animation (pop along the diagonal): each cell only
+    // carries its delay, so a year of days costs no per-cell tweens.
+    const enter = animate && !reduced();
+    if (enter) grid.setAttribute('data-mk-enter', '');
     cells = model.days.map((each, i) => {
       const rect = svg('rect', { x: LEFT + each.week * (cell + gap), y: TOP + each.day * (cell + gap), width: cell, height: cell, rx: 3, 'data-mk-index': i, 'data-mk-level': levelOf(each.value) });
       rect.style.fill = fillOf(levelOf(each.value));
+      if (enter) rect.style.setProperty('--mk-heatmap-delay', `${Math.min(700, (each.week + each.day) * 8)}ms`);
       grid.append(rect);
       return rect;
     });
@@ -160,7 +165,6 @@ export function createHeatmapChart(root: HTMLElement | null, initial: HeatmapCha
     builtFrom = model.days[0]?.key ?? '';
     // The latest weeks in view when they scroll.
     scroller.scrollLeft = scroller.scrollWidth;
-    if (animate && !reduced()) keep(gsap.fromTo(cells, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: EASE.pop, clearProps: 'opacity,transform', stagger: (i: number) => Math.min(0.7, (model.days[i]!.week + model.days[i]!.day) * 0.008) }));
   };
   scope.add(() => plot.style.removeProperty('--mk-heatmap-width'));
 

@@ -2,9 +2,17 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { createRef } from 'react';
 import { media } from '../setup';
+import * as radioEngine from '../../src/components/radio-group/engine';
 import { createRadioGroup, type RadioGroupInstance } from '../../src/components/radio-group/engine';
+import { gsap } from '../../src/core/gsap';
 import { RadioGroup } from '../../src/components/radio-group/react';
 import { defineRadioGroup, type MkRadioGroupElement } from '../../src/components/radio-group/element';
+
+vi.mock('../../src/components/radio-group/engine', async (original) => {
+  const actual = await original<typeof import('../../src/components/radio-group/engine')>();
+  return { ...actual, createRadioGroup: vi.fn(actual.createRadioGroup) };
+});
+const factory = vi.mocked(radioEngine.createRadioGroup);
 
 const items = [{ value: 'week', label: 'Semanal', description: 'Cada semana' }, { value: 'month', label: 'Mensual' }, { value: 'year', label: 'Anual', disabled: true }];
 const instances: RadioGroupInstance[] = [];
@@ -77,4 +85,46 @@ test('React form reset preserves the latest controlled selection', () => {
   rerender(<form><RadioGroup items={items} value="month" /></form>);
   container.querySelector('form')!.reset(); act(() => { vi.runAllTimers(); });
   expect(container.querySelectorAll('input')[1]!.checked).toBe(true);
+});
+test('React: a new items array with the same content keeps the engine (no rebuild, no entrance replay)', () => {
+  const copy = () => items.map((item) => ({ ...item }));
+  const { container, rerender } = render(<RadioGroup items={copy()} value="week" />);
+  const option = container.querySelector('label');
+  factory.mockClear();
+  rerender(<RadioGroup items={copy()} value="month" />);
+  rerender(<RadioGroup items={copy()} value="month" />);
+  expect(factory).not.toHaveBeenCalled();
+  expect(container.querySelector('label')).toBe(option);
+  expect(container.querySelectorAll('input')[1]!.checked).toBe(true);
+});
+test('React: changed content rebuilds once, keeps the value and skips the entrance', () => {
+  media.reduced = false;
+  const { container, rerender } = render(<RadioGroup items={items} defaultValue="month" />);
+  expect(gsap.getTweensOf(container.querySelectorAll('label')).length).toBeGreaterThan(0);
+  factory.mockClear();
+  rerender(<RadioGroup items={[...items, { value: 'day', label: 'Diario' }]} defaultValue="month" />);
+  expect(factory).toHaveBeenCalledTimes(1);
+  expect(factory.mock.calls[0]![1]).toMatchObject({ entrance: false });
+  expect(container.querySelectorAll('input')).toHaveLength(4);
+  expect(gsap.getTweensOf(container.querySelectorAll('label')).length).toBe(0);
+  expect(container.querySelectorAll('input')[1]!.checked).toBe(true);
+});
+test('engine: entrance=false shows the options at rest; the default still blurs them in', () => {
+  media.reduced = false;
+  const quiet = make({ entrance: false }); const loud = make();
+  expect(gsap.getTweensOf(quiet.root.querySelectorAll('label'))).toHaveLength(0);
+  expect(gsap.getTweensOf(loud.root.querySelectorAll('label')).length).toBeGreaterThan(0);
+});
+test('element: re-serialised identical items keep the instance; real changes rebuild without the entrance', () => {
+  media.reduced = false; defineRadioGroup();
+  const el = document.createElement('mk-radio-group') as MkRadioGroupElement;
+  el.setAttribute('items', JSON.stringify(items)); document.body.append(el);
+  const instance = el.instance;
+  el.setAttribute('items', JSON.stringify(items, null, 2));
+  expect(el.instance).toBe(instance);
+  el.setAttribute('items', JSON.stringify(items.slice(0, 2)));
+  expect(el.instance).not.toBe(instance);
+  expect(el.querySelectorAll('input')).toHaveLength(2);
+  expect(gsap.getTweensOf(el.querySelectorAll('label'))).toHaveLength(0);
+  el.remove();
 });

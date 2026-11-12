@@ -85,8 +85,10 @@ Renderiza un `<nav>`. Las props visuales y los tiempos se actualizan sin reconst
 | `color` | `color` | tema (`--mk-text`) | Tinta: cabeceras; el texto en reposo y el tinte son mezclas de ella. |
 | `accentColor` | `accent-color` | tema (`--mk-accent`) | Línea, etiqueta y marca activas. |
 | `lineColor` | `line-color` | tinta al 22 % sobre el fondo | Raíl, troncos y ramas (sólido). |
-| `width` | `width` | `240` | Ancho máximo en px; el menú se encoge a su contenido. |
-| `rowHeight` | `row-height` | `36` | Alto de fila en px. |
+| `width` | `width` | `'100%'` | Ancho: número en px o cualquier longitud CSS (`'auto'`, `'18rem'`, `'fit-content'`). Por defecto llena su contenedor. |
+| `minWidth` | `min-width` | `0` | Ancho mínimo (px o longitud CSS). |
+| `maxWidth` | `max-width` | `'100%'` | Ancho máximo (px o longitud CSS). |
+| `rowHeight` | `row-height` | `36` | Alto de fila en px con ratón. En pantallas táctiles (`pointer: coarse`) es al menos 44 px. |
 | `indent` | `indent` | `40` | Inicio del contenido de los hijos, en px desde el texto de la cabecera. |
 | `trunk` | `trunk` | `14` | x del tronco, en px desde el texto de la cabecera. |
 | `radius` | `radius` | `10` | Radio de la curva de cada rama. |
@@ -96,6 +98,8 @@ Renderiza un `<nav>`. Las props visuales y los tiempos se actualizan sin reconst
 | `foldDuration` | `fold-duration` | `300` | ms del plegado. |
 | `label` | `label` | `'Navegación'` | Nombre accesible. |
 | `emptyText` | `empty-text` | `'Sin secciones'` | Texto sin secciones. |
+
+Los nombres que no caben se cortan con `…` y la fila recibe `title` con el nombre entero (se recalcula al cambiar el tamaño). Para recuperar el ancho de antes de la 0.21, usa `width: 'fit-content'` y `maxWidth: 240`.
 
 `icon` admite un nombre de Material Symbols (necesita `css/fonts.css`) o un `<svg>` en línea.
 
@@ -118,8 +122,11 @@ Renderiza un `<nav>`. Las props visuales y los tiempos se actualizan sin reconst
 | `--mk-branch-nav-color` | Tinta (`--mk-text`). |
 | `--mk-branch-nav-accent` | Acento (`--mk-accent`). |
 | `--mk-branch-nav-line` | Líneas. |
-| `--mk-branch-nav-width` | Ancho máximo (240 px). |
-| `--mk-branch-nav-row` | Alto de fila (36 px). |
+| `--mk-branch-nav-width` | Ancho (100 %: llena su contenedor). |
+| `--mk-branch-nav-min-width` | Ancho mínimo (0). |
+| `--mk-branch-nav-max-width` | Ancho máximo (100 %). |
+| `--mk-branch-nav-row` | Alto de fila con ratón (36 px). |
+| `--mk-branch-nav-row-touch` | Alto de fila táctil (`max(44px, --mk-branch-nav-row)`). |
 | `--mk-branch-nav-indent` | Sangría de los hijos (40 px). |
 | `--mk-branch-nav-trunk` | x del tronco (14 px). |
 | `--mk-branch-nav-radius` | Curva de las ramas (10 px). |
@@ -137,7 +144,7 @@ El motor redibuja las líneas cuando estas variables cambian en la raíz. Si cam
 - **Activo:** `aria-current="page"` en enlaces y `aria-current="true"` en botones.
 - **Teclado:** `↑` `↓` recorren las filas visibles, `Inicio` y `Fin` van a los extremos, `←` pliega o sube a la cabecera, `→` despliega o entra, `Enter` y `Espacio` seleccionan. Todas las filas siguen en el orden de `Tab`.
 - **Foco:** si plegas una sección con el foco dentro, pasa a su cabecera. Lo plegado queda inerte y sale del orden de `Tab`.
-- **Tacto:** filas del alto de `rowHeight` y `touch-action: manipulation`.
+- **Tacto:** filas de 44 px como mínimo con `pointer: coarse` y `touch-action: manipulation`. Las líneas se miden sobre la fila real, así que siguen al alto táctil.
 - **Movimiento reducido:** sin viajes, rebotes ni blur. Todo cambia al instante y funciona igual.
 
 `destroy()` mata las animaciones, quita eventos y observadores, borra lo que dibujó y devuelve la lista original.

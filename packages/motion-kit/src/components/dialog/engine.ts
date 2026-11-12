@@ -4,7 +4,7 @@ import { createScope } from '../../core/scope';
 import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Cleanup, type Instance } from '../../core/types';
 import { MORPH_STYLES, clearStyles } from '../../core/styles';
-import { anchorSurface, clearAnchor } from '../../motion/anchor';
+import { anchorSurface, clearAnchor, type AnchorPlacement } from '../../motion/anchor';
 import { attachDragDismiss } from '../../motion/drag-dismiss';
 import {
   attachFloating,
@@ -43,8 +43,18 @@ export interface DialogOptions {
   /** morph (default), liquid, or sheet: rises from the bottom and pushes [data-mk-underlay] back. */
   variant?: DialogVariant;
   placement?: DialogPlacement;
-  /** placement 'anchor': the box to place it against, read on open and resize (default: the opener's). */
-  anchor?: () => DOMRect | null | undefined;
+  /**
+   * placement 'anchor': what to place it against, read on open, on resize, on scroll and when its content resizes
+   * (default: the opener). An element also bounds it by its clipping ancestors.
+   */
+  anchor?: HTMLElement | (() => DOMRect | null | undefined);
+  /** placement 'anchor': preferred side and alignment, flipped and shifted to stay visible (default 'bottom-start'). */
+  anchorPlacement?: AnchorPlacement;
+  /**
+   * false: opens without moving the focus and gives none back on close (suggestions that follow typing). Non-modal,
+   * it opens as a manual popover (no focus steps), anchored on phones too, and closes with Escape or a press outside.
+   */
+  focus?: boolean;
   /** Tinted backdrop; false leaves it transparent (menus). */
   backdrop?: boolean;
   closeOnBackdrop?: boolean;
@@ -251,7 +261,42 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     if (focused instanceof HTMLElement && dialog.contains(focused)) focused.focus();
   };
 
-  const anchorBox = () => (options.anchor ? options.anchor() : opener?.isConnected ? opener.getBoundingClientRect() : null);
+  const takeFocus = options.focus !== false;
+  const anchorElement = () => (typeof options.anchor === 'function' ? null : (options.anchor ?? opener));
+  const anchorBox = () => {
+    if (typeof options.anchor === 'function') return options.anchor();
+    const element = anchorElement();
+    return element?.isConnected ? element.getBoundingClientRect() : null;
+  };
+  const place = () => anchorSurface(dialog, anchorBox(), undefined, { placement: options.anchorPlacement, clip: anchorElement(), phone: !takeFocus });
+  /** Non-modal without focus: a manual popover, which (unlike show()) runs no focus steps. */
+  let shownAsPopover = false;
+  const showSurface = () => {
+    if (!takeFocus && !modal && typeof dialog.showPopover === 'function') {
+      try {
+        dialog.setAttribute('popover', 'manual');
+        dialog.showPopover();
+        shownAsPopover = true;
+        return;
+      } catch {
+        dialog.removeAttribute('popover');
+      }
+    }
+    openModal(dialog, modal);
+  };
+  const hideSurface = () => {
+    if (shownAsPopover) {
+      shownAsPopover = false;
+      try {
+        dialog.hidePopover();
+      } catch {
+        // Already hidden.
+      }
+      dialog.removeAttribute('popover');
+      return;
+    }
+    if (dialog.hasAttribute('open')) closeModal(dialog as HTMLDialogElement);
+  };
 
   const startSession = () => {
     if (drawer && modal) {
@@ -315,13 +360,45 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
       );
     }
     if (placement === 'anchor') {
-      const onResize = () => {
-        if (isOpen && !floating) anchorSurface(dialog, anchorBox());
+      // Placed again whenever its size or its opener's place can change: content that arrives later, resize, scroll.
+      const replace = () => {
+        if (isOpen && !floating && !closing) place();
       };
-      addEventListener('resize', onResize);
+      const onScroll = (event: Event) => {
+        if (event.target instanceof Node && dialog.contains(event.target)) return;
+        replace();
+      };
+      addEventListener('resize', replace);
+      document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+      let observer: ResizeObserver | null = null;
+      if (typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(replace);
+        observer.observe(dialog);
+      }
       session.push(() => {
-        removeEventListener('resize', onResize);
+        removeEventListener('resize', replace);
+        document.removeEventListener('scroll', onScroll, { capture: true });
+        observer?.disconnect();
         clearAnchor(dialog);
+      });
+    }
+    if (!takeFocus) {
+      // Focus stays outside (an input), so Escape and presses outside are heard on the document.
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape' || !isOpen || closing) return;
+        event.preventDefault();
+        close();
+      };
+      const onPress = (event: Event) => {
+        const target = event.target instanceof Node ? event.target : null;
+        if (!target || dialog.contains(target) || opener?.contains(target) || anchorElement()?.contains(target)) return;
+        close();
+      };
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('pointerdown', onPress, true);
+      session.push(() => {
+        document.removeEventListener('keydown', onKey, true);
+        document.removeEventListener('pointerdown', onPress, true);
       });
     }
     if (floatKey && handle) {
@@ -341,16 +418,16 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     opener = origin !== undefined ? origin : active instanceof HTMLElement && active !== document.body && !dialog.contains(active) ? active : null;
     closing = false;
     isOpen = true;
-    openModal(dialog, modal);
-    if (placement === 'anchor') anchorSurface(dialog, anchorBox());
+    showSurface();
+    if (placement === 'anchor') place();
     if (backdrop && modal) void fadeBackdrop(dialog, 'in');
     if (sheet) sheetOpen(dialog);
     else if (drawer) slideOpen(dialog);
-    else morphOpen(dialog, opener, { hideOrigin: true, liquid, content: options.animateContent === false ? ':scope > :not(*)' : undefined });
+    else morphOpen(dialog, opener, { hideOrigin: takeFocus, liquid, content: options.animateContent === false ? ':scope > :not(*)' : undefined });
     startSession();
     attachScroll();
     // Forms start at their first field (after showModal: a closed dialog cannot take focus).
-    dialog.querySelector<HTMLElement>(FIELDS)?.focus({ preventScroll: true });
+    if (takeFocus) dialog.querySelector<HTMLElement>(FIELDS)?.focus({ preventScroll: true });
     emit('mk:open', false, { origin: opener });
     options.onOpen?.();
   };
@@ -366,10 +443,10 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     else morphCloseWithGhost(dialog, opener, { inPlace, liquid });
     endSession();
     if (floating) settleFloating();
-    if (dialog.hasAttribute('open')) closeModal(dialog as HTMLDialogElement);
+    hideSurface();
     isOpen = false;
     closing = false;
-    if (opener?.isConnected) opener.focus();
+    if (takeFocus && opener?.isConnected) opener.focus();
     emit('mk:closed');
     options.onClose?.();
   };
@@ -451,7 +528,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
       if (isOpen) {
         settleFloating();
         closing = true;
-        if (dialog.hasAttribute('open')) closeModal(dialog as HTMLDialogElement);
+        hideSurface();
         closedQuietly();
       }
       destroyed = true;

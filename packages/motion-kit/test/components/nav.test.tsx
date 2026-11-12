@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { mount } from '../helpers';
@@ -5,6 +7,7 @@ import { media } from '../setup';
 import { NAV_STYLES, NAV_STYLE_ALIASES, createNav, type NavStyleAlias } from '../../src';
 import { defineElements, type MkNavElement } from '../../src/elements';
 import { Nav } from '../../src/react';
+import { NavUserChip, navInitials } from '../../src/components/nav/react';
 
 afterEach(() => {
   cleanup();
@@ -171,3 +174,123 @@ describe('nav style names', () => {
   });
 });
 
+
+describe('nav dividers', () => {
+  test('dividers: false marks the root, setDividers() switches it, destroy() restores it', () => {
+    const host = mount(markup('class="mk-nav mk-nav--sidebar"'));
+    const root = host.querySelector('nav')!;
+    const nav = createNav(root);
+    expect(root.hasAttribute('data-mk-dividers')).toBe(false);
+    nav.setDividers(false);
+    expect(root.getAttribute('data-mk-dividers')).toBe('false');
+    nav.setDividers(true);
+    expect(root.hasAttribute('data-mk-dividers')).toBe(false);
+    nav.destroy();
+    const off = createNav(root, { dividers: false });
+    expect(root.getAttribute('data-mk-dividers')).toBe('false');
+    off.destroy();
+    expect(host.innerHTML).toBe(markup('class="mk-nav mk-nav--sidebar"'));
+    root.setAttribute('data-mk-dividers', 'false');
+    const fromMarkup = createNav(root);
+    expect(root.getAttribute('data-mk-dividers')).toBe('false');
+    fromMarkup.setDividers(true);
+    expect(root.hasAttribute('data-mk-dividers')).toBe(false);
+    fromMarkup.destroy();
+    expect(root.getAttribute('data-mk-dividers')).toBe('false');
+  });
+
+  test('<mk-nav dividers="false"> and React dividers={false}', () => {
+    defineElements(['mk-nav']);
+    const host = mount(`<mk-nav class="mk-nav mk-nav--magnify" dividers="false"><div class="mk-nav__buttons"></div></mk-nav>`);
+    const element = host.firstElementChild as MkNavElement;
+    expect(element.getAttribute('data-mk-dividers')).toBe('false');
+    const instance = element.instance;
+    element.setAttribute('dividers', 'true');
+    expect(element.instance).toBe(instance);
+    expect(element.hasAttribute('data-mk-dividers')).toBe(false);
+    element.setAttribute('dividers', 'false');
+    expect(element.getAttribute('data-mk-dividers')).toBe('false');
+    element.removeAttribute('dividers');
+    expect(element.hasAttribute('data-mk-dividers')).toBe(false);
+
+    const { container, rerender } = render(<Nav navStyle="sidebar" dividers={false} items={[{ value: 'home', label: 'Inicio' }]} />);
+    expect(container.querySelector('nav')!.getAttribute('data-mk-dividers')).toBe('false');
+    rerender(<Nav navStyle="sidebar" items={[{ value: 'home', label: 'Inicio' }]} />);
+    expect(container.querySelector('nav')!.hasAttribute('data-mk-dividers')).toBe(false);
+  });
+
+  test('the CSS draws every divider with --mk-nav-divider and turns it transparent when off', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/components/nav/nav.css'), 'utf8');
+    expect(css).not.toMatch(/solid var\(--md-sys-color-surface-container\)/);
+    expect(css.match(/var\(--mk-nav-divider, var\(--md-sys-color-surface-container\)\)/g)!.length).toBeGreaterThanOrEqual(7);
+    expect(css).toMatch(
+      /\.mk-shell:has\(> \.mk-nav:is\(\[data-mk-dividers='false'\], \[dividers='false'\]\)\),\s*\.mk-nav:is\(\[data-mk-dividers='false'\], \[dividers='false'\]\)\s*\{\s*--mk-nav-divider: transparent;/,
+    );
+  });
+});
+
+describe('nav user chip', () => {
+  test('React user: avatar initials, name, sublabel, tooltip and accessible name, after the actions', () => {
+    const { container } = render(
+      <Nav
+        navStyle="rail"
+        items={[{ value: 'home', label: 'Inicio' }]}
+        actions={
+          <button type="button" className="mk-nav__button mk-nav__button--action">
+            Opciones
+          </button>
+        }
+        user={{ name: 'Ana Ruiz Pérez', sublabel: 'Administradora' }}
+      />,
+    );
+    const actions = container.querySelector('.mk-nav__actions')!;
+    const chip = actions.lastElementChild as HTMLElement;
+    expect(chip.className).toBe('mk-nav__button mk-nav__button--action mk-nav__user');
+    expect(chip.localName).toBe('button');
+    expect(chip.getAttribute('type')).toBe('button');
+    expect(chip.title).toBe('Ana Ruiz Pérez');
+    expect(chip.getAttribute('aria-label')).toBe('Ana Ruiz Pérez, Administradora');
+    const avatar = chip.querySelector('.mk-nav__avatar')!;
+    expect(avatar.getAttribute('aria-hidden')).toBe('true');
+    expect(avatar.textContent).toBe('AR');
+    expect(chip.querySelector('.mk-nav__name .mk-nav__user-name')!.textContent).toBe('Ana Ruiz Pérez');
+    expect(chip.querySelector('.mk-nav__name .mk-nav__sublabel')!.textContent).toBe('Administradora');
+  });
+
+  test('an image avatar, a link and a user without actions', () => {
+    const onClick = vi.fn();
+    const { container } = render(<Nav items={[]} user={{ name: 'Leo', avatar: '/leo.png', href: '#perfil', onClick }} />);
+    const chip = container.querySelector<HTMLAnchorElement>('.mk-nav__actions > a.mk-nav__user')!;
+    expect(chip.getAttribute('href')).toBe('#perfil');
+    expect(chip.hasAttribute('aria-label')).toBe(false);
+    const img = chip.querySelector('.mk-nav__avatar > img')!;
+    expect(img.getAttribute('src')).toBe('/leo.png');
+    expect(img.getAttribute('alt')).toBe('');
+    expect(chip.querySelector('.mk-nav__sublabel')).toBeNull();
+    fireEvent.click(chip);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    const { container: own } = render(<NavUserChip name="Bea" initials="B·" label="Cuenta de Bea" />);
+    expect(own.querySelector('.mk-nav__avatar')!.textContent).toBe('B·');
+    expect(own.querySelector('.mk-nav__user')!.getAttribute('aria-label')).toBe('Cuenta de Bea');
+    expect(navInitials('  émile   zola  ')).toBe('ÉZ');
+  });
+
+  test('the engine gives a markup user chip its name as tooltip, and takes it back on destroy', () => {
+    const host = mount(`<nav class="mk-nav mk-nav--dock">
+      <div class="mk-nav__buttons"></div>
+      <div class="mk-nav__actions"><button class="mk-nav__button mk-nav__button--action mk-nav__user" type="button"><span class="mk-nav__avatar" aria-hidden="true">AR</span><span class="mk-nav__name"><span class="mk-nav__user-name">Ana  Ruiz</span><span class="mk-nav__sublabel">Admin</span></span></button></div>
+    </nav>`);
+    const before = host.innerHTML;
+    const nav = createNav(host.querySelector('nav'));
+    expect(host.querySelector('.mk-nav__user')!.getAttribute('title')).toBe('Ana Ruiz');
+    nav.destroy();
+    expect(host.innerHTML).toBe(before);
+  });
+
+  test('the CSS collapses the chip to its avatar in rail, dock and on phones', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/components/nav/nav.css'), 'utf8');
+    expect(css).toMatch(/\.mk-nav:is\(\.mk-nav--rail, \.mk-nav--dock\) \.mk-nav__button\.mk-nav__user \{[^}]*--mk-nav-avatar: var\(--mk-nav-avatar-size-compact, 40px\)/);
+    expect(css).toMatch(/max-width: 679\.98px[\s\S]*\.mk-nav \.mk-nav__button\.mk-nav__user \{[^}]*--mk-nav-avatar-size-compact, 48px/);
+    for (const name of ['--mk-nav-width', '--mk-nav-item-height', '--mk-nav-item-radius', '--mk-nav-color', '--mk-nav-avatar-bg', '--mk-nav-avatar-color']) expect(css).toContain(name);
+  });
+});

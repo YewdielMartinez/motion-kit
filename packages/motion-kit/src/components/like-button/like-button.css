@@ -57,6 +57,12 @@ mk-like-button {
   fill: var(--mk-like-color);
 }
 
+/* Resting state in CSS (no style reads on creation); the like/unlike tweens take
+   the fill over with inline values while they run and hand it back when done. */
+[data-mk-like]:not([aria-pressed='true']) [data-mk-part='fill'] {
+  opacity: 0;
+}
+
 [data-mk-like][aria-pressed='true'] [data-mk-part='outline'] {
   stroke: var(--mk-like-color);
 }

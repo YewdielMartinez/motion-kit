@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { mount } from '../helpers';
 import { media } from '../setup';
 import { createBranchNav, type BranchNavItem } from '../../src/components/branch-nav/engine';
+import { defineElements } from '../../src/elements';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -213,5 +216,72 @@ describe('branch-nav', () => {
     expect(root.hasAttribute('data-mk-empty')).toBe(true);
     expect(root.querySelector('[data-mk-branch-empty]')!.textContent).toBe('Sin secciones');
     expect(instance.active).toBe('');
+  });
+
+  test('the CSS fills the container and gives touch screens 44 px rows, all through custom properties', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/components/branch-nav/branch-nav.css'), 'utf8');
+    expect(css).toContain('--mk-bn-width: var(--mk-branch-nav-width, 100%)');
+    expect(css).toContain('--mk-bn-min-width: var(--mk-branch-nav-min-width, 0px)');
+    expect(css).toContain('--mk-bn-max-width: var(--mk-branch-nav-max-width, 100%)');
+    expect(css).toMatch(/width:\s*var\(--mk-bn-width\)/);
+    expect(css).not.toContain('fit-content');
+    expect(css).toMatch(/@media \(pointer: coarse\)\s*\{[^@]*--mk-bn-row:\s*var\(--mk-branch-nav-row-touch, max\(44px, var\(--mk-branch-nav-row, 36px\)\)\)/);
+  });
+
+  test('width, minWidth and maxWidth take px or any CSS length', () => {
+    const root = nav();
+    const instance = createBranchNav(root, { items: ITEMS, width: '100%', minWidth: 200, maxWidth: '32rem' });
+    expect(root.style.getPropertyValue('--mk-branch-nav-width')).toBe('100%');
+    expect(root.style.getPropertyValue('--mk-branch-nav-min-width')).toBe('200px');
+    expect(root.style.getPropertyValue('--mk-branch-nav-max-width')).toBe('32rem');
+    instance.update({ width: 'auto', maxWidth: undefined });
+    expect(root.style.getPropertyValue('--mk-branch-nav-width')).toBe('auto');
+    expect(root.style.getPropertyValue('--mk-branch-nav-max-width')).toBe('');
+    instance.destroy();
+    expect(root.hasAttribute('style')).toBe(false);
+
+    defineElements(['mk-branch-nav']);
+    const element = mount('<mk-branch-nav class="mk-branch-nav" width="280" max-width="90%"></mk-branch-nav>').firstElementChild as HTMLElement;
+    expect(element.style.getPropertyValue('--mk-branch-nav-width')).toBe('280px');
+    expect(element.style.getPropertyValue('--mk-branch-nav-max-width')).toBe('90%');
+    element.setAttribute('width', '18rem');
+    expect(element.style.getPropertyValue('--mk-branch-nav-width')).toBe('18rem');
+  });
+
+  test('a label cut by the width gets its full text as a tooltip, and loses it once it fits', () => {
+    const root = nav();
+    const instance = createBranchNav(root, { items: ITEMS });
+    const header = headers(root)[0]!;
+    const label = header.querySelector<HTMLElement>('[data-mk-branch-label]')!;
+    let scroll = 300;
+    Object.defineProperty(label, 'scrollWidth', { configurable: true, get: () => scroll });
+    Object.defineProperty(label, 'clientWidth', { configurable: true, get: () => 120 });
+    expect(header.hasAttribute('title')).toBe(false);
+    instance.update({});
+    expect(header.title).toBe('Primeros pasos');
+    expect(rows(root)[0]!.hasAttribute('title')).toBe(false);
+    scroll = 120;
+    instance.update({});
+    expect(header.hasAttribute('title')).toBe(false);
+    instance.destroy();
+  });
+
+  test('the lines follow the rows real height (44 px on touch), not only the custom property', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')!;
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.hasAttribute('data-mk-branch-header') ? 44 : 0;
+      },
+    });
+    try {
+      const root = nav();
+      const instance = createBranchNav(root, { items: ITEMS });
+      const lines = root.querySelector('[data-mk-branch-lines]')!;
+      expect(lines.getAttribute('height')).toBe(String(3 * 44));
+      instance.destroy();
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', descriptor);
+    }
   });
 });

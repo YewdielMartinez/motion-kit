@@ -56,8 +56,13 @@ export interface BranchNavOptions {
   accentColor?: string;
   /** Rail, trunks and branches (solid). */
   lineColor?: string;
-  /** Maximum width in px (the menu shrinks to its content). */
-  width?: number;
+  /** Width: px, or any CSS length ('100%', 'auto', '18rem', 'fit-content'). Default '100%': it fills its container. */
+  width?: number | string;
+  /** Minimum width: px or a CSS length (default 0). */
+  minWidth?: number | string;
+  /** Maximum width: px or a CSS length (default '100%'). */
+  maxWidth?: number | string;
+  /** Row height in px with a fine pointer (default 36); touch screens use at least 44 (--mk-branch-nav-row-touch). */
   rowHeight?: number;
   /** x of the children's content (px from the header's text). */
   indent?: number;
@@ -96,6 +101,8 @@ const VARS = {
   accentColor: ['--mk-branch-nav-accent', ''],
   lineColor: ['--mk-branch-nav-line', ''],
   width: ['--mk-branch-nav-width', 'px'],
+  minWidth: ['--mk-branch-nav-min-width', 'px'],
+  maxWidth: ['--mk-branch-nav-max-width', 'px'],
   rowHeight: ['--mk-branch-nav-row', 'px'],
   indent: ['--mk-branch-nav-indent', 'px'],
   trunk: ['--mk-branch-nav-trunk', 'px'],
@@ -284,7 +291,8 @@ export function createBranchNav(root: HTMLElement | null, options: BranchNavOpti
         continue;
       }
       if (!originalVars.has(name)) originalVars.set(name, root.style.getPropertyValue(name).trim());
-      const text = typeof value === 'number' ? `${value}${unit}` : String(value).trim();
+      // A bare number (also as a string, from an attribute) takes the unit; anything else is CSS as written.
+      const text = typeof value === 'number' || (unit && /^-?(\d+\.?\d*|\.\d+)$/.test(String(value).trim())) ? `${String(value).trim()}${unit}` : String(value).trim();
       root.style.setProperty(name, text);
       written.set(name, root.style.getPropertyValue(name).trim());
     }
@@ -442,7 +450,9 @@ export function createBranchNav(root: HTMLElement | null, options: BranchNavOpti
     const style = getComputedStyle(root);
     const base = parseFloat(style.fontSize) || 16;
     const read = (name: string, fallback: number) => lengthOf(style.getPropertyValue(name), fallback, base);
-    const row = Math.max(12, read('--mk-bn-row', settings.rowHeight ?? 36));
+    // The rows' real height first: on touch the CSS picks max(44px, row), which a computed custom property can't resolve.
+    const measured = sections.find((section) => section.header.offsetHeight > 0)?.header.offsetHeight ?? 0;
+    const row = Math.max(12, measured || read('--mk-bn-row', settings.rowHeight ?? 36));
     const indent = Math.max(12, read('--mk-bn-indent', settings.indent ?? 40));
     const trunk = Math.max(0, Math.min(indent - GAP - 2, read('--mk-bn-trunk', settings.trunk ?? 14)));
     const radius = Math.max(0, Math.min(read('--mk-bn-radius', settings.radius ?? 10), row / 2, indent - GAP - 2 - trunk));
@@ -762,6 +772,16 @@ export function createBranchNav(root: HTMLElement | null, options: BranchNavOpti
     root.dispatchEvent(new CustomEvent('mk:select', { bubbles: true, detail: { value, item: data } }));
   };
 
+  /** A label cut by the width keeps its full text as a tooltip. */
+  const markTruncated = () => {
+    for (const el of [...sections.map((section) => section.header), ...children.map((child) => child.el)]) {
+      const label = el.querySelector<HTMLElement>('[data-mk-branch-label]');
+      if (!label) continue;
+      if (label.scrollWidth > label.clientWidth + 1) el.title = label.textContent ?? '';
+      else el.removeAttribute('title');
+    }
+  };
+
   // ── Start state ──────────────────────────────────────────────────────────
   geo = readGeometry();
   shape();
@@ -781,6 +801,7 @@ export function createBranchNav(root: HTMLElement | null, options: BranchNavOpti
   if (initial) select(initial, false, false);
   for (const section of sections) draw(section);
   placeMarker();
+  markTruncated();
   scope.attr(root, 'data-mk-ready', '');
 
   // ── Events ───────────────────────────────────────────────────────────────
@@ -908,6 +929,7 @@ export function createBranchNav(root: HTMLElement | null, options: BranchNavOpti
       }
     }
     placeMarker();
+    markTruncated();
   };
   const schedule = () => {
     if (!pending) pending = requestFrame(relayout);

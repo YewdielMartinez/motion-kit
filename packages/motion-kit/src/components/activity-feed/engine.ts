@@ -51,7 +51,55 @@ export interface ActivityFeedOptions {
   /** Older entries for "Cargar más": resolve with them, or with [] when there are no more. */
   onLoadMore?: () => Promise<ActivityItem[]> | ActivityItem[];
   emptyLabel?: string;
+  /**
+   * What the reader scrolls (default: the feed itself). In an app the page or an outer panel scrolls instead:
+   * pass that element, `window`, or 'auto' (the nearest ancestor that scrolls, else the window). It decides whether
+   * new activity waits behind the "novedades" pill and where pressing the pill scrolls to.
+   */
+  scroller?: HTMLElement | Window | 'auto' | 'window';
+  /** Texts for another language (see ActivityFeedLabels). */
+  labels?: ActivityFeedLabels;
 }
+
+export interface ActivityFeedLabels {
+  /** The button at the end (default 'Cargar más'). */
+  loadMore?: string;
+  /** The button while it waits (default 'Cargando…'). */
+  loading?: string;
+  /** The button after onLoadMore() failed (default 'Reintentar'). */
+  retry?: string;
+  /** Shown and announced when there is nothing older (default 'No hay más actividad'). */
+  end?: string;
+  /** Announced after older entries came in (default '{count} más'). */
+  loaded?: string;
+  /** The pill and its announcement for one new entry (default '{count} novedad'). */
+  newItem?: string;
+  /** … and for several (default '{count} novedades'). */
+  newItems?: string;
+  /** The heading of entries without a date (default 'Sin fecha'). */
+  noDate?: string;
+  /** Shown without entries (default 'Sin actividad todavía'; `emptyLabel` wins). */
+  empty?: string;
+}
+
+const LABELS: Required<ActivityFeedLabels> = {
+  loadMore: 'Cargar más',
+  loading: 'Cargando…',
+  retry: 'Reintentar',
+  end: 'No hay más actividad',
+  loaded: '{count} más',
+  newItem: '{count} novedad',
+  newItems: '{count} novedades',
+  noDate: 'Sin fecha',
+  empty: 'Sin actividad todavía',
+};
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+
+const scrolls = (element: Element) => /(auto|scroll|overlay)/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight;
+/** The window (instanceof Window misses windows of other realms). */
+const isWindow = (target: HTMLElement | Window): target is Window => (target as Window).window === target;
 
 export interface ActivityFeedInstance extends Instance {
   /** New activity on top (or behind the "novedades" pill when the reader is scrolled down). */
@@ -91,6 +139,34 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
   // JSON text too (data-mk-items through autoInit).
   let items = [...(fromJson(options.items) ?? [])];
   let waiting: ActivityItem[] = [];
+  const text: Required<ActivityFeedLabels> = { ...LABELS, ...(fromJson(options.labels) ?? {}) };
+  const news = (count: number) => fill(count === 1 ? text.newItem : text.newItems, { count });
+
+  /** What scrolls, found when needed (an 'auto' ancestor may only start scrolling once the page fills). */
+  const external = options.scroller !== undefined && options.scroller !== root;
+  const scrollerOf = (): HTMLElement | Window => {
+    const given = options.scroller;
+    if (given === undefined) return root;
+    if (given === 'window') return window;
+    if (given === 'auto') {
+      for (let parent = root.parentElement; parent && parent !== document.body && parent !== document.documentElement; parent = parent.parentElement) if (scrolls(parent)) return parent;
+      return window;
+    }
+    return given;
+  };
+  /** How far the feed's top has gone above the scroller's top edge (0 when it is in view). */
+  const awayFromTop = (scroller: HTMLElement | Window) => {
+    if (scroller === root) return root.scrollTop;
+    const edge = isWindow(scroller) ? 0 : scroller.getBoundingClientRect().top + scroller.clientTop;
+    return Math.max(0, edge - root.getBoundingClientRect().top);
+  };
+  const positionOf = (scroller: HTMLElement | Window) => (isWindow(scroller) ? scroller.scrollY : scroller.scrollTop);
+  const scrollTo = (scroller: HTMLElement | Window, top: number) => {
+    if (isWindow(scroller)) scroller.scrollTo(scroller.scrollX, top);
+    else scroller.scrollTop = top;
+  };
+  // Outside scroller: the feed grows with its content so the pill sticks to that scroller's top.
+  if (external) scope.attr(root, 'data-mk-af-external', '');
   const effects = new Set<gsap.core.Animation>();
   const keep = (animation: gsap.core.Animation | null) => {
     if (!animation) return;
@@ -105,19 +181,21 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
   pill.hidden = true;
   const pillCount = document.createElement('span');
   pillCount.dataset.mkAfNewCount = '';
+  // The label's text around {count}: the number keeps its own span so it can roll.
+  const pillBefore = document.createElement('span');
   const pillText = document.createElement('span');
-  pill.append('↑ ', pillCount, pillText);
+  pill.append('↑ ', pillBefore, pillCount, pillText);
   const feed = document.createElement('div');
   feed.dataset.mkAfFeed = '';
   feed.setAttribute('role', 'feed');
   feed.setAttribute('aria-label', options.label ?? 'Actividad');
   const empty = document.createElement('p');
   empty.dataset.mkAfEmpty = '';
-  empty.textContent = options.emptyLabel ?? 'Sin actividad todavía';
+  empty.textContent = options.emptyLabel ?? text.empty;
   const more = document.createElement('button');
   more.type = 'button';
   more.dataset.mkAfMore = '';
-  more.textContent = 'Cargar más';
+  more.textContent = text.loadMore;
   more.hidden = !options.onLoadMore;
   const status = document.createElement('span');
   status.className = 'mk-sr-only';
@@ -202,7 +280,7 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
         section.dataset.mkAfDay = key;
         const heading = document.createElement('h3');
         heading.dataset.mkAfHeading = '';
-        heading.textContent = date ? dayLabel(date, new Date(), locale) : 'Sin fecha';
+        heading.textContent = date ? dayLabel(date, new Date(), locale) : text.noDate;
         const list = document.createElement('ul');
         section.append(heading, list);
         sections.push(section);
@@ -246,14 +324,18 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
 
   const showPill = () => {
     const count = waiting.length;
-    const text = String(count);
-    pillText.textContent = count === 1 ? ' novedad' : ' novedades';
-    status.textContent = `${count} ${count === 1 ? 'novedad' : 'novedades'}`;
+    const digits = String(count);
+    const template = count === 1 ? text.newItem : text.newItems;
+    const at = template.indexOf('{count}');
+    pillBefore.textContent = at < 0 ? '' : fill(template.slice(0, at), { count });
+    pillText.textContent = at < 0 ? template : fill(template.slice(at + '{count}'.length), { count });
+    pillCount.hidden = at < 0;
+    status.textContent = news(count);
     if (pill.hidden) {
       pill.hidden = false;
-      pillCount.textContent = text;
+      pillCount.textContent = digits;
       if (!reduced()) keep(gsap.fromTo(pill, { opacity: 0, y: -10, scale: 0.85, filter: 'blur(6px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.35, ease: EASE.pop, clearProps: 'opacity,transform,filter' }));
-    } else keep(rollDigits(pillCount, text, 1, 0.3));
+    } else keep(rollDigits(pillCount, digits, 1, 0.3));
   };
 
   const bringIn = (fresh: ActivityItem[]) => {
@@ -272,23 +354,47 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
       bringIn(fresh);
       feed.querySelector<HTMLElement>('[data-mk-af-item]')?.focus({ preventScroll: true });
     };
-    if (reduced() || root.scrollTop === 0) {
-      root.scrollTop = 0;
+    const scroller = scrollerOf();
+    const away = awayFromTop(scroller);
+    // Up to the feed's top: 0 inside the feed, the feed's top edge in an outer scroller.
+    const target = Math.max(0, positionOf(scroller) - away);
+    if (reduced() || away <= 0) {
+      if (away > 0) scrollTo(scroller, target);
       return finish();
     }
-    keep(gsap.to(root, { scrollTop: 0, duration: 0.5, ease: EASE.signature, onComplete: finish }));
+    const from = positionOf(scroller);
+    const travel = { top: from };
+    let done = false;
+    const land = () => {
+      if (done) return;
+      done = true;
+      stopListening();
+      finish();
+    };
+    const tween = gsap.to(travel, { top: target, duration: 0.5, ease: EASE.signature, onUpdate: () => scrollTo(scroller, travel.top), onComplete: land });
+    // The reader takes over (wheel, touch, keys): the glide stops where it is and the entries come in.
+    const interrupt = () => {
+      tween.kill();
+      land();
+    };
+    const stopListening = () => {
+      for (const type of ['wheel', 'touchstart', 'keydown'] as const) scroller.removeEventListener(type, interrupt);
+    };
+    for (const type of ['wheel', 'touchstart', 'keydown'] as const) scroller.addEventListener(type, interrupt, { passive: true });
+    scope.add(stopListening);
+    keep(tween);
   });
 
   scope.on(more, 'click', async () => {
     if (!options.onLoadMore || more.getAttribute('aria-busy') === 'true') return;
     keep(press(more));
     more.setAttribute('aria-busy', 'true');
-    more.textContent = 'Cargando…';
+    more.textContent = text.loading;
     let older: ActivityItem[] = [];
     try {
       older = await options.onLoadMore();
     } catch {
-      more.textContent = 'Reintentar';
+      more.textContent = text.retry;
       more.removeAttribute('aria-busy');
       return;
     }
@@ -296,22 +402,22 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
     more.removeAttribute('aria-busy');
     if (!older.length) {
       more.hidden = true;
-      status.textContent = 'No hay más actividad';
+      status.textContent = text.end;
       const end = document.createElement('p');
       end.dataset.mkAfEnd = '';
-      end.textContent = 'No hay más actividad';
+      end.textContent = text.end;
       more.after(end);
       scope.add(() => end.remove());
       return;
     }
-    more.textContent = 'Cargar más';
+    more.textContent = text.loadMore;
     const known = new Set(items.map((item) => item.id));
     const added = older.filter((item) => !known.has(item.id));
     items = [...items, ...added];
     render();
     const arriving = [...feed.querySelectorAll<HTMLElement>('[data-mk-af-item]')].filter((li) => added.some((item) => item.id === li.dataset.id));
     keep(blurIn(arriving, { from: 'rise', stagger: 0.04 }));
-    status.textContent = `${added.length} más`;
+    status.textContent = fill(text.loaded, { count: added.length });
   });
 
   render();
@@ -319,14 +425,14 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
   return {
     prepend(fresh) {
       if (scope.disposed || !fresh.length) return;
-      if (root.scrollTop > 24) {
+      if (awayFromTop(scrollerOf()) > 24) {
         const ids = new Set(fresh.map((item) => item.id));
         waiting = [...fresh, ...waiting.filter((item) => !ids.has(item.id))];
         showPill();
         return;
       }
       bringIn(fresh);
-      status.textContent = fresh.length === 1 ? `${nameOf(fresh[0]!.actor)} ${fresh[0]!.action}${fresh[0]!.target ? ` ${fresh[0]!.target}` : ''}` : `${fresh.length} novedades`;
+      status.textContent = fresh.length === 1 ? `${nameOf(fresh[0]!.actor)} ${fresh[0]!.action}${fresh[0]!.target ? ` ${fresh[0]!.target}` : ''}` : news(fresh.length);
     },
     append(older) {
       if (scope.disposed) return;

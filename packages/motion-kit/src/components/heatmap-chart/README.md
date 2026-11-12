@@ -45,4 +45,6 @@ Los nombres camelCase se escriben como atributos kebab-case. Los arrays y objeto
 
 Variables: --mk-heatmap-color, --mk-heatmap-empty; --mk-chart-surface.
 
+La entrada (los días aparecen en diagonal, del más antiguo al más reciente) es una sola animación CSS: cada celda solo lleva su retardo en `--mk-heatmap-delay`, sin una animación GSAP por celda, así un año de días cuesta lo mismo que una semana. Con movimiento reducido no hay entrada.
+
 Respeta los colores del tema, foco visible y `prefers-reduced-motion`. Los gráficos incluyen una tabla accesible y selección con flechas, Home, End y Escape. Heatmap usa arriba/abajo para un día e izquierda/derecha para una semana. Toolbar usa flechas y Home/End; OrbitMenu cierra con Escape y devuelve el foco. Los controles conservan nombres accesibles; VoiceDots anuncia los estados sin leer cada fotograma.

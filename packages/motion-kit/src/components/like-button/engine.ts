@@ -25,6 +25,10 @@ export interface LikeButtonOptions {
 export interface LikeButtonInstance extends Instance {
   setLiked(liked: boolean, notify?: boolean): void;
   setCount(count: number): void;
+  /** New accessible name in place (a running like animation keeps going). */
+  setLabel(label: string): void;
+  /** Show or hide the count in place. */
+  setHideCount(hide: boolean): void;
   readonly liked: boolean;
   readonly count: number;
 }
@@ -34,7 +38,7 @@ const HEART = 'M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5
 
 export function createLikeButton(root: HTMLElement | null, options: LikeButtonOptions = {}): LikeButtonInstance {
   const button = root ? ((root.matches('button') ? root : root.querySelector('button')) as HTMLButtonElement | null) : null;
-  if (!root || !button) return inert({ setLiked() {}, setCount() {}, liked: false, count: 0 });
+  if (!root || !button) return inert({ setLiked() {}, setCount() {}, setLabel() {}, setHideCount() {}, liked: false, count: 0 });
   registerMotion();
   const scope = createScope();
   let liked = Boolean(options.liked);
@@ -81,22 +85,28 @@ export function createLikeButton(root: HTMLElement | null, options: LikeButtonOp
     gsap.killTweensOf([icon, fill]);
   });
 
+  // The resting heart is pure CSS (aria-pressed shows or hides the fill), so creating
+  // a button reads no styles. Tweens own the fill only while they run and clear after.
   const paint = () => {
     scope.attr(button, 'aria-pressed', String(liked));
-    gsap.set(fill, { scale: liked ? 1 : 0, transformOrigin: '50% 55%' });
     counter.textContent = format(count);
   };
 
   const animate = (on: boolean, previous: number) => {
     keep(rollDigits(counter, format(count), count >= previous ? 1 : -1, 0.4));
-    if (reduced()) return;
+    const busy = gsap.getTweensOf([icon, fill]).length > 0;
     gsap.killTweensOf([icon, fill]);
+    if (reduced()) {
+      // An interrupted tween leaves inline values behind: hand the heart back to CSS.
+      if (busy) gsap.set([icon, fill], { clearProps: 'scale,transform,opacity' });
+      return;
+    }
     if (on) {
       keep(
         gsap
           .timeline()
           .to(icon, { scale: 0.7, duration: 0.12, ease: 'power2.in' })
-          .fromTo(fill, { scale: 0 }, { scale: 1, duration: 0.3, ease: EASE.pop, transformOrigin: '50% 55%' }, '<0.05')
+          .fromTo(fill, { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.3, ease: EASE.pop, transformOrigin: '50% 55%', clearProps: 'transform,opacity' }, '<0.05')
           .to(icon, { scale: 1, duration: 0.9, ease: ELASTIC, clearProps: 'scale,transform' }, '<'),
       );
       keep(burst(button, { count: 7, distance: 30, colors: ['var(--mk-like-color)', 'var(--mk-like-color-2)'] }));
@@ -104,7 +114,7 @@ export function createLikeButton(root: HTMLElement | null, options: LikeButtonOp
       keep(
         gsap
           .timeline()
-          .to(fill, { scale: 0, duration: 0.25, ease: 'power2.in', transformOrigin: '50% 55%' })
+          .fromTo(fill, { opacity: 1 }, { opacity: 1, scale: 0, duration: 0.25, ease: 'power2.in', transformOrigin: '50% 55%', clearProps: 'transform,opacity' })
           .fromTo(icon, { scale: 0.85 }, { scale: 1, duration: 0.5, ease: EASE.click, clearProps: 'scale,transform' }, 0),
       );
     }
@@ -133,6 +143,14 @@ export function createLikeButton(root: HTMLElement | null, options: LikeButtonOp
       const previous = count;
       count = Math.max(0, Math.round(next));
       if (count !== previous) keep(rollDigits(counter, format(count), count >= previous ? 1 : -1, 0.4));
+    },
+    setLabel(next) {
+      if (scope.disposed) return;
+      name.textContent = next ?? 'Me gusta';
+    },
+    setHideCount(hide) {
+      if (scope.disposed) return;
+      counter.hidden = Boolean(hide);
     },
     get liked() {
       return liked;

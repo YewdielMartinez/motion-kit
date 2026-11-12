@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test test/catalogue.test.mjs",
+    "test": "node --test test/catalogue.test.mjs test/dot-grid.test.mjs",
     "posters": "node scripts/posters.mjs"
   },
   "dependencies": {

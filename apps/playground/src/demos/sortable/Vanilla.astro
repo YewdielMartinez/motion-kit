@@ -1,4 +1,9 @@
 ---
+import './demo.css';
+const apps = [
+  ['Fotos', 'photo_library'], ['Mapas', 'map'], ['Notas', 'sticky_note_2'],
+  ['Música', 'music_note'], ['Correo', 'mail'], ['Reloj', 'schedule'], ['Cámara', 'photo_camera'],
+];
 const tasks = ['Comprar pan', 'Llamar a Ana', 'Pagar la luz', 'Revisar el diseño', 'Publicar 0.4'];
 const board = {
   pendiente: ['Portar el chat', 'Escribir README'],
@@ -16,6 +21,14 @@ const board = {
       </li>
     ))}
   </ul>
+  <ul class="sort-grid" data-mk="sortable" id="sort-grid" aria-label="Apps">
+    {apps.map(([name, icon], i) => (
+      <li class="sort-tile" data-mk-item data-mk-id={`app${i}`}>
+        <span class="mk-icon" aria-hidden="true">{icon}</span>
+        <span>{name}</span>
+      </li>
+    ))}
+  </ul>
   <div class="board" data-mk="sortable" id="sort-board">
     {Object.entries(board).map(([key, cards]) => (
       <div class="board-column">
@@ -28,13 +41,13 @@ const board = {
       </div>
     ))}
   </div>
-  <p class="out" id="sort-out">Arrastra (o Espacio + flechas). «hecho» está bloqueada: no acepta tarjetas.</p>
+  <p class="out" id="sort-out">Arrastra (o Espacio + flechas; en la rejilla, las cuatro). «hecho» está bloqueada: no acepta tarjetas.</p>
 </div>
 
 <script>
   import type { ReorderDetail } from '@yewdiel21/motion-kit';
   const out = document.getElementById('sort-out')!;
-  for (const id of ['sort-list', 'sort-board']) {
+  for (const id of ['sort-list', 'sort-grid', 'sort-board']) {
     document.getElementById(id)!.addEventListener('mk:reorder', (event) => {
       const { id: item, fromGroup, toGroup, fromIndex, toIndex } = (event as CustomEvent<ReorderDetail>).detail;
       out.textContent = `mk:reorder · ${item}: ${fromGroup || 'lista'}[${fromIndex}] → ${toGroup || 'lista'}[${toIndex}]`;

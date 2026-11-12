@@ -3,6 +3,7 @@
 import { createContext, useContext, useRef, type ButtonHTMLAttributes, type DialogHTMLAttributes, type MutableRefObject, type ReactNode } from 'react';
 import { useLatest } from '../../react/use-recipe';
 import { useSurfaceEngine, useSurfaceRoot, type SurfaceContextValue, type SurfaceRootProps } from '../dialog/react';
+import type { AnchorPlacement } from '../../motion/anchor';
 import { createMenu, type MenuInstance } from './engine';
 
 interface MenuContextValue extends SurfaceContextValue<MenuInstance> {
@@ -21,13 +22,15 @@ function useMenuContext(part: string) {
 
 export interface MenuRootProps extends Omit<SurfaceRootProps, 'placement' | 'backdrop' | 'drag' | 'autoResize'> {
   ticket?: boolean;
+  /** Preferred side and alignment next to the trigger (default 'bottom-start'); flips and shifts to stay visible. */
+  placement?: AnchorPlacement;
   onSelect?: (value: string, item: HTMLElement) => void;
   closeOnSelect?: boolean;
   children?: ReactNode;
 }
 
-function Root({ onSelect, closeOnSelect = true, ticket = false, children, ...props }: MenuRootProps) {
-  const surface = useSurfaceRoot<MenuInstance>(props);
+function Root({ onSelect, closeOnSelect = true, ticket = false, placement, children, ...props }: MenuRootProps) {
+  const surface = useSurfaceRoot<MenuInstance>(placement ? { ...props, anchorPlacement: placement } : props);
   const select = useLatest(onSelect);
   return <MenuContext.Provider value={{ ...surface, onSelect: select, closeOnSelect, ticket }}>{children}</MenuContext.Provider>;
 }
@@ -56,7 +59,8 @@ function Content({ className, children, ...props }: Omit<DialogHTMLAttributes<HT
   const context = useMenuContext('Content');
   const closeOnSelect = useRef(context.closeOnSelect);
   closeOnSelect.current = context.closeOnSelect;
-  const ref = useSurfaceEngine(context, (dialog, options) =>
+  // The surface's own `placement` is always 'anchor' for a menu; its side comes as `anchorPlacement`.
+  const ref = useSurfaceEngine(context, (dialog, { placement: _surface, ...options }) =>
     createMenu(dialog, { ...options, ticket: context.ticket, closeOnSelect: closeOnSelect.current, onSelect: (value, item) => context.onSelect.current?.(value, item) }),
   );
   return (

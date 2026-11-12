@@ -67,9 +67,32 @@ const [page, setPage] = useState('home');
 
 `first` y `actions` aceptan tus botones (`className="mk-nav__button mk-nav__button--first"` / `--action`). Con `href` el item es un enlace.
 
+`dividers={false}` quita las líneas divisorias (sidebar, wash, magnify y la del primer botón). `user` añade al final de las acciones una ficha de usuario:
+
+```tsx
+<Nav items={pages} user={{ name: 'Ana Ruiz', sublabel: 'Administradora', avatar: '/ana.jpg', onClick: openProfile }} />
+```
+
+`NavUser`: `name`, `sublabel?`, `avatar?` (URL; sin ella, iniciales), `initials?`, `href?`, `label?` (nombre accesible), `onClick?`. `<NavUserChip {...user} />` la pinta suelta dentro de `actions` si quieres colocarla tú.
+
+## Ficha de usuario
+
+```html
+<div class="mk-nav__actions">
+  <button class="mk-nav__button mk-nav__button--action mk-nav__user" type="button" aria-label="Ana Ruiz, Administradora">
+    <span class="mk-nav__avatar" aria-hidden="true">AR</span> <!-- o <img src="…" alt=""> -->
+    <span class="mk-nav__name"><span class="mk-nav__user-name">Ana Ruiz</span><span class="mk-nav__sublabel">Administradora</span></span>
+  </button>
+</div>
+```
+
+En sidebar, card, wash, magnify y pills se ve avatar + nombre + segunda línea (con `…` si no cabe). En rail, dock y el móvil queda solo el avatar (40 / 48 px) y el nombre pasa a `title` (el motor lo pone si falta) y al nombre accesible. Al pasar, el avatar se rodea de un anillo; al pulsar, se encoge.
+
 ## API
 
-`createNav(root, { style, accent, reveal, storageKey, labels: { nav }, onSelect })` → `{ select(índice | valor), setStyle(nombre), setAccent(on), index, style, items, destroy }`.
+`createNav(root, { style, accent, dividers, reveal, storageKey, labels: { nav }, onSelect })` → `{ select(índice | valor), setStyle(nombre), setAccent(on), setDividers(on), index, style, items, destroy }`.
+
+- `dividers` (true por defecto): con `false` la raíz lleva `data-mk-dividers="false"` y las líneas se vuelven transparentes (sin mover nada). En HTML: `<mk-nav dividers="false">` o `data-mk-dividers="false"` en el marcado.
 
 - Al hacer clic se emite `mk:navigate` (cancelable; `detail`: `index`, `value`, `item`, `originalEvent`). Para una SPA, llama `event.detail.originalEvent.preventDefault()` y navega con tu router.
 - `select()` solo marca la página actual (sin evento): úsalo para seguir a tu router.
@@ -78,7 +101,22 @@ const [page, setPage] = useState('home');
 
 ## Variables CSS
 
-`--mk-nav-icon-size` (24px; 16px en card y wash con acento). Colores de los roles Material (`surface-container-*`, `primary-container`, `tertiary-container`…).
+Escríbelas en `.mk-shell` para que lleguen también a la vista (sus divisores).
+
+| Variable | Por defecto | Qué controla |
+|---|---|---|
+| `--mk-nav-width` | 270px | Ancho mínimo de sidebar, card, wash y magnify. |
+| `--mk-nav-item-height` | 40px | Alto de los botones en sidebar, card, wash y magnify. |
+| `--mk-nav-item-radius` | 12px | Radio de esos botones. |
+| `--mk-nav-color` | `outline` | Texto en reposo. |
+| `--mk-nav-icon-size` | 24px (16px en card y wash con acento) | Iconos. |
+| `--mk-nav-divider` | `surface-container` | Color de las líneas divisorias. |
+| `--mk-nav-avatar-size` | 32px | Avatar de la ficha de usuario expandida. |
+| `--mk-nav-avatar-size-compact` | 40px rail, 48px dock y móvil | Avatar cuando solo se ve él. |
+| `--mk-nav-avatar-bg` / `--mk-nav-avatar-color` | `secondary-container` / `on-secondary-container` | Fondo y texto de las iniciales. |
+| `--mk-nav-user-height` | 52px | Alto mínimo de la ficha expandida. |
+
+El resto de colores sale de los roles Material (`surface-container-*`, `primary-container`, `tertiary-container`…).
 
 ## Accesibilidad
 

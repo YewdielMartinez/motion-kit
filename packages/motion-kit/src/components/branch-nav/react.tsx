@@ -24,6 +24,8 @@ export function BranchNav({
   accentColor,
   lineColor,
   width,
+  minWidth,
+  maxWidth,
   rowHeight,
   indent,
   trunk,
@@ -43,7 +45,7 @@ export function BranchNav({
   const instance = useRef<BranchNavInstance | null>(null);
   const selected = useLatest(onSelect);
   const toggled = useLatest(onToggle);
-  const live = { color, accentColor, lineColor, width, rowHeight, indent, trunk, radius, lineWidth, fontSize, drawDuration, foldDuration };
+  const live = { color, accentColor, lineColor, width, minWidth, maxWidth, rowHeight, indent, trunk, radius, lineWidth, fontSize, drawDuration, foldDuration };
   const latest = useLatest(live);
   /** What was open and active when the engine was last recreated. */
   const kept = useRef<{ active?: string; open?: number[] }>({});
@@ -81,7 +83,7 @@ export function BranchNav({
   useIsomorphicLayoutEffect(() => {
     instance.current?.update(live);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [color, accentColor, lineColor, width, rowHeight, indent, trunk, radius, lineWidth, fontSize, drawDuration, foldDuration]);
+  }, [color, accentColor, lineColor, width, minWidth, maxWidth, rowHeight, indent, trunk, radius, lineWidth, fontSize, drawDuration, foldDuration]);
 
   const classes = [unstyled ? null : 'mk-branch-nav', className].filter(Boolean).join(' ');
   return <nav {...props} ref={ref} className={classes || undefined} />;

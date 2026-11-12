@@ -1,12 +1,16 @@
 /* branch-nav — a docs tree: a rail down the left edge with a bright marker beside the active section's header, a trunk
    under each open section and a curved branch per child (solid SVG strokes, so joints never darken). Headers are the
-   ink, idle rows a 56 % mix of it, the active row and its route the accent. Colours fall back to the theme tokens. */
+   ink, idle rows a 56 % mix of it, the active row and its route the accent. Colours fall back to the theme tokens.
+   It fills its container (--mk-branch-nav-width 100 %, between --mk-branch-nav-min-width and --mk-branch-nav-max-width);
+   rows are 36 px with a fine pointer and 44 px on touch (--mk-branch-nav-row / --mk-branch-nav-row-touch). */
 .mk-branch-nav,
 mk-branch-nav {
   --mk-bn-ink: var(--mk-branch-nav-color, var(--mk-text));
   --mk-bn-accent: var(--mk-branch-nav-accent, var(--mk-accent));
   --mk-bn-line: var(--mk-branch-nav-line, color-mix(in srgb, var(--mk-bn-ink) 22%, var(--mk-bg)));
-  --mk-bn-width: var(--mk-branch-nav-width, 240px);
+  --mk-bn-width: var(--mk-branch-nav-width, 100%);
+  --mk-bn-min-width: var(--mk-branch-nav-min-width, 0px);
+  --mk-bn-max-width: var(--mk-branch-nav-max-width, 100%);
   --mk-bn-row: var(--mk-branch-nav-row, 36px);
   --mk-bn-indent: var(--mk-branch-nav-indent, 40px);
   --mk-bn-trunk: var(--mk-branch-nav-trunk, 14px);
@@ -18,15 +22,23 @@ mk-branch-nav {
   position: relative;
   display: block;
   box-sizing: border-box;
-  width: fit-content;
-  min-width: 0;
-  max-width: min(100%, var(--mk-bn-width));
+  width: var(--mk-bn-width);
+  min-width: var(--mk-bn-min-width);
+  max-width: var(--mk-bn-max-width);
   padding-left: var(--mk-bn-gutter);
   color: var(--mk-bn-ink);
   font-family: var(--mk-font);
   font-size: var(--mk-bn-fs);
   line-height: 1.25;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Touch: 44 px rows (WCAG target size). The engine measures the rows, so the lines follow. */
+@media (pointer: coarse) {
+  .mk-branch-nav,
+  mk-branch-nav {
+    --mk-bn-row: var(--mk-branch-nav-row-touch, max(44px, var(--mk-branch-nav-row, 36px)));
+  }
 }
 
 /* Before the engine starts (and without JavaScript): the nested list as a plain menu. */

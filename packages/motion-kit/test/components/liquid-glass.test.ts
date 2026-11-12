@@ -274,6 +274,49 @@ describe('liquid-glass', () => {
       expect(document.querySelector('feImage')!.getAttribute('href')).toMatch(/^data:image\/png/);
     });
 
+    test('a size that keeps changing rebuilds the maps at most every RESIZE_REBUILD_MS, and always for the final size', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+      try {
+        chromium();
+        fakeCanvas();
+        let resize: () => void = () => {};
+        vi.stubGlobal(
+          'ResizeObserver',
+          class {
+            constructor(cb: () => void) {
+              resize = cb;
+            }
+            observe() {}
+            disconnect() {}
+          },
+        );
+        const root = setup();
+        let width = 160;
+        Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => width });
+        Object.defineProperty(root, 'offsetHeight', { configurable: true, value: 34 });
+        const glass = createLiquidGlass(root, { radius: 17 });
+        vi.advanceTimersByTime(20);
+        const encodes = vi.mocked(HTMLCanvasElement.prototype.toDataURL);
+        encodes.mockClear();
+        // A pill collapsing over ~300 ms: a new width every frame.
+        for (let frame = 0; frame < 18; frame++) {
+          width = 160 - frame * 7;
+          resize();
+          vi.advanceTimersByTime(16);
+        }
+        vi.advanceTimersByTime(200);
+        const builds = encodes.mock.calls.length / 2;
+        expect(builds).toBeGreaterThan(1);
+        expect(builds).toBeLessThanOrEqual(6);
+        // The last build used the final size.
+        const image = document.querySelector('feImage')!;
+        expect(image.getAttribute('width')).toBe(String(width));
+        glass.destroy();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     test('setOptions updates tint variables and the filter look in place', () => {
       chromium();
       fakeCanvas();

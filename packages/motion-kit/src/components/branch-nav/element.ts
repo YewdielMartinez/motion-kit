@@ -17,7 +17,10 @@ export class MkBranchNavElement extends MkElement<BranchNavInstance> {
     color: 'string',
     accentColor: 'string',
     lineColor: 'string',
-    width: 'number',
+    // Lengths: a bare number is px; '100%', 'auto', '18rem'… go through as CSS.
+    width: 'string',
+    minWidth: 'string',
+    maxWidth: 'string',
     rowHeight: 'number',
     indent: 'number',
     trunk: 'number',

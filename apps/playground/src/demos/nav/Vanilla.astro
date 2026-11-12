@@ -29,6 +29,10 @@ const PAGES = [
     <input type="checkbox" role="switch" class="mk-switch" id="nav-accent" />
     <span>Acento (variant-1)</span>
   </label>
+  <label class="row">
+    <input type="checkbox" role="switch" class="mk-switch" id="nav-dividers" checked />
+    <span>Divisores (sidebar, wash, magnify)</span>
+  </label>
   <div class="shell-box">
     <div class="mk-shell">
       <main class="mk-shell__view">
@@ -49,6 +53,10 @@ const PAGES = [
         </div>
         <div class="mk-nav__actions">
           <button type="button" class="mk-nav__button mk-nav__button--action"><span class="mk-icon mk-nav__icon">apps</span><span class="mk-nav__name">Opciones</span></button>
+          <button type="button" class="mk-nav__button mk-nav__button--action mk-nav__user" aria-label="Ana Ruiz, Administradora">
+            <span class="mk-nav__avatar" aria-hidden="true">AR</span>
+            <span class="mk-nav__name"><span class="mk-nav__user-name">Ana Ruiz</span><span class="mk-nav__sublabel">Administradora</span></span>
+          </button>
         </div>
       </mk-nav>
     </div>
@@ -66,6 +74,9 @@ const PAGES = [
   });
   document.getElementById('nav-accent')!.addEventListener('change', (event) => {
     nav.toggleAttribute('accent', (event.target as HTMLInputElement).checked);
+  });
+  document.getElementById('nav-dividers')!.addEventListener('change', (event) => {
+    nav.setAttribute('dividers', String((event.target as HTMLInputElement).checked));
   });
   nav.addEventListener('mk:navigate', (event) => {
     const { item } = (event as CustomEvent<{ item: HTMLElement }>).detail;

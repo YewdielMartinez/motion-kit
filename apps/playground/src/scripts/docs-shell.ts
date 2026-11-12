@@ -18,6 +18,7 @@ import { defineElements } from '@yewdiel21/motion-kit/elements';
 import { getTheme, initTheme, setMode, type ThemeMode } from '@yewdiel21/motion-kit/theme';
 import { catalogueEntries, categories } from '../lib/catalogue';
 import { PORTFOLIO_URL, releases } from '../lib/releases';
+import { createDotGrid } from './dot-grid';
 
 export type DocFramework = 'vanilla' | 'react';
 const FW_STORAGE_KEY = 'mk-doc-framework';
@@ -506,212 +507,15 @@ export function initDocsShell(): () => void {
     }
   }
 
-  // 10. Home Presentation (Mouse-Reactive Dot Grid + Animate-UI Hero Choreography + Interactive Controls)
+  // 10. Home: mouse-reactive dot grid (scripts/dot-grid.ts; paused offscreen/hidden, throttled at rest)
   const dotCanvas = document.querySelector<HTMLCanvasElement>('[data-dot-grid]');
   if (dotCanvas) {
-    const ctx = dotCanvas.getContext('2d');
-    const reduced =
-      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (ctx) {
-      interface DotPoint {
-        hx: number;
-        hy: number;
-        ox: number;
-        oy: number;
-        vx: number;
-        vy: number;
-      }
-      interface DotWave {
-        x: number;
-        y: number;
-        r: number;
-        strength: number;
-      }
-
-      const SPACING = 26;
-      const BASE_RADIUS = 1.15;
-      const HOVER_RADIUS = 165;
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
-      let dots: DotPoint[] = [];
-      let waves: DotWave[] = [];
-      const pointer = { x: -9999, y: -9999, active: false };
-      let dotRgb = '255, 255, 255';
-      let rafId = 0;
-      let time = 0;
-
-      const parseColorToRgb = () => {
-        const mode = getTheme().resolved;
-        dotRgb = mode === 'light' ? '0, 0, 0' : '255, 255, 255';
-      };
-
-      const buildGrid = () => {
-        const rect = dotCanvas.parentElement?.getBoundingClientRect();
-        width = Math.max(320, Math.floor(rect?.width || window.innerWidth));
-        height = Math.max(480, Math.floor(rect?.height || window.innerHeight));
-        dpr = Math.min(2, window.devicePixelRatio || 1);
-        dotCanvas.width = Math.floor(width * dpr);
-        dotCanvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const cols = Math.ceil(width / SPACING) + 1;
-        const rows = Math.ceil(height / SPACING) + 1;
-        const offsetX = (width - (cols - 1) * SPACING) / 2;
-        const offsetY = (height - (rows - 1) * SPACING) / 2;
-
-        dots = [];
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            dots.push({
-              hx: offsetX + c * SPACING,
-              hy: offsetY + r * SPACING,
-              ox: 0,
-              oy: 0,
-              vx: 0,
-              vy: 0,
-            });
-          }
-        }
-      };
-
-      const renderFrame = () => {
-        time += 0.018;
-        ctx.clearRect(0, 0, width, height);
-
-        for (let i = waves.length - 1; i >= 0; i--) {
-          const w = waves[i]!;
-          w.r += 9.5;
-          w.strength *= 0.965;
-          if (w.strength < 0.03 || w.r > Math.max(width, height) * 1.1) {
-            waves.splice(i, 1);
-          }
-        }
-
-        const r2 = HOVER_RADIUS * HOVER_RADIUS;
-
-        for (let i = 0; i < dots.length; i++) {
-          const d = dots[i]!;
-          let targetOx = 0;
-          let targetOy = 0;
-          let boost = 0;
-
-          if (!reduced && pointer.active) {
-            const dx = d.hx - pointer.x;
-            const dy = d.hy - pointer.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < r2 && distSq > 0.001) {
-              const dist = Math.sqrt(distSq);
-              const t = 1 - dist / HOVER_RADIUS;
-              const easeT = t * t * (3 - 2 * t);
-              const push = easeT * 13.5;
-              targetOx += (dx / dist) * push;
-              targetOy += (dy / dist) * push;
-              boost = Math.max(boost, easeT);
-            }
-          }
-
-          if (!reduced && waves.length) {
-            for (let wIdx = 0; wIdx < waves.length; wIdx++) {
-              const w = waves[wIdx]!;
-              const dx = d.hx - w.x;
-              const dy = d.hy - w.y;
-              const dist = Math.hypot(dx, dy) || 1;
-              const band = Math.abs(dist - w.r);
-              if (band < 56) {
-                const k = (1 - band / 56) * w.strength;
-                targetOx += (dx / dist) * k * 10;
-                targetOy += (dy / dist) * k * 10;
-                boost = Math.max(boost, k * 0.9);
-              }
-            }
-          }
-
-          d.vx = (d.vx + (targetOx - d.ox) * 0.16) * 0.76;
-          d.vy = (d.vy + (targetOy - d.oy) * 0.16) * 0.76;
-          d.ox += d.vx;
-          d.oy += d.vy;
-
-          const ambient = reduced ? 0 : (Math.sin(d.hx * 0.012 + d.hy * 0.01 + time) + 1) * 0.035;
-          const alpha = Math.min(0.92, 0.14 + ambient + boost * 0.72);
-          const radius = BASE_RADIUS + boost * 1.65;
-
-          ctx.beginPath();
-          ctx.arc(d.hx + d.ox, d.hy + d.oy, radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${dotRgb}, ${alpha.toFixed(3)})`;
-          ctx.fill();
-        }
-
-        if (!reduced) {
-          rafId = requestAnimationFrame(renderFrame);
-        }
-      };
-
-      parseColorToRgb();
-      buildGrid();
-      renderFrame();
-
-      window.addEventListener(
-        'pointermove',
-        event => {
-          const rect = dotCanvas.getBoundingClientRect();
-          pointer.x = event.clientX - rect.left;
-          pointer.y = event.clientY - rect.top;
-          pointer.active =
-            pointer.x >= -60 &&
-            pointer.x <= width + 60 &&
-            pointer.y >= -60 &&
-            pointer.y <= height + 60;
-        },
-        { passive: true, signal: abort.signal },
-      );
-
-      window.addEventListener(
-        'pointerleave',
-        () => {
-          pointer.active = false;
-        },
-        { passive: true, signal: abort.signal },
-      );
-
-      window.addEventListener(
-        'pointerdown',
-        event => {
-          if (reduced) return;
-          const rect = dotCanvas.getBoundingClientRect();
-          const x = event.clientX - rect.left;
-          const y = event.clientY - rect.top;
-          if (y >= 0 && y <= height) {
-            waves.push({ x, y, r: 8, strength: 1 });
-          }
-        },
-        { passive: true, signal: abort.signal },
-      );
-
-      window.addEventListener(
-        'resize',
-        () => {
-          buildGrid();
-          if (reduced) renderFrame();
-        },
-        { passive: true, signal: abort.signal },
-      );
-
-      document.addEventListener(
-        'mk:theme',
-        () => {
-          parseColorToRgb();
-          if (reduced) renderFrame();
-        },
-        listen,
-      );
-
-      disposables.push({
-        destroy() {
-          cancelAnimationFrame(rafId);
-        },
-      });
-    }
+    const grid = createDotGrid(dotCanvas, {
+      isLight: () => getTheme().resolved === 'light',
+      reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    });
+    document.addEventListener('mk:theme', () => grid.refreshColor(), listen);
+    disposables.push(grid);
   }
 
   // Landing CLI: package manager tabs (the intro and hero live in scripts/home.ts)

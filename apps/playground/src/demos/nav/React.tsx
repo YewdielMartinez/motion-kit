@@ -11,6 +11,7 @@ const PAGES = [
 export default function Demo() {
   const [style, setStyle] = useState<NavStyle>('rail');
   const [accent, setAccent] = useState(false);
+  const [dividers, setDividers] = useState(true);
   const [page, setPage] = useState('home');
   const tabs = useRef<HTMLDivElement>(null);
   useTabs(tabs, { onSelect: (index) => setStyle(NAV_STYLES[index]!) });
@@ -28,6 +29,10 @@ export default function Demo() {
         <input type="checkbox" role="switch" className="mk-switch" checked={accent} onChange={(event) => setAccent(event.target.checked)} />
         <span>Acento</span>
       </label>
+      <label className="row">
+        <input type="checkbox" role="switch" className="mk-switch" checked={dividers} onChange={(event) => setDividers(event.target.checked)} />
+        <span>Divisores (sidebar, wash, magnify)</span>
+      </label>
       <div className="shell-box">
         <div className="mk-shell">
           <main className="mk-shell__view">
@@ -38,6 +43,7 @@ export default function Demo() {
           <Nav
             navStyle={style}
             accent={accent}
+            dividers={dividers}
             items={PAGES}
             active={page}
             onSelect={setPage}
@@ -53,6 +59,7 @@ export default function Demo() {
                 <span className="mk-nav__name">Opciones</span>
               </button>
             }
+            user={{ name: 'Ana Ruiz', sublabel: 'Administradora', onClick: () => setPage('home') }}
           />
         </div>
       </div>

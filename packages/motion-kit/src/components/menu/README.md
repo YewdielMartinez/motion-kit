@@ -43,6 +43,7 @@ Sobre tu propio `<dialog class="mk-dialog mk-menu">`: `createMenu(dialog, opcion
 | Opción | Atributo | Por defecto | Qué hace |
 |---|---|---|---|
 | `closeOnSelect` | `keep-open` | `true` | Cerrar al elegir |
+| `placement` | `placement` | `'bottom-start'` | Lado y alineación junto al botón (`top-end`, `bottom-end`, `right-start`…). Pasa al lado opuesto si no cabe y se ajusta a 8 px del borde de la ventana visible (sin la barra de scroll) y de los ancestros que recortan; se vuelve a medir cuando cambian sus opciones, al hacer scroll y al redimensionar. |
 | `onSelect` | evento `mk:select` | — | `(value, item)`; `value` = `data-mk-value` o el texto |
 | `variant` | `variant` | `'morph'` | `'liquid'` |
 | `labels`, `triggers`, `onOpen`, `onClose` | | | Como en `dialog` |

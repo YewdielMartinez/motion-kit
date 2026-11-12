@@ -19,6 +19,9 @@ import { captureLayout, reflowLayout } from '../../motion/layout';
  * cancels; on touch only [data-mk-sort-handle] drags, so the list still
  * scrolls. Keyboard (added): Space/Enter lifts, arrows move, Space/Enter drops,
  * Escape cancels, each step announced.
+ * Grids (CSS grid, flex-wrap; `axis: 'grid'` or detected when items wrap): at
+ * drag start every item's rect is a slot; the pointer picks the nearest slot and
+ * the others travel to their new slots in both axes. Arrows move left/right/up/down.
  * Parts: [data-mk-sortable-group] (optional; data-mk-sortable-locked refuses
  * drops), [data-mk-item] with data-mk-id, [data-mk-sort-handle].
  */
@@ -30,9 +33,14 @@ export interface SortableLabels {
   cancelled?: string;
 }
 
+/** How items flow: a column (`y`), a row (`x`) or rows that wrap (`grid`: CSS grid or flex-wrap). */
+export type SortableAxis = 'y' | 'x' | 'grid';
+
 export interface SortableOptions {
   /** Reorder the DOM on drop (default). Off when a framework renders the list: answer onReorder. */
   mutate?: boolean;
+  /** Layout of each group (default `auto`: read from where the items sit; one per row → `y`, one row → `x`, wrapping → `grid`). */
+  axis?: SortableAxis | 'auto';
   /** Drag only from [data-mk-sort-handle] (always so on touch screens). */
   handle?: boolean;
   autoScroll?: boolean;
@@ -89,10 +97,15 @@ const LABELS: Required<SortableLabels> = {
   cancelled: 'Movimiento cancelado.',
 };
 
-interface Measured {
-  el: HTMLElement;
+interface Box {
   top: number;
+  left: number;
+  width: number;
   height: number;
+}
+
+interface Measured extends Box {
+  el: HTMLElement;
 }
 
 interface MeasuredGroup {
@@ -100,6 +113,53 @@ interface MeasuredGroup {
   rect: DOMRect;
   locked: boolean;
   items: Measured[];
+  axis: SortableAxis;
+  /** Grid: indices of the items in each row (reading order). */
+  rows: number[][];
+}
+
+interface Offset {
+  x: number;
+  y: number;
+}
+
+/** Px of overlap tolerated before an item counts as being below the previous one. */
+const ROW_SLACK = 2;
+
+/** Rows in reading order: an item starts a new row when it sits below the previous one. */
+function rowsOf(boxes: readonly Box[]): number[][] {
+  const rows: number[][] = [];
+  boxes.forEach((box, i) => {
+    const previous = boxes[i - 1];
+    if (!previous || box.top >= previous.top + previous.height - ROW_SLACK) rows.push([i]);
+    else rows[rows.length - 1]!.push(i);
+  });
+  return rows;
+}
+
+/** One item per row → y, a single row → x, rows that wrap → grid; null without layout or under two items. */
+function detectAxis(boxes: readonly Box[], rows = rowsOf(boxes)): SortableAxis | null {
+  if (boxes.length < 2) return null;
+  if (rows.length === boxes.length) return 'y';
+  if (rows.length === 1) return 'x';
+  return 'grid';
+}
+
+const startOf = (box: Box, axis: SortableAxis) => (axis === 'x' ? box.left : box.top);
+const sizeOf = (box: Box, axis: SortableAxis) => (axis === 'x' ? box.width : box.height);
+const gapOf = (el: HTMLElement, axis: SortableAxis) => parseFloat(getComputedStyle(el)[axis === 'x' ? 'columnGap' : 'rowGap']) || 0;
+
+/** Where position `p` of a grid sits: an item's slot, or past the last one, the next cell of the pattern. */
+function slotAt(group: MeasuredGroup, p: number): Box {
+  const { items, rows } = group;
+  const known = items[p];
+  if (known) return known;
+  const first = items[0]!;
+  const columns = rows[0]!;
+  const cols = Math.max(1, columns.length);
+  const step = rows[1] ? items[rows[1][0]!]!.top - first.top : first.height + gapOf(group.el, 'y');
+  const column = items[columns[p % cols]!] ?? first;
+  return { left: column.left, top: first.top + Math.floor(p / cols) * step, width: first.width, height: first.height };
 }
 
 interface Layer {
@@ -127,7 +187,7 @@ export function createSortable(root: HTMLElement | null, options: SortableOption
   }
   registerMotion();
   const scope = createScope();
-  const { mutate = true, autoScroll = true } = options;
+  const { mutate = true, autoScroll = true, axis = 'auto' } = options;
   const follow = { stiffness: 1100, damping: 38, ...options.follow };
   const labels = { ...LABELS, ...options.labels };
 
@@ -255,8 +315,8 @@ export function createSortable(root: HTMLElement | null, options: SortableOption
   let layers: Layer[] = [];
   let lifting: gsap.core.Tween | null = null;
   let landing: gsap.core.Timeline | null = null;
-  let layout: { groups: MeasuredGroup[]; source: MeasuredGroup; dragTop: number; shift: number } | null = null;
-  const shifted = new Map<HTMLElement, number>();
+  let layout: { groups: MeasuredGroup[]; source: MeasuredGroup; dragged: Measured; shift: number } | null = null;
+  const shifted = new Map<HTMLElement, Offset>();
   let placement: { group: HTMLElement; index: number } | null = null;
   let physics: {
     vx: number;
@@ -316,49 +376,93 @@ export function createSortable(root: HTMLElement | null, options: SortableOption
     return { el, ox: box.left, oy: box.top };
   };
 
+  /** An item's rect without the shift the engine gave it. */
+  const boxOf = (el: HTMLElement): Measured => {
+    const box = el.getBoundingClientRect();
+    return { el, top: box.top - transformY(el), left: box.left - transformX(el), width: box.width, height: box.height };
+  };
+
   const measure = () => {
     if (!press) return;
     const item = press.item;
-    const measured = groups().map((group) => ({
-      el: group,
-      rect: group.getBoundingClientRect(),
-      locked: isLocked(group),
-      items: itemsOf(group).map((el) => {
-        const box = el.getBoundingClientRect();
-        return { el, top: box.top - transformY(el), height: box.height };
-      }),
-    }));
+    const measured: MeasuredGroup[] = groups().map((group) => {
+      const items = itemsOf(group).map(boxOf);
+      const rows = rowsOf(items);
+      return {
+        el: group,
+        rect: group.getBoundingClientRect(),
+        locked: isLocked(group),
+        items,
+        rows,
+        axis: axis === 'auto' ? (detectAxis(items, rows) ?? ('' as SortableAxis)) : axis,
+      };
+    });
     const source = measured.find((group) => group.el === press!.group) ?? measured[0]!;
+    // Groups too small to tell take the source's layout (or the first one that tells).
+    const fallback = source.axis || measured.find((group) => group.axis)?.axis || 'y';
+    for (const group of measured) group.axis ||= fallback;
     const index = source.items.findIndex((entry) => entry.el === item);
     const dragged = source.items[index];
     if (!dragged) return;
+    const along = source.axis === 'grid' ? 'y' : source.axis;
     const next = source.items[index + 1];
     const previous = source.items[index - 1];
-    // The gap an item leaves: its height plus the space to its neighbour (gap or margins).
-    const spacing = next
-      ? next.top - (dragged.top + dragged.height)
-      : previous
-        ? dragged.top - (previous.top + previous.height)
-        : parseFloat(getComputedStyle(source.el).rowGap) || 0;
-    layout = { groups: measured, source, dragTop: dragged.top, shift: dragged.height + Math.max(0, spacing) };
+    // The gap an item leaves: its size plus the space to its neighbour (gap or margins).
+    const spacing =
+      along === source.axis && next
+        ? startOf(next, along) - (startOf(dragged, along) + sizeOf(dragged, along))
+        : along === source.axis && previous
+          ? startOf(dragged, along) - (startOf(previous, along) + sizeOf(previous, along))
+          : gapOf(source.el, along);
+    layout = { groups: measured, source, dragged, shift: sizeOf(dragged, along) + Math.max(0, spacing) };
+  };
+
+  /** Room a list group opens for the dragged item. */
+  const shiftFor = (group: MeasuredGroup) => {
+    const { source, dragged, shift } = layout!;
+    return group.axis === source.axis ? shift : sizeOf(dragged, group.axis) + gapOf(group.el, group.axis);
   };
 
   const applyShift = (target: MeasuredGroup, index: number) => {
     if (!layout || !press) return;
     const item = press.item;
-    const next = new Map<HTMLElement, number>();
-    for (const entry of layout.source.items) if (entry.top > layout.dragTop) next.set(entry.el, -layout.shift);
-    target.items
-      .filter((entry) => entry.el !== item)
-      .forEach((entry, i) => {
-        if (i >= index) next.set(entry.el, (next.get(entry.el) ?? 0) + layout!.shift);
-      });
-    for (const el of shifted.keys()) if (!next.has(el)) next.set(el, 0);
-    for (const [el, y] of next) {
-      if ((shifted.get(el) ?? 0) === y) continue;
-      shifted.set(el, y);
+    const { source, dragged } = layout;
+    const next = new Map<HTMLElement, Offset>();
+    const add = (el: HTMLElement, x: number, y: number) => {
+      const current = next.get(el) ?? { x: 0, y: 0 };
+      next.set(el, { x: current.x + x, y: current.y + y });
+    };
+    const along = (group: MeasuredGroup, el: HTMLElement, amount: number) =>
+      group.axis === 'x' ? add(el, amount, 0) : add(el, 0, amount);
+    // Grids: every item travels to the slot of its new position, in both axes.
+    for (const group of new Set([source, target])) {
+      if (group.axis !== 'grid') continue;
+      group.items
+        .filter((entry) => entry.el !== item)
+        .forEach((entry, i) => {
+          const slot = slotAt(group, group === target && i >= index ? i + 1 : i);
+          add(entry.el, slot.left - entry.left, slot.top - entry.top);
+        });
+    }
+    // Lists: the source closes the gap, the target opens one.
+    if (source.axis !== 'grid')
+      for (const entry of source.items)
+        if (startOf(entry, source.axis) > startOf(dragged, source.axis)) along(source, entry.el, -layout.shift);
+    if (target.axis !== 'grid') {
+      const room = shiftFor(target);
+      target.items
+        .filter((entry) => entry.el !== item)
+        .forEach((entry, i) => {
+          if (i >= index) along(target, entry.el, room);
+        });
+    }
+    for (const el of shifted.keys()) if (!next.has(el)) next.set(el, { x: 0, y: 0 });
+    for (const [el, offset] of next) {
+      const current = shifted.get(el) ?? { x: 0, y: 0 };
+      if (current.x === offset.x && current.y === offset.y) continue;
+      shifted.set(el, offset);
       touched.add(el);
-      gsap.to(el, { y, duration: reduced() ? 0 : TIMING.sortable.shift, ease: EASE.layoutReflow, overwrite: 'auto' });
+      gsap.to(el, { ...offset, duration: reduced() ? 0 : TIMING.sortable.shift, ease: EASE.layoutReflow, overwrite: 'auto' });
     }
   };
 
@@ -368,6 +472,7 @@ export function createSortable(root: HTMLElement | null, options: SortableOption
     if (!els.length) return;
     if (animated && !reduced()) {
       gsap.to(els, {
+        x: 0,
         y: 0,
         duration: TIMING.sortable.shift,
         ease: EASE.layoutReflow,
@@ -395,9 +500,26 @@ export function createSortable(root: HTMLElement | null, options: SortableOption
     if (!target || target.locked) return;
     const others = target.items.filter((entry) => entry.el !== press!.item);
     let index = 0;
-    for (const entry of others) {
-      if (pointer.y < entry.top + entry.height / 2) break;
-      index++;
+    if (target.axis === 'grid') {
+      // The nearest slot (measured at drag start) under the pointer: one more than the others, for the dragged item.
+      let best = Infinity;
+      for (let p = 0; p <= others.length && others.length; p++) {
+        const slot = slotAt(target, p);
+        const dx = Math.max(slot.left - pointer.x, 0, pointer.x - (slot.left + slot.width));
+        const dy = Math.max(slot.top - pointer.y, 0, pointer.y - (slot.top + slot.height));
+        const distance = dx * dx + dy * dy;
+        if (distance < best) {
+          best = distance;
+          index = p;
+        }
+      }
+    } else {
+      const along = target.axis;
+      const at = along === 'x' ? pointer.x : pointer.y;
+      for (const entry of others) {
+        if (at < startOf(entry, along) + sizeOf(entry, along) / 2) break;
+        index++;
+      }
     }
     applyShift(target, index);
     placement = { group: target.el, index };
@@ -778,13 +900,35 @@ export function createSortable(root: HTMLElement | null, options: SortableOption
     const list = itemsOf(group);
     const index = list.indexOf(item);
     let to: { group: HTMLElement; index: number } | null = null;
-    if (key.key === 'ArrowUp' || key.key === 'ArrowDown') {
-      const next = Math.min(list.length - 1, Math.max(0, index + (key.key === 'ArrowUp' ? -1 : 1)));
-      to = { group, index: next };
-    } else if (key.key === 'ArrowLeft' || key.key === 'ArrowRight') {
+    const arrow = key.key.startsWith('Arrow') ? key.key.slice(5).toLowerCase() : '';
+    if (arrow === 'up' || arrow === 'down' || arrow === 'left' || arrow === 'right') {
+      const back = arrow === 'up' || arrow === 'left';
       const open = groups().filter((candidate) => candidate === group || !isLocked(candidate));
-      const next = open[open.indexOf(group) + (key.key === 'ArrowLeft' ? -1 : 1)];
-      if (next) to = { group: next, index: Math.min(index, itemsOf(next).length) };
+      const neighbour = open[open.indexOf(group) + (back ? -1 : 1)];
+      const boxes = list.map(boxOf);
+      untouch();
+      const rows = rowsOf(boxes);
+      const layoutAxis = axis === 'auto' ? (detectAxis(boxes, rows) ?? 'y') : axis;
+      if (layoutAxis === 'grid') {
+        // Left/right step through the order, up/down to the nearest item in the next row; past the edge, the next group.
+        let next = -1;
+        if (arrow === 'left' || arrow === 'right') next = index + (back ? -1 : 1);
+        else {
+          const row = rows[rows.findIndex((cells) => cells.includes(index)) + (back ? -1 : 1)];
+          const centre = boxes[index]!.left + boxes[index]!.width / 2;
+          if (row)
+            next = row.reduce((best, cell) =>
+              Math.abs(boxes[cell]!.left + boxes[cell]!.width / 2 - centre) < Math.abs(boxes[best]!.left + boxes[best]!.width / 2 - centre) ? cell : best,
+            );
+        }
+        if (next >= 0 && next < list.length) to = { group, index: next };
+        else if (neighbour) to = { group: neighbour, index: back ? itemsOf(neighbour).length : 0 };
+      } else {
+        // Along the list the item moves; across it, to the next group (same position).
+        const along = layoutAxis === 'x' ? arrow === 'left' || arrow === 'right' : arrow === 'up' || arrow === 'down';
+        if (along) to = { group, index: Math.min(list.length - 1, Math.max(0, index + (back ? -1 : 1))) };
+        else if (neighbour) to = { group: neighbour, index: Math.min(index, itemsOf(neighbour).length) };
+      }
     } else if (lift) {
       key.preventDefault();
       const { position, total } = positionOf(item);

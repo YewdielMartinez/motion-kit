@@ -40,6 +40,30 @@ feed.current?.prepend([nueva]);
 | `locale` | `locale` | el `lang` más cercano | Idioma de las fechas. |
 | `label` | `label` | `'Actividad'` | Nombre accesible. |
 | `emptyLabel` | `empty-label` | `'Sin actividad todavía'` | Texto sin entradas. |
+| `scroller` | `scroller` (`auto`, `window` o un selector) | el propio feed | Qué desplaza quien lee. En una app suele desplazarse la página o un panel: pasa ese elemento, `window` o `'auto'` (el ancestro más cercano que se desplaza; si no hay, la ventana). Decide si lo nuevo espera tras la píldora (la parte de arriba del feed quedó fuera de vista) y hasta dónde sube al pulsarla. Con un scroller externo el feed crece con su contenido y la píldora se pega arriba de ese scroller. |
+| `labels` | `labels` (JSON) | español | Textos para otro idioma (ver abajo). |
+
+### Textos (`labels`)
+
+Plantillas con `{count}`; lo que no pases conserva el texto en español.
+
+| Clave | Por defecto |
+|---|---|
+| `loadMore` | `'Cargar más'` |
+| `loading` | `'Cargando…'` |
+| `retry` | `'Reintentar'` |
+| `end` | `'No hay más actividad'` |
+| `loaded` | `'{count} más'` (anunciado al cargar) |
+| `newItem` / `newItems` | `'{count} novedad'` / `'{count} novedades'` (píldora y anuncio) |
+| `noDate` | `'Sin fecha'` |
+| `empty` | `'Sin actividad todavía'` (`emptyLabel` tiene prioridad) |
+
+Los días («Hoy», «Ayer») y las horas relativas siguen `locale`.
+
+```tsx
+<ActivityFeed ref={feed} items={recent} scroller="auto" locale="en"
+  labels={{ loadMore: 'Load more', loading: 'Loading…', retry: 'Try again', end: 'No more activity', newItem: '{count} new update', newItems: '{count} new updates' }} />
+```
 
 `kind` (la insignia): `comment`, `create`, `update`, `delete`, `upload`, `complete` o `mention`.
 

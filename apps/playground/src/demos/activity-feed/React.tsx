@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { ActivityFeed, type ActivityFeedHandle, type ActivityItem } from '@yewdiel21/motion-kit/react';
+import { ActivityFeed, ScrollArea, type ActivityFeedHandle, type ActivityFeedProps, type ActivityItem } from '@yewdiel21/motion-kit/react';
+import { press } from '@yewdiel21/motion-kit';
 import '../_shared/ui-demo.css';
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -24,16 +25,30 @@ const PAGES: ActivityItem[][] = [
   [],
 ];
 
+/** The feed's own texts in English (dates follow `locale`). */
+const ENGLISH: ActivityFeedProps['labels'] = {
+  loadMore: 'Load more',
+  loading: 'Loading…',
+  retry: 'Try again',
+  end: 'No more activity',
+  loaded: '{count} more',
+  newItem: '{count} new update',
+  newItems: '{count} new updates',
+  noDate: 'Undated',
+  empty: 'No activity yet',
+};
+
 export default function Demo() {
   const feed = useRef<ActivityFeedHandle>(null);
   const page = useRef(0);
   const [draft, setDraft] = useState('');
+  const [english, setEnglish] = useState(false);
   const loadOlder = () => new Promise<ActivityItem[]>((resolve) => setTimeout(() => resolve(PAGES[page.current++] ?? []), 700));
   const send = (event: FormEvent) => {
     event.preventDefault();
     const text = draft.trim();
     if (!text) return;
-    feed.current?.prepend([{ id: `c${Date.now()}`, actor: 'Tú', action: 'comentó en', target: 'Migración a la nueva API', href: '#api', time: new Date(), kind: 'comment', detail: text }]);
+    feed.current?.prepend([{ id: `c${Date.now()}`, actor: english ? 'You' : 'Tú', action: english ? 'commented on' : 'comentó en', target: 'Migración a la nueva API', href: '#api', time: new Date(), kind: 'comment', detail: text }]);
     setDraft('');
   };
   return (
@@ -41,7 +56,15 @@ export default function Demo() {
       <article className="ui-card">
         <div>
           <h3>Proyecto «Portal de clientes»</h3>
-          <p className="ui-meta">Comenta y tu entrada aparece arriba; «Cargar más» trae la actividad anterior por páginas.</p>
+          <p className="ui-meta">El panel entero se desplaza (scroller=&quot;auto&quot;): baja y comenta, y tu entrada espera en la píldora de novedades.</p>
+        </div>
+        <div className="ui-row" role="group" aria-label="Idioma del feed">
+          <button type="button" className="ui-pill" aria-pressed={!english} onClick={(event) => (press(event.currentTarget), setEnglish(false))}>
+            Español
+          </button>
+          <button type="button" className="ui-pill" aria-pressed={english} onClick={(event) => (press(event.currentTarget), setEnglish(true))}>
+            English
+          </button>
         </div>
         <form className="ui-split" style={{ gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'end' }} onSubmit={send}>
           <label className="mk-field">
@@ -52,7 +75,12 @@ export default function Demo() {
             Comentar
           </button>
         </form>
-        <ActivityFeed ref={feed} items={RECENT} onLoadMore={loadOlder} label="Actividad del proyecto" style={{ maxHeight: '26rem' }} />
+        <ScrollArea label="Panel del proyecto" axis="y" style={{ height: '18rem', borderRadius: 16 }}>
+          <div style={{ display: 'grid', gap: '0.75rem', padding: '0.25rem 0.25rem 0.75rem' }}>
+            <p className="ui-meta">{english ? 'Latest activity first. Scroll the panel, then post a comment.' : 'Lo más reciente arriba. Desplaza el panel y luego comenta.'}</p>
+            <ActivityFeed ref={feed} items={RECENT} onLoadMore={loadOlder} scroller="auto" locale={english ? 'en' : 'es'} labels={english ? ENGLISH : undefined} label={english ? 'Project activity' : 'Actividad del proyecto'} />
+          </div>
+        </ScrollArea>
       </article>
     </div>
   );

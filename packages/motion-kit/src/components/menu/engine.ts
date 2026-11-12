@@ -4,6 +4,7 @@ import { reduced } from '../../core/reduced';
 import { TIMING } from '../../core/timing';
 import { inert, warnOnce } from '../../core/types';
 import { flowInMenu } from '../../motion/entrances';
+import type { AnchorPlacement } from '../../motion/anchor';
 import { createDialog, type DialogInstance, type DialogOptions } from '../dialog/engine';
 
 /*
@@ -15,6 +16,12 @@ import { createDialog, type DialogInstance, type DialogOptions } from '../dialog
 
 export interface MenuOptions extends Omit<DialogOptions, 'placement' | 'backdrop' | 'drag' | 'autoResize' | 'animateContent'> {
   ticket?: boolean;
+  /**
+   * Preferred side and alignment next to its button (default 'bottom-start'); it flips to the other side when it does
+   * not fit and slides to stay 8 px inside the viewport and the button's clipping ancestors, measured after its
+   * options arrive and again whenever they change.
+   */
+  placement?: AnchorPlacement;
   /** Close after an option is chosen (default). */
   closeOnSelect?: boolean;
   onSelect?: (value: string, item: HTMLElement) => void;
@@ -65,6 +72,7 @@ export function createMenu(dialog: HTMLElement | null, options: MenuOptions = {}
   const surface = createDialog(dialog, {
     ...options,
     placement: 'anchor',
+    anchorPlacement: options.placement ?? options.anchorPlacement,
     backdrop: false,
     drag: false,
     autoResize: false,

@@ -95,3 +95,60 @@ describe('<mk-menu>', () => {
     expect(element.innerHTML).toBe('<button data-mk-item="">Uno</button>');
   });
 });
+
+describe('menu placement', () => {
+  const rect = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, x: left, y: top, right: left + width, bottom: top + height, toJSON() {} }) as DOMRect;
+
+  test('clamps to the visible viewport (without the scrollbar) with an 8 px margin, after measuring its options', () => {
+    media.reduced = true;
+    const callbacks: ResizeObserverCallback[] = [];
+    const Observer = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        callbacks.push(callback);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1009);
+      vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(768);
+      const host = mount(markup);
+      const opener = host.querySelector<HTMLElement>('#opener')!;
+      const dialog = host.querySelector('dialog')!;
+      vi.spyOn(opener, 'getBoundingClientRect').mockReturnValue(rect(960, 40, 40, 40));
+      const size = vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(rect(0, 0, 120, 100));
+      const menu = createMenu(dialog);
+      opener.click();
+      expect(dialog.style.left).toBe(`${1009 - 8 - 120}px`);
+      // Its options arrive (or change): measured again and kept inside.
+      size.mockReturnValue(rect(0, 0, 260, 200));
+      for (const callback of callbacks) callback([], {} as ResizeObserver);
+      expect(dialog.style.left).toBe(`${1009 - 8 - 260}px`);
+      expect(dialog.style.top).toBe('88px');
+      menu.destroy();
+      expect(dialog.style.left).toBe('');
+    } finally {
+      globalThis.ResizeObserver = Observer;
+      vi.restoreAllMocks();
+    }
+  });
+
+  test('placement bottom-end lines it up with the button\'s right edge and flips above near the bottom', () => {
+    media.reduced = true;
+    const host = mount(markup);
+    const opener = host.querySelector<HTMLElement>('#opener')!;
+    const dialog = host.querySelector('dialog')!;
+    vi.spyOn(opener, 'getBoundingClientRect').mockReturnValue(rect(500, 700, 40, 40));
+    vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(rect(0, 0, 220, 150));
+    const menu = createMenu(dialog, { placement: 'bottom-end' });
+    opener.click();
+    expect(dialog.getAttribute('data-mk-side')).toBe('top');
+    expect(dialog.style.left).toBe(`${540 - 220}px`);
+    expect(dialog.style.top).toBe(`${700 - 8 - 150}px`);
+    menu.destroy();
+    vi.restoreAllMocks();
+  });
+});

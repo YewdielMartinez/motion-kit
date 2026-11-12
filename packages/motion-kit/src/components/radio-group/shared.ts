@@ -11,6 +11,8 @@ export interface ChoiceOptions {
   caption?: (value: string | null) => string;
   eventValue?: (value: string | null) => unknown;
   onChange?: (value: string | null) => void;
+  /** Play the blur-in entrance of the options (default true). Wrappers pass false when they rebuild for new content. */
+  entrance?: boolean;
   /** Private: decorates the options after each paint; `animate` is true only for live changes. */
   decorate?: (labels: HTMLLabelElement[], index: number, previous: number, animate: boolean, keep: (effect: gsap.core.Animation | null) => void) => void;
 }
@@ -113,6 +115,6 @@ export function createChoices(root: HTMLElement | null, prefix: string, options:
     scope.timeout(() => { if (!scope.disposed && !event.defaultPrevented) choose(initial, false); }, 0);
   });
   paint(false, value);
-  keep(blurIn(labels, { from: 'soft', stagger: 0.035, duration: 0.35 }));
+  if (options.entrance !== false) keep(blurIn(labels,{ from: 'soft', stagger: 0.035, duration: 0.35 }));
   return { get value() { return value; }, setValue: choose, reset: (notify = false) => choose(initial, notify), destroy: () => scope.dispose() };
 }
