@@ -59,7 +59,17 @@ export interface ActivityFeedOptions {
   scroller?: HTMLElement | Window | 'auto' | 'window';
   /** Texts for another language (see ActivityFeedLabels). */
   labels?: ActivityFeedLabels;
+  /** Spacing of the entries: 'compact', 'regular' (default) or 'spacious'. */
+  density?: ActivityFeedDensity;
+  /** The avatar of each entry (default true). Without it the sentence takes the whole row. */
+  avatars?: boolean;
+  /** The badge for the kind of action on the avatar (default true). */
+  badges?: boolean;
+  /** A hairline between the entries of a day (default false). */
+  dividers?: boolean;
 }
+
+export type ActivityFeedDensity = 'compact' | 'regular' | 'spacious';
 
 export interface ActivityFeedLabels {
   /** The button at the end (default 'Cargar más'). */
@@ -106,6 +116,10 @@ export interface ActivityFeedInstance extends Instance {
   prepend(items: ActivityItem[]): void;
   append(items: ActivityItem[]): void;
   setItems(items: ActivityItem[]): void;
+  setDensity(density: ActivityFeedDensity): void;
+  setAvatars(avatars: boolean): void;
+  setBadges(badges: boolean): void;
+  setDividers(dividers: boolean): void;
   readonly items: ActivityItem[];
 }
 
@@ -132,7 +146,7 @@ const initials = (name: string) =>
 const hueOf = (name: string) => [...name].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 360, 7);
 
 export function createActivityFeed(root: HTMLElement | null, options: ActivityFeedOptions = {}): ActivityFeedInstance {
-  if (!root) return inert({ prepend() {}, append() {}, setItems() {}, items: [] });
+  if (!root) return inert({ prepend() {}, append() {}, setItems() {}, setDensity() {}, setAvatars() {}, setBadges() {}, setDividers() {}, items: [] });
   registerMotion();
   const scope = createScope();
   const locale = options.locale ?? root.closest('[lang]')?.getAttribute('lang') ?? 'es';
@@ -207,6 +221,14 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
     for (const part of [pill, feed, empty, more, status]) part.remove();
   });
   scope.attr(root, 'data-mk-ready', '');
+  const setDensity = (density: ActivityFeedDensity | undefined) => scope.attr(root, 'data-density', density === 'compact' || density === 'spacious' ? density : null);
+  const setAvatars = (avatars: boolean | undefined) => scope.attr(root, 'data-avatars', avatars === false ? 'false' : null);
+  const setBadges = (badges: boolean | undefined) => scope.attr(root, 'data-badges', badges === false ? 'false' : null);
+  const setDividers = (dividers: boolean | undefined) => scope.attr(root, 'data-dividers', dividers ? '' : null);
+  setDensity(options.density);
+  setAvatars(options.avatars);
+  setBadges(options.badges);
+  setDividers(options.dividers);
 
   const entry = (item: ActivityItem) => {
     const li = document.createElement('li');
@@ -449,6 +471,10 @@ export function createActivityFeed(root: HTMLElement | null, options: ActivityFe
       pill.hidden = true;
       render();
     },
+    setDensity,
+    setAvatars,
+    setBadges,
+    setDividers,
     get items() {
       return [...items];
     },

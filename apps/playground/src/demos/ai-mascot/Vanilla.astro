@@ -1,12 +1,15 @@
 ---
 import './demo.css';
-import { GREETING, HELLO, ONLINE, QUESTIONS, SIZES, STATES, STATUS } from './content';
+import { GREETING, HELLO, ONLINE, PALETTES, QUESTIONS, SIZES, STATES, STATUS } from './content';
 ---
 <div class="mascot-demo" data-mascot-demo>
   <div class="mascot-demo__top">
     <section class="mascot-demo__stage" aria-label="Mascota">
       <p class="mascot-demo__status" role="status" data-state="idle" data-mascot-status>{STATUS.idle}</p>
       <mk-ai-mascot class="mk-ai-mascot" size="148" interactive data-customize-target data-mascot></mk-ai-mascot>
+      <div class="mascot-demo__palette">
+        <mk-select class="mk-select" label="Paleta" size="sm"><select data-mascot-palette>{PALETTES.map(({ value, label }) => <option value={value} selected={value === 'aurora'}>{label}</option>)}</select></mk-select>
+      </div>
       <p class="mascot-demo__hint">Tócala y mira cómo salta</p>
     </section>
 
@@ -151,9 +154,16 @@ import { GREETING, HELLO, ONLINE, QUESTIONS, SIZES, STATES, STATUS } from './con
       setTimeout(() => assistant.setLevel(0), 90);
     });
 
+    // The palette: the big one, the assistant and the row of sizes wear it together.
+    const dress = (palette: string) => {
+      for (const each of [mascot, assistant, ...small]) each.setAttribute('palette', palette);
+    };
+    root.querySelector('mk-select')!.addEventListener('mk:change', (event) => dress((event as CustomEvent<{ value: string }>).detail.value));
+
     // The page's «Personalizar» panel: `interactive`, `follow` and `blink` are written with their value.
     window.addEventListener('mk:customize', (event) => {
       const { values } = (event as CustomEvent<{ values: Record<string, unknown> }>).detail;
+      if (typeof values.palette === 'string') dress(values.palette);
       for (const name of ['interactive', 'follow', 'blink']) {
         const value = values[name];
         if (typeof value !== 'boolean') continue;

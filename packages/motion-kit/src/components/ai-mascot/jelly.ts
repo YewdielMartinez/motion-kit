@@ -606,14 +606,14 @@ export function createJelly(root: HTMLElement | null, options: AiMascotOptions =
       aim.mouthTop += drawn * 3.2;
       aim.mouthBot += drawn * 5.6;
       aim.eyeTop -= drawn * 0.9;
-      aim.core += drawn * 0.7;
+      aim.core += drawn * 0.4;
       aim.glow += drawn * 0.3;
       aim.ring += drawn * 0.5;
     } else if (look === LOOKS.listening) {
       aim.swell += drawn * 0.05;
       aim.stretch += drawn * 0.03;
       aim.eyeTop += drawn * 0.9;
-      aim.core += drawn * 0.7;
+      aim.core += drawn * 0.4;
       aim.glow += drawn * 0.35;
       aim.ring += drawn * 0.5;
     }

@@ -37,6 +37,16 @@ export const PRESENCE: Partial<Record<MascotState, string>> = {
 
 export const ONLINE = 'En línea';
 
+/** The palettes the select offers (Spanish names). */
+export const PALETTES: ReadonlyArray<{ value: string; label: string }> = [
+  { value: 'aurora', label: 'Aurora' },
+  { value: 'candy', label: 'Caramelo' },
+  { value: 'citrus', label: 'Cítrico' },
+  { value: 'ocean', label: 'Océano' },
+  { value: 'ember', label: 'Brasa' },
+  { value: 'theme', label: 'Tema' },
+];
+
 export const SIZES = [32, 40, 48, 56];
 
 export const GREETING = '¿Te ayudo con algo?';

@@ -21,7 +21,7 @@
   display: grid;
   place-items: center;
   min-height: 16.5rem;
-  padding: 2rem 0.75rem 0.75rem;
+  padding: 2.75rem 0.75rem 1.5rem;
   overflow: hidden;
   border-radius: var(--mk-radius-xl);
   background: var(--mk-surface-2);
@@ -73,6 +73,14 @@
   color: var(--mk-muted);
   font-size: 0.75rem;
   text-align: center;
+}
+
+/* The palette: a kit select in the stage's corner. */
+.mascot-demo__palette {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 7.25rem;
 }
 
 /* The assistant. */

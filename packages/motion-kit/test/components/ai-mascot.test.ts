@@ -31,9 +31,10 @@ class FakeIntersection {
 }
 
 const box = () => mount('<div class="mk-ai-mascot"></div>').firstElementChild as HTMLElement;
+/* The default character is now the jelly; this suite is the blob's (unchanged), so it asks for it. The jelly has its own suite below. */
 const start = (options: AiMascotOptions = {}) => {
   const root = box();
-  const instance = createAiMascot(root, options);
+  const instance = createAiMascot(root, { character: 'blob', ...options });
   live.push(instance);
   return { root, instance };
 };
@@ -80,7 +81,7 @@ describe('ai-mascot', () => {
       root.setAttribute('style', 'margin: 4px;');
       root.setAttribute('aria-label', 'Mi asistente');
       const before = root.outerHTML;
-      const instance = createAiMascot(root, { size: 64, colors: ['red'], interactive: true, state: 'typing' });
+      const instance = createAiMascot(root, { size: 64, colors: ['red'], interactive: true, state: 'typing', palette: 'candy' });
       expect(root.hasAttribute('data-mk-ready')).toBe(true);
       instance.setState('happy');
       instance.destroy();
@@ -605,7 +606,7 @@ describe('ai-mascot', () => {
     });
 
     test('other attributes flow in as well', () => {
-      const el = element('size="40" colors=\'["#123456"]\' follow="false" blink="false"');
+      const el = element('character="blob" size="40" colors=\'["#123456"]\' follow="false" blink="false"');
       const instance = el.instance;
       expect(el.style.getPropertyValue('--mk-ai-mascot-size')).toBe('40px');
       expect(el.style.getPropertyValue('--mk-ai-mascot-c1')).toBe('#123456');

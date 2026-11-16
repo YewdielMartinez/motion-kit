@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { AiMascot, useTabs } from '@yewdiel21/motion-kit/react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent } from 'react';
+import { AiMascot, Select, useTabs } from '@yewdiel21/motion-kit/react';
 import { blurIn, press, shake, type AiMascotInstance } from '@yewdiel21/motion-kit';
 import { useCustomize } from '../../lib/use-customize';
 import { speak, type Speech } from '../voice-aura/speech';
-import { GREETING, HELLO, ONLINE, PRESENCE, QUESTIONS, REPLIES, SIZES, STATES, STATUS, type MascotState } from './content';
+import { GREETING, HELLO, ONLINE, PALETTES, PRESENCE, QUESTIONS, REPLIES, SIZES, STATES, STATUS, type MascotState } from './content';
 import { runTurn } from './turn';
 import './demo.css';
 
@@ -38,6 +38,13 @@ export default function Demo() {
   const [said, setSaid] = useState('');
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
+  const [palette, setPalette] = useState('aurora');
+  // The page's «Personalizar» panel wins when it changes the palette.
+  const panelPalette = typeof custom.palette === 'string' ? custom.palette : null;
+  useEffect(() => {
+    if (panelPalette) setPalette(panelPalette);
+  }, [panelPalette]);
+  const tint = palette as NonNullable<ComponentProps<typeof AiMascot>['palette']>;
 
   useTabs(statesRef, {
     onSelect: (index) => {
@@ -109,13 +116,21 @@ export default function Demo() {
             interactive={typeof custom.interactive === 'boolean' ? custom.interactive : true}
             follow={typeof custom.follow === 'boolean' ? custom.follow : true}
             blink={typeof custom.blink === 'boolean' ? custom.blink : true}
+            character={custom.character === 'blob' ? 'blob' : 'jelly'}
+            palette={tint}
+            wobble={typeof custom.wobble === 'number' ? custom.wobble : undefined}
+            glow={typeof custom.glow === 'number' ? custom.glow : undefined}
+            speed={typeof custom.speed === 'number' ? custom.speed : undefined}
           />
+          <div className="mascot-demo__palette">
+            <Select label="Paleta" size="sm" options={PALETTES.map((item) => ({ ...item }))} value={palette} onChange={setPalette} />
+          </div>
           <p className="mascot-demo__hint">Tócala y mira cómo salta</p>
         </section>
 
         <section className="mascot-demo__card" aria-label="Asistente de ejemplo">
           <div className="mascot-demo__who">
-            <AiMascot instanceRef={assistant} state={talk} size={44} />
+            <AiMascot instanceRef={assistant} state={talk} size={44} palette={tint} />
             <div>
               <p className="mascot-demo__name">Asistente</p>
               <p className="mascot-demo__presence" data-error={talk === 'error' ? '' : undefined}>
@@ -165,14 +180,14 @@ export default function Demo() {
 
       <div className="mascot-demo__sizes" aria-label="Tamaños">
         <div className="mascot-demo__line">
-          <AiMascot state={state} size={32} />
+          <AiMascot state={state} size={32} palette={tint} />
           <p className="mascot-demo__bubble" data-role="assistant">
             {GREETING}
           </p>
         </div>
         {SIZES.slice(1).map((size) => (
           <span key={size} className="mascot-demo__size">
-            <AiMascot state={state} size={size} />
+            <AiMascot state={state} size={size} palette={tint} />
             {size}
           </span>
         ))}

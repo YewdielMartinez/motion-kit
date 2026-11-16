@@ -17,6 +17,39 @@ import { shake } from '../../motion/micro';
  * chip, then removes it; ← reaches the chips.
  */
 
+/**
+ * Texts the field writes or announces. `{tag}`, `{max}` and `{label}` are
+ * replaced. Without them the Spanish defaults are used.
+ */
+export interface TagInputLabels {
+  /** A chip's remove button (default 'Quitar {label}'). */
+  remove?: string;
+  /** Placeholder when `placeholder` is not given (default 'Añadir etiqueta…'). */
+  placeholder?: string;
+  /** Accessible name when `label` and an authored label are missing (default 'Etiquetas'). */
+  name?: string;
+  /** Accessible name of the suggestions list (default 'Sugerencias'). */
+  suggestions?: string;
+  /** Shown when the typed text matches no suggestion (default 'Sin sugerencias'). */
+  noSuggestions?: string;
+  /** Said when the tag already exists (default 'Ya existe «{tag}»'). */
+  duplicate?: string;
+  /** Said when `max` is reached (default 'Máximo {max} etiquetas'; one: 'Máximo {max} etiqueta'). */
+  limit?: string;
+  /** Said when `restrict` refuses a tag (default '«{tag}» no está en la lista'). */
+  notAllowed?: string;
+  /** Announced when a tag is added (default '{tag} añadida'). */
+  added?: string;
+  /** Announced when a tag is removed (default '{tag} quitada'). */
+  removed?: string;
+}
+
+export type TagInputSize = 'sm' | 'md' | 'lg';
+export type TagInputVariant = 'filled' | 'outlined';
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+
 export interface TagInputOptions {
   value?: string[];
   /** Offered while typing (fuzzy, accents ignored). */
@@ -35,6 +68,12 @@ export interface TagInputOptions {
   /** Clean a tag before adding it (default: trim and collapse spaces). */
   transform?: (tag: string) => string;
   disabled?: boolean;
+  /** Field height and type: 'sm' (36 px), 'md' (44 px, default) or 'lg' (52 px). */
+  size?: TagInputSize;
+  /** 'filled' (default, a tonal fill) or 'outlined' (no fill, a hairline). */
+  variant?: TagInputVariant;
+  /** Texts for another language (see TagInputLabels). */
+  labels?: TagInputLabels;
   onChange?: (tags: string[]) => void;
 }
 
@@ -44,6 +83,12 @@ export interface TagInputInstance extends Instance {
   add(tag: string): boolean;
   remove(tag: string): void;
   setSuggestions(suggestions: string[]): void;
+  /** Change the size in place. */
+  setSize(size: TagInputSize): void;
+  /** Change the variant in place. */
+  setVariant(variant: TagInputVariant): void;
+  /** Change the texts in place. */
+  setLabels(labels: TagInputLabels): void;
   readonly value: string[];
 }
 
@@ -52,7 +97,7 @@ const SEPARATORS = /[,;\n]+/;
 let sequence = 0;
 
 export function createTagInput(root: HTMLElement | null, settings: TagInputOptions = {}): TagInputInstance {
-  if (!root) return inert({ setValue() {}, add: () => false, remove() {}, setSuggestions() {}, value: [] });
+  if (!root) return inert({ setValue() {}, add: () => false, remove() {}, setSuggestions() {}, setSize() {}, setVariant() {}, setLabels() {}, value: [] });
   registerMotion();
   const scope = createScope();
   const uid = `mk-tags-${++sequence}`;
@@ -60,11 +105,14 @@ export function createTagInput(root: HTMLElement | null, settings: TagInputOptio
   const clean = settings.transform ?? ((tag: string) => tag.replace(/\s+/g, ' ').trim());
   let suggestions = [...(settings.suggestions ?? [])];
   let tags: string[] = [];
-  const labelText = settings.label ?? root.querySelector('label')?.textContent?.trim() ?? 'Etiquetas';
+  let labels: TagInputLabels = { ...settings.labels };
+  const authoredLabel = settings.label ?? root.querySelector('label')?.textContent?.trim();
+  const nameText = () => authoredLabel ?? labels.name ?? 'Etiquetas';
+  const labelText = nameText();
 
   const field = document.createElement('div');
   field.dataset.mkTagField = '';
-  const chips = createChips({ disabled: settings.disabled, onRemove: (tag) => remove(tag, true), onExit: () => input.focus() });
+  const chips = createChips({ disabled: settings.disabled, removeLabel: (item) => fill(labels.remove ?? 'Quitar {label}', { label: item.label }), onRemove: (tag) => remove(tag, true), onExit: () => input.focus() });
   scope.add(() => chips.destroy());
   const input = document.createElement('input');
   input.type = 'text';
@@ -95,24 +143,30 @@ export function createTagInput(root: HTMLElement | null, settings: TagInputOptio
     hiddenHost.remove();
   });
   scope.attr(root, 'data-mk-ready', '');
+  const setSize = (size: TagInputSize | undefined) => scope.attr(root, 'data-mk-size', size === 'sm' || size === 'lg' ? size : null);
+  const setVariant = (variant: TagInputVariant | undefined) => scope.attr(root, 'data-mk-variant', variant === 'outlined' ? variant : null);
+  setSize(settings.size);
+  setVariant(settings.variant);
 
-  const listbox = createListbox({
+  // The listbox reads `emptyLabel` when it renders, so setLabels() can change it on this same object.
+  const listboxOptions = {
     input,
     anchor: field,
     host: root,
-    label: 'Sugerencias',
-    emptyLabel: 'Sin sugerencias',
-    onPick: (option) => {
+    label: labels.suggestions ?? 'Sugerencias',
+    emptyLabel: labels.noSuggestions ?? 'Sin sugerencias',
+    onPick: (option: { value: string }) => {
       if (add(option.value, true)) {
         input.value = '';
         listbox.hide();
       }
     },
-  });
+  };
+  const listbox = createListbox(listboxOptions);
   scope.add(() => listbox.destroy());
 
   const placeholder = () => {
-    input.placeholder = tags.length >= max ? '' : (settings.placeholder ?? 'Añadir etiqueta…');
+    input.placeholder = tags.length >= max ? '' : (settings.placeholder ?? labels.placeholder ?? 'Añadir etiqueta…');
   };
   const showError = (message: string | null) => {
     error.textContent = message ?? '';
@@ -168,19 +222,19 @@ export function createTagInput(root: HTMLElement | null, settings: TagInputOptio
     const twin = tags.find((existing) => fold(existing) === fold(tag));
     if (twin && !settings.allowDuplicates) {
       chips.flash(twin);
-      status.textContent = `Ya existe «${twin}»`;
+      status.textContent = fill(labels.duplicate ?? 'Ya existe «{tag}»', { tag: twin });
       return false;
     }
-    if (tags.length >= max) return refuse(`Máximo ${max} ${max === 1 ? 'etiqueta' : 'etiquetas'}`);
+    if (tags.length >= max) return refuse(fill(labels.limit ?? `Máximo {max} ${max === 1 ? 'etiqueta' : 'etiquetas'}`, { max }));
     const known = suggestions.find((suggestion) => fold(suggestion) === fold(tag));
-    if (settings.restrict && !known) return refuse(`«${tag}» no está en la lista`);
+    if (settings.restrict && !known) return refuse(fill(labels.notAllowed ?? '«{tag}» no está en la lista', { tag }));
     const message = settings.validate?.(known ?? tag, [...tags]);
     if (message) return refuse(message);
     tags = [...tags, known ?? tag];
     showError(null);
     chips.arm(null);
     sync(animate);
-    status.textContent = `${known ?? tag} añadida`;
+    status.textContent = fill(labels.added ?? '{tag} añadida', { tag: known ?? tag });
     if (notify) emit();
     return true;
   };
@@ -190,7 +244,7 @@ export function createTagInput(root: HTMLElement | null, settings: TagInputOptio
     tags = tags.filter((existing) => existing !== tag);
     chips.arm(null);
     sync(true);
-    status.textContent = `${tag} quitada`;
+    status.textContent = fill(labels.removed ?? '{tag} quitada', { tag });
     if (notify) emit();
   };
 
@@ -304,6 +358,24 @@ export function createTagInput(root: HTMLElement | null, settings: TagInputOptio
     setSuggestions(next) {
       suggestions = [...next];
       if (listbox.isOpen) offer();
+    },
+    setSize(size) {
+      if (!scope.disposed) setSize(size);
+    },
+    setVariant(variant) {
+      if (!scope.disposed) setVariant(variant);
+    },
+    setLabels(next) {
+      if (scope.disposed) return;
+      labels = { ...next };
+      const name = nameText();
+      input.setAttribute('aria-label', name);
+      root.querySelector('[role="listbox"]')?.setAttribute('aria-label', labels.suggestions ?? 'Sugerencias');
+      listboxOptions.emptyLabel = labels.noSuggestions ?? 'Sin sugerencias';
+      placeholder();
+      for (const chip of chips.element.querySelectorAll<HTMLElement>('[data-mk-chip]')) {
+        chip.querySelector('[data-mk-chip-remove]')?.setAttribute('aria-label', fill(labels.remove ?? 'Quitar {label}', { label: chip.dataset.value ?? '' }));
+      }
     },
     get value() {
       return [...tags];

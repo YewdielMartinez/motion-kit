@@ -5,7 +5,6 @@ const sliders = [
   { id: 'blobs', label: 'Capas', min: 2, max: 5, step: 1, value: 2 },
   { id: 'speed', label: 'Velocidad', min: 0, max: 3, step: 0.1, value: 1 },
   { id: 'blur', label: 'Suavidad', min: 0, max: 1, step: 0.05, value: 1 },
-  { id: 'energy', label: 'Energía', min: 0, max: 1.6, step: 0.05, value: 0 },
 ];
 const switches = [
   { id: 'grain', label: 'Grano', checked: true },
@@ -76,7 +75,9 @@ const switches = [
     range('blobs', 'blobs', 0);
     range('speed', 'speed', 1);
     range('blur', 'blur', 1);
-    range('energy', 'energy', 0);
+    for (const [name, decimals] of [['speed', 1], ['blur', 2]] as const) {
+      (control(name) as HTMLElement & { formatValue?: (value: number) => string }).formatValue = (value) => `${value.toFixed(decimals)}${name === 'speed' ? '×' : ''}`;
+    }
     for (const name of ['grain', 'interactive', 'paused']) {
       control(name).addEventListener('change', (event) => {
         const on = (event.target as HTMLInputElement).checked;

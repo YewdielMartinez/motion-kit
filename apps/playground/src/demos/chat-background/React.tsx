@@ -22,7 +22,6 @@ export default function Demo() {
   const [blobs, setBlobs] = useState<number | null>(null);
   const [speed, setSpeed] = useState(1);
   const [blur, setBlur] = useState(1);
-  const [energy, setEnergy] = useState(0);
   const [grain, setGrain] = useState(true);
   const [interactive, setInteractive] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -62,7 +61,7 @@ export default function Demo() {
             grainStrength={c.grainStrength as number | undefined}
             interactive={(c.interactive as boolean | undefined) ?? interactive}
             paused={(c.paused as boolean | undefined) ?? paused}
-            energy={(c.energy as number | undefined) ?? energy}
+            energy={(c.energy as number | undefined) ?? 0}
           />
           <Chat.Messages pending={pending}>
             {lines.map((line) => (
@@ -98,10 +97,6 @@ export default function Demo() {
         <div className="cbg-field">
           Suavidad
           <RangeSlider min={0} max={1} step={0.05} label="Suavidad" value={blur} onInput={(v) => setBlur(Number(v))} formatValue={(n) => n.toFixed(2)} />
-        </div>
-        <div className="cbg-field">
-          Energía
-          <RangeSlider min={0} max={1.6} step={0.05} label="Energía" value={energy} onInput={(v) => setEnergy(Number(v))} formatValue={(n) => n.toFixed(2)} />
         </div>
         <div className="cbg-switches">
           <label className="cbg-switch">
