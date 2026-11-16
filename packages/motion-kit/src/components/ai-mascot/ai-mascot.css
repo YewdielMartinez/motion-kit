@@ -4,15 +4,22 @@
 .mk-ai-mascot,
 mk-ai-mascot {
   --mk-ai-mascot-size: 96px;
-  --mk-ai-mascot-c1: var(--mk-chart-1, #3987e5);
-  --mk-ai-mascot-c2: var(--mk-chart-7, #9085e9);
-  --mk-ai-mascot-c3: var(--mk-chart-5, #e87ba4);
+  --mk-ai-mascot-c1: var(--mk-ai-mascot-color-1, var(--mk-ai-mascot-p1, var(--mk-chart-1, #3987e5)));
+  --mk-ai-mascot-c2: var(--mk-ai-mascot-color-2, var(--mk-ai-mascot-p2, var(--mk-chart-7, #9085e9)));
+  --mk-ai-mascot-c3: var(--mk-ai-mascot-color-3, var(--mk-ai-mascot-p3, var(--mk-chart-5, #e87ba4)));
   /* The shaded side of the body, and the ink of the face: deep tints of the body itself. */
   --mk-ai-mascot-depth: color-mix(in srgb, var(--mk-ai-mascot-c2) 46%, #120a3a);
   --mk-ai-mascot-ink: color-mix(in srgb, var(--mk-ai-mascot-c2) 16%, #0b0623);
   --mk-ai-mascot-cheek: color-mix(in srgb, var(--mk-ai-mascot-c3) 58%, #fff);
   /* Not --mk-error: in OLED it is a pale salmon that barely tints the body. */
   --mk-ai-mascot-alert: var(--mk-chart-8, #e34948);
+  /* The jelly's light: the core, the three volumes that drift inside, the light off its base, the glint in its eyes. */
+  --mk-ai-mascot-core: color-mix(in srgb, var(--mk-ai-mascot-c1) 40%, #fff);
+  --mk-ai-mascot-lit: color-mix(in srgb, var(--mk-ai-mascot-c1) 50%, #fff);
+  --mk-ai-mascot-vol1: color-mix(in srgb, var(--mk-ai-mascot-c1) 78%, #fff);
+  --mk-ai-mascot-vol2: color-mix(in srgb, var(--mk-ai-mascot-c3) 84%, #fff);
+  --mk-ai-mascot-vol3: color-mix(in srgb, var(--mk-ai-mascot-c2) 84%, #fff);
+  --mk-ai-mascot-eyeglow: color-mix(in srgb, var(--mk-ai-mascot-c1) 62%, #fff);
   position: relative;
   display: inline-block;
   flex: none;
@@ -111,4 +118,98 @@ mk-ai-mascot {
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ── Palettes. The engine writes data-mk-palette; each one is tuned for dark (luminous) and for light (a little deeper,
+   so the white of the highlights still reads). Custom colours (the `colors` option, --mk-ai-mascot-c1…c3) win. */
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-palette='aurora'] {
+  --mk-ai-mascot-p1: light-dark(#17cf9c, #2dffb4);
+  --mk-ai-mascot-p2: light-dark(#1f8fef, #1ea7ff);
+  --mk-ai-mascot-p3: light-dark(#7a4ff0, #8a5cff);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-palette='candy'] {
+  --mk-ai-mascot-p1: light-dark(#ff4fb0, #ff7ad1);
+  --mk-ai-mascot-p2: light-dark(#a56bff, #b58cff);
+  --mk-ai-mascot-p3: light-dark(#2fa8ff, #6ec8ff);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-palette='citrus'] {
+  --mk-ai-mascot-p1: light-dark(#8fd400, #c6ff3d);
+  --mk-ai-mascot-p2: light-dark(#f5b800, #ffd92e);
+  --mk-ai-mascot-p3: light-dark(#ff7a00, #ff8a1c);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-palette='ocean'] {
+  --mk-ai-mascot-p1: light-dark(#00bfe0, #3df0ff);
+  --mk-ai-mascot-p2: light-dark(#1f6df0, #2d8cff);
+  --mk-ai-mascot-p3: light-dark(#4a35e8, #5a4bff);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-palette='ember'] {
+  --mk-ai-mascot-p1: light-dark(#ffb000, #ffcf4d);
+  --mk-ai-mascot-p2: light-dark(#ff4f1a, #ff6a2b);
+  --mk-ai-mascot-p3: light-dark(#d4144a, #e0204d);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-palette='theme'] {
+  --mk-ai-mascot-p1: var(--mk-chart-1, #3987e5);
+  --mk-ai-mascot-p2: var(--mk-chart-7, #9085e9);
+  --mk-ai-mascot-p3: var(--mk-chart-5, #e87ba4);
+}
+
+/* ── The jelly. */
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-character='jelly'] [data-mk-part='glow'] {
+  inset: calc(-1 * var(--mk-ai-mascot-halo-size, 18%));
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--mk-ai-mascot-c2) var(--mk-ai-mascot-halo, 46%), transparent), color-mix(in srgb, var(--mk-ai-mascot-c1) calc(var(--mk-ai-mascot-halo, 46%) * 0.4), transparent) 58%, transparent);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot)[data-mk-character='jelly'] [data-mk-part='shadow'] {
+  right: 10%;
+  bottom: 9%;
+  left: 10%;
+  height: 9%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--mk-ai-mascot-c1) 70%, transparent), color-mix(in srgb, var(--mk-ai-mascot-c2) 22%, transparent) 60%, transparent);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='core'],
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='mote'] {
+  fill: var(--mk-ai-mascot-core);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='mote'] {
+  fill: #fff;
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) :is([data-mk-part='orbit'], [data-mk-part='sound']) {
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='sound'] {
+  stroke-width: 1.8;
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='gem'] {
+  fill: var(--mk-ai-mascot-eyeglow);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='star'] {
+  fill: #fff;
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='star'][data-tone='2'] {
+  fill: var(--mk-ai-mascot-lit);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='star'][data-tone='3'] {
+  fill: var(--mk-ai-mascot-vol2);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='star'][data-tone='4'] {
+  fill: var(--mk-ai-mascot-vol3);
+}
+
+:is(.mk-ai-mascot, mk-ai-mascot) [data-mk-part='bead'] {
+  fill: #fff;
 }

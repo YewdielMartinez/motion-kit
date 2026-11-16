@@ -6,7 +6,7 @@ import '../_shared/ui-demo.css';
     <h3 style="margin: 0 0 .25rem">Pedidos</h3>
     <p class="ui-meta">Ordena con los encabezados, busca, filtra, elige filas para ver la barra de acciones y usa el menú ⋯ de cada fila.</p>
   </div>
-  <div class="mk-data-table" data-host></div>
+  <div class="mk-data-table" data-host data-customize-target></div>
   <p class="ui-out" aria-live="polite" data-dt-out></p>
 </div>
 
@@ -57,7 +57,8 @@ import '../_shared/ui-demo.css';
 
   const root = document.querySelector<HTMLElement>('[data-dt-demo]')!;
   const out = root.querySelector<HTMLElement>('[data-dt-out]')!;
-  const table = createDataTable<Order>(root.querySelector<HTMLElement>('[data-host]')!, {
+  const host = root.querySelector<HTMLElement>('[data-host]')!;
+  const table = createDataTable<Order>(host, {
     columns,
     rows,
     caption: 'Pedidos',
@@ -81,6 +82,16 @@ import '../_shared/ui-demo.css';
       out.textContent = `${action === 'eliminar' ? 'Eliminados' : 'Exportados'} ${chosen.length} pedidos`;
     },
   });
+
+  // The Personalizar panel writes density, striped and dividers as attributes of the host: they reach the table live.
+  const follow = () => {
+    const density = host.getAttribute('density');
+    table.setDensity(density === 'compact' || density === 'spacious' ? density : 'regular');
+    table.setStriped(host.hasAttribute('striped') && host.getAttribute('striped') !== 'false');
+    table.setDividers(host.getAttribute('dividers') !== 'false');
+  };
+  new MutationObserver(follow).observe(host, { attributes: true, attributeFilter: ['density', 'striped', 'dividers'] });
+  follow();
 </script>
 
 <style is:global>

@@ -1,14 +1,15 @@
 /* add-to-cart — the little box that carries the product to the cart: a kraft front with a tape stripe in the accent,
-   two flaps that close over the picture, a soft shadow; it flies above everything and never takes the pointer. */
+   two flaps that close over the picture, a soft shadow; it flies above everything and never takes the pointer.
+   variant 'dot': one circle instead of the box. Both fliers live on <body>: the engine copies these variables from the
+   component's root when the flier is born, so they work set on the component, on an ancestor or on :root.
+   --mk-cart-box, --mk-cart-box-shade, --mk-cart-tape, --mk-cart-box-duration (read by the engine, default .62s),
+   --mk-cart-dot-size, --mk-cart-dot-bg, --mk-cart-dot-shadow, --mk-cart-dot-duration (default .5s). */
 .mk-add-to-cart,
 mk-add-to-cart {
   display: inline-flex;
 }
 
 [data-mk-cart-box] {
-  --mk-cart-box: #c99a62;
-  --mk-cart-box-shade: #b0824d;
-  --mk-cart-tape: var(--mk-accent);
   position: fixed;
   z-index: 2147483646;
   pointer-events: none;
@@ -33,7 +34,7 @@ mk-add-to-cart {
   left: 0;
   height: 70%;
   border-radius: 4px 4px 8px 8px;
-  background: linear-gradient(180deg, var(--mk-cart-box), var(--mk-cart-box-shade));
+  background: linear-gradient(180deg, var(--mk-cart-box, #c99a62), var(--mk-cart-box-shade, #b0824d));
   transform-origin: 50% 100%;
 }
 
@@ -45,7 +46,7 @@ mk-add-to-cart {
   height: 100%;
   margin-left: -5px;
   border-radius: 0 0 2px 2px;
-  background: var(--mk-cart-tape);
+  background: var(--mk-cart-tape, var(--mk-accent));
   opacity: 0.9;
   transform-origin: 50% 0;
 }
@@ -55,7 +56,7 @@ mk-add-to-cart {
   top: 18%;
   width: 50%;
   height: 14%;
-  background: var(--mk-cart-box-shade);
+  background: var(--mk-cart-box-shade, #b0824d);
 }
 
 [data-mk-cart-flap='left'] {
@@ -68,4 +69,44 @@ mk-add-to-cart {
   right: 0;
   border-radius: 0 4px 2px 0;
   transform-origin: 100% 100%;
+}
+
+/* The dot: a circle in the accent that stretches along its path (the engine writes its transform). */
+[data-mk-cart-dot] {
+  position: fixed;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  width: var(--mk-cart-dot-size, 28px);
+  height: var(--mk-cart-dot-size, 28px);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--mk-cart-dot-bg, var(--mk-accent));
+  box-shadow: var(--mk-cart-dot-shadow, 0 6px 14px rgb(0 0 0 / 0.28));
+  pointer-events: none;
+  will-change: transform;
+}
+
+[data-mk-cart-dot][data-image] {
+  width: var(--mk-cart-dot-size, 44px);
+  height: var(--mk-cart-dot-size, 44px);
+  border: 2px solid var(--mk-cart-dot-bg, var(--mk-accent));
+  background: var(--mk-surface-2);
+}
+
+[data-mk-cart-dot] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A ring left where the click happened. */
+[data-mk-cart-ripple] {
+  position: fixed;
+  z-index: 2147483645;
+  box-sizing: border-box;
+  border: 2px solid var(--mk-cart-dot-bg, var(--mk-accent));
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
 }

@@ -68,6 +68,151 @@ export interface DataAction {
   danger?: boolean;
 }
 
+/**
+ * The fixed texts of the table (Spanish by default). `{name}`-style marks are replaced: `{caption}`, `{size}`, `{name}`,
+ * `{n}`, `{count}`, `{from}`, `{to}`, `{total}`, `{page}`, `{pages}`, `{column}`, `{direction}`, `{label}`.
+ */
+export interface DataTableLabels {
+  /** The search field's accessible name (default 'Buscar en la tabla'). */
+  search?: string;
+  /** Its placeholder when `search` is not a text (default 'Buscar…'). */
+  searchPlaceholder?: string;
+  /** The filters button (default 'Filtros'). */
+  filters?: string;
+  /** The columns button (default 'Columnas'). */
+  columns?: string;
+  /** Title of the columns panel (default 'Columnas visibles'). */
+  columnsTitle?: string;
+  /** The filter sentence's clear button (default 'Quitar filtros'). */
+  clearFilters?: string;
+  /** Accessible name of the table when there is no `caption` (default 'Tabla'). */
+  table?: string;
+  /** Accessible name of the scrolling region (default '{caption} (desplazable)'). */
+  scrollable?: string;
+  /** The label before the rows-per-page button (default 'Filas'). */
+  rows?: string;
+  /** Rows per page: the menu's name (default 'Filas por página'). */
+  rowsPerPage?: string;
+  /** Rows per page: the button's accessible name (default 'Filas por página: {size}'). */
+  rowsPerPageValue?: string;
+  /** The pager's accessible name (default 'Páginas'). */
+  pages?: string;
+  previousPage?: string;
+  nextPage?: string;
+  /** The bar of the chosen rows (default 'Acciones de la selección'). */
+  bulkActions?: string;
+  /** The bar's close button (default 'Quitar la selección'). */
+  clearSelection?: string;
+  /** The header's check (default 'Seleccionar la página'). */
+  selectPage?: string;
+  /** A row's check (default 'Seleccionar {name}'). */
+  selectRow?: string;
+  /** What names a row without a first column (default 'fila {n}'). */
+  rowFallback?: string;
+  /** The hidden header of the actions column (default 'Acciones'). */
+  actions?: string;
+  /** A row's menu button (default 'Acciones de {name}'). */
+  rowActions?: string;
+  /** The row menu's name (default 'Acciones de la fila'). */
+  rowMenu?: string;
+  /** Yes and no in a boolean column (default 'Sí' / 'No'). */
+  yes?: string;
+  no?: string;
+  /** Empty states: the search finds nothing, and the table has no rows. */
+  noResults?: string;
+  noResultsHint?: string;
+  clearAll?: string;
+  noData?: string;
+  noDataHint?: string;
+  /** The range in the foot (default '{from}–{to} de {total}') and its empty form (default '0 resultados'). */
+  range?: string;
+  zeroResults?: string;
+  /** The pager's page (default '{page} / {pages}'). */
+  pageOf?: string;
+  /** The bar of the chosen rows: the number is followed by this (default 'seleccionada' / 'seleccionadas'). */
+  selectedOne?: string;
+  selectedMany?: string;
+  /** The offer to choose every result (default 'Seleccionar las {total}'). */
+  selectAll?: string;
+  /** Announcements. */
+  selectionOne?: string;
+  selectionMany?: string;
+  selectionNone?: string;
+  sorted?: string;
+  ascending?: string;
+  descending?: string;
+  unsorted?: string;
+  pageStatus?: string;
+  resultOne?: string;
+  resultMany?: string;
+  removedOne?: string;
+  removedMany?: string;
+  columnShown?: string;
+  columnHidden?: string;
+}
+
+const DEFAULT_LABELS: Required<DataTableLabels> = {
+  search: 'Buscar en la tabla',
+  searchPlaceholder: 'Buscar…',
+  filters: 'Filtros',
+  columns: 'Columnas',
+  columnsTitle: 'Columnas visibles',
+  clearFilters: 'Quitar filtros',
+  table: 'Tabla',
+  scrollable: '{caption} (desplazable)',
+  rows: 'Filas',
+  rowsPerPage: 'Filas por página',
+  rowsPerPageValue: 'Filas por página: {size}',
+  pages: 'Páginas',
+  previousPage: 'Página anterior',
+  nextPage: 'Página siguiente',
+  bulkActions: 'Acciones de la selección',
+  clearSelection: 'Quitar la selección',
+  selectPage: 'Seleccionar la página',
+  selectRow: 'Seleccionar {name}',
+  rowFallback: 'fila {n}',
+  actions: 'Acciones',
+  rowActions: 'Acciones de {name}',
+  rowMenu: 'Acciones de la fila',
+  yes: 'Sí',
+  no: 'No',
+  noResults: 'Sin resultados',
+  noResultsHint: 'Prueba con otra búsqueda o quita los filtros.',
+  clearAll: 'Limpiar búsqueda y filtros',
+  noData: 'Sin datos todavía',
+  noDataHint: 'Cuando haya filas, aparecerán aquí.',
+  range: '{from}–{to} de {total}',
+  zeroResults: '0 resultados',
+  pageOf: '{page} / {pages}',
+  selectedOne: 'seleccionada',
+  selectedMany: 'seleccionadas',
+  selectAll: 'Seleccionar las {total}',
+  selectionOne: '{count} fila seleccionada',
+  selectionMany: '{count} filas seleccionadas',
+  selectionNone: 'Sin selección',
+  sorted: 'Ordenado por {column}, {direction}',
+  ascending: 'ascendente',
+  descending: 'descendente',
+  unsorted: 'Sin orden',
+  pageStatus: 'Página {page} de {pages}',
+  resultOne: '{count} resultado',
+  resultMany: '{count} resultados',
+  removedOne: '{count} fila eliminada',
+  removedMany: '{count} filas eliminadas',
+  columnShown: 'Columna {label} visible',
+  columnHidden: 'Columna {label} oculta',
+};
+
+export type DataTableDensity = 'compact' | 'regular' | 'spacious';
+
+const fill = (template: string, values: Record<string, string | number> = {}) => template.replace(/\{(\w+)\}/g, (mark, key: string) => (key in values ? String(values[key]) : mark));
+const mergeLabels = (given: DataTableLabels | undefined): Required<DataTableLabels> => {
+  const merged = { ...DEFAULT_LABELS };
+  const source = (fromJson(given) ?? {}) as Record<string, unknown>;
+  for (const key of Object.keys(merged) as Array<keyof DataTableLabels>) if (typeof source[key] === 'string') merged[key] = source[key] as string;
+  return merged;
+};
+
 export interface DataTableOptions<T extends DataRow = DataRow> {
   columns?: DataColumn<T>[];
   rows?: T[];
@@ -95,6 +240,14 @@ export interface DataTableOptions<T extends DataRow = DataRow> {
   emptyTitle?: string;
   emptyDescription?: string;
   locale?: string;
+  /** Row and header height: 'compact' (2.25 rem), 'regular' (3 rem, default) or 'spacious' (3.75 rem). */
+  density?: DataTableDensity;
+  /** Every second row on a soft band (default false). */
+  striped?: boolean;
+  /** The hairlines between rows (default true). */
+  dividers?: boolean;
+  /** Texts for another language or another voice (see DataTableLabels). */
+  labels?: DataTableLabels;
   onSortChange?: (sort: DataSort | null) => void;
   onSelectionChange?: (ids: RowId[], rows: T[]) => void;
   onAction?: (action: string, row: T) => void;
@@ -118,6 +271,11 @@ export interface DataTableInstance<T extends DataRow = DataRow> extends Instance
   setFilter(filter: FilterGroup): void;
   setColumnVisible(key: string, visible: boolean): void;
   select(ids: RowId[]): void;
+  setDensity(density: DataTableDensity): void;
+  setStriped(striped: boolean): void;
+  setDividers(dividers: boolean): void;
+  /** Change the fixed texts in place (the rows, the foot and the panels are drawn again). */
+  setLabels(labels: DataTableLabels): void;
   rowOf(id: RowId): HTMLTableRowElement | null;
   cellOf(id: RowId, key: string): HTMLTableCellElement | null;
   /** Draw the rows again (after changing them in place). */
@@ -152,13 +310,12 @@ const ICONS = {
 };
 const CHECK =
   '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-mk-dt-tick d="M5.5 12l4 4L18.5 7.5" pathLength="1"/><path data-mk-dt-dash d="M6.5 12h11"/></svg>';
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 let sequence = 0;
 
 export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement | null, options: DataTableOptions<T> = {}): DataTableInstance<T> {
   if (!root) {
     return inert({
-      setRows() {}, updateRow() {}, removeRows() {}, setLoading() {}, sortBy() {}, setPage() {}, setPageSize() {}, setQuery() {}, setFilter() {}, setColumnVisible() {}, select() {},
+      setRows() {}, updateRow() {}, removeRows() {}, setLoading() {}, sortBy() {}, setPage() {}, setPageSize() {}, setQuery() {}, setFilter() {}, setColumnVisible() {}, select() {}, setDensity() {}, setStriped() {}, setDividers() {}, setLabels() {},
       rowOf: () => null, cellOf: () => null, refresh() {}, idOf: () => '',
       rows: [], results: [], page: 0, pageCount: 0, selection: [], sort: null, query: '', filter: emptyFilter(), columns: [], body: null as unknown as HTMLTableSectionElement,
     });
@@ -180,6 +337,8 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   let selection = new Set<RowId>();
   let anchor: RowId | null = null;
   let loading = Boolean(options.loading);
+  let labels = mergeLabels(options.labels);
+  const t = (key: keyof DataTableLabels, values?: Record<string, string | number>) => fill(labels[key], values);
   const effects = new Set<gsap.core.Animation>();
   const keep = (animation: gsap.core.Animation | null) => {
     if (!animation) return;
@@ -220,7 +379,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
         return date ? dateFormat.format(date) : String(value);
       }
       case 'boolean':
-        return value ? 'Sí' : 'No';
+        return value ? t('yes') : t('no');
       case 'select':
         return column.options?.find((option) => option.value === String(value))?.label ?? String(value);
       default:
@@ -301,17 +460,17 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     field.insertAdjacentHTML('beforeend', ICONS.search);
     searchInput = el('input');
     searchInput.type = 'search';
-    searchInput.placeholder = typeof options.search === 'string' ? options.search : 'Buscar…';
-    searchInput.setAttribute('aria-label', 'Buscar en la tabla');
+    searchInput.placeholder = typeof options.search === 'string' ? options.search : t('searchPlaceholder');
+    searchInput.setAttribute('aria-label', t('search'));
     field.append(searchInput);
     bar.append(field);
   }
   const tools = el('div', 'data-mk-dt-tools');
-  const filtersButton = options.filters !== false && fields().length ? toolButton('data-mk-dt-filters', 'Filtros', ICONS.filter, 'Filtros') : null;
+  const filtersButton = options.filters !== false && fields().length ? toolButton('data-mk-dt-filters', t('filters'), ICONS.filter, t('filters')) : null;
   const filterCount = el('span', 'data-mk-dt-count');
   filterCount.hidden = true;
   filtersButton?.append(filterCount);
-  const columnsButton = options.columnsMenu !== false && columns.some((column) => column.hideable !== false) ? toolButton('data-mk-dt-columns', 'Columnas', ICONS.columns, 'Columnas') : null;
+  const columnsButton = options.columnsMenu !== false && columns.some((column) => column.hideable !== false) ? toolButton('data-mk-dt-columns', t('columns'), ICONS.columns, t('columns')) : null;
   for (const button of [filtersButton, columnsButton]) if (button) tools.append(button);
   bar.append(tools);
 
@@ -321,13 +480,14 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   const clearButton = el('button', 'data-mk-dt-clear');
   clearButton.type = 'button';
   clearButton.innerHTML = ICONS.close;
-  clearButton.append(el('span', undefined, 'Quitar filtros'));
+  const clearText = el('span', undefined, t('clearFilters'));
+  clearButton.append(clearText);
   active.append(activeText, clearButton);
 
   const scroll = el('div', 'data-mk-dt-scroll');
   const table = el('table', 'data-mk-dt-table');
   table.id = `${uid}-table`;
-  const caption = el('caption', undefined, options.caption ?? 'Tabla');
+  const caption = el('caption', undefined, options.caption ?? t('table'));
   caption.className = 'mk-sr-only';
   const head = el('thead');
   const headRow = el('tr');
@@ -337,7 +497,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   scroll.append(table);
   // A region the keyboard can scroll when the table is wider than it.
   scroll.setAttribute('role', 'region');
-  scroll.setAttribute('aria-label', `${options.caption ?? 'Tabla'} (desplazable)`);
+  scroll.setAttribute('aria-label', t('scrollable', { caption: options.caption ?? t('table') }));
   scroll.tabIndex = 0;
   const emptyHost = el('div', 'data-mk-dt-empty');
   emptyHost.className = 'mk-empty-state';
@@ -346,7 +506,8 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   const foot = el('div', 'data-mk-dt-foot');
   const range = el('span', 'data-mk-dt-range');
   const sizeField = el('div', 'data-mk-dt-size');
-  sizeField.append(el('span', undefined, 'Filas'));
+  const sizeText = el('span', undefined, t('rows'));
+  sizeField.append(sizeText);
   const sizeButton = el('button', 'data-mk-dt-size-button');
   sizeButton.type = 'button';
   sizeButton.setAttribute('aria-haspopup', 'menu');
@@ -354,26 +515,26 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   const sizeValue = el('span', 'data-mk-dt-size-value', String(pageSize));
   sizeButton.append(sizeValue);
   sizeButton.insertAdjacentHTML('beforeend', ICONS.chevron);
-  sizeButton.setAttribute('aria-label', `Filas por página: ${pageSize}`);
+  sizeButton.setAttribute('aria-label', t('rowsPerPageValue', { size: pageSize }));
   sizeField.append(sizeButton);
   const sizes = pageSize && !pageSizes.includes(pageSize) ? [pageSize, ...pageSizes] : [...pageSizes];
   const pager = el('nav', 'data-mk-dt-pager');
-  pager.setAttribute('aria-label', 'Páginas');
+  pager.setAttribute('aria-label', t('pages'));
   const previous = el('button', 'data-mk-dt-previous');
   previous.type = 'button';
   previous.innerHTML = ICONS.previous;
-  previous.setAttribute('aria-label', 'Página anterior');
+  previous.setAttribute('aria-label', t('previousPage'));
   const pageLabel = el('span', 'data-mk-dt-page');
   const next = el('button', 'data-mk-dt-next');
   next.type = 'button';
   next.innerHTML = ICONS.next;
-  next.setAttribute('aria-label', 'Página siguiente');
+  next.setAttribute('aria-label', t('nextPage'));
   pager.append(previous, pageLabel, next);
   foot.append(range, sizeField, pager);
 
   const bulk = el('div', 'data-mk-dt-bulk');
   bulk.setAttribute('role', 'toolbar');
-  bulk.setAttribute('aria-label', 'Acciones de la selección');
+  bulk.setAttribute('aria-label', t('bulkActions'));
   bulk.hidden = true;
   const bulkCount = el('span', 'data-mk-dt-bulk-count');
   const bulkText = el('span');
@@ -391,7 +552,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   const bulkClose = el('button', 'data-mk-dt-bulk-close');
   bulkClose.type = 'button';
   bulkClose.innerHTML = ICONS.close;
-  bulkClose.setAttribute('aria-label', 'Quitar la selección');
+  bulkClose.setAttribute('aria-label', t('clearSelection'));
   const bulkLabel = el('span', 'data-mk-dt-bulk-label');
   bulkLabel.append(bulkCount, bulkText);
   bulk.append(bulkLabel, bulkAll, bulkActions, bulkClose);
@@ -401,6 +562,12 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   status.setAttribute('role', 'status');
   root.append(bar, bulk, active, scroll, emptyHost, foot, status);
   scope.attr(root, 'data-mk-ready', '');
+  const setDensity = (density: DataTableDensity | undefined) => scope.attr(root, 'data-density', density === 'compact' || density === 'spacious' ? density : null);
+  const setStriped = (striped: boolean | undefined) => scope.attr(root, 'data-striped', striped ? '' : null);
+  const setDividers = (dividers: boolean | undefined) => scope.attr(root, 'data-dividers', dividers === false ? 'false' : null);
+  setDensity(options.density);
+  setStriped(options.striped);
+  setDividers(options.dividers);
   scope.add(() => {
     for (const effect of effects) effect.kill();
     effects.clear();
@@ -437,7 +604,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     if (options.selectable) {
       const th = el('th', 'data-mk-dt-select');
       th.scope = 'col';
-      const { box } = checkbox('Seleccionar la página');
+      const { box } = checkbox(t('selectPage'));
       headCheck = box;
       th.append(box);
       headRow.append(th);
@@ -460,7 +627,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     if (options.actions?.length) {
       const th = el('th', 'data-mk-dt-actions');
       th.scope = 'col';
-      th.append(Object.assign(el('span', undefined, 'Acciones'), { className: 'mk-sr-only' }));
+      th.append(Object.assign(el('span', undefined, t('actions')), { className: 'mk-sr-only' }));
       headRow.append(th);
     }
     paintHead();
@@ -493,10 +660,10 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     const chosen = selection.has(id);
     tr.toggleAttribute('data-selected', chosen);
     const first = visibleColumns()[0];
-    const name = first ? textOf(row, first) : `fila ${index + 1}`;
+    const name = first ? textOf(row, first) : t('rowFallback', { n: index + 1 });
     if (options.selectable) {
       const td = el('td', 'data-mk-dt-select');
-      const { box } = checkbox(`Seleccionar ${name}`);
+      const { box } = checkbox(t('selectRow', { name }));
       paintCheck(box, chosen ? 'true' : 'false', false);
       td.append(box);
       tr.append(td);
@@ -513,7 +680,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
       const button = el('button', 'data-mk-dt-row-menu');
       button.type = 'button';
       button.innerHTML = ICONS.more;
-      button.setAttribute('aria-label', `Acciones de ${name}`);
+      button.setAttribute('aria-label', t('rowActions', { name }));
       button.setAttribute('aria-haspopup', 'menu');
       td.append(button);
       tr.append(td);
@@ -545,9 +712,9 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     const searching = rows.length > 0;
     const next = {
       illustration: searching ? ('search' as const) : ('inbox' as const),
-      title: searching ? 'Sin resultados' : (options.emptyTitle ?? 'Sin datos todavía'),
-      description: searching ? 'Prueba con otra búsqueda o quita los filtros.' : (options.emptyDescription ?? 'Cuando haya filas, aparecerán aquí.'),
-      actions: searching ? [{ id: 'clear', label: 'Limpiar búsqueda y filtros' }] : [],
+      title: searching ? t('noResults') : (options.emptyTitle ?? t('noData')),
+      description: searching ? t('noResultsHint') : (options.emptyDescription ?? t('noDataHint')),
+      actions: searching ? [{ id: 'clear', label: t('clearAll') }] : [],
     };
     if (empty) empty.update(next);
     else empty = createEmptyState(emptyHost, { ...next, onAction: (id) => id === 'clear' && clearAll() });
@@ -560,9 +727,9 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     page = Math.min(page, pages - 1);
     const from = count ? page * (pageSize || count) + 1 : 0;
     const to = pageSize ? Math.min(count, (page + 1) * pageSize) : count;
-    const text = count ? `${number.format(from)}–${number.format(to)} de ${number.format(count)}` : '0 resultados';
+    const text = count ? t('range', { from: number.format(from), to: number.format(to), total: number.format(count) }) : t('zeroResults');
     if (range.textContent !== text) range.textContent = text;
-    pageLabel.textContent = `${number.format(page + 1)} / ${number.format(pages)}`;
+    pageLabel.textContent = t('pageOf', { page: number.format(page + 1), pages: number.format(pages) });
     previous.disabled = page === 0;
     next.disabled = page >= pages - 1;
     pager.hidden = !pageSize || pages <= 1;
@@ -596,13 +763,13 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
       const same = bulkCount.textContent === text;
       if (!same && bulkShown && animate && !reduced()) keep(rollDigits(bulkCount, text, Number(text) > Number(bulkCount.textContent || 0) ? 1 : -1, 0.3));
       else bulkCount.textContent = text;
-      bulkText.textContent = count === 1 ? ' seleccionada' : ' seleccionadas';
+      bulkText.textContent = ` ${count === 1 ? t('selectedOne') : t('selectedMany')}`;
       // The whole page chosen and more beyond it: offer them all.
       const total = results().length;
       const pageIds = shown.map(idOf);
       const pageFull = pageIds.length > 0 && pageIds.every((id) => selection.has(id));
       bulkAll.hidden = !(pageFull && total > count);
-      bulkAll.textContent = `Seleccionar las ${number.format(total)}`;
+      bulkAll.textContent = t('selectAll', { total: number.format(total) });
     }
     if (show === bulkShown) return;
     bulkShown = show;
@@ -677,13 +844,13 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     selection = next;
     paintSelection(true);
     if (!same) {
-      status.textContent = selection.size ? plural(selection.size, 'fila seleccionada', 'filas seleccionadas') : 'Sin selección';
+      status.textContent = selection.size ? t(selection.size === 1 ? 'selectionOne' : 'selectionMany', { count: selection.size }) : t('selectionNone');
       if (notify) notifySelection();
     }
   };
   const announceResults = () => {
     const count = results().length;
-    status.textContent = plural(count, 'resultado', 'resultados');
+    status.textContent = t(count === 1 ? 'resultOne' : 'resultMany', { count });
   };
   const filtersChanged = (notify = true) => {
     page = 0;
@@ -719,7 +886,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     sort = column ? { key: column.key, direction: direction ?? 'asc' } : null;
     paintHead();
     render('reflow');
-    status.textContent = sort ? `Ordenado por ${column!.label}, ${sort.direction === 'asc' ? 'ascendente' : 'descendente'}` : 'Sin orden';
+    status.textContent = sort ? t('sorted', { column: column!.label, direction: t(sort.direction === 'asc' ? 'ascending' : 'descending') }) : t('unsorted');
     options.onSortChange?.(sort ? { ...sort } : null);
     root.dispatchEvent(new CustomEvent('mk:sort', { bubbles: true, detail: { sort: sort ? { ...sort } : null } }));
   };
@@ -730,7 +897,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     const forward = target > page;
     page = target;
     render(forward ? 'forward' : 'back');
-    status.textContent = `Página ${page + 1} de ${pages}`;
+    status.textContent = t('pageStatus', { page: page + 1, pages });
     options.onPageChange?.(page);
     root.dispatchEvent(new CustomEvent('mk:page', { bubbles: true, detail: { page } }));
   };
@@ -830,7 +997,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     return dialog;
   };
 
-  const sizeDialog = panelDialog('size', 'Filas por página');
+  const sizeDialog = panelDialog('size', t('rowsPerPage'));
   sizeDialog.className = 'mk-dialog mk-menu mk-dt-panel mk-dt-menu';
   const sizeItems = sizes.map((size) => {
     const item = el('button', 'data-mk-item');
@@ -854,7 +1021,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     const text = String(next);
     if (animate && next !== pageSize && !reduced()) keep(rollDigits(sizeValue, text, next > pageSize ? 1 : -1, 0.3));
     else sizeValue.textContent = text;
-    sizeButton.setAttribute('aria-label', `Filas por página: ${next}`);
+    sizeButton.setAttribute('aria-label', t('rowsPerPageValue', { size: next }));
     pageSize = next;
     page = 0;
     paintSize();
@@ -879,7 +1046,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   let rowMenu: ReturnType<typeof createMenu> | null = null;
   let menuRow: T | null = null;
   if (options.actions?.length) {
-    const dialog = panelDialog('menu', 'Acciones de la fila');
+    const dialog = panelDialog('menu', t('rowMenu'));
     dialog.className = 'mk-dialog mk-menu mk-dt-panel mk-dt-menu';
     for (const action of options.actions) {
       const item = el('button', 'data-mk-item', action.label);
@@ -913,9 +1080,11 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   };
 
   let columnsPanel: ReturnType<typeof createDialog> | null = null;
+  let columnsTitle: HTMLElement | null = null;
   if (columnsButton) {
-    const dialog = panelDialog('columns', 'Columnas');
-    const title = el('p', 'data-mk-dt-panel-title', 'Columnas visibles');
+    const dialog = panelDialog('columns', t('columns'));
+    const title = el('p', 'data-mk-dt-panel-title', t('columnsTitle'));
+    columnsTitle = title;
     const list = el('div', 'data-mk-dt-column-list');
     dialog.append(title, list);
     const fill = () => {
@@ -967,7 +1136,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   let filtersPanel: ReturnType<typeof createDialog> | null = null;
   let builder: ReturnType<typeof createFilterBuilder> | null = null;
   if (filtersButton) {
-    const dialog = panelDialog('filters', 'Filtros');
+    const dialog = panelDialog('filters', t('filters'));
     dialog.classList.add('mk-dt-filters');
     const holder = el('div', 'data-mk-dt-builder');
     holder.className = 'mk-filter-builder';
@@ -1014,7 +1183,37 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
       else keep(gsap.fromTo(table, { opacity: 0.6, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'power1.out', clearProps: 'opacity,filter' }));
     }
     const column = columns.find((each) => each.key === key)!;
-    status.textContent = `Columna ${column.label} ${visible ? 'visible' : 'oculta'}`;
+    status.textContent = t(visible ? 'columnShown' : 'columnHidden', { label: column.label });
+  };
+
+  /** New texts: the parts that hold fixed text are written again, the table is drawn again. */
+  const applyLabels = () => {
+    if (searchInput) {
+      if (typeof options.search !== 'string') searchInput.placeholder = t('searchPlaceholder');
+      searchInput.setAttribute('aria-label', t('search'));
+    }
+    const rename = (button: HTMLElement | null, text: string) => {
+      if (!button) return;
+      const span = button.querySelector<HTMLElement>(':scope > span:not([data-mk-dt-count])');
+      if (span) span.textContent = text;
+    };
+    rename(filtersButton, t('filters'));
+    rename(columnsButton, t('columns'));
+    clearText.textContent = t('clearFilters');
+    caption.textContent = options.caption ?? t('table');
+    scroll.setAttribute('aria-label', t('scrollable', { caption: options.caption ?? t('table') }));
+    sizeText.textContent = t('rows');
+    sizeButton.setAttribute('aria-label', t('rowsPerPageValue', { size: pageSize }));
+    pager.setAttribute('aria-label', t('pages'));
+    previous.setAttribute('aria-label', t('previousPage'));
+    next.setAttribute('aria-label', t('nextPage'));
+    bulk.setAttribute('aria-label', t('bulkActions'));
+    bulkClose.setAttribute('aria-label', t('clearSelection'));
+    const named: Record<string, string> = { size: t('rowsPerPage'), menu: t('rowMenu'), columns: t('columns'), filters: t('filters') };
+    for (const dialog of root.querySelectorAll<HTMLElement>('[data-mk-dt-panel]')) dialog.setAttribute('aria-label', named[dialog.dataset.mkDtPanel!] ?? '');
+    if (columnsTitle) columnsTitle.textContent = t('columnsTitle');
+    buildHead();
+    render();
   };
 
   buildHead();
@@ -1047,7 +1246,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
         selection = new Set([...selection].filter((id) => !gone.has(id)));
         render('reflow');
         if (had !== selection.size) notifySelection();
-        status.textContent = plural(ids.length, 'fila eliminada', 'filas eliminadas');
+        status.textContent = t(ids.length === 1 ? 'removedOne' : 'removedMany', { count: ids.length });
       };
       if (!leaving.length || reduced()) return apply();
       keep(gsap.to(leaving, { opacity: 0, x: -24, duration: 0.22, ease: 'power2.in', onComplete: apply }));
@@ -1074,6 +1273,14 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     },
     setColumnVisible,
     select: (ids) => setSelection(ids, false),
+    setDensity,
+    setStriped,
+    setDividers,
+    setLabels(next) {
+      if (scope.disposed) return;
+      labels = mergeLabels(next);
+      applyLabels();
+    },
     rowOf: (id) => rowOf(id) as HTMLTableRowElement | null,
     cellOf: (id, key) => [...(rowOf(id)?.cells ?? [])].find((cell) => cell.dataset.key === key) ?? null,
     refresh: () => render(),

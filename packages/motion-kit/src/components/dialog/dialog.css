@@ -1,23 +1,20 @@
-/* dialog — modal surface: 400 px, radius 40, tonal surface; full screen under 680 px. */
+/* dialog — modal surface: 400 px, radius 40, tonal surface; full screen under 680 px.
+   Every --mk-dialog-* variable is read where it is used with today's value as fallback, so it works set on the
+   <mk-dialog> element, on any ancestor or on :root. The size classes only change the fallback width. */
 .mk-dialog {
-  --mk-dialog-bg: var(--mk-surface-2);
-  --mk-dialog-radius: var(--mk-radius-dialog);
-  --mk-dialog-width: 400px;
-  --mk-dialog-padding: 24px;
-  --mk-dialog-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.35);
   /* The body's scroll-area bar keeps its ends clear of the rounded corners. */
-  --mk-scroll-inset: max(6px, calc(var(--mk-dialog-radius) * 0.6));
-  width: min(var(--mk-dialog-width), calc(100vw - 32px));
+  --mk-scroll-inset: max(6px, calc(var(--mk-dialog-radius, var(--mk-radius-dialog)) * 0.6));
+  width: min(var(--mk-dialog-width, var(--mk-dialog-size, 400px)), calc(100vw - 32px));
   max-width: none;
-  max-height: min(88dvh, calc(100dvh - 32px));
+  max-height: var(--mk-dialog-max-height, min(88dvh, calc(100dvh - 32px)));
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: 0;
-  border-radius: var(--mk-dialog-radius);
-  background: var(--mk-dialog-bg);
-  box-shadow: var(--mk-dialog-shadow);
-  color: var(--mk-text);
+  border: var(--mk-dialog-border, 0);
+  border-radius: var(--mk-dialog-radius, var(--mk-radius-dialog));
+  background: var(--mk-dialog-bg, var(--mk-surface-2));
+  box-shadow: var(--mk-dialog-shadow, 0 24px 64px -16px rgb(0 0 0 / 0.35));
+  color: var(--mk-dialog-color, var(--mk-text));
   font-family: var(--mk-font);
 }
 
@@ -27,20 +24,20 @@
 }
 
 .mk-dialog--sm {
-  --mk-dialog-width: 360px;
+  --mk-dialog-size: 360px;
 }
 
 .mk-dialog--lg {
-  --mk-dialog-width: 640px;
+  --mk-dialog-size: 640px;
 }
 
 .mk-dialog--xl {
-  --mk-dialog-width: 960px;
+  --mk-dialog-size: 960px;
 }
 
 .mk-dialog::backdrop {
-  background: color-mix(in srgb, var(--mk-scrim, #000) 32%, transparent);
-  backdrop-filter: blur(4px);
+  background: var(--mk-dialog-scrim, color-mix(in srgb, var(--mk-dialog-scrim-color, var(--mk-scrim, #000)) var(--mk-dialog-scrim-amount, 32%), transparent));
+  backdrop-filter: blur(var(--mk-dialog-backdrop-blur, 4px));
 }
 
 .mk-dialog[data-mk-backdrop='none']::backdrop {
@@ -55,7 +52,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: var(--mk-dialog-padding) var(--mk-dialog-padding) 12px;
+  padding: var(--mk-dialog-padding, 24px) var(--mk-dialog-padding, 24px) 12px;
+  border-bottom: var(--mk-dialog-header-divider, 0);
 }
 
 .mk-dialog [data-mk-part='header'] > :first-child {
@@ -65,17 +63,28 @@
 .mk-dialog [data-mk-part='title'] {
   margin: 0;
   font-family: var(--md-sys-typescale-headline-small-font);
-  font-size: var(--md-sys-typescale-headline-small-size);
+  font-size: var(--mk-dialog-title-size, var(--md-sys-typescale-headline-small-size));
   line-height: var(--md-sys-typescale-headline-small-line-height);
-  font-weight: var(--md-sys-typescale-headline-small-weight);
+  font-weight: var(--mk-dialog-title-weight, var(--md-sys-typescale-headline-small-weight));
   letter-spacing: -0.01em;
 }
 
 .mk-dialog [data-mk-part='description'] {
   margin: 4px 0 0;
-  color: var(--mk-muted);
+  color: var(--mk-dialog-muted, var(--mk-muted));
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+/* dividers: a hairline under the header and over the footer (--mk-dialog-header-divider / -footer-divider replace it). */
+.mk-dialog[data-mk-dividers] [data-mk-part='header'] {
+  border-bottom: var(--mk-dialog-header-divider, 1px solid var(--mk-dialog-divider, var(--mk-outline-soft)));
+  padding-bottom: 12px;
+}
+
+.mk-dialog[data-mk-dividers] [data-mk-part='footer'] {
+  border-top: var(--mk-dialog-footer-divider, 1px solid var(--mk-dialog-divider, var(--mk-outline-soft)));
+  padding-top: 12px;
 }
 
 .mk-dialog [data-mk-part='actions'] {
@@ -87,7 +96,7 @@
 .mk-dialog [data-mk-part='body'] {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 4px var(--mk-dialog-padding) var(--mk-dialog-padding);
+  padding: 4px var(--mk-dialog-padding, 24px) var(--mk-dialog-padding, 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -100,20 +109,21 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 12px var(--mk-dialog-padding) var(--mk-dialog-padding);
+  padding: 12px var(--mk-dialog-padding, 24px) var(--mk-dialog-padding, 24px);
+  border-top: var(--mk-dialog-footer-divider, 0);
 }
 
 .mk-dialog :is([data-mk-part='close'], [data-mk-part='handle']) {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--mk-dialog-close-size, 40px);
+  height: var(--mk-dialog-close-size, 40px);
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--mk-muted);
+  color: var(--mk-dialog-muted, var(--mk-muted));
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -121,8 +131,8 @@
 }
 
 .mk-dialog :is([data-mk-part='close'], [data-mk-part='handle']):hover {
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  color: var(--mk-text);
+  background: var(--mk-dialog-close-hover, color-mix(in srgb, currentColor 10%, transparent));
+  color: var(--mk-dialog-color, var(--mk-text));
 }
 
 .mk-dialog :is([data-mk-part='close'], [data-mk-part='handle']):focus-visible {
@@ -158,7 +168,7 @@
 .mk-dialog[data-mk-placement='side'] {
   position: fixed;
   inset: 8px 8px 8px auto;
-  width: min(440px, calc(100vw - 16px));
+  width: min(var(--mk-dialog-width, 440px), calc(100vw - 16px));
   height: calc(100dvh - 16px);
   max-height: none;
   margin: 0;
@@ -237,21 +247,20 @@ mk-dialog:not(:defined) {
   }
 
   .mk-dialog [data-mk-part='footer'] {
-    padding-bottom: calc(var(--mk-dialog-padding) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--mk-dialog-padding, 24px) + env(safe-area-inset-bottom));
   }
 }
 
 /* Sheet: pinned to the bottom, up to 720 px wide, rises from below. Also on phones. */
 .mk-dialog[data-mk-variant='sheet'] {
-  --mk-dialog-width: var(--mk-sheet-max-width, 720px);
   /* A modal <dialog> is inset: 0 — anchored only to the bottom, it takes its content's height. */
   inset: auto 0 0;
-  width: min(var(--mk-dialog-width), 100vw);
+  width: min(var(--mk-sheet-max-width, var(--mk-sheet-size, 720px)), 100vw);
   height: auto;
   max-height: calc(100dvh - 24px);
   margin: 0 auto;
   padding: 0 0 env(safe-area-inset-bottom);
-  border-radius: var(--mk-dialog-radius) var(--mk-dialog-radius) 0 0;
+  border-radius: var(--mk-dialog-radius, var(--mk-radius-dialog)) var(--mk-dialog-radius, var(--mk-radius-dialog)) 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

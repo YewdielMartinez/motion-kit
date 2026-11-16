@@ -15,7 +15,7 @@ import {
 } from 'react';
 import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
 import { MkIcon } from '../icon';
-import { createDialog, type DialogInstance, type DialogOptions } from './engine';
+import { createDialog, type DialogInstance, type DialogLabels, type DialogOptions } from './engine';
 
 export { MkIcon };
 
@@ -28,7 +28,12 @@ export interface SurfaceContextValue<I> {
   origin: MutableRefObject<HTMLElement | null>;
   instance: MutableRefObject<I | null>;
   options: SurfaceOptions;
+  /** Texts of the close button and the float handle (changed in place, never rebuilds the engine). */
+  labels?: DialogLabels;
 }
+
+/** The close label of the surrounding Root (Dialog or Drawer), for `<Close>`. */
+export const SurfaceLabelsContext = createContext<DialogLabels | undefined>(undefined);
 
 export interface SurfaceRootProps extends SurfaceOptions {
   open?: boolean;
@@ -38,7 +43,7 @@ export interface SurfaceRootProps extends SurfaceOptions {
 }
 
 /** Open state (controlled or not) shared by a surface's parts. Used by Dialog and Menu. */
-export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpenChange, children: _children, ...options }: SurfaceRootProps): SurfaceContextValue<I> {
+export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpenChange, children: _children, labels, ...options }: SurfaceRootProps): SurfaceContextValue<I> {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = controlled ?? uncontrolled;
   const current = useLatest(open);
@@ -58,7 +63,11 @@ export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpe
   const optionKey = JSON.stringify(options);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stable = useMemo(() => options, [optionKey]);
-  return useMemo(() => ({ open, setOpen, origin, instance, options: stable }), [open, setOpen, stable]);
+  // Same texts in a new object are the same labels.
+  const labelsKey = JSON.stringify(labels ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stableLabels = useMemo(() => labels, [labelsKey]);
+  return useMemo(() => ({ open, setOpen, origin, instance, options: stable, labels: stableLabels }), [open, setOpen, stable, stableLabels]);
 }
 
 const DialogContext = createContext<SurfaceContextValue<DialogInstance> | null>(null);
@@ -71,7 +80,11 @@ function useDialogContext(part: string) {
 
 function Root(props: SurfaceRootProps) {
   const value = useSurfaceRoot<DialogInstance>(props);
-  return <DialogContext.Provider value={value}>{props.children}</DialogContext.Provider>;
+  return (
+    <DialogContext.Provider value={value}>
+      <SurfaceLabelsContext.Provider value={value.labels}>{props.children}</SurfaceLabelsContext.Provider>
+    </DialogContext.Provider>
+  );
 }
 
 /** A button that opens the dialog and is the shape it grows from. */
@@ -97,6 +110,8 @@ function Trigger({ onClick, children, ...props }: ButtonHTMLAttributes<HTMLButto
 
 export interface DialogContentProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open'> {
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** A hairline under the header and over the footer (colour: --mk-dialog-divider). */
+  dividers?: boolean;
   /** Skip the base class (style it yourself). */
   unstyled?: boolean;
 }
@@ -114,7 +129,7 @@ export function useSurfaceEngine<I extends DialogInstance>(
   useIsomorphicLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const created = create(dialog, { ...context.options, triggers: false, onClose: () => setOpen.current(false) });
+    const created = create(dialog, { ...context.options, labels: context.labels, triggers: false, onClose: () => setOpen.current(false) });
     context.instance.current = created;
     if (context.open) created.open(context.origin.current ?? undefined);
     return () => {
@@ -124,6 +139,10 @@ export function useSurfaceEngine<I extends DialogInstance>(
     // The engine is rebuilt only when its options change; open state is followed below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [context.options]);
+  // New texts reach the running engine in place.
+  useIsomorphicLayoutEffect(() => {
+    context.instance.current?.setLabels?.(context.labels ?? {});
+  }, [context.labels, context.instance]);
   useIsomorphicLayoutEffect(() => {
     const instance = context.instance.current;
     if (!instance) return;
@@ -135,12 +154,12 @@ export function useSurfaceEngine<I extends DialogInstance>(
   return ref;
 }
 
-function Content({ size = 'md', unstyled, className, children, ...props }: DialogContentProps) {
+function Content({ size = 'md', dividers, unstyled, className, children, ...props }: DialogContentProps) {
   const context = useDialogContext('Content');
   const ref = useSurfaceEngine(context, createDialog);
   const classes = [unstyled ? null : 'mk-dialog', !unstyled && size !== 'md' ? `mk-dialog--${size}` : null, className].filter(Boolean).join(' ');
   return (
-    <dialog ref={ref} className={classes || undefined} {...props}>
+    <dialog ref={ref} className={classes || undefined} data-mk-dividers={dividers ? '' : undefined} {...props}>
       {children}
     </dialog>
   );
@@ -156,9 +175,10 @@ const partOf = (name: string) =>
     );
   };
 
-function Close({ children, label = 'Cerrar', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label?: string }) {
+function Close({ children, label, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label?: string }) {
+  const labels = useContext(SurfaceLabelsContext);
   return (
-    <button type="button" data-mk-part="close" aria-label={children ? undefined : label} {...props}>
+    <button type="button" data-mk-part="close" aria-label={children ? undefined : (label ?? labels?.close ?? 'Cerrar')} {...props}>
       {children ?? <MkIcon name="close" />}
     </button>
   );

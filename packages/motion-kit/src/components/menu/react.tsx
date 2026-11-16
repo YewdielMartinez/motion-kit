@@ -4,7 +4,7 @@ import { createContext, useContext, useRef, type ButtonHTMLAttributes, type Dial
 import { useLatest } from '../../react/use-recipe';
 import { useSurfaceEngine, useSurfaceRoot, type SurfaceContextValue, type SurfaceRootProps } from '../dialog/react';
 import type { AnchorPlacement } from '../../motion/anchor';
-import { createMenu, type MenuInstance } from './engine';
+import { createMenu, type MenuDensity, type MenuInstance } from './engine';
 
 interface MenuContextValue extends SurfaceContextValue<MenuInstance> {
   ticket: boolean;
@@ -55,7 +55,12 @@ function Trigger({ onClick, children, ...props }: ButtonHTMLAttributes<HTMLButto
   );
 }
 
-function Content({ className, children, ...props }: Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open'>) {
+export interface MenuContentProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open'> {
+  /** 'compact' makes the options 36 px tall instead of 48 (changes in place). */
+  density?: MenuDensity;
+}
+
+function Content({ density, className, children, ...props }: MenuContentProps) {
   const context = useMenuContext('Content');
   const closeOnSelect = useRef(context.closeOnSelect);
   closeOnSelect.current = context.closeOnSelect;
@@ -64,7 +69,7 @@ function Content({ className, children, ...props }: Omit<DialogHTMLAttributes<HT
     createMenu(dialog, { ...options, ticket: context.ticket, closeOnSelect: closeOnSelect.current, onSelect: (value, item) => context.onSelect.current?.(value, item) }),
   );
   return (
-    <dialog ref={ref} className={['mk-dialog mk-menu', className].filter(Boolean).join(' ')} {...props}>
+    <dialog ref={ref} data-mk-density={density === 'compact' ? 'compact' : undefined} className={['mk-dialog mk-menu', className].filter(Boolean).join(' ')} {...props}>
       {children}
     </dialog>
   );

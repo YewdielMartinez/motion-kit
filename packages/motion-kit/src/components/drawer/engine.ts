@@ -41,6 +41,7 @@ export function createDrawer(dialog: HTMLElement | null, options: DrawerOptions 
     toggle: surface.toggle,
     float() {},
     dock() {},
+    setLabels: (labels) => surface.setLabels?.(labels),
     get isOpen() {
       return surface.isOpen;
     },

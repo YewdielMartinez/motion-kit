@@ -71,14 +71,60 @@ export function backdropVeil(surface: HTMLElement): HTMLElement {
   return veil;
 }
 
+/**
+ * The custom properties (`--mk-*`) an app set on the surface or on an ancestor below <body> (inline or in a rule
+ * that matches one of them). The copy of a closing surface lives in <body>, so it would lose them.
+ */
+function variablesAbove(surface: HTMLElement): string[] {
+  const chain: Element[] = [];
+  for (let element: Element | null = surface; element && element !== document.body && element !== document.documentElement; element = element.parentElement) chain.push(element);
+  const names = new Set<string>();
+  for (const element of chain) {
+    const inline = (element as HTMLElement).style;
+    if (inline) for (let i = 0; i < inline.length; i += 1) if (inline[i].startsWith('--mk-')) names.add(inline[i]);
+  }
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of Array.from(rules)) {
+      const style = (rule as CSSStyleRule).style;
+      if (style && typeof (rule as CSSStyleRule).selectorText === 'string') {
+        const own: string[] = [];
+        for (let i = 0; i < style.length; i += 1) if (style[i].startsWith('--mk-')) own.push(style[i]);
+        if (own.length && chain.some((element) => {
+          try {
+            return element.matches((rule as CSSStyleRule).selectorText);
+          } catch {
+            return false;
+          }
+        })) for (const name of own) names.add(name);
+      }
+      const inner = (rule as CSSGroupingRule).cssRules;
+      if (inner) visit(inner);
+    }
+  };
+  if (typeof document !== 'undefined' && chain.length) {
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        visit(sheet.cssRules);
+      } catch {
+        // A cross-origin sheet cannot be read.
+      }
+    }
+  }
+  return [...names];
+}
+
 export function ghostOf(surface: HTMLElement): HTMLElement | null {
   const rect = surface.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return null;
   const style = getComputedStyle(surface);
   const ghost = document.createElement('div');
   ghost.className = surface.className;
+  for (const name of variablesAbove(surface)) {
+    const value = style.getPropertyValue(name);
+    if (value) ghost.style.setProperty(name, value);
+  }
   // These selectors define the surface's height, corners and part layout.
-  for (const name of ['data-mk-placement', 'data-mk-drawer', 'data-mk-variant']) {
+  for (const name of ['data-mk-placement', 'data-mk-drawer', 'data-mk-variant', 'data-mk-density', 'data-mk-dividers']) {
     const value = surface.getAttribute(name);
     if (value !== null) ghost.setAttribute(name, value);
   }

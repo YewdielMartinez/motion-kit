@@ -6,7 +6,12 @@ const DEFAULTS: Record<string, Partial<AiMascotOptions>> = {
   state: { state: 'idle' },
   level: { level: 0 },
   size: { size: null },
+  character: { character: 'jelly' },
+  palette: { palette: null },
   colors: { colors: null },
+  wobble: { wobble: 1 },
+  glow: { glow: 1 },
+  speed: { speed: 1 },
   interactive: { interactive: false },
   follow: { follow: true },
   blink: { blink: true },
@@ -14,7 +19,8 @@ const DEFAULTS: Record<string, Partial<AiMascotOptions>> = {
 };
 
 /**
- * <mk-ai-mascot class="mk-ai-mascot" state="thinking" size="96" interactive></mk-ai-mascot>
+ * <mk-ai-mascot class="mk-ai-mascot" state="thinking" size="96" palette="candy" interactive></mk-ai-mascot>
+ * character="jelly" (default) | "blob"; palette="aurora|candy|citrus|ocean|ember|theme"; wobble, glow, speed.
  * Every attribute changes the running mascot in place: the pose retargets, it never restarts.
  * element.setLevel(n) / element.poke(). Emits mk:state ({state, previous}) and mk:poke ({state}).
  */
@@ -23,7 +29,12 @@ export class MkAiMascotElement extends MkElement<AiMascotInstance> {
     state: 'string',
     level: 'number',
     size: 'number',
+    character: 'string',
+    palette: 'string',
     colors: 'json',
+    wobble: 'number',
+    glow: 'number',
+    speed: 'number',
     interactive: 'boolean',
     follow: 'boolean',
     blink: 'boolean',

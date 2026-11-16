@@ -82,12 +82,24 @@ export interface DialogInstance extends Instance {
   toggle(origin?: HTMLElement | null): void;
   float(): void;
   dock(): void;
+  /** New texts for the close button and the float handle; open or not, applied in place (missing ones keep the default). */
+  setLabels?(labels: DialogLabels): void;
   readonly isOpen: boolean;
   readonly isFloating: boolean;
   readonly element: HTMLElement;
 }
 
-const DEFAULT_LABELS: Required<DialogLabels> = { close: 'Cerrar', float: 'Ventana flotante', dock: 'Volver a su sitio' };
+export const DEFAULT_DIALOG_LABELS: Required<DialogLabels> = { close: 'Cerrar', float: 'Ventana flotante', dock: 'Volver a su sitio' };
+
+/** The defaults with the texts given (empty or non-text entries are ignored). */
+export function fillDialogLabels(labels?: DialogLabels | null): Required<DialogLabels> {
+  const filled = { ...DEFAULT_DIALOG_LABELS };
+  for (const key of Object.keys(filled) as (keyof DialogLabels)[]) {
+    const value = labels?.[key];
+    if (typeof value === 'string' && value) filled[key] = value;
+  }
+  return filled;
+}
 const FIELDS = '[autofocus], input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)';
 const CORNERS = ['tl', 'tr', 'bl', 'br'] as const;
 let uid = 0;
@@ -111,7 +123,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     triggers = true,
     modal = true,
   } = options;
-  const labels = { ...DEFAULT_LABELS, ...options.labels };
+  const labels = fillDialogLabels(options.labels);
   const liquid = variant === 'liquid';
   const sheet = variant === 'sheet';
   const drawer = variant === 'drawer';
@@ -150,9 +162,8 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     scope.attr(dialog, 'aria-describedby', description.id);
   }
   const closeButton = part(dialog, 'close');
-  if (closeButton && !closeButton.hasAttribute('aria-label') && !closeButton.textContent?.trim()) {
-    scope.attr(closeButton, 'aria-label', labels.close);
-  }
+  const namesClose = Boolean(closeButton && !closeButton.hasAttribute('aria-label') && !closeButton.textContent?.trim());
+  if (closeButton && namesClose) scope.attr(closeButton, 'aria-label', labels.close);
   const handle = floatKey ? part(dialog, 'handle') : null;
   if (handle) {
     scope.attr(handle, 'data-mk-no-drag', '');
@@ -515,6 +526,11 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     toggle: (origin?: HTMLElement | null) => (isOpen ? close() : open(origin)),
     float: lift,
     dock,
+    setLabels(next: DialogLabels) {
+      Object.assign(labels, fillDialogLabels(next));
+      if (closeButton && namesClose) closeButton.setAttribute('aria-label', labels.close);
+      if (handle) handle.setAttribute('aria-label', floating ? labels.dock : labels.float);
+    },
     get isOpen() {
       return isOpen;
     },

@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Menu } from '@yewdiel21/motion-kit/react';
+import { useCustomize } from '../../lib/use-customize';
 
 export default function Demo() {
   const [chosen, setChosen] = useState<string | null>(null);
+  const c = useCustomize();
   return (
     <div className="demo-stack">
-      <Menu.Root onSelect={(value) => setChosen(value)}>
+      <Menu.Root onSelect={(value) => setChosen(value)} placement={c.placement as never}>
         <Menu.Trigger className="mk-button mk-button--tonal">
           <span className="mk-icon">sort</span>Ordenar
         </Menu.Trigger>
-        <Menu.Content aria-label="Ordenar">
+        <Menu.Content aria-label="Ordenar" data-customize-target="" density={c.density as 'comfortable' | 'compact' | undefined}>
           <Menu.Item value="fecha">
             <span className="mk-icon">event</span>Por fecha
           </Menu.Item>

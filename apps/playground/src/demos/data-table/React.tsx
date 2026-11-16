@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DataTable, type DataColumn } from '@yewdiel21/motion-kit/react';
+import { useCustomize } from '../../lib/use-customize';
 import '../_shared/ui-demo.css';
 
 type Member = { id: string; nombre: string; rol: string; equipo: string; activo: boolean; alta: string; proyectos: number };
@@ -41,6 +42,7 @@ const fetchMembers = () =>
   );
 
 export default function Demo() {
+  const c = useCustomize();
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [chosen, setChosen] = useState(0);
@@ -64,6 +66,10 @@ export default function Demo() {
         columns={COLUMNS}
         rows={members}
         loading={loading}
+        data-customize-target
+        density={(c.density as 'compact' | 'regular' | 'spacious' | undefined) ?? 'regular'}
+        striped={(c.striped as boolean | undefined) ?? false}
+        dividers={(c.dividers as boolean | undefined) ?? true}
         caption="Equipo"
         pageSize={5}
         pageSizes={[5, 10]}

@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { Dialog } from '@yewdiel21/motion-kit/react';
+import { useCustomize } from '../../lib/use-customize';
 
 export default function Demo() {
   const [saved, setSaved] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const c = useCustomize();
   return (
     <div className="demo-stack">
-      <Dialog.Root onOpenChange={(open) => open && setSaved(null)}>
+      <Dialog.Root onOpenChange={(open) => open && setSaved(null)} labels={{ close: (c.closeLabel as string) || undefined }}>
         <Dialog.Trigger className="mk-button mk-button--primary">
           <span className="mk-icon">add</span>Nueva tarea
         </Dialog.Trigger>
-        <Dialog.Content>
+        <Dialog.Content data-customize-target="" size={(c.size as 'sm' | 'md' | 'lg' | 'xl') ?? 'md'} dividers={Boolean(c.dividers)}>
           <Dialog.Header>
             <div>
               <Dialog.Title>Nueva tarea</Dialog.Title>

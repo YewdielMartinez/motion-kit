@@ -45,7 +45,14 @@ export interface MultiSelectLabels {
   added?: string;
   /** Announced when an option is removed (default '{label} quitada. {count} seleccionadas.'). */
   removed?: string;
+  /** Search placeholder when `placeholder` is not given (default 'Buscar…'). */
+  search?: string;
+  /** Accessible name when `label` and an authored label are missing (default 'Selección'). */
+  name?: string;
 }
+
+export type MultiSelectSize = 'sm' | 'md' | 'lg';
+export type MultiSelectVariant = 'filled' | 'outlined';
 
 export interface MultiSelectOptions {
   /** The options; without them, an authored <select multiple> gives them. */
@@ -62,6 +69,10 @@ export interface MultiSelectOptions {
   /** Close the list after each choice (default false). */
   closeOnSelect?: boolean;
   disabled?: boolean;
+  /** Field height and type: 'sm' (36 px), 'md' (44 px, default) or 'lg' (52 px). */
+  size?: MultiSelectSize;
+  /** 'filled' (default, a tonal fill) or 'outlined' (no fill, a hairline). */
+  variant?: MultiSelectVariant;
   /** Texts for another language (see MultiSelectLabels). */
   labels?: MultiSelectLabels;
   onChange?: (values: string[]) => void;
@@ -70,6 +81,12 @@ export interface MultiSelectOptions {
 export interface MultiSelectInstance extends Instance {
   setValue(values: string[], notify?: boolean): void;
   setOptions(options: MultiSelectOption[]): void;
+  /** Change the size in place. */
+  setSize(size: MultiSelectSize): void;
+  /** Change the variant in place. */
+  setVariant(variant: MultiSelectVariant): void;
+  /** Change the texts in place (chips, clear button, placeholder, announcements, empty list). */
+  setLabels(labels: MultiSelectLabels): void;
   open(): void;
   close(): void;
   readonly value: string[];
@@ -91,7 +108,7 @@ const readSelect = (select: HTMLSelectElement): MultiSelectOption[] =>
   }));
 
 export function createMultiSelect(root: HTMLElement | null, settings: MultiSelectOptions = {}): MultiSelectInstance {
-  if (!root) return inert({ setValue() {}, setOptions() {}, open() {}, close() {}, value: [] });
+  if (!root) return inert({ setValue() {}, setOptions() {}, setSize() {}, setVariant() {}, setLabels() {}, open() {}, close() {}, value: [] });
   registerMotion();
   const scope = createScope();
   const select = root.querySelector<HTMLSelectElement>('select[multiple]');
@@ -99,7 +116,11 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
   const max = Number.isFinite(settings.max) && settings.max! > 0 ? Math.floor(settings.max!) : Infinity;
   const known = (value: string) => all.some((option) => option.value === value);
   let value: string[] = (settings.value ?? (select ? [...select.selectedOptions].map((option) => option.value) : [])).filter(known).slice(0, max);
-  const labelText = settings.label ?? root.querySelector('label')?.textContent?.trim() ?? select?.getAttribute('aria-label') ?? 'Selección';
+  let labels: MultiSelectLabels = { ...settings.labels };
+  const authoredLabel = settings.label ?? root.querySelector('label')?.textContent?.trim() ?? select?.getAttribute('aria-label') ?? undefined;
+  const nameText = () => authoredLabel ?? labels.name ?? 'Selección';
+  const searchText = () => settings.placeholder ?? labels.search ?? 'Buscar…';
+  const labelText = nameText();
 
   if (select) {
     // The native select keeps posting the value; it is synced and out of sight.
@@ -110,7 +131,6 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
     scope.add(() => [...select.options].forEach((option, i) => (option.selected = before[i] ?? false)));
   }
 
-  const labels = settings.labels ?? {};
   const field = document.createElement('div');
   field.dataset.mkMsField = '';
   const chips = createChips({
@@ -128,7 +148,7 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
   input.setAttribute('aria-label', labelText);
   input.autocomplete = 'off';
   input.spellcheck = false;
-  input.placeholder = settings.placeholder ?? 'Buscar…';
+  input.placeholder = searchText();
   input.disabled = Boolean(settings.disabled);
   const clear = document.createElement('button');
   clear.type = 'button';
@@ -154,17 +174,23 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
   scope.attr(root, 'data-mk-open', null);
   scope.attr(root, 'data-mk-has-value', null);
   scope.attr(root, 'data-mk-ready', '');
+  const setSize = (size: MultiSelectSize | undefined) => scope.attr(root, 'data-mk-size', size === 'sm' || size === 'lg' ? size : null);
+  const setVariant = (variant: MultiSelectVariant | undefined) => scope.attr(root, 'data-mk-variant', variant === 'outlined' ? variant : null);
+  setSize(settings.size);
+  setVariant(settings.variant);
 
-  const listbox = createListbox({
+  // The listbox reads `emptyLabel` when it renders, so setLabels() can change it on this same object.
+  const listboxOptions = {
     input,
     anchor: field,
     host: root,
     multiselectable: true,
     label: labelText,
     emptyLabel: labels.noResults,
-    isSelected: (option) => value.includes(option),
-    onPick: (option) => toggle(option.value, !value.includes(option.value), true),
-  });
+    isSelected: (option: string) => value.includes(option),
+    onPick: (option: ListboxOption) => toggle(option.value, !value.includes(option.value), true),
+  };
+  const listbox = createListbox(listboxOptions);
   scope.add(() => listbox.destroy());
 
   const labelOf = (option: string) => all.find((entry) => entry.value === option)?.label ?? option;
@@ -176,7 +202,7 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
   const sync = (animate: boolean) => {
     chips.set(value.map((option): ChipItem => ({ value: option, label: labelOf(option) })), animate);
     root.toggleAttribute('data-mk-has-value', value.length > 0);
-    input.placeholder = value.length ? '' : (settings.placeholder ?? 'Buscar…');
+    input.placeholder = value.length ? '' : searchText();
     if (select) for (const option of select.options) option.selected = value.includes(option.value);
     else if (settings.name) {
       hiddenHost.replaceChildren(
@@ -314,6 +340,26 @@ export function createMultiSelect(root: HTMLElement | null, settings: MultiSelec
       all = [...next];
       value = value.filter(known);
       sync(false);
+    },
+    setSize(size) {
+      if (!scope.disposed) setSize(size);
+    },
+    setVariant(variant) {
+      if (!scope.disposed) setVariant(variant);
+    },
+    setLabels(next) {
+      if (scope.disposed) return;
+      labels = { ...next };
+      const name = nameText();
+      input.setAttribute('aria-label', name);
+      root.querySelector('[role="listbox"]')?.setAttribute('aria-label', name);
+      clear.setAttribute('aria-label', labels.clearAll ?? 'Quitar todo');
+      listboxOptions.emptyLabel = labels.noResults;
+      input.placeholder = value.length ? '' : searchText();
+      for (const chip of chips.element.querySelectorAll<HTMLElement>('[data-mk-chip]')) {
+        chip.querySelector('[data-mk-chip-remove]')?.setAttribute('aria-label', fill(labels.remove ?? 'Quitar {label}', { label: labelOf(chip.dataset.value ?? '') }));
+      }
+      if (listbox.isOpen) listbox.show(listed(), input.value);
     },
     open,
     close,

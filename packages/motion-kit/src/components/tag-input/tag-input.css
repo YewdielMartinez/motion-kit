@@ -1,5 +1,8 @@
 /* tag-input — a 12 px field on surface-3 with 8 px chips and the input; the reason a tag was refused sits under it in
-   the error colour. The chips and the listbox rules below are shared with multi-select (each stylesheet works alone). */
+   the error colour. The chips and the listbox rules below are shared with multi-select (each stylesheet works alone).
+   Restyle the field with --mk-tag-input-min-height / -radius / -padding / -gap / -bg / -color / -font-size / -ring /
+   -border (outlined) / -placeholder / -error (message and ring); the chips with --mk-chip-*, the suggestions with
+   --mk-listbox-*. Each falls back to today's value. */
 .mk-tag-input,
 mk-tag-input {
   display: block;
@@ -10,23 +13,24 @@ mk-tag-input {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--mk-tag-input-gap, 0.35rem);
   box-sizing: border-box;
-  min-height: 2.75rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: 12px;
-  background: var(--mk-surface-3);
-  color: var(--mk-text);
+  min-height: var(--mk-tag-input-min-height, 2.75rem);
+  padding: var(--mk-tag-input-padding, 0.35rem 0.5rem);
+  border-radius: var(--mk-tag-input-radius, 12px);
+  background: var(--mk-tag-input-bg, var(--mk-surface-3));
+  color: var(--mk-tag-input-color, var(--mk-text));
+  font-size: var(--mk-tag-input-font-size, inherit);
   cursor: text;
   transition: box-shadow 0.2s ease;
 }
 
 [data-mk-tag-field]:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+  box-shadow: 0 0 0 3px var(--mk-tag-input-ring, color-mix(in srgb, var(--mk-accent) 35%, transparent));
 }
 
 [data-mk-tag-field]:has([aria-invalid='true']) {
-  box-shadow: 0 0 0 2px var(--mk-error, #c62828);
+  box-shadow: 0 0 0 2px var(--mk-tag-input-error, var(--mk-error, #c62828));
 }
 
 [data-mk-tag-input] {
@@ -42,17 +46,63 @@ mk-tag-input {
 }
 
 [data-mk-tag-input]::placeholder {
-  color: var(--mk-muted);
+  color: var(--mk-tag-input-placeholder, var(--mk-muted));
 }
 
 [data-mk-tag-error] {
   margin: 0.4rem 0 0;
-  color: var(--mk-error, #c62828);
+  color: var(--mk-tag-input-error, var(--mk-error, #c62828));
   font-size: 0.8125rem;
 }
 
 [data-mk-tag-error][hidden] {
   display: none;
+}
+
+/* Sizes (md is the default above) and the outlined variant: no fill, a hairline in --mk-tag-input-border. */
+:is(.mk-tag-input, mk-tag-input)[data-mk-size='sm'] [data-mk-tag-field] {
+  min-height: var(--mk-tag-input-min-height, 2.25rem);
+  padding: var(--mk-tag-input-padding, 0.25rem 0.4rem);
+  font-size: var(--mk-tag-input-font-size, 0.8125rem);
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-size='sm'] [data-mk-chip] {
+  height: var(--mk-chip-height, 1.5rem);
+  font-size: var(--mk-chip-font-size, 0.75rem);
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-size='sm'] [data-mk-tag-input] {
+  height: 1.5rem;
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-size='lg'] [data-mk-tag-field] {
+  min-height: var(--mk-tag-input-min-height, 3.25rem);
+  padding: var(--mk-tag-input-padding, 0.45rem 0.65rem);
+  font-size: var(--mk-tag-input-font-size, 1rem);
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-size='lg'] [data-mk-chip] {
+  height: var(--mk-chip-height, 2rem);
+  font-size: var(--mk-chip-font-size, 0.875rem);
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-size='lg'] [data-mk-tag-input] {
+  height: 2rem;
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-variant='outlined'] [data-mk-tag-field] {
+  background: var(--mk-tag-input-bg, transparent);
+  box-shadow: inset 0 0 0 1px var(--mk-tag-input-border, var(--mk-outline));
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-variant='outlined'] [data-mk-tag-field]:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--mk-tag-input-border, var(--mk-outline)),
+    0 0 0 3px var(--mk-tag-input-ring, color-mix(in srgb, var(--mk-accent) 35%, transparent));
+}
+
+:is(.mk-tag-input, mk-tag-input)[data-mk-variant='outlined'] [data-mk-tag-field]:has([aria-invalid='true']) {
+  box-shadow: 0 0 0 2px var(--mk-tag-input-error, var(--mk-error, #c62828));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -61,7 +111,8 @@ mk-tag-input {
   }
 }
 
-/* Chips (core/chips.ts): 8 px, accent-soft, a round remove button; the armed one (next Backspace) gets a ring. */
+/* Chips (core/chips.ts): 8 px, accent-soft, a round remove button; the armed one (next Backspace) gets a ring.
+   Restyle with --mk-chip-height / -radius / -padding / -gap / -bg / -color / -font-size / -font-weight / -ring. */
 [data-mk-chips] {
   display: contents;
   margin: 0;
@@ -73,17 +124,17 @@ mk-tag-input {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 0.15rem;
+  gap: var(--mk-chip-gap, 0.15rem);
   box-sizing: border-box;
   max-width: 100%;
-  height: 1.75rem;
-  padding: 0 0.2rem 0 0.6rem;
+  height: var(--mk-chip-height, 1.75rem);
+  padding: var(--mk-chip-padding, 0 0.2rem 0 0.6rem);
   overflow: hidden;
-  border-radius: 8px;
-  background: var(--mk-accent-soft);
-  color: var(--mk-on-accent-soft, var(--mk-text));
-  font-size: 0.8125rem;
-  font-weight: 500;
+  border-radius: var(--mk-chip-radius, 8px);
+  background: var(--mk-chip-bg, var(--mk-accent-soft));
+  color: var(--mk-chip-color, var(--mk-on-accent-soft, var(--mk-text)));
+  font-size: var(--mk-chip-font-size, 0.8125rem);
+  font-weight: var(--mk-chip-font-weight, 500);
   white-space: nowrap;
   outline: none;
   transition: box-shadow 0.2s ease;
@@ -96,7 +147,7 @@ mk-tag-input {
 
 [data-mk-chip]:focus-visible,
 [data-mk-chip][data-mk-armed] {
-  box-shadow: 0 0 0 2px var(--mk-accent);
+  box-shadow: 0 0 0 2px var(--mk-chip-ring, var(--mk-accent));
 }
 
 [data-mk-chip-remove] {
@@ -120,22 +171,24 @@ mk-tag-input {
   opacity: 1;
 }
 
-/* Listbox (core/listbox.ts): a 16 px panel in the top layer under the field; the active option sits on a pill. */
+/* Listbox (core/listbox.ts): a 16 px panel in the top layer under the field; the active option sits on a pill.
+   Restyle with --mk-listbox-bg / -color / -radius / -border / -shadow / -padding / -max-height / -font-size / -pill /
+   -pill-radius / -option-height / -option-radius / -check / -check-color / -mark / -muted. */
 [data-mk-listbox] {
   position: fixed;
   inset: auto;
   z-index: 2147482000;
   box-sizing: border-box;
-  max-height: min(18rem, 50vh);
+  max-height: var(--mk-listbox-max-height, min(18rem, 50vh));
   margin: 0;
-  padding: 0.35rem;
+  padding: var(--mk-listbox-padding, 0.35rem);
   overflow: auto;
-  border: 1px solid var(--mk-outline-soft);
-  border-radius: 16px;
-  background: var(--mk-surface-1);
-  color: var(--mk-text);
-  box-shadow: 0 16px 40px -14px color-mix(in srgb, var(--mk-shadow-color, #000) 35%, transparent);
-  font: 0.9375rem/1.3 var(--mk-font, system-ui, sans-serif);
+  border: 1px solid var(--mk-listbox-border, var(--mk-outline-soft));
+  border-radius: var(--mk-listbox-radius, 16px);
+  background: var(--mk-listbox-bg, var(--mk-surface-1));
+  color: var(--mk-listbox-color, var(--mk-text));
+  box-shadow: var(--mk-listbox-shadow, 0 16px 40px -14px color-mix(in srgb, var(--mk-shadow-color, #000) 35%, transparent));
+  font: var(--mk-listbox-font-size, 0.9375rem) / 1.3 var(--mk-font, system-ui, sans-serif);
   overscroll-behavior: contain;
 }
 
@@ -151,11 +204,11 @@ mk-tag-input {
 
 [data-mk-listbox-pill] {
   position: absolute;
-  top: 0.35rem;
-  right: 0.35rem;
-  left: 0.35rem;
-  border-radius: 10px;
-  background: var(--mk-accent-soft);
+  top: var(--mk-listbox-padding, 0.35rem);
+  right: var(--mk-listbox-padding, 0.35rem);
+  left: var(--mk-listbox-padding, 0.35rem);
+  border-radius: var(--mk-listbox-pill-radius, 10px);
+  background: var(--mk-listbox-pill, var(--mk-accent-soft));
   opacity: 0;
   pointer-events: none;
 }
@@ -166,15 +219,15 @@ mk-tag-input {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 2.5rem;
+  min-height: var(--mk-listbox-option-height, 2.5rem);
   padding: 0 0.75rem;
-  border-radius: 10px;
+  border-radius: var(--mk-listbox-option-radius, 10px);
   cursor: pointer;
   user-select: none;
 }
 
 [data-mk-option][aria-disabled='true'] {
-  color: var(--mk-muted);
+  color: var(--mk-listbox-muted, var(--mk-muted));
   cursor: not-allowed;
   opacity: 0.55;
 }
@@ -190,13 +243,13 @@ mk-tag-input {
   color: inherit;
   font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--mk-accent);
+  text-decoration-color: var(--mk-listbox-mark, var(--mk-accent));
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 
 [data-mk-option-hint] {
-  color: var(--mk-muted);
+  color: var(--mk-listbox-muted, var(--mk-muted));
   font-size: 0.8125rem;
 }
 
@@ -213,14 +266,14 @@ mk-tag-input {
 }
 
 [data-mk-option][aria-selected='true'] [data-mk-option-check] {
-  border-color: var(--mk-accent);
-  background: var(--mk-accent);
-  color: var(--mk-on-accent);
+  border-color: var(--mk-listbox-check, var(--mk-accent));
+  background: var(--mk-listbox-check, var(--mk-accent));
+  color: var(--mk-listbox-check-color, var(--mk-on-accent));
 }
 
 [data-mk-listbox-group] {
   padding: 0.6rem 0.75rem 0.25rem;
-  color: var(--mk-muted);
+  color: var(--mk-listbox-muted, var(--mk-muted));
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -229,7 +282,7 @@ mk-tag-input {
 
 [data-mk-listbox-empty] {
   padding: 0.75rem;
-  color: var(--mk-muted);
+  color: var(--mk-listbox-muted, var(--mk-muted));
   font-size: 0.875rem;
   text-align: center;
 }

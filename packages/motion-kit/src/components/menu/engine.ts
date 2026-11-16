@@ -14,8 +14,12 @@ import { createDialog, type DialogInstance, type DialogOptions } from '../dialog
  * 40 ms apart, after 0.1 s. Arrow keys, Home and End move between options.
  */
 
+export type MenuDensity = 'comfortable' | 'compact';
+
 export interface MenuOptions extends Omit<DialogOptions, 'placement' | 'backdrop' | 'drag' | 'autoResize' | 'animateContent'> {
   ticket?: boolean;
+  /** 'compact': tighter options (36 px); 'comfortable' (default): 48 px. Set on `data-mk-density`. */
+  density?: MenuDensity;
   /**
    * Preferred side and alignment next to its button (default 'bottom-start'); it flips to the other side when it does
    * not fit and slides to stay 8 px inside the viewport and the button's clipping ancestors, measured after its
@@ -50,6 +54,7 @@ export function createMenu(dialog: HTMLElement | null, options: MenuOptions = {}
   }
   const { closeOnSelect = true } = options;
   const scope = createScope();
+  if (options.density === 'compact') scope.attr(dialog, 'data-mk-density', 'compact');
   let ticketAnimation: gsap.core.Timeline | undefined;
   if (options.ticket) {
     scope.attr(dialog, 'data-mk-ticket', '');
@@ -132,6 +137,7 @@ export function createMenu(dialog: HTMLElement | null, options: MenuOptions = {}
     toggle: surface.toggle,
     float: surface.float,
     dock: surface.dock,
+    setLabels: (labels) => surface.setLabels?.(labels),
     get isOpen() {
       return surface.isOpen;
     },

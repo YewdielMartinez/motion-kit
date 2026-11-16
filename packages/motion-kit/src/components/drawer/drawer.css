@@ -1,23 +1,41 @@
-/* drawer — a full-height side panel (8 px from the edges, 400 px) or the bottom sheet; built on .mk-dialog. */
+/* drawer — a full-height side panel (8 px from the edges, 400 px) or the bottom sheet; built on .mk-dialog.
+   --mk-drawer-* variables are read where they are used, with today's value as fallback; the .mk-dialog ones
+   (padding, border, scrim, dividers, close button) apply too. The size classes only change the fallback width. */
+.mk-drawer--sm {
+  --mk-drawer-size: 320px;
+  --mk-drawer-size-bottom: 480px;
+}
+
+.mk-drawer--lg {
+  --mk-drawer-size: 560px;
+  --mk-drawer-size-bottom: 800px;
+}
+
 .mk-dialog[data-mk-drawer] {
-  --mk-drawer-width: 400px;
+  --mk-scroll-inset: max(6px, calc(var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog))) * 0.6));
+  border-radius: var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog)));
+  background: var(--mk-drawer-bg, var(--mk-dialog-bg, var(--mk-surface-2)));
+  box-shadow: var(--mk-drawer-shadow, var(--mk-dialog-shadow, 0 24px 64px -16px rgb(0 0 0 / 0.35)));
+}
+
+.mk-dialog[data-mk-drawer]::backdrop {
+  background: var(--mk-drawer-scrim, var(--mk-dialog-scrim, color-mix(in srgb, var(--mk-dialog-scrim-color, var(--mk-scrim, #000)) var(--mk-dialog-scrim-amount, 32%), transparent)));
 }
 
 .mk-dialog:is([data-mk-drawer='left'], [data-mk-drawer='right']):not([data-mk-placement='anchor']) {
   position: fixed;
-  width: min(var(--mk-drawer-width), calc(100vw - 16px));
-  height: calc(100dvh - 16px);
+  width: min(var(--mk-drawer-width, var(--mk-drawer-size, 400px)), calc(100vw - 2 * var(--mk-drawer-inset, 8px)));
+  height: calc(100dvh - 2 * var(--mk-drawer-inset, 8px));
   max-height: none;
   margin: 0;
-  border-radius: var(--mk-dialog-radius);
 }
 
 .mk-dialog[data-mk-drawer='left']:not([data-mk-placement='anchor']) {
-  inset: 8px auto 8px 8px;
+  inset: var(--mk-drawer-inset, 8px) auto var(--mk-drawer-inset, 8px) var(--mk-drawer-inset, 8px);
 }
 
 .mk-dialog[data-mk-drawer='right']:not([data-mk-placement='anchor']) {
-  inset: 8px 8px 8px auto;
+  inset: var(--mk-drawer-inset, 8px) var(--mk-drawer-inset, 8px) var(--mk-drawer-inset, 8px) auto;
 }
 
 /* Footer actions stay at the bottom of the panel. */
@@ -26,25 +44,26 @@
 }
 
 .mk-dialog[data-mk-drawer='bottom'] {
-  --mk-sheet-max-width: 640px;
+  --mk-sheet-size: var(--mk-drawer-width, var(--mk-drawer-size-bottom, 640px));
+  border-radius: var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog))) var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog))) 0 0;
 }
 
 /* Phones: the side panel keeps a strip of the page visible and squares its outer edge. */
 @media (max-width: 679px) {
   .mk-dialog:is([data-mk-drawer='left'], [data-mk-drawer='right']):not([data-mk-placement='anchor']) {
-    width: min(var(--mk-drawer-width), 88vw);
+    width: min(var(--mk-drawer-width, var(--mk-drawer-size, 400px)), 88vw);
     height: 100dvh;
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
 
   .mk-dialog[data-mk-drawer='left']:not([data-mk-placement='anchor']) {
     inset: 0 auto 0 0;
-    border-radius: 0 var(--mk-dialog-radius) var(--mk-dialog-radius) 0;
+    border-radius: 0 var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog))) var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog))) 0;
   }
 
   .mk-dialog[data-mk-drawer='right']:not([data-mk-placement='anchor']) {
     inset: 0 0 0 auto;
-    border-radius: var(--mk-dialog-radius) 0 0 var(--mk-dialog-radius);
+    border-radius: var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog))) 0 0 var(--mk-drawer-radius, var(--mk-dialog-radius, var(--mk-radius-dialog)));
   }
 }
 

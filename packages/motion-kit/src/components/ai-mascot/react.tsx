@@ -13,7 +13,7 @@ export interface AiMascotProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
  * Every prop changes the running mascot in place. For a live level, use
  * instanceRef.current.setLevel(n) from your audio loop instead of a prop.
  */
-export function AiMascot({ state = 'idle', level, size, colors, interactive, follow, blink, labels, onPoke, onStateChange, instanceRef, className, style, ...props }: AiMascotProps) {
+export function AiMascot({ state = 'idle', level, size, character, palette, colors, wobble, glow, speed, interactive, follow, blink, labels, onPoke, onStateChange, instanceRef, className, style, ...props }: AiMascotProps) {
   const ref = useRef<HTMLDivElement>(null);
   const instance = useRef<AiMascotInstance | null>(null);
   const handlers = useRef({ onPoke, onStateChange });
@@ -24,7 +24,12 @@ export function AiMascot({ state = 'idle', level, size, colors, interactive, fol
       state,
       level,
       size,
+      character,
+      palette,
       colors,
+      wobble,
+      glow,
+      speed,
       interactive,
       follow,
       blink,
@@ -48,18 +53,23 @@ export function AiMascot({ state = 'idle', level, size, colors, interactive, fol
   useIsomorphicLayoutEffect(() => {
     if (level !== undefined) instance.current?.setLevel(level);
   }, [level]);
-  const palette = colors ? JSON.stringify(colors) : '';
+  const custom = colors ? JSON.stringify(colors) : '';
   const names = labels ? JSON.stringify(labels) : '';
   useIsomorphicLayoutEffect(() => {
     instance.current?.set({
       size,
-      colors: palette ? (JSON.parse(palette) as string[]) : null,
+      character,
+      palette: palette ?? null,
+      colors: custom ? (JSON.parse(custom) as string[]) : null,
+      wobble,
+      glow,
+      speed,
       interactive,
       follow,
       blink,
       labels: names ? (JSON.parse(names) as AiMascotOptions['labels']) : {},
     });
-  }, [size, palette, interactive, follow, blink, names]);
+  }, [size, character, palette, custom, wobble, glow, speed, interactive, follow, blink, names]);
 
   // The size is on the server's markup too, so the box does not change when the engine starts.
   const sized = size ? ({ '--mk-ai-mascot-size': `${size}px`, ...style } as CSSProperties) : style;

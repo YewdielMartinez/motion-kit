@@ -26,6 +26,22 @@ export interface SelectOption {
   group?: string;
 }
 
+/**
+ * Texts the select writes or announces. `{label}` and `{value}` are replaced.
+ * Without them the Spanish defaults are used.
+ */
+export interface SelectLabels {
+  /** Accessible name of the menu when `label` is not given (default 'Opciones'). */
+  menu?: string;
+  /** Text while nothing is chosen, when `placeholder` and an empty option give none (default 'Elige…'). */
+  placeholder?: string;
+  /** What the button reads when it has a `label` (default '{label}: {value}'). */
+  trigger?: string;
+}
+
+export type SelectSize = 'sm' | 'md' | 'lg';
+export type SelectVariant = 'filled' | 'outlined';
+
 export interface SelectOptions {
   /** The choices; without them, the authored <select> gives them. */
   options?: SelectOption[];
@@ -37,12 +53,24 @@ export interface SelectOptions {
   /** Text while nothing is chosen (default: the empty option's text, else 'Elige…'). */
   placeholder?: string;
   disabled?: boolean;
+  /** Button height and type: 'sm' (32 px), 'md' (40 px, default) or 'lg' (48 px). */
+  size?: SelectSize;
+  /** 'filled' (default, a tonal fill) or 'outlined' (no fill, a hairline). */
+  variant?: SelectVariant;
+  /** Texts for another language (see SelectLabels). */
+  labels?: SelectLabels;
   onChange?: (value: string) => void;
 }
 
 export interface SelectInstance extends Instance {
   setValue(value: string, notify?: boolean): void;
   setOptions(options: SelectOption[]): void;
+  /** Change the size in place. */
+  setSize(size: SelectSize): void;
+  /** Change the variant in place. */
+  setVariant(variant: SelectVariant): void;
+  /** Change the texts in place. */
+  setLabels(labels: SelectLabels): void;
   /** Read the select's options again (changes to them are also noticed on their own). */
   refresh(): void;
   open(): void;
@@ -78,7 +106,7 @@ function fillSelect(select: HTMLSelectElement, list: SelectOption[]) {
 }
 
 export function createSelect(root: HTMLElement | null, options: SelectOptions = {}): SelectInstance {
-  if (!root) return inert({ setValue() {}, setOptions() {}, refresh() {}, open() {}, close() {}, value: '' });
+  if (!root) return inert({ setValue() {}, setOptions() {}, setSize() {}, setVariant() {}, setLabels() {}, refresh() {}, open() {}, close() {}, value: '' });
   registerMotion();
   const scope = createScope();
   const made: Element[] = [];
@@ -122,7 +150,9 @@ export function createSelect(root: HTMLElement | null, options: SelectOptions = 
   const dialog = document.createElement('dialog');
   dialog.className = 'mk-dialog mk-menu mk-select-menu';
   dialog.dataset.mkSelectMenu = '';
-  dialog.setAttribute('aria-label', options.label ?? 'Opciones');
+  let texts: SelectLabels = { ...options.labels };
+  const menuName = () => options.label ?? texts.menu ?? 'Opciones';
+  dialog.setAttribute('aria-label', menuName());
   // The items scroll inside a list, so the bar rides over the menu instead of cutting its rounded edge.
   const list = document.createElement('div');
   list.dataset.mkSelectList = '';
@@ -130,6 +160,10 @@ export function createSelect(root: HTMLElement | null, options: SelectOptions = 
   root.append(dialog);
   made.push(dialog);
   scope.attr(root, 'data-mk-ready', '');
+  const setSize = (size: SelectSize | undefined) => scope.attr(root, 'data-mk-size', size === 'sm' || size === 'lg' ? size : null);
+  const setVariant = (variant: SelectVariant | undefined) => scope.attr(root, 'data-mk-variant', variant === 'outlined' ? variant : null);
+  setSize(options.size);
+  setVariant(options.variant);
 
   const effects = new Set<gsap.core.Animation>();
   const keep = (animation: gsap.core.Animation | null) => {
@@ -170,7 +204,7 @@ export function createSelect(root: HTMLElement | null, options: SelectOptions = 
     list.replaceChildren(...nodes);
   };
 
-  const placeholderText = () => options.placeholder ?? choices().find((option) => option.value === '')?.text ?? 'Elige…';
+  const placeholderText = () => options.placeholder ?? (choices().find((option) => option.value === '')?.text || (texts.placeholder ?? 'Elige…'));
   /** The items are a choice: the menu marks them plain menuitems when it opens. */
   const markItems = () => {
     for (const item of dialog.querySelectorAll<HTMLElement>('[data-mk-item]')) {
@@ -183,7 +217,7 @@ export function createSelect(root: HTMLElement | null, options: SelectOptions = 
     const empty = !chosen || chosen.value === '';
     valueText.textContent = empty ? placeholderText() : chosen.text;
     root.toggleAttribute('data-mk-placeholder', empty);
-    if (options.label) trigger.setAttribute('aria-label', `${options.label}: ${valueText.textContent}`);
+    if (options.label) trigger.setAttribute('aria-label', (texts.trigger ?? '{label}: {value}').replace(/\{(label|value)\}/g, (_, key: string) => (key === 'label' ? options.label! : valueText.textContent ?? '')));
     trigger.disabled = Boolean(options.disabled) || select.disabled;
     markItems();
   };
@@ -265,8 +299,24 @@ export function createSelect(root: HTMLElement | null, options: SelectOptions = 
   return {
     setValue: (value, notify = true) => choose(value, notify),
     setOptions(next) {
+      if (scope.disposed) return;
+      // The chosen value stays when it is still offered.
+      const kept = select.value;
       fillSelect(select, next);
+      if (next.some((option) => option.value === kept)) select.value = kept;
       refresh();
+    },
+    setSize(size) {
+      if (!scope.disposed) setSize(size);
+    },
+    setVariant(variant) {
+      if (!scope.disposed) setVariant(variant);
+    },
+    setLabels(next) {
+      if (scope.disposed) return;
+      texts = { ...next };
+      dialog.setAttribute('aria-label', menuName());
+      paint();
     },
     refresh,
     open,

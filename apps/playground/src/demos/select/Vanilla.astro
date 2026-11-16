@@ -5,10 +5,10 @@ import './demo.css';
   <header><small>NUEVA TAREA</small><h3>¿Quién la lleva?</h3></header>
   <div class="select-demo__row">
     <div class="select-demo__field"><span>Responsable</span>
-      <mk-select class="mk-select" label="Responsable"><select name="owner"><option value="">Elige a alguien</option><optgroup label="Diseño"><option value="ana">Ana Gómez</option><option value="luis">Luis Peña</option></optgroup><optgroup label="Código"><option value="mar">Mar Ibarra</option><option value="leo">Leo Ruiz</option></optgroup></select></mk-select>
+      <mk-select class="mk-select" label="Responsable" data-customize-target><select name="owner"><option value="">Elige a alguien</option><optgroup label="Diseño"><option value="ana">Ana Gómez</option><option value="luis">Luis Peña</option></optgroup><optgroup label="Código"><option value="mar">Mar Ibarra</option><option value="leo">Leo Ruiz</option></optgroup></select></mk-select>
     </div>
     <div class="select-demo__field"><span>Prioridad</span>
-      <mk-select class="mk-select" label="Prioridad"><select name="priority"><option value="low">Baja</option><option value="normal" selected>Normal</option><option value="high">Alta</option></select></mk-select>
+      <mk-select class="mk-select" label="Prioridad" data-customize-target><select name="priority"><option value="low">Baja</option><option value="normal" selected>Normal</option><option value="high">Alta</option></select></mk-select>
     </div>
   </div>
   <p data-out aria-live="polite">Sin responsable todavía · prioridad <strong>Normal</strong>.</p>

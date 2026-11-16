@@ -71,8 +71,9 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 | `autoResize` | — | `true` | Ajuste suave de altura |
 | `triggers` | (el `id`) | `true` | `[data-mk-open="<id>"]` lo abre |
 | `modal` | — | `true` | Modal o no |
-| `labels` | `close-label` | `{ close: 'Cerrar', float, dock }` | Textos accesibles |
-| `size` | `size` | `md` (400 px) | `sm` 360, `lg` 640, `xl` 960 |
+| `labels` | `labels` (JSON) y `close-label` | `{ close: 'Cerrar', float: 'Ventana flotante', dock: 'Volver a su sitio' }` | Textos accesibles. En React van en `Dialog.Root`; cambiarlos actualiza en vivo (`setLabels()`) sin reconstruir ni cerrar el diálogo, y `Dialog.Close` los usa |
+| `size` | `size` | `md` (400 px) | `sm` 360, `lg` 640, `xl` 960. En React, prop de `Dialog.Content`; cambia en vivo |
+| `dividers` | `dividers` | `false` | Línea fina bajo la cabecera y sobre el pie. En React, prop de `Dialog.Content`; cambia en vivo |
 
 `placement: 'side'` conserva 8 px de margen en escritorio y ocupa toda la pantalla por debajo de 680 px. La copia inerte del cierre conserva la colocación, el lado del drawer y la variante para mantener el tamaño y los radios durante la salida.
 
@@ -99,9 +100,33 @@ Ancho hasta `--mk-sheet-max-width` (720px), alto hasta `100dvh − 24px`, radio 
 Eventos que burbujean desde el `<dialog>`: `mk:open` (`detail.origin`), `mk:close` (cancelable; `detail.inPlace` tras un arrastre), `mk:closed`.
 Cualquier `[data-mk-part="close"]` o `[data-mk-close]` dentro lo cierra.
 
-## Variables CSS
+## Personalización
 
-`--mk-dialog-bg` (surface-2), `--mk-dialog-radius` (40px), `--mk-dialog-width` (400px), `--mk-dialog-padding` (24px), `--mk-dialog-shadow`.
+Cada variable se lee donde se usa, con el valor de siempre como respaldo: funciona puesta en el `<mk-dialog>`, en cualquier ancestro (también en `:root`) o en el propio `<dialog>`, y llega a la copia que se pliega al cerrar. Sin tocar nada el aspecto no cambia.
+
+| Variable | Por defecto | Qué cambia |
+|---|---|---|
+| `--mk-dialog-width` | 400px (`size`) | Ancho; tiene prioridad sobre `size`. En `placement="side"` es 440px |
+| `--mk-dialog-max-height` | `min(88dvh, 100dvh − 32px)` | Alto máximo |
+| `--mk-dialog-padding` | 24px | Relleno de cabecera, cuerpo y pie |
+| `--mk-dialog-radius` | 40px (`--mk-radius-dialog`) | Radio de las esquinas |
+| `--mk-dialog-bg` | `--mk-surface-2` | Superficie |
+| `--mk-dialog-color` | `--mk-text` | Texto |
+| `--mk-dialog-muted` | `--mk-muted` | Descripción y botón de cerrar |
+| `--mk-dialog-border` | 0 | Borde (por ejemplo `1px solid var(--mk-outline-soft)`) |
+| `--mk-dialog-shadow` | `0 24px 64px -16px rgb(0 0 0 / .35)` | Sombra |
+| `--mk-dialog-title-size` | 24px | Tamaño del título (`--mk-dialog-title-weight`: su grosor) |
+| `--mk-dialog-divider` | `--mk-outline-soft` | Color de las líneas con `dividers` |
+| `--mk-dialog-header-divider`, `--mk-dialog-footer-divider` | 0 (con `dividers`, 1px sólida) | Línea completa (`1px solid …`) bajo la cabecera / sobre el pie, también sin `dividers` |
+| `--mk-dialog-close-size` | 40px | Botón de cerrar y asa flotante |
+| `--mk-dialog-close-hover` | `currentColor` al 10 % | Fondo al pasar sobre ellos |
+| `--mk-dialog-scrim` | `--mk-scrim` al 32 % | Velo completo (un color con su opacidad); `--mk-dialog-scrim-color` y `--mk-dialog-scrim-amount` (32%) cambian cada parte |
+| `--mk-dialog-backdrop-blur` | 4px | Desenfoque de la página tras el velo |
+| `--mk-sheet-max-width` | 720px | Ancho de la hoja (`variant="sheet"`) |
+
+```html
+<mk-dialog id="ajustes" heading="Ajustes" size="lg" dividers style="--mk-dialog-radius: 20px; --mk-dialog-bg: var(--mk-surface-1)">…</mk-dialog>
+```
 
 ## Accesibilidad
 

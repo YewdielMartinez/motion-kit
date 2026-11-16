@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useMemo, type ButtonHTMLAttributes, type DialogHTMLAttributes, type ReactNode } from 'react';
-import { Dialog, useSurfaceEngine, useSurfaceRoot, type SurfaceContextValue, type SurfaceRootProps } from '../dialog/react';
+import { Dialog, SurfaceLabelsContext, useSurfaceEngine, useSurfaceRoot, type SurfaceContextValue, type SurfaceRootProps } from '../dialog/react';
 import { createDrawer, type DrawerInstance, type DrawerOptions, type DrawerSide } from './engine';
 
 interface DrawerContextValue extends SurfaceContextValue<DrawerInstance> {
@@ -22,7 +22,11 @@ export interface DrawerRootProps extends Omit<SurfaceRootProps, 'variant' | 'pla
 
 function Root({ side = 'right', children, ...props }: DrawerRootProps) {
   const surface = useSurfaceRoot<DrawerInstance>(props);
-  return <DrawerContext.Provider value={{ ...surface, side }}>{children}</DrawerContext.Provider>;
+  return (
+    <DrawerContext.Provider value={{ ...surface, side }}>
+      <SurfaceLabelsContext.Provider value={surface.labels}>{children}</SurfaceLabelsContext.Provider>
+    </DrawerContext.Provider>
+  );
 }
 
 /** A button that opens the drawer; focus returns to it on close. */
@@ -46,13 +50,20 @@ function Trigger({ onClick, children, ...props }: ButtonHTMLAttributes<HTMLButto
   );
 }
 
-function Content({ className, children, ...props }: Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open'>) {
+export interface DrawerContentProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open'> {
+  /** Width of the panel (the height of a bottom one is its content's): sm 320, md 400 (default), lg 560 px; bottom 480, 640, 800. */
+  size?: 'sm' | 'md' | 'lg';
+  /** A hairline under the header and over the footer (colour: --mk-dialog-divider). */
+  dividers?: boolean;
+}
+
+function Content({ size = 'md', dividers, className, children, ...props }: DrawerContentProps) {
   const context = useDrawerContext('Content');
   // The side is part of the engine's options: changing it rebuilds the drawer.
   const options = useMemo(() => ({ ...context.options, side: context.side }) as typeof context.options, [context.options, context.side]);
   const ref = useSurfaceEngine({ ...context, options }, (dialog, engineOptions) => createDrawer(dialog, engineOptions as DrawerOptions));
   return (
-    <dialog ref={ref} className={['mk-dialog mk-drawer', className].filter(Boolean).join(' ')} {...props}>
+    <dialog ref={ref} data-mk-dividers={dividers ? '' : undefined} className={['mk-dialog mk-drawer', size !== 'md' ? `mk-drawer--${size}` : null, className].filter(Boolean).join(' ')} {...props}>
       {children}
     </dialog>
   );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Drawer, Progress, type DrawerRootProps } from '@yewdiel21/motion-kit/react';
+import { useCustomize } from '../../lib/use-customize';
 import '../_shared/ui-demo.css';
 
 type Side = NonNullable<DrawerRootProps['side']>;
@@ -10,6 +11,7 @@ const SIDES: Array<[Side, string]> = [
 ];
 
 export default function Demo() {
+  const c = useCustomize();
   const [side, setSide] = useState<Side>('right');
   const [open, setOpen] = useState(false);
   const [tasks, setTasks] = useState([
@@ -27,11 +29,11 @@ export default function Demo() {
           </button>
         ))}
       </div>
-      <Drawer.Root side={side} open={open} onOpenChange={setOpen}>
+      <Drawer.Root side={side} open={open} onOpenChange={setOpen} labels={{ close: (c.closeLabel as string) || undefined }}>
         <Drawer.Trigger className="mk-button">
           <span className="mk-icon">checklist</span>Tareas de hoy
         </Drawer.Trigger>
-        <Drawer.Content>
+        <Drawer.Content data-customize-target="" size={(c.size as 'sm' | 'md' | 'lg') ?? 'md'} dividers={Boolean(c.dividers)}>
           <Drawer.Header>
             <div>
               <Drawer.Title>Tareas de hoy</Drawer.Title>

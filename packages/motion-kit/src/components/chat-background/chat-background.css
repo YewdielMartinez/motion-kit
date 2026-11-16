@@ -1,4 +1,20 @@
-/* chat-background — Chat background: two orbiting blobs and a grain, driven by energy. */
+/*
+ * chat-background — soft layers that move behind the chat, a grain on top, driven by energy.
+ * The engine writes the layers' custom properties inline (--mk-chat-a/-r/-s/-d, ...) and moves
+ * them with Web Animations (transform only). Nothing here animates a blur or a filter.
+ */
+@property --mk-chat-c {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --mk-chat-hold {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
 .mk-chat-background,
 mk-chat-background {
   --mk-chat-orbit-1: 10s;
@@ -6,44 +22,143 @@ mk-chat-background {
   --mk-chat-blob-opacity: 0.5;
   --mk-chat-scale: 1;
   --mk-chat-background-opacity: 1;
-  --mk-chat-blob-1: var(--md-sys-color-primary-container);
-  --mk-chat-blob-2: var(--md-sys-color-tertiary-container);
   position: absolute;
   inset: 0;
   display: block;
   overflow: hidden;
   border-radius: inherit;
+  background-color: var(--mk-chat-background-color, transparent);
   opacity: var(--mk-chat-background-opacity);
   pointer-events: none;
 }
 
-.mk-chat-background::before,
-.mk-chat-background::after,
-mk-chat-background::before,
-mk-chat-background::after {
+/* A live change of an option (set(), attribute, prop) fades instead of jumping. */
+.mk-chat-background[data-live],
+mk-chat-background[data-live] {
+  transition: background-color var(--mk-chat-change, 0.7s) ease;
+}
+
+/* Colours: --mk-chat-blob-1…4, per variant fallbacks to the theme (3 and 4 repeat 1 and 2). */
+.mk-chat-background__stage {
+  --mk-chat-c1: var(--mk-chat-blob-1, var(--md-sys-color-primary-container));
+  --mk-chat-c2: var(--mk-chat-blob-2, var(--md-sys-color-tertiary-container));
+  --mk-chat-c3: var(--mk-chat-blob-3, var(--mk-chat-c1));
+  --mk-chat-c4: var(--mk-chat-blob-4, var(--mk-chat-c2));
+  position: absolute;
+  inset: 0;
+  filter: saturate(var(--mk-chat-saturate, 150%));
+}
+
+.mk-chat-background__stage[data-mk-variant='aurora'] {
+  --mk-chat-c1: var(--mk-chat-blob-1, var(--md-sys-color-primary));
+  --mk-chat-c2: var(--mk-chat-blob-2, var(--md-sys-color-tertiary));
+  --mk-chat-c3: var(--mk-chat-blob-3, var(--md-sys-color-secondary));
+}
+
+.mk-chat-background__stage[data-mk-variant='mesh'] {
+  background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--mk-chat-c1) 22%, transparent), transparent 80%);
+}
+
+.mk-chat-background__stage[data-mk-variant='plain'] {
+  background:
+    radial-gradient(110% 80% at 50% -10%, color-mix(in srgb, var(--mk-chat-c1) 22%, transparent), transparent 75%),
+    var(--mk-chat-surface, var(--mk-surface-2, var(--md-sys-color-surface-container-low)));
+  filter: none;
+}
+
+.mk-chat-background__layer[data-slot='1'] {
+  --mk-chat-slot: var(--mk-chat-c1);
+}
+
+.mk-chat-background__layer[data-slot='2'] {
+  --mk-chat-slot: var(--mk-chat-c2);
+}
+
+.mk-chat-background__layer[data-slot='3'] {
+  --mk-chat-slot: var(--mk-chat-c3);
+}
+
+.mk-chat-background__layer[data-slot='4'] {
+  --mk-chat-slot: var(--mk-chat-c4);
+}
+
+/* Blobs (and the glows of dots and grid): 800 px radial gradients that orbit the centre. */
+.mk-chat-background__layer {
+  --mk-chat-c: var(--mk-chat-slot);
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 800px;
-  height: 800px;
-  content: '';
-  opacity: var(--mk-chat-blob-opacity);
-  translate: -50% -50%;
-  scale: var(--mk-chat-scale);
-  filter: saturate(150%);
-  transition: opacity 1s ease;
+  width: var(--mk-chat-blob-diameter, 800px);
+  height: var(--mk-chat-blob-diameter, 800px);
+  background: radial-gradient(circle at center, var(--mk-chat-c) 0%, var(--mk-chat-c) var(--mk-chat-hold), transparent 70%);
+  opacity: calc(var(--mk-chat-blob-opacity) * var(--mk-chat-o, 1));
+  transition:
+    opacity var(--mk-chat-fade, 1s) ease,
+    --mk-chat-c var(--mk-chat-change, 0.7s) ease,
+    --mk-chat-hold var(--mk-chat-change, 0.7s) ease;
+  translate:
+    calc(-50% + var(--mk-chat-lx, 0) * var(--mk-chat-lean, 28px) * var(--mk-chat-d, 1))
+    calc(-50% + var(--mk-chat-ly, 0) * var(--mk-chat-lean, 28px) * var(--mk-chat-d, 1));
+  scale: calc(var(--mk-chat-scale) * var(--mk-chat-s, 1));
+  transform: rotate(var(--mk-chat-a, 0deg)) translate(var(--mk-chat-r, 0px)) rotate(calc(var(--mk-chat-a, 0deg) * -1));
 }
 
-.mk-chat-background::before,
-mk-chat-background::before {
-  background: radial-gradient(circle at center, var(--mk-chat-blob-1) 0%, transparent 70%);
-  animation: mk-chat-blob-1 var(--mk-chat-orbit-1) linear infinite;
+/* Aurora: wide soft bands drifting across, slowly tilting. */
+.mk-chat-background__stage[data-mk-variant='aurora'] > .mk-chat-background__layer {
+  --mk-chat-o: 1.05;
+  top: var(--mk-chat-top, 20%);
+  left: -25%;
+  width: 150%;
+  height: var(--mk-chat-band, 52%);
+  background: radial-gradient(ellipse closest-side at 50% 50%, var(--mk-chat-c) 0%, var(--mk-chat-c) var(--mk-chat-hold), transparent 100%);
+  translate: calc(var(--mk-chat-lx, 0) * var(--mk-chat-lean, 28px) * var(--mk-chat-d, 1)) calc(var(--mk-chat-ly, 0) * var(--mk-chat-lean, 28px) * var(--mk-chat-d, 1));
+  scale: calc(var(--mk-chat-scale) * var(--mk-chat-s, 1)) calc((var(--mk-chat-scale) + var(--mk-chat-energy, 0) * 0.2) * var(--mk-chat-s, 1));
+  transform: rotate(var(--mk-chat-a, 0deg));
 }
 
-.mk-chat-background::after,
-mk-chat-background::after {
-  background: radial-gradient(circle at center, var(--mk-chat-blob-2) 0%, transparent 70%);
-  animation: mk-chat-blob-2 var(--mk-chat-orbit-2) linear infinite;
+/* Mesh: large fields anchored around the surface that float in place. */
+.mk-chat-background__stage[data-mk-variant='mesh'] > .mk-chat-background__layer {
+  --mk-chat-o: 1.3;
+  top: var(--mk-chat-y, 50%);
+  left: var(--mk-chat-x, 50%);
+  width: calc(var(--mk-chat-blob-diameter, 800px) * 0.9);
+  height: calc(var(--mk-chat-blob-diameter, 800px) * 0.9);
+  background: radial-gradient(circle at center, var(--mk-chat-c) 0%, var(--mk-chat-c) var(--mk-chat-hold), transparent 72%);
+  transform: none;
+}
+
+/* Dots and grid: quiet pattern over low glows. */
+.mk-chat-background__stage:is([data-mk-variant='dots'], [data-mk-variant='grid']) > .mk-chat-background__layer {
+  --mk-chat-o: 0.8;
+}
+
+.mk-chat-background__pattern {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: var(--mk-chat-pattern-gap, 22px) var(--mk-chat-pattern-gap, 22px);
+  opacity: calc(0.55 + var(--mk-chat-energy, 0) * 0.25);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 25%, transparent 100%);
+  translate: calc(var(--mk-chat-lx, 0) * var(--mk-chat-lean, 28px) * 0.3) calc(var(--mk-chat-ly, 0) * var(--mk-chat-lean, 28px) * 0.3);
+}
+
+.mk-chat-background__pattern[data-pattern='dots'] {
+  background-image: radial-gradient(circle at center, var(--mk-chat-pattern-color, color-mix(in srgb, var(--mk-text, currentcolor) 34%, transparent)) var(--mk-chat-pattern-size, 1.1px), transparent calc(var(--mk-chat-pattern-size, 1.1px) + 0.6px));
+}
+
+.mk-chat-background__pattern[data-pattern='grid'] {
+  --mk-chat-line: var(--mk-chat-pattern-color, color-mix(in srgb, var(--mk-text, currentcolor) 13%, transparent));
+  --mk-chat-grid-gap: var(--mk-chat-pattern-gap, 22px);
+  background-image: linear-gradient(to right, var(--mk-chat-line) 1px, transparent 1px), linear-gradient(to bottom, var(--mk-chat-line) 1px, transparent 1px);
+  background-size: calc(var(--mk-chat-grid-gap) * 1.4) calc(var(--mk-chat-grid-gap) * 1.4);
+}
+
+/* Plain: a tonal surface with one glow that breathes with energy. */
+.mk-chat-background__stage[data-mk-variant='plain'] > .mk-chat-background__layer {
+  --mk-chat-o: 0.6;
+  opacity: calc(var(--mk-chat-energy, 0) * 0.5 * var(--mk-chat-intensity, 1));
+  transform: none;
 }
 
 /* Grain overlay using SVG turbulence at 30 %. */
@@ -52,35 +167,25 @@ mk-chat-background::after {
   inset: 0;
   z-index: 2;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.3;
+  opacity: var(--mk-chat-grain, 0.3);
   mix-blend-mode: overlay;
 }
 
-@keyframes mk-chat-blob-1 {
-  from {
-    transform: rotate(0) translate(150px) rotate(0);
-  }
-
-  to {
-    transform: rotate(360deg) translate(150px) rotate(-360deg);
-  }
+.mk-chat-background__noise[data-off] {
+  visibility: hidden;
+  opacity: 0;
 }
 
-@keyframes mk-chat-blob-2 {
-  from {
-    transform: rotate(180deg) translateY(120px) rotate(-180deg);
-  }
-
-  to {
-    transform: rotate(-180deg) translateY(120px) rotate(180deg);
-  }
+.mk-chat-background[data-live] .mk-chat-background__noise,
+mk-chat-background[data-live] .mk-chat-background__noise {
+  transition:
+    opacity var(--mk-chat-change, 0.7s) ease,
+    visibility 0s;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mk-chat-background::before,
-  .mk-chat-background::after,
-  mk-chat-background::before,
-  mk-chat-background::after {
-    animation: none;
-  }
+.mk-chat-background[data-live] .mk-chat-background__noise[data-off],
+mk-chat-background[data-live] .mk-chat-background__noise[data-off] {
+  transition:
+    opacity var(--mk-chat-change, 0.7s) ease,
+    visibility 0s linear var(--mk-chat-change, 0.7s);
 }

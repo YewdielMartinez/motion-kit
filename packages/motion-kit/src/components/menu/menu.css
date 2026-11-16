@@ -1,17 +1,17 @@
-/* menu — translucent options panel that grows out of its button (an anchored .mk-dialog). */
+/* menu — translucent options panel that grows out of its button (an anchored .mk-dialog).
+   Every --mk-menu-* variable is read where it is used with today's value as fallback, so it works set on the
+   <mk-menu> element, on any ancestor or on :root. */
 .mk-menu {
-  --mk-menu-bg: color-mix(in srgb, var(--mk-surface-3) 78%, transparent);
-  --mk-menu-radius: 28px;
-  --mk-menu-item-radius: 20px;
-  --mk-dialog-bg: var(--mk-menu-bg);
-  --mk-dialog-radius: var(--mk-menu-radius);
-  --mk-dialog-shadow: 0 16px 48px -12px rgb(0 0 0 / 0.35);
+  --mk-dialog-bg: var(--mk-menu-bg, color-mix(in srgb, var(--mk-surface-3) 78%, transparent));
+  --mk-dialog-radius: var(--mk-menu-radius, 28px);
+  --mk-dialog-shadow: var(--mk-menu-shadow, 0 16px 48px -12px rgb(0 0 0 / 0.35));
+  --mk-dialog-color: var(--mk-menu-color, var(--mk-text));
   width: max-content;
-  min-width: 220px;
-  max-width: min(320px, calc(100vw - 32px));
-  padding: 8px;
-  backdrop-filter: blur(24px) saturate(1.6);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  min-width: var(--mk-menu-min-width, 220px);
+  max-width: var(--mk-menu-max-width, min(320px, calc(100vw - 32px)));
+  padding: var(--mk-menu-padding, 8px);
+  backdrop-filter: blur(var(--mk-menu-blur, 24px)) saturate(1.6);
+  -webkit-backdrop-filter: blur(var(--mk-menu-blur, 24px)) saturate(1.6);
 }
 
 .mk-menu[open] {
@@ -22,17 +22,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--mk-menu-item-gap, 12px);
   width: 100%;
-  min-height: 48px;
-  padding: 0 16px;
+  min-height: var(--mk-menu-item-height, 48px);
+  padding: 0 var(--mk-menu-item-padding, 16px);
   border: 0;
-  border-radius: var(--mk-menu-item-radius);
+  border-radius: var(--mk-menu-item-radius, 20px);
   background: transparent;
-  color: var(--mk-text);
+  color: var(--mk-menu-color, var(--mk-text));
   font-family: var(--md-sys-typescale-body-large-font);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-weight: var(--md-sys-typescale-label-large-weight);
+  font-size: var(--mk-menu-font-size, var(--md-sys-typescale-label-large-size));
+  font-weight: var(--mk-menu-font-weight, var(--md-sys-typescale-label-large-weight));
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
   text-align: left;
   text-decoration: none;
@@ -44,11 +44,11 @@
 
 .mk-menu [data-mk-item]:hover,
 .mk-menu [data-mk-item]:focus-visible {
-  background: color-mix(in srgb, var(--mk-text) 8%, transparent);
+  background: var(--mk-menu-hover, color-mix(in srgb, var(--mk-text) 8%, transparent));
 }
 
 .mk-menu [data-mk-item]:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--mk-accent);
+  box-shadow: inset 0 0 0 2px var(--mk-menu-focus, var(--mk-accent));
 }
 
 .mk-menu [data-mk-item][aria-disabled='true'],
@@ -60,20 +60,20 @@
 .mk-menu [data-mk-item] .mk-icon,
 .mk-menu [data-mk-item] svg {
   flex: none;
-  color: var(--mk-muted);
-  font-size: 20px;
+  color: var(--mk-menu-icon, var(--mk-muted));
+  font-size: var(--mk-menu-icon-size, 20px);
 }
 
 .mk-menu [data-mk-separator] {
   height: 1px;
   margin: 6px 12px;
   border: 0;
-  background: var(--mk-outline-soft);
+  background: var(--mk-menu-divider, var(--mk-outline-soft));
 }
 
 .mk-menu [data-mk-label] {
   padding: 8px 16px 4px;
-  color: var(--mk-muted);
+  color: var(--mk-menu-label-color, var(--mk-muted));
   font-size: var(--md-sys-typescale-label-medium-size);
   font-weight: var(--md-sys-typescale-label-medium-weight);
 }
@@ -82,16 +82,21 @@ mk-menu {
   display: contents;
 }
 
+/* Compact: tighter options. */
+.mk-menu[data-mk-density='compact'] [data-mk-item] {
+  min-height: var(--mk-menu-item-height, 36px);
+  padding: 0 var(--mk-menu-item-padding, 12px);
+}
+
 .mk-menu[data-mk-ticket] {
-  --mk-menu-radius: 2px;
-  --mk-menu-item-radius: 0px;
-  --mk-menu-bg: var(--mk-surface-1);
+  --mk-dialog-radius: var(--mk-menu-radius, 2px);
+  --mk-dialog-bg: var(--mk-menu-bg, var(--mk-surface-1));
   padding: 20px;
   min-width: 280px;
   border-block: 6px dotted var(--mk-outline-soft);
   backdrop-filter: none;
 }
-.mk-menu[data-mk-ticket] [data-mk-item] { border-bottom: 1px dashed var(--mk-outline-soft); min-height: 64px; font-size: 20px; }
+.mk-menu[data-mk-ticket] [data-mk-item] { border-radius: var(--mk-menu-item-radius, 0px); border-bottom: 1px dashed var(--mk-outline-soft); min-height: 64px; font-size: 20px; }
 
 mk-menu:not(:defined) {
   display: none;

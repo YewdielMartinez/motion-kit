@@ -1,11 +1,13 @@
 import { MkElement, defineElement, type OptionType } from '../../elements/base';
-import { createDataTable, type DataRow, type DataTableInstance } from './engine';
+import { createDataTable, type DataRow, type DataTableDensity, type DataTableInstance, type DataTableLabels } from './engine';
 
 /**
  * <mk-data-table class="mk-data-table" selectable page-size="10" sort="monto:desc"
  *   columns='[{"key":"cliente","label":"Cliente"},{"key":"monto","label":"Monto","type":"number"}]'
  *   rows='[{"id":1,"cliente":"Ana","monto":1200}]' actions='[{"id":"editar","label":"Editar"}]'></mk-data-table>
  * Emits mk:sort, mk:select, mk:action, mk:bulk-action, mk:page and mk:filter.
+ * Looks: density="compact|regular|spacious", striped, dividers="false". Other languages:
+ * labels='{"filters":"Filters","columns":"Columns","range":"{from}–{to} of {total}"}'. They change in place.
  */
 export class MkDataTableElement extends MkElement<DataTableInstance> {
   static options: Record<string, OptionType> = {
@@ -26,6 +28,10 @@ export class MkDataTableElement extends MkElement<DataTableInstance> {
     emptyTitle: 'string',
     emptyDescription: 'string',
     locale: 'string',
+    density: 'string',
+    striped: 'boolean',
+    dividers: 'boolean',
+    labels: 'json',
   };
 
   protected create(options: Record<string, unknown>) {
@@ -47,7 +53,16 @@ export class MkDataTableElement extends MkElement<DataTableInstance> {
         // Malformed JSON: keep the current rows.
       }
     } else if (name === 'loading') this.instance.setLoading(next !== null && next !== 'false');
-    else super.attributeChangedCallback(name, previous, next);
+    else if (name === 'density') this.instance.setDensity((next ?? 'regular') as DataTableDensity);
+    else if (name === 'striped') this.instance.setStriped(next !== null && next !== 'false');
+    else if (name === 'dividers') this.instance.setDividers(next !== 'false');
+    else if (name === 'labels') {
+      try {
+        this.instance.setLabels(next === null ? {} : (JSON.parse(next) as DataTableLabels));
+      } catch {
+        // Malformed JSON: keep the current texts.
+      }
+    } else super.attributeChangedCallback(name, previous, next);
   }
 }
 

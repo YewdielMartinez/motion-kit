@@ -1,10 +1,15 @@
 import { useId, useRef, useState } from 'react';
-import { AddToCart } from '@yewdiel21/motion-kit/react';
+import { AddToCart, RadioGroup } from '@yewdiel21/motion-kit/react';
 import type { AddToCartInstance } from '@yewdiel21/motion-kit';
+import { useCustomize } from '../../lib/use-customize';
 import './new-demos.css';
 import './commerce-demo.css';
 
+const FLIGHTS = [{ value: 'box', label: 'Caja' }, { value: 'dot', label: 'Círculo' }];
+
 export default function CommerceShowcase() {
+  const customize = useCustomize();
+  const [flight, setFlight] = useState<'box' | 'dot'>('box');
   const cartId = `demo-cart-${useId().replace(/[^a-z0-9]/gi, '')}`;
   const instance = useRef<AddToCartInstance | null>(null);
   const [message, setMessage] = useState('Agrega un producto y sigue su recorrido hasta el carrito.');
@@ -14,8 +19,9 @@ export default function CommerceShowcase() {
     </header>
     <div className="commerce-demo__product"><img src="/demo-speaker.svg" alt="Bocina portátil verde salvia con asa y rejilla circular" data-mk-cart-image /></div>
     <div className="commerce-demo__details"><div><h3>Nube Mini</h3><p>Audio portátil · Salvia · Edición estudio</p></div><strong className="commerce-demo__price">$1,299</strong></div>
-    <div className="commerce-demo__actions"><AddToCart target={`#${cartId}`} instanceRef={instance} onLand={count => setMessage(`${count} ${count === 1 ? 'producto agregado' : 'productos agregados'}. La caja llegó a tu carrito.`)}><button type="button" className="commerce-demo__add">Agregar al carrito <span aria-hidden="true">↗</span></button></AddToCart>
-      <button type="button" className="mk-showcase__button" onClick={() => { instance.current?.setCount(0); setMessage('Carrito vacío. Puedes probarlo de nuevo.'); }}>Vaciar</button></div>
+    <div className="commerce-demo__actions"><AddToCart target={`#${cartId}`} instanceRef={instance} variant={flight} dot={customize.dot === 'image' ? 'image' : 'plain'} data-customize-target onLand={count => setMessage(`${count} ${count === 1 ? 'producto agregado' : 'productos agregados'}. Ya están en tu carrito.`)}><button type="button" className="commerce-demo__add">Agregar al carrito <span aria-hidden="true">↗</span></button></AddToCart>
+      <button type="button" className="mk-showcase__button" onClick={() => { instance.current?.setCount(0); setMessage('Carrito vacío. Puedes probarlo de nuevo.'); }}>Vaciar</button>
+      <RadioGroup className="commerce-demo__flight" items={FLIGHTS} value={flight} onChange={value => setFlight(value === 'dot' ? 'dot' : 'box')} name="commerce-flight" label="Recorrido al carrito" variant="pill" entrance={false} /></div>
     <p className="mk-showcase__hint commerce-demo__note" role="status">{message}</p>
   </article>;
 }

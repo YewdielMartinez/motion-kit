@@ -1,57 +1,88 @@
-<div class="demo-stack">
-  <div class="bg-box">
-    <mk-chat-background id="bg-vanilla" energy="0"></mk-chat-background>
-    <p class="bg-box__label">Energía <strong id="bg-energy-out">0.00</strong></p>
+---
+import './demo.css';
+import { PALETTE_OPTIONS, PRESET_OPTIONS, VARIANT_OPTIONS } from './palettes';
+const sliders = [
+  { id: 'blobs', label: 'Capas', min: 2, max: 5, step: 1, value: 2 },
+  { id: 'speed', label: 'Velocidad', min: 0, max: 3, step: 0.1, value: 1 },
+  { id: 'blur', label: 'Suavidad', min: 0, max: 1, step: 0.05, value: 1 },
+  { id: 'energy', label: 'Energía', min: 0, max: 1.6, step: 0.05, value: 0 },
+];
+const switches = [
+  { id: 'grain', label: 'Grano', checked: true },
+  { id: 'interactive', label: 'Sigue al puntero', checked: false },
+  { id: 'paused', label: 'Pausa', checked: false },
+];
+---
+<div class="cbg-demo" data-cbg-demo>
+  <div class="cbg-stage">
+    <mk-chat placeholder="Escribe un mensaje...">
+      <mk-chat-background class="mk-chat-background" data-customize-target></mk-chat-background>
+      <div data-mk-message data-mk-role="assistant"><span data-mk-text>Hola. Cambia el fondo con los controles de abajo.</span></div>
+      <div data-mk-message data-mk-role="user"><span data-mk-text>¿Y se nota al escribir?</span></div>
+    </mk-chat>
   </div>
-  <label class="row">
-    <span>Energía</span>
-    <input type="range" min="0" max="1" step="0.01" value="0" id="bg-energy" />
-  </label>
-  <div class="row">
-    <button type="button" class="mk-button mk-button--tonal" id="bg-busy">Ocupado</button>
-    <button type="button" class="mk-button" id="bg-mic"><span class="mk-icon">mic</span>Micrófono</button>
+  <div class="cbg-controls">
+    <label class="cbg-field">Variante
+      <mk-select class="mk-select" size="sm" label="Variante" data-cbg="variant"><select name="variant">{VARIANT_OPTIONS.map((o) => <option value={o.value} selected={o.value === 'blobs'}>{o.label}</option>)}</select></mk-select>
+    </label>
+    <label class="cbg-field">Preset
+      <mk-select class="mk-select" size="sm" label="Preset" data-cbg="preset"><select name="preset">{PRESET_OPTIONS.map((o) => <option value={o.value} selected={o.value === 'none'}>{o.label}</option>)}</select></mk-select>
+    </label>
+    <label class="cbg-field">Paleta
+      <mk-select class="mk-select" size="sm" label="Paleta" data-cbg="palette"><select name="palette">{PALETTE_OPTIONS.map((o) => <option value={o.value} selected={o.value === 'tema'}>{o.label}</option>)}</select></mk-select>
+    </label>
+    {sliders.map((s) => (
+      <div class="cbg-field">{s.label}
+        <mk-range-slider class="mk-range-slider" data-cbg={s.id} min={String(s.min)} max={String(s.max)} step={String(s.step)} label={s.label}>
+          <div data-mk-range-track><input type="range" data-mk-range-input min={s.min} max={s.max} step={s.step} value={s.value} /></div>
+          <output data-mk-range-output></output>
+        </mk-range-slider>
+      </div>
+    ))}
+    <div class="cbg-switches">
+      {switches.map((s) => (
+        <label class="cbg-switch"><input type="checkbox" role="switch" class="mk-switch" data-cbg={s.id} checked={s.checked} />{s.label}</label>
+      ))}
+    </div>
   </div>
-  <p class="out">Ocupado: energía 1.6 y escala 1.8 en 0.8 s; vuelve en 0.6 s. El micrófono mueve la energía con tu voz.</p>
 </div>
 
 <script>
-  import { audioEnergy, type AudioEnergy } from '@yewdiel21/motion-kit';
   import type { MkChatBackgroundElement } from '@yewdiel21/motion-kit/elements';
-  const background = document.getElementById('bg-vanilla') as MkChatBackgroundElement;
-  const out = document.getElementById('bg-energy-out')!;
-  const slider = document.getElementById('bg-energy') as HTMLInputElement;
-  const show = (energy: number) => (out.textContent = energy.toFixed(2));
-  slider.addEventListener('input', () => {
-    background.setAttribute('energy', slider.value);
-    show(Number(slider.value));
-  });
-  let busy = false;
-  const busyButton = document.getElementById('bg-busy')!;
-  busyButton.addEventListener('click', () => {
-    busy = !busy;
-    background.busy(busy);
-    busyButton.textContent = busy ? 'Listo' : 'Ocupado';
-  });
-  let meter: AudioEnergy | null = null;
-  let stream: MediaStream | null = null;
-  const mic = document.getElementById('bg-mic')!;
-  mic.addEventListener('click', async () => {
-    if (meter) {
-      meter.stop();
-      stream?.getTracks().forEach((track) => track.stop());
-      meter = null;
-      background.setEnergy(0);
-      show(0);
-      return;
-    }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      meter = audioEnergy(stream, (energy) => {
-        background.setEnergy(energy);
-        show(energy);
+  import { PALETTES } from './palettes';
+
+  const COUNT: Record<string, number> = { blobs: 2, aurora: 3, mesh: 4, dots: 2, grid: 2, plain: 1 };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-cbg-demo]')) {
+    const background = root.querySelector<MkChatBackgroundElement>('mk-chat-background')!;
+    const control = (name: string) => root.querySelector<HTMLElement>(`[data-cbg="${name}"]`)!;
+    // The same attributes the Personalizar panel writes; the element updates in place.
+    const put = (name: string, value: string | null) => (value === null ? background.removeAttribute(name) : background.setAttribute(name, value));
+    const range = (name: string, attr: string, resting: number) =>
+      control(name).addEventListener('mk:input', (event) => {
+        const raw = (event as CustomEvent<{ value: number | number[] }>).detail.value;
+        const value = Number(Array.isArray(raw) ? raw[0] : raw);
+        put(attr, value === resting && name !== 'blobs' ? null : String(value));
       });
-    } catch {
-      out.textContent = 'sin micrófono';
+    const choice = (name: string, apply: (value: string) => void) => control(name).addEventListener('mk:change', (event) => apply(String((event as CustomEvent<{ value: string }>).detail.value)));
+
+    choice('variant', (value) => {
+      put('variant', value === 'blobs' ? null : value);
+      // The layers a variant starts with, unless the slider has been moved.
+      const slider = control('blobs') as HTMLElement & { instance?: { setValue(value: number, notify?: boolean): void } | null };
+      if (!background.hasAttribute('blobs')) slider.instance?.setValue(COUNT[value] ?? 2, false);
+    });
+    choice('preset', (value) => put('preset', value === 'none' ? null : value));
+    choice('palette', (value) => put('colors', PALETTES[value]?.join(', ') ?? null));
+    range('blobs', 'blobs', 0);
+    range('speed', 'speed', 1);
+    range('blur', 'blur', 1);
+    range('energy', 'energy', 0);
+    for (const name of ['grain', 'interactive', 'paused']) {
+      control(name).addEventListener('change', (event) => {
+        const on = (event.target as HTMLInputElement).checked;
+        if (name === 'grain') put('grain', on ? null : 'false');
+        else put(name, on ? '' : null);
+      });
     }
-  });
+  }
 </script>

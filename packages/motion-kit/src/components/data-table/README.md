@@ -67,16 +67,53 @@ Unas `rows` nuevas entran en su sitio y se conservan el orden, los filtros y la 
 | `sort` | `sort` (`clave` o `clave:desc`) | sin orden | Orden inicial. |
 | `loading` | `loading` | `false` | *Skeletons* mientras carga. |
 | `emptyTitle` / `emptyDescription` | `empty-title` / `empty-description` | — | Textos sin filas. |
+| `density` | `density` | `'regular'` | Alto de filas y encabezado: `'compact'` (2.25 rem), `'regular'` (3 rem) o `'spacious'` (3.75 rem). Cambia en vivo. |
+| `striped` | `striped` | `false` | Una de cada dos filas sobre una banda suave (el hover y la fila elegida se pintan encima). |
+| `dividers` | `dividers="false"` | `true` | Las líneas entre filas; apagadas, siguen en su sitio pero transparentes (nada se mueve). |
+| `labels` | `labels` (JSON) | español | Todos los textos fijos (ver abajo). Cambia en vivo, sin perder orden, página ni selección. |
 | `onSortChange`, `onSelectionChange(ids, filas)`, `onAction(accion, fila)`, `onBulkAction(accion, filas)`, `onPageChange(pagina)`, `onFilterChange(filtro, busqueda)` | — | — | Cada cambio. |
 | `onRender(tbody)` | — | — | Después de dibujar las filas (lo usa `editable-table`). |
 
 ## API y eventos
 
-`setRows`, `updateRow(id, cambios)`, `removeRows(ids)`, `setLoading`, `sortBy(clave | null, direccion)`, `setPage`, `setPageSize`, `setQuery`, `setFilter`, `setColumnVisible(clave, visible)`, `select(ids)`, `rowOf(id)`, `cellOf(id, clave)`, `refresh()`, `idOf(fila)`, y `rows`, `results`, `page`, `pageCount`, `selection`, `sort`, `query`, `filter`, `columns`, `body`, `destroy()`. Eventos `mk:sort`, `mk:select`, `mk:action`, `mk:bulk-action`, `mk:page` y `mk:filter`.
+`setDensity`, `setStriped`, `setDividers`, `setLabels(textos)`, `setRows`, `updateRow(id, cambios)`, `removeRows(ids)`, `setLoading`, `sortBy(clave | null, direccion)`, `setPage`, `setPageSize`, `setQuery`, `setFilter`, `setColumnVisible(clave, visible)`, `select(ids)`, `rowOf(id)`, `cellOf(id, clave)`, `refresh()`, `idOf(fila)`, y `rows`, `results`, `page`, `pageCount`, `selection`, `sort`, `query`, `filter`, `columns`, `body`, `destroy()`. Eventos `mk:sort`, `mk:select`, `mk:action`, `mk:bulk-action`, `mk:page` y `mk:filter`.
 
-## Variables CSS
+## Textos (`labels`)
 
-`--mk-dt-max-height` (alto máximo antes de desplazarse dentro, con el encabezado fijo).
+Todo texto fijo sale de `labels` (con los valores en español por defecto), para otro idioma o para otra voz. Las marcas `{nombre}` se reemplazan.
+
+```html
+<mk-data-table labels='{"filters":"Filters","columns":"Columns","rows":"Rows","range":"{from}–{to} of {total}","yes":"Yes","no":"No"}' ...></mk-data-table>
+```
+
+`search` (nombre accesible del campo), `searchPlaceholder`, `filters`, `columns`, `columnsTitle`, `clearFilters`, `table`, `scrollable` (`{caption}`), `rows`, `rowsPerPage`, `rowsPerPageValue` (`{size}`), `pages`, `previousPage`, `nextPage`, `bulkActions`, `clearSelection`, `selectPage`, `selectRow` (`{name}`), `rowFallback` (`{n}`), `actions`, `rowActions` (`{name}`), `rowMenu`, `yes`, `no`, `noResults`, `noResultsHint`, `clearAll`, `noData`, `noDataHint`, `range` (`{from}`, `{to}`, `{total}`), `zeroResults`, `pageOf` (`{page}`, `{pages}`), `selectedOne`, `selectedMany`, `selectAll` (`{total}`) y los anuncios `selectionOne`, `selectionMany` (`{count}`), `selectionNone`, `sorted` (`{column}`, `{direction}`), `ascending`, `descending`, `unsorted`, `pageStatus`, `resultOne`, `resultMany`, `removedOne`, `removedMany`, `columnShown`, `columnHidden` (`{label}`). Los textos de dentro del panel de filtros son de `filter-builder`. Las opciones `search` (texto), `caption`, `emptyTitle` y `emptyDescription` mandan sobre su etiqueta.
+
+## Personalización
+
+Cada variable se escribe en la tabla, en un contenedor o en `:root`; si no existe, el valor por defecto es el de hoy y los colores siguen los temas.
+
+| Variable | Por defecto | Qué cambia |
+|---|---|---|
+| `--mk-dt-max-height` | `none` | Alto máximo antes de desplazarse dentro (encabezado fijo). |
+| `--mk-dt-gap` | `0.75rem` | Espacio entre barra, tabla y pie. |
+| `--mk-dt-font-size` / `--mk-dt-color` | `0.875rem` / `var(--mk-text)` | Tamaño y color del texto. |
+| `--mk-dt-control-height` / `--mk-dt-control-radius` | `2.5rem` / `12px` | Alto y radio del buscador, botones y barra de selección. |
+| `--mk-dt-search-bg` / `--mk-dt-search-color` | `var(--mk-surface-3)` / `var(--mk-muted)` | Fondo y color del buscador. |
+| `--mk-dt-tool-bg` / `--mk-dt-tool-hover-bg` / `--mk-dt-tool-border` | `surface-1` / `surface-2` / `outline-soft` | Botones de la barra y del pie. |
+| `--mk-dt-accent` / `--mk-dt-on-accent` | `var(--mk-accent)` / `var(--mk-on-accent)` | Casillas, contador de filtros, borde y tinte de la fila elegida, marca de búsqueda. |
+| `--mk-dt-active-bg` / `--mk-dt-active-color` | `var(--mk-accent-soft)` / `var(--mk-on-accent-soft)` | La frase del filtro activo. |
+| `--mk-dt-radius` / `--mk-dt-bg` / `--mk-dt-border` | `20px` / `surface-1` / `outline-soft` | El panel de la tabla. |
+| `--mk-dt-row-height` / `--mk-dt-head-height` | `3rem` / `2.75rem` | Alto de filas y encabezado (con `density`, su valor cambia). |
+| `--mk-dt-cell-padding-x` | `1rem` | Relleno horizontal de las celdas. |
+| `--mk-dt-divider` | `var(--mk-outline-soft)` | Línea entre filas. |
+| `--mk-dt-head-bg` / `--mk-dt-head-color` / `--mk-dt-head-size` / `--mk-dt-head-weight` | `surface-2` / `muted` / `0.75rem` / `600` | El encabezado. |
+| `--mk-dt-hover-bg` / `--mk-dt-stripe-bg` | texto al 3 % | Fila bajo el puntero y banda de `striped`. |
+| `--mk-dt-selected-bg` / `--mk-dt-selected-hover-bg` / `--mk-dt-mark-bg` | acento al 7 % / 11 % / 28 % | Fila elegida (y bajo el puntero) y texto marcado por la búsqueda. |
+| `--mk-dt-check-size` / `--mk-dt-check-radius` / `--mk-dt-check-border` | `1.125rem` / `5px` / `var(--mk-outline)` | Las casillas. |
+| `--mk-dt-bulk-bg` | `var(--mk-surface-3)` | La barra de las filas elegidas. |
+| `--mk-dt-foot-size` / `--mk-dt-foot-color` | `0.8125rem` / `var(--mk-muted)` | El pie (rango y paginador). |
+| `--mk-dt-panel-radius` / `--mk-dt-panel-bg` | `20px` / `var(--mk-surface-1)` | Paneles y menús (columnas, filtros, filas, acciones). |
+| `--mk-dt-transition` | `0.15s` | Duración de los cambios de color al pasar el puntero. |
 
 ## Accesibilidad
 

@@ -1,6 +1,11 @@
 /* select — a 12 px field button (surface-3) with the chosen label and a chevron that turns, opening the kit's menu:
    a 16 px surface-1 panel with 8 px items, group headings and a check on the chosen one. The label slides in out of a
-   blur when it changes. The <select> it keeps in step is hidden. */
+   blur when it changes. The <select> it keeps in step is hidden.
+   Restyle it with --mk-select-* (set them on the component, an ancestor or :root); each falls back to today's value:
+   --mk-select-height / -radius / -padding / -gap / -bg / -bg-hover / -color / -font-size / -placeholder / -chevron /
+   -ring / -border (outlined) / -duration for the button; --mk-select-menu-bg / -radius / -shadow / -min-width /
+   -max-height / -padding and --mk-select-item-height / -radius / -hover / -font-size / -selected-weight /
+   --mk-select-check / --mk-select-group-color for the menu. */
 .mk-select,
 mk-select {
   display: inline-flex;
@@ -18,31 +23,31 @@ mk-select {
   flex: 1;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--mk-select-gap, 0.5rem);
   min-width: 0;
-  height: 2.5rem;
-  padding: 0 0.55rem 0 0.8rem;
+  height: var(--mk-select-height, 2.5rem);
+  padding: var(--mk-select-padding, 0 0.55rem 0 0.8rem);
   border: 0;
-  border-radius: 12px;
-  background: var(--mk-surface-3);
-  color: var(--mk-text);
+  border-radius: var(--mk-select-radius, 12px);
+  background: var(--mk-select-bg, var(--mk-surface-3));
+  color: var(--mk-select-color, var(--mk-text));
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--mk-select-font-size, 0.875rem);
   text-align: start;
   cursor: pointer;
   transition:
-    background-color 0.15s,
+    background-color var(--mk-select-duration, 0.15s),
     box-shadow 0.2s;
 }
 
 [data-mk-select-trigger]:hover:not(:disabled),
 [data-mk-select-trigger][aria-expanded='true'] {
-  background: color-mix(in srgb, var(--mk-surface-3) 80%, var(--mk-text) 8%);
+  background: var(--mk-select-bg-hover, color-mix(in srgb, var(--mk-select-bg, var(--mk-surface-3)) 80%, var(--mk-text) 8%));
 }
 
 [data-mk-select-trigger]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mk-accent) 35%, transparent);
+  box-shadow: 0 0 0 3px var(--mk-select-ring, color-mix(in srgb, var(--mk-accent) 35%, transparent));
 }
 
 [data-mk-select-trigger]:disabled {
@@ -59,12 +64,12 @@ mk-select {
 }
 
 :is(.mk-select, mk-select)[data-mk-placeholder] [data-mk-select-value] {
-  color: var(--mk-muted);
+  color: var(--mk-select-placeholder, var(--mk-muted));
 }
 
 [data-mk-select-chevron] {
   flex: none;
-  color: var(--mk-muted);
+  color: var(--mk-select-chevron, var(--mk-muted));
   transition: transform 0.3s cubic-bezier(0.38, 0.49, 0, 1.5);
 }
 
@@ -72,15 +77,44 @@ mk-select {
   transform: rotate(180deg);
 }
 
+/* Sizes (the md button is the default above) and the outlined variant: no fill, a hairline in --mk-select-border. */
+:is(.mk-select, mk-select)[data-mk-size='sm'] [data-mk-select-trigger] {
+  height: var(--mk-select-height, 2rem);
+  padding: var(--mk-select-padding, 0 0.45rem 0 0.65rem);
+  font-size: var(--mk-select-font-size, 0.8125rem);
+}
+
+:is(.mk-select, mk-select)[data-mk-size='lg'] [data-mk-select-trigger] {
+  height: var(--mk-select-height, 3rem);
+  padding: var(--mk-select-padding, 0 0.65rem 0 1rem);
+  font-size: var(--mk-select-font-size, 1rem);
+}
+
+:is(.mk-select, mk-select)[data-mk-variant='outlined'] [data-mk-select-trigger] {
+  background: var(--mk-select-bg, transparent);
+  box-shadow: inset 0 0 0 1px var(--mk-select-border, var(--mk-outline));
+}
+
+:is(.mk-select, mk-select)[data-mk-variant='outlined'] [data-mk-select-trigger]:hover:not(:disabled),
+:is(.mk-select, mk-select)[data-mk-variant='outlined'] [data-mk-select-trigger][aria-expanded='true'] {
+  background: var(--mk-select-bg-hover, color-mix(in srgb, var(--mk-text) 6%, transparent));
+}
+
+:is(.mk-select, mk-select)[data-mk-variant='outlined'] [data-mk-select-trigger]:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--mk-select-border, var(--mk-outline)),
+    0 0 0 3px var(--mk-select-ring, color-mix(in srgb, var(--mk-accent) 35%, transparent));
+}
+
 /* The menu: like the panels of the data table (surface-1, a hairline, 8 px items). The items scroll in a list with the
    kit's scroll-area bar, kept clear of the rounded corners; the system bar never shows. */
 .mk-dialog.mk-select-menu {
-  --mk-dialog-bg: var(--mk-surface-1);
-  --mk-dialog-radius: 16px;
-  --mk-dialog-shadow: 0 0 0 1px var(--mk-outline-soft), 0 16px 48px -12px color-mix(in srgb, var(--mk-shadow-color, #000) 35%, transparent);
+  --mk-dialog-bg: var(--mk-select-menu-bg, var(--mk-surface-1));
+  --mk-dialog-radius: var(--mk-select-menu-radius, 16px);
+  --mk-dialog-shadow: var(--mk-select-menu-shadow, 0 0 0 1px var(--mk-outline-soft), 0 16px 48px -12px color-mix(in srgb, var(--mk-shadow-color, #000) 35%, transparent));
   --mk-scroll-inset: 10px;
-  min-width: max(10rem, var(--mk-select-width, 0px));
-  max-height: min(20rem, 60dvh);
+  min-width: max(var(--mk-select-menu-min-width, 10rem), var(--mk-select-width, 0px));
+  max-height: var(--mk-select-menu-max-height, min(20rem, 60dvh));
   padding: 0;
   overflow: hidden;
   -webkit-backdrop-filter: none;
@@ -93,7 +127,7 @@ mk-select {
   flex-direction: column;
   gap: 0.125rem;
   min-height: 0;
-  padding: 0.375rem;
+  padding: var(--mk-select-menu-padding, 0.375rem);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -107,28 +141,29 @@ mk-select {
 .mk-dialog.mk-select-menu [data-mk-item] {
   flex: none;
   gap: 0.625rem;
-  min-height: 2.25rem;
+  min-height: var(--mk-select-item-height, 2.25rem);
   padding: 0 0.625rem;
-  border-radius: 8px;
+  border-radius: var(--mk-select-item-radius, 8px);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--mk-select-item-font-size, 0.875rem);
   font-weight: 500;
   letter-spacing: normal;
 }
 
 .mk-dialog.mk-select-menu [data-mk-item]:hover,
 .mk-dialog.mk-select-menu [data-mk-item]:focus-visible {
-  background: var(--mk-surface-2);
+  background: var(--mk-select-item-hover, var(--mk-surface-2));
 }
 
 .mk-dialog.mk-select-menu [data-mk-item] svg {
   flex: none;
   margin-left: auto;
+  color: var(--mk-select-check, currentColor);
   opacity: 0;
 }
 
 .mk-dialog.mk-select-menu [data-mk-item][aria-checked='true'] {
-  font-weight: 600;
+  font-weight: var(--mk-select-item-selected-weight, 600);
 }
 
 .mk-dialog.mk-select-menu [data-mk-item][aria-checked='true'] svg {
@@ -138,7 +173,7 @@ mk-select {
 [data-mk-select-group] {
   flex: none;
   margin: 0.375rem 0.625rem 0.125rem;
-  color: var(--mk-muted);
+  color: var(--mk-select-group-color, var(--mk-muted));
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -159,11 +194,11 @@ mk-select {
 }
 
 .mk-field [data-mk-select-trigger] {
-  height: auto;
-  min-height: 56px;
-  padding: 0 14px 0 16px;
-  border-radius: var(--mk-field-radius);
-  background: var(--mk-field-bg);
+  height: var(--mk-select-height, auto);
+  min-height: var(--mk-select-height, 56px);
+  padding: var(--mk-select-padding, 0 14px 0 16px);
+  border-radius: var(--mk-select-radius, var(--mk-field-radius));
+  background: var(--mk-select-bg, var(--mk-field-bg));
   font-family: var(--md-sys-typescale-body-large-font);
-  font-size: var(--md-sys-typescale-body-large-size);
+  font-size: var(--mk-select-font-size, var(--md-sys-typescale-body-large-size));
 }

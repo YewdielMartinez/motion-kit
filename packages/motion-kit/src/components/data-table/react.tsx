@@ -18,7 +18,7 @@ export type DataTableHandle<T extends DataRow = DataRow> = Pick<
  */
 function DataTableInner<T extends DataRow>(
   {
-    columns, rows, rowKey, caption, pageSize, pageSizes, selectable, search, filters, filter, columnsMenu, actions, bulkActions, sort, loading, emptyTitle, emptyDescription, locale,
+    columns, rows, rowKey, caption, pageSize, pageSizes, selectable, search, filters, filter, columnsMenu, actions, bulkActions, sort, loading, emptyTitle, emptyDescription, locale, density, striped, dividers, labels,
     onSortChange, onSelectionChange, onAction, onBulkAction, onPageChange, onFilterChange, onRender, className, ...props
   }: DataTableProps<T>,
   handle: Ref<DataTableHandle<T>>,
@@ -44,6 +44,8 @@ function DataTableInner<T extends DataRow>(
   );
   // Columns are compared by what they show (functions in them do not restart the table).
   const columnsKey = JSON.stringify((columns ?? []).map(({ key, label, type, hidden, sortable, filterable, align, width, options: choices }) => [key, label, type, hidden, sortable, filterable, align, width, choices]));
+  // Looks and texts update in place: the table keeps its sort, page and selection.
+  const labelsKey = JSON.stringify(labels ?? {});
   const setupKey = JSON.stringify([columnsKey, rowKey, caption, pageSize, pageSizes, selectable, search, filters, columnsMenu, actions, bulkActions, emptyTitle, emptyDescription, locale]);
   useIsomorphicLayoutEffect(() => {
     const created = createDataTable<T>(ref.current, {
@@ -65,6 +67,10 @@ function DataTableInner<T extends DataRow>(
       emptyTitle,
       emptyDescription,
       locale,
+      density,
+      striped,
+      dividers,
+      labels,
       onSortChange: (next) => callbacks.current.onSortChange?.(next),
       onSelectionChange: (ids, chosen) => callbacks.current.onSelectionChange?.(ids, chosen),
       onAction: (action, row) => callbacks.current.onAction?.(action, row),
@@ -88,6 +94,25 @@ function DataTableInner<T extends DataRow>(
   useIsomorphicLayoutEffect(() => {
     instance.current?.setLoading(Boolean(loading));
   }, [loading]);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setDensity(density ?? 'regular');
+  }, [density]);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setStriped(Boolean(striped));
+  }, [striped]);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setDividers(dividers !== false);
+  }, [dividers]);
+  const firstLabels = useRef(true);
+  useIsomorphicLayoutEffect(() => {
+    // The engine starts with the labels it was given; only a later change is written.
+    if (firstLabels.current) {
+      firstLabels.current = false;
+      return;
+    }
+    instance.current?.setLabels(labels ?? {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [labelsKey]);
   return <div {...props} ref={ref} className={['mk-data-table', className].filter(Boolean).join(' ')} />;
 }
 
