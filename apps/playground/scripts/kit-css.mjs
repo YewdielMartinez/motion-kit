@@ -57,10 +57,16 @@ export function loadKit() {
   for (const group of groups) {
     group.css = group.files.map(read).join('\n');
     const tokens = new Set();
-    for (const [, selector] of group.css.matchAll(/(?:^|[}{;])\s*([^{};@][^{}]*?)\s*\{/g)) {
-      for (const token of selector.matchAll(/(?:\.|\[data-|\b)(mk-[a-z0-9][a-z0-9-]*)/g)) tokens.add(token[1]);
+    const subjects = new Set(); // the class or tag a rule starts with: what the sheet is about
+    for (const [, list] of group.css.matchAll(/(?:^|[}{;])\s*([^{};@][^{}]*?)\s*\{/g)) {
+      for (const token of list.matchAll(/(?:\.|\[data-|\b)(mk-[a-z0-9][a-z0-9-]*)/g)) tokens.add(token[1]);
+      for (const selector of list.split(',')) {
+        const first = selector.trim().split(/[\s>+~]/)[0];
+        for (const token of first.matchAll(/(?:^|\.)(mk-[a-z0-9][a-z0-9-]*)/g)) subjects.add(token[1]);
+      }
     }
     group.tokens = tokens;
+    group.subjects = subjects;
     for (const token of tokens) freq.set(token, (freq.get(token) ?? 0) + 1);
   }
   if (process.env.KIT_CSS_REPORT) console.log('[kit-css] fallback-only:', groups.filter((g) => !g.tokens.has(`mk-${g.name}`)).map((g) => g.name).join(' '));
@@ -71,7 +77,9 @@ export function loadKit() {
     const usesName = group.tokens.has(own);
     group.nameRe = new RegExp(String.raw`(?<![A-Za-z0-9_]|--)${own}(?![A-Za-z0-9]${usesName ? '|-[A-Za-z0-9]' : ''})`);
     group.dataRe = new RegExp(String.raw`data-mk["']?\s*[=:]\s*["'][^"']*(?<![\w-])${group.name}(?![\w-])`);
-    group.fallback = usesName ? [] : [...group.tokens].filter((token) => token !== own && (freq.get(token) ?? 0) === 1 && token.length >= 9);
+    // Also the names few sheets use (exact match, so `mk-chat` does not match `mk-chat-scroll`).
+    const few = [...group.tokens].filter((token) => token !== own && freq.get(token) === 1 && token.length >= 9);
+    group.fallback = few.length ? new RegExp(String.raw`(?<![A-Za-z0-9_]|--)(?:${few.join('|')})(?![A-Za-z0-9]|-[A-Za-z0-9])`) : null;
   }
   const baseCss = base.map(read).join('\n');
   const fontsImport = readFileSync(join(kitRoot, 'src/css/fonts.css'), 'utf8').match(/@import url\(['"]([^'"]+)['"]\)/)?.[1];
@@ -169,7 +177,7 @@ function run(outDir) {
       for (const m of code.matchAll(/import\(\s*["'](\.{1,2}\/[^"']+\.js)["']\s*\)/g)) {
         if (/auto-full\./.test(m[1]) && !needsFull) continue;
         // PreviewDemo: the glob of demos is handled above; the legacy demos and the toaster load only for the previews that use them.
-        if (/[\\/]PreviewDemo\./.test(target) && (/^\.\/React\./.test(m[1]) || (keep && previewName !== 'toast'))) continue;
+        if (/[\\/]PreviewDemo\./.test(target) && (/^\.\/React\./.test(m[1]) || previewName !== 'toast')) continue;
         add(m[1], target);
       }
     }
@@ -183,7 +191,7 @@ function run(outDir) {
     };
     const why = {};
     for (const group of kit.groups) {
-      const hit = group.nameRe.test(corpus) ? group.name : group.dataRe.test(corpus) ? `data-mk=${group.name}` : group.fallback.find((token) => corpus.includes(token));
+      const hit = group.nameRe.test(corpus) ? group.name : group.dataRe.test(corpus) ? `data-mk=${group.name}` : group.fallback?.exec(corpus)?.[0];
       if (hit) {
         why[group.name] = hit;
         pick(group);
@@ -207,6 +215,14 @@ function run(outDir) {
     const head = html.indexOf('</head>');
     const index = at >= 0 && at < head ? at : head;
     html = html.slice(0, index) + links + html.slice(index);
+    // Two imports of the same sheet (`css/themes` from the layout and from a demo) are emitted under two names.
+    const linked = new Set();
+    html = html.replace(/<link rel="stylesheet" href="\/_astro\/([^"]+\.css)">/g, (whole, name) => {
+      const digest = createHash('sha1').update(text(join(astroDir, name))).digest('hex');
+      if (linked.has(digest)) return '';
+      linked.add(digest);
+      return whole;
+    });
     writeFileSync(file, html);
     stats.pages += 1;
     stats.after += minify(kit.baseCss).length + minify(setCss).length;

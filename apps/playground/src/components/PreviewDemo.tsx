@@ -1,9 +1,7 @@
 import { Component, lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
+import Legacy, { StretchFooterPage } from '../demos/ReactDemo';
 
-// The demos of the recipes that have no folder of their own, and the toaster, load only for the preview that
-// needs them: a static import put every legacy demo and the toast engine in the script of every preview.
-const Legacy = lazy(() => import('../demos/ReactDemo'));
-const StretchFooterPage = lazy(() => import('../demos/ReactDemo').then(module => ({ default: module.StretchFooterPage })));
+// The toaster loads only for the toast preview: a static import put the toast engine in every preview.
 const Toaster = lazy(() => import('@yewdiel21/motion-kit/react').then(module => ({ default: module.Toaster })));
 
 const modules = import.meta.glob<{ default: ComponentType }>('../demos/*/React.tsx');

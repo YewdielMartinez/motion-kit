@@ -335,7 +335,7 @@
     },
     "chat-background": {
       "kind": "component",
-      "description": "Fondo de manchas animadas cuya energía puede seguir al micrófono.",
+      "description": "Fondo animado para chats (manchas, aurora, malla, puntos, cuadrícula o liso) con presets, grano y energía que puede seguir al micrófono.",
       "files": ["components/chat-background/engine.ts", "components/chat-background/audio.ts", "components/chat-background/chat-background.css", "components/chat-background/README.md"],
       "element": "components/chat-background/element.ts",
       "react": "components/chat-background/react.tsx",
@@ -955,7 +955,7 @@
     },
     "data-table": {
       "kind": "component",
-      "description": "Tabla de datos con orden, filtros, selección, paginación, acciones y columnas configurables.",
+      "description": "Tabla de datos con orden, filtros, selección, paginación, acciones, columnas configurables, reflow a tarjetas, acciones por deslizamiento y filas reordenables.",
       "files": ["components/data-table/engine.ts", "components/data-table/data-table.css", "components/data-table/README.md"],
       "element": "components/data-table/element.ts",
       "react": "components/data-table/react.tsx",
@@ -963,7 +963,11 @@
         "pagination",
         "menu",
         "popover",
-        "empty-state"
+        "empty-state",
+        "dialog",
+        "filter-builder",
+        "swipe-actions",
+        "sortable"
       ],
       "since": "0.14.0"
     },
@@ -1002,7 +1006,7 @@
     },
     "add-to-cart": {
       "kind": "component",
-      "description": "Agregar al carrito: el producto se empaca en una caja que vuela en arco hasta el carrito, que rebota y cuenta.",
+      "description": "Agregar al carrito: el producto se empaca en una caja (o sale como un punto) que vuela en arco hasta el carrito, que rebota y cuenta.",
       "files": ["components/add-to-cart/engine.ts", "components/add-to-cart/add-to-cart.css", "components/add-to-cart/README.md"],
       "element": "components/add-to-cart/element.ts",
       "react": "components/add-to-cart/react.tsx",
@@ -1444,8 +1448,8 @@
     },
     "ai-mascot": {
       "kind": "component",
-      "description": "Mascota de asistente: un personaje blando que respira, parpadea, te sigue con la mirada y cambia de ánimo (escucha, piensa, habla, feliz, error, duerme); al escribir se funde en tres puntos que rebotan.",
-      "files": ["components/blob-nav/goo.ts", "components/ai-mascot/engine.ts", "components/ai-mascot/ai-mascot.css", "components/ai-mascot/README.md"],
+      "description": "Mascota de asistente: una gelatina brillante (o la mancha clásica) que respira, parpadea, te sigue con la mirada y cambia de ánimo (escucha, piensa, habla, feliz, error, duerme); paletas aurora, candy, citrus, ocean, ember o del tema.",
+      "files": ["components/blob-nav/goo.ts", "components/ai-mascot/types.ts", "components/ai-mascot/blob.ts", "components/ai-mascot/jelly.ts", "components/ai-mascot/engine.ts", "components/ai-mascot/ai-mascot.css", "components/ai-mascot/README.md"],
       "element": "components/ai-mascot/element.ts",
       "react": "components/ai-mascot/react.tsx",
       "since": "0.20.1"

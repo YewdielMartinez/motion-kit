@@ -130,13 +130,19 @@ export {
   type DialogPlacement,
   type DialogLabels,
 } from './components/dialog/engine';
-export { createMenu, type MenuOptions, type MenuInstance } from './components/menu/engine';
+export { createMenu, type MenuOptions, type MenuInstance, type MenuDensity } from './components/menu/engine';
 export { createToaster, type ToasterOptions, type ToasterLabels, type ToasterInstance } from './components/toast/engine';
 export {
   createChatBackground,
   chatBackgroundOf,
+  resolveChatBackground,
+  CHAT_BACKGROUND_VARIANTS,
+  CHAT_BACKGROUND_PRESETS,
   type ChatBackgroundOptions,
   type ChatBackgroundInstance,
+  type ChatBackgroundVariant,
+  type ChatBackgroundPreset,
+  type ChatBackgroundConfig,
 } from './components/chat-background/engine';
 export { audioEnergy, type AudioEnergy } from './components/chat-background/audio';
 export {
@@ -250,8 +256,8 @@ export { createBreadcrumb, type BreadcrumbOptions, type BreadcrumbInstance, type
 export { createEmptyState, type EmptyStateOptions, type EmptyStateInstance, type EmptyIllustration, type EmptyAction } from './components/empty-state/engine';
 export { createStatCard, type StatCardOptions, type StatCardInstance } from './components/stat-card/engine';
 export { createChartTooltip, type ChartTooltipOptions, type ChartTooltipInstance, type ChartTooltipSeries } from './components/chart-tooltip/engine';
-export { createMultiSelect, type MultiSelectOptions, type MultiSelectInstance, type MultiSelectOption, type MultiSelectLabels } from './components/multi-select/engine';
-export { createTagInput, type TagInputOptions, type TagInputInstance } from './components/tag-input/engine';
+export { createMultiSelect, type MultiSelectOptions, type MultiSelectInstance, type MultiSelectOption, type MultiSelectLabels, type MultiSelectSize, type MultiSelectVariant } from './components/multi-select/engine';
+export { createTagInput, type TagInputOptions, type TagInputInstance, type TagInputLabels, type TagInputSize, type TagInputVariant } from './components/tag-input/engine';
 export { createDateTimePicker, toDateTimeValue, dateTimeKey, type DateTimePickerOptions, type DateTimePickerInstance } from './components/date-time-picker/engine';
 export { createFilterBuilder, type FilterBuilderOptions, type FilterBuilderInstance } from './components/filter-builder/engine';
 export {
@@ -273,11 +279,12 @@ export { createSplitView, type SplitViewOptions, type SplitViewInstance, type Sp
 export {
   createDataTable,
   type DataTableOptions, type DataTableInstance, type DataColumn, type DataColumnType, type DataAction, type DataRow, type DataSort, type RowId, type SortDirection,
+  type RowAction, type DataTableReflow, type DataTableReorder, type DataTableLabels, type DataTableDensity,
 } from './components/data-table/engine';
 export { createEditableTable, type EditableTableOptions, type EditableTableInstance, type EditableColumn, type RowChange, type EditorKind } from './components/editable-table/engine';
 export { createRichTextEditor, sanitizeHtml, type RichTextEditorOptions, type RichTextEditorInstance, type RichCommand } from './components/rich-text-editor/engine';
-export { createSelect, type SelectOptions, type SelectInstance, type SelectOption } from './components/select/engine';
-export { createAddToCart, type AddToCartOptions, type AddToCartInstance } from './components/add-to-cart/engine';
+export { createSelect, type SelectOptions, type SelectInstance, type SelectOption, type SelectLabels, type SelectSize, type SelectVariant } from './components/select/engine';
+export { createAddToCart, type AddToCartOptions, type AddToCartInstance, type AddToCartVariant, type AddToCartDot } from './components/add-to-cart/engine';
 export { createScrollIsland, type ScrollIslandOptions, type ScrollIslandInstance } from './components/scroll-island/engine';
 export { createPillButton, type PillButtonOptions, type PillButtonInstance } from './components/pill-button/engine';
 export { createToolbar, type ToolbarOptions, type ToolbarInstance } from './components/toolbar/engine';
@@ -330,6 +337,9 @@ export {
   type FuseConfirmDetail,
 } from './components/fuse-button/engine';
 export { createVoiceAura, VOICE_AURA_STATES, type VoiceAuraOptions, type VoiceAuraInstance, type VoiceAuraState, type VoiceAuraColors, type VoiceAuraConnectOptions } from './components/voice-aura/engine';
-export { createAiMascot, AI_MASCOT_STATES, type AiMascotOptions, type AiMascotInstance, type AiMascotState, type AiMascotLabels } from './components/ai-mascot/engine';
+export {
+  createAiMascot, AI_MASCOT_STATES, AI_MASCOT_CHARACTERS, AI_MASCOT_PALETTES,
+  type AiMascotOptions, type AiMascotInstance, type AiMascotState, type AiMascotLabels, type AiMascotCharacter, type AiMascotPalette,
+} from './components/ai-mascot/engine';
 export { createLensPicker, focusAt, type LensPickerOptions, type LensPickerInstance, type LensPickerOption, type LensPickerSide, type LensPickerUpdate } from './components/lens-picker/engine';
 export { createAmbientBar, type AmbientBarOptions, type AmbientBarInstance, type AmbientBarItem, type AmbientBarChangeDetail, type AmbientBarBadge, type AmbientBarSource, type AmbientBarScroller } from './components/ambient-bar/engine';
