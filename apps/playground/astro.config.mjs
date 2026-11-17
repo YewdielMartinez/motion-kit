@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import { kitCss } from './scripts/kit-css.mjs';
 
 const kitSrc = (file) => fileURLToPath(new URL(`../../packages/motion-kit/src/${file}`, import.meta.url));
 const playgroundSrc = (file) => fileURLToPath(new URL(`./src/${file}`, import.meta.url));
@@ -26,12 +27,14 @@ const elementClasses = () => {
  * `autoInit`), so calling them pulls the whole kit back in. For the build only:
  *  - `defineElements(['mk-a', 'mk-b'])` with a literal list becomes direct `defineElement` calls
  *    on those element classes;
- *  - the site shell's `autoInit` (scripts/docs-shell.ts) resolves to `src/lib/auto-lite.ts`, which starts the
+ *  - the `autoInit` of the site shell and of the doc pages (docs-shell.ts, [recipe].astro, design.astro) resolves
+ *    to `src/lib/auto-lite.ts`, which starts the
  *    recipes of the shell itself and loads the full `autoInit` only when the page has other `data-mk` recipes.
  */
 const kitFromSource = {
   name: 'motion-kit-from-source',
-  apply: 'build',
+  // MK_KIT_FROM_DIST=1 builds the way the deploy did before this plugin existed (for before/after comparisons).
+  apply: (_config, { command }) => command === 'build' && !process.env.MK_KIT_FROM_DIST,
   enforce: 'pre',
   config: () => ({
     resolve: {
@@ -47,7 +50,7 @@ const kitFromSource = {
     },
   }),
   resolveId(source, importer) {
-    if (source === '@yewdiel21/motion-kit/auto' && importer && /[\\/]scripts[\\/]docs-shell\.ts/.test(importer)) {
+    if ((source === '@yewdiel21/motion-kit/auto' || source === kitSrc('auto/index.ts')) && importer && /(scripts[\\/]docs-shell\.ts|pages[\\/](\[recipe\]|design)\.astro)/.test(importer)) {
       return playgroundSrc('lib/auto-lite.ts');
     }
     return null;
@@ -79,6 +82,6 @@ const kitFromSource = {
 };
 
 export default defineConfig({
-  integrations: [react()],
+  integrations: [react(), kitCss()],
   vite: { plugins: [kitFromSource] },
 });

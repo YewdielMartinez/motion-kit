@@ -115,6 +115,9 @@ Escríbelas en `.mk-shell` para que lleguen también a la vista (sus divisores).
 | `--mk-nav-avatar-size-compact` | 40px rail, 48px dock y móvil | Avatar cuando solo se ve él. |
 | `--mk-nav-avatar-bg` / `--mk-nav-avatar-color` | `secondary-container` / `on-secondary-container` | Fondo y texto de las iniciales. |
 | `--mk-nav-user-height` | 52px | Alto mínimo de la ficha expandida. |
+| `--mk-nav-rail-gap` | 8px | Espacio entre los botones del riel. |
+
+En el riel el botón `--first` muestra su icono (o avatar); el dock se centra solo dentro de un `.mk-shell` en columna (`align-self: center`).
 
 El resto de colores sale de los roles Material (`surface-container-*`, `primary-container`, `tertiary-container`…).
 

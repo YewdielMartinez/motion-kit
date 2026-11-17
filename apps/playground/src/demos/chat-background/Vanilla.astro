@@ -48,33 +48,41 @@ const switches = [
 
 <script>
   import type { MkChatBackgroundElement } from '@yewdiel21/motion-kit/elements';
-  import { PALETTES } from './palettes';
+  import { PALETTES, PRESET_LOOK, VARIANT_COUNT as COUNT } from './palettes';
 
-  const COUNT: Record<string, number> = { blobs: 2, aurora: 3, mesh: 4, dots: 2, grid: 2, plain: 1 };
+  type SliderElement = HTMLElement & { instance?: { setValue(value: number, notify?: boolean): void } | null };
   for (const root of document.querySelectorAll<HTMLElement>('[data-cbg-demo]')) {
     const background = root.querySelector<MkChatBackgroundElement>('mk-chat-background')!;
     const control = (name: string) => root.querySelector<HTMLElement>(`[data-cbg="${name}"]`)!;
     // The same attributes the Personalizar panel writes; the element updates in place.
     const put = (name: string, value: string | null) => (value === null ? background.removeAttribute(name) : background.setAttribute(name, value));
-    const range = (name: string, attr: string, resting: number) =>
+    const range = (name: string, attr: string) =>
       control(name).addEventListener('mk:input', (event) => {
         const raw = (event as CustomEvent<{ value: number | number[] }>).detail.value;
         const value = Number(Array.isArray(raw) ? raw[0] : raw);
-        put(attr, value === resting && name !== 'blobs' ? null : String(value));
+        put(attr, String(value));
       });
     const choice = (name: string, apply: (value: string) => void) => control(name).addEventListener('mk:change', (event) => apply(String((event as CustomEvent<{ value: string }>).detail.value)));
 
     choice('variant', (value) => {
-      put('variant', value === 'blobs' ? null : value);
+      put('variant', value);
       // The layers a variant starts with, unless the slider has been moved.
-      const slider = control('blobs') as HTMLElement & { instance?: { setValue(value: number, notify?: boolean): void } | null };
-      if (!background.hasAttribute('blobs')) slider.instance?.setValue(COUNT[value] ?? 2, false);
+      if (!background.hasAttribute('blobs')) (control('blobs') as SliderElement).instance?.setValue(COUNT[value] ?? 2, false);
     });
-    choice('preset', (value) => put('preset', value === 'none' ? null : value));
+    choice('preset', (value) => {
+      put('preset', value === 'none' ? null : value);
+      // The preset decides again: drop what was chosen by hand and show what it sets.
+      for (const name of ['variant', 'blobs', 'speed', 'blur']) put(name, null);
+      const look = PRESET_LOOK[value] ?? PRESET_LOOK.none!;
+      control('variant').setAttribute('value', look.variant);
+      (control('blobs') as SliderElement).instance?.setValue(look.blobs, false);
+      (control('speed') as SliderElement).instance?.setValue(look.speed, false);
+      (control('blur') as SliderElement).instance?.setValue(1, false);
+    });
     choice('palette', (value) => put('colors', PALETTES[value]?.join(', ') ?? null));
-    range('blobs', 'blobs', 0);
-    range('speed', 'speed', 1);
-    range('blur', 'blur', 1);
+    range('blobs', 'blobs');
+    range('speed', 'speed');
+    range('blur', 'blur');
     for (const [name, decimals] of [['speed', 1], ['blur', 2]] as const) {
       (control(name) as HTMLElement & { formatValue?: (value: number) => string }).formatValue = (value) => `${value.toFixed(decimals)}${name === 'speed' ? '×' : ''}`;
     }

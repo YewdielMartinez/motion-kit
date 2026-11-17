@@ -1,5 +1,5 @@
 import { MkElement, defineElement, type OptionType } from '../../elements/base';
-import { createDataTable, type DataRow, type DataTableDensity, type DataTableInstance, type DataTableLabels } from './engine';
+import { createDataTable, type DataRow, type DataTableDensity, type DataTableInstance, type DataTableLabels, type DataTableReflow } from './engine';
 
 /**
  * <mk-data-table class="mk-data-table" selectable page-size="10" sort="monto:desc"
@@ -8,6 +8,8 @@ import { createDataTable, type DataRow, type DataTableDensity, type DataTableIns
  * Emits mk:sort, mk:select, mk:action, mk:bulk-action, mk:page and mk:filter.
  * Looks: density="compact|regular|spacious", striped, dividers="false". Other languages:
  * labels='{"filters":"Filters","columns":"Columns","range":"{from}–{to} of {total}"}'. They change in place.
+ * Narrow box: reflow="auto|always|never" and reflow-at="640" stack each row into a card. row-actions='[{"id":"archivar",
+ * "label":"Archivar"}]' swipe in that layout; reorderable adds a handle column (mk:reorder with the new order).
  */
 export class MkDataTableElement extends MkElement<DataTableInstance> {
   static options: Record<string, OptionType> = {
@@ -32,6 +34,10 @@ export class MkDataTableElement extends MkElement<DataTableInstance> {
     striped: 'boolean',
     dividers: 'boolean',
     labels: 'json',
+    reflow: 'string',
+    reflowAt: 'number',
+    rowActions: 'json',
+    reorderable: 'boolean',
   };
 
   protected create(options: Record<string, unknown>) {
@@ -53,6 +59,8 @@ export class MkDataTableElement extends MkElement<DataTableInstance> {
         // Malformed JSON: keep the current rows.
       }
     } else if (name === 'loading') this.instance.setLoading(next !== null && next !== 'false');
+    else if (name === 'reflow') this.instance.setReflow((next ?? 'auto') as DataTableReflow);
+    else if (name === 'reflow-at') this.instance.setReflowAt(next === null || !Number.isFinite(Number(next)) ? null : Number(next));
     else if (name === 'density') this.instance.setDensity((next ?? 'regular') as DataTableDensity);
     else if (name === 'striped') this.instance.setStriped(next !== null && next !== 'false');
     else if (name === 'dividers') this.instance.setDividers(next !== 'false');

@@ -13,12 +13,18 @@ const slot = createSlotText(document.getElementById('saludo'));
 slot.set('Hello');
 ```
 
-Los lectores de pantalla leen una copia en texto plano (`.mk-sr-only`); las letras animadas van con `aria-hidden`. Importa la CSS del paquete (o `slot-text.css`).
+Los lectores de pantalla leen una copia en texto plano (`.mk-sr-only`); las letras animadas van con `aria-hidden`. Importa la CSS del paquete o solo la de esta receta: `@yewdiel21/motion-kit/css/recipes/slot-text` (con tokens, `css/tokens`; también en capa: `css/layered/recipes/slot-text`). Sin ella las letras se ven duplicadas.
 
 ## React
 
 ```tsx
 <SlotText text={idioma === 'es' ? 'Hola' : 'Hello'} />
+```
+
+`SlotText` acepta además las props HTML de un `<span>` (`className`, `style`, `aria-live`, `data-*`…) y `accessibleCopy`: `true` (por defecto) añade la copia oculta con `text`, un `string` lee ese texto en su lugar y `false` no añade copia (etiqueta tú el elemento).
+
+```tsx
+<SlotText text={estado} aria-live="polite" accessibleCopy={`Estado: ${estado}`} />
 ```
 
 Con el hook, el elemento no debe tener hijos propios: `useSlotText(ref, texto)` sobre `<span ref={ref} />`.

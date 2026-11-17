@@ -4,7 +4,8 @@
  *   --mk-nav-width (270px, the wide styles' minimum width), --mk-nav-item-height (40px), --mk-nav-item-radius (12px),
  *   --mk-nav-color (idle text, outline), --mk-nav-icon-size (24px), --mk-nav-divider (surface-container),
  *   --mk-nav-avatar-size (32px), --mk-nav-avatar-size-compact (40px rail, 48px dock and phones),
- *   --mk-nav-avatar-bg / --mk-nav-avatar-color (secondary-container), --mk-nav-user-height (52px).
+ *   --mk-nav-avatar-bg / --mk-nav-avatar-color (secondary-container), --mk-nav-user-height (52px),
+ *   --mk-nav-rail-gap (8px, space between the rail's buttons).
  */
 
 /* Shell: the view and the nav side by side (the nav first), stacked on phones. */
@@ -96,6 +97,11 @@
 .mk-nav__icon {
   display: inline-flex;
   flex: none;
+}
+
+/* A ligature icon inside the icon box is a block, so it never sits on a text baseline. */
+.mk-nav__icon > .mk-icon {
+  display: block;
 }
 
 .mk-nav__icon:is(svg),
@@ -402,8 +408,9 @@
     justify-content: space-between;
     margin: 16px;
     bottom: 16px;
-    left: 50%;
-    transform: translate(-50%);
+    /* Centred by the column shell itself. `left: 50%` on a sticky box is a threshold, not an offset:
+       with `translate(-50%)` it drifted off centre whenever the shell was narrow. */
+    align-self: center;
     z-index: 1;
     max-width: fit-content;
     gap: 16px;
@@ -616,13 +623,14 @@
   .mk-nav--rail .mk-nav__buttons {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: var(--mk-nav-rail-gap, 8px);
   }
 
   .mk-nav--rail .mk-nav__actions {
     margin-top: auto;
     display: flex;
     flex-direction: column;
+    gap: var(--mk-nav-rail-gap, 8px);
   }
 
   .mk-nav--rail .mk-nav__button {
@@ -674,10 +682,6 @@
   .mk-nav--rail .mk-nav__button.mk-nav__button--first {
     color: var(--md-sys-color-on-background);
     margin-bottom: 8px;
-  }
-
-  .mk-nav--rail .mk-nav__button--first .mk-nav__icon {
-    display: none;
   }
 
   /* 6 · wash: a soft sidebar with a faint primary wash on the current page. */

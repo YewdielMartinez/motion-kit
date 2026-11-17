@@ -1,5 +1,5 @@
 'use client';
-import { useRef, type ButtonHTMLAttributes } from 'react';
+import { forwardRef, useCallback, useRef, type ButtonHTMLAttributes } from 'react';
 import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
 import { createLoadingButton, type LoadingButtonInstance, type LoadingButtonOptions, type LoadingState } from './engine';
 
@@ -10,9 +10,20 @@ export interface LoadingButtonProps extends Omit<ButtonHTMLAttributes<HTMLButton
   state?: LoadingState;
 }
 
-/** <LoadingButton action={save} className="mk-button">Guardar</LoadingButton>. */
-export function LoadingButton({ action, state, labels, compact, resetAfter, onStateChange, className, children, type = 'button', ...props }: LoadingButtonProps) {
-  const ref = useRef<HTMLButtonElement>(null);
+/** <LoadingButton action={save} className="mk-button">Guardar</LoadingButton>. `ref` reaches the <button>. */
+export const LoadingButton = forwardRef<HTMLButtonElement, LoadingButtonProps>(function LoadingButton(
+  { action, state, labels, compact, resetAfter, onStateChange, className, children, type = 'button', ...props },
+  forwarded,
+) {
+  const ref = useRef<HTMLButtonElement | null>(null);
+  const setRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      ref.current = node;
+      if (typeof forwarded === 'function') forwarded(node);
+      else if (forwarded) forwarded.current = node;
+    },
+    [forwarded],
+  );
   const instance = useRef<LoadingButtonInstance | null>(null);
   const run = useLatest(action);
   const change = useLatest(onStateChange);
@@ -36,8 +47,8 @@ export function LoadingButton({ action, state, labels, compact, resetAfter, onSt
     if (state && instance.current && instance.current.state !== state) instance.current.setState(state);
   }, [state]);
   return (
-    <button {...props} type={type} ref={ref} className={['mk-loading-button', className].filter(Boolean).join(' ')}>
+    <button {...props} type={type} ref={setRef} className={['mk-loading-button', className].filter(Boolean).join(' ')}>
       <span data-mk-loading-label="">{children}</span>
     </button>
   );
-}
+});

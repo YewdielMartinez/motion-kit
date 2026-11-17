@@ -1,5 +1,5 @@
 ---
-import { CodeBlock } from '@yewdiel21/motion-kit/react';
+import { CodeBlock } from '../components/CodeBlock';
 import Layout from '../layouts/Layout.astro';
 import InstallCommand from '../components/InstallCommand.astro';
 import { CURRENT_VERSION } from '../lib/releases';
@@ -11,6 +11,7 @@ const toc = [
   { id: 'react', label: 'React y Next.js' },
   { id: 'estilos-y-temas', label: 'Estilos y temas' },
   { id: 'personalizar-estilos', label: 'Personalizar estilos' },
+  { id: 'fuentes-iconos-paletas', label: 'Fuentes, iconos y paletas' },
   { id: 'puntos-de-entrada', label: 'Puntos de entrada' },
 ];
 
@@ -196,6 +197,32 @@ const layeredResetCode = `/* Si tu proyecto tiene resets globales, ponlos en una
 @layer reset {
   button { all: unset; }
 }`;
+const piecesCssCode = `/* Solo lo que usas: tokens, un tema y las hojas de cada pieza */
+@import '@yewdiel21/motion-kit/css/tokens';
+@import '@yewdiel21/motion-kit/css/themes/oled';
+@import '@yewdiel21/motion-kit/css/components/nav';
+@import '@yewdiel21/motion-kit/css/recipes/slot-text'; /* una receta con CSS necesita su hoja */
+/* También con extensión: .../css/fonts.css, y en capa: .../css/layered/recipes/slot-text */`;
+
+const fontsHeadCode = `<!-- En el <head>: se descubre antes que un @import dentro de un CSS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Geist+Mono:wght@100..900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=swap">`;
+
+const fontsUrlCode = `import { FONTS_URL, palettes } from '@yewdiel21/motion-kit/theme';
+
+// La misma URL como dato: <link rel="stylesheet" href={FONTS_URL} />
+// Las paletas de cada tema, en claro y oscuro (37 roles):
+palettes.purple.dark['primary'];      // '#d2bcff'
+palettes['modern-1'].light.surface;`;
+
+const svgFillCode = `// Un atributo de presentación no resuelve var(): esto NO funciona
+<path fill="var(--mk-accent)" />
+
+// Sí funcionan estas formas
+<path style={{ fill: 'var(--mk-accent)' }} />
+<path className="icono" />            /* .icono { fill: var(--mk-accent); } */
+<svg style={{ color: 'var(--mk-accent)' }}><path fill="currentColor" /></svg>`;
 ---
 
 <Layout
@@ -317,6 +344,42 @@ const layeredResetCode = `/* Si tu proyecto tiene resets globales, ponlos en una
       <CodeBlock client:visible code={layeredResetCode} language="css" title="reset.css" />
     </section>
 
+    <section class="doc-section" id="fuentes-iconos-paletas" aria-labelledby="fuentes-iconos-title">
+      <h2 class="doc-section__title" id="fuentes-iconos-title">Fuentes, iconos y paletas</h2>
+      <div class="docs-prose">
+        <h3>Cargar solo lo que usas</h3>
+        <p>
+          Una receta con estilos (<code>slot-text</code>, <code>marquee</code>, <code>tabs</code>…) tiene su propia hoja en <code>/css/recipes/&lt;nombre&gt;</code>, igual que cada componente en <code>/css/components/&lt;nombre&gt;</code>. Sin ella el efecto se ve roto (por ejemplo, letras duplicadas en <code>SlotText</code>). Todas las rutas aceptan también la extensión <code>.css</code>.
+        </p>
+      </div>
+      <CodeBlock client:visible code={piecesCssCode} language="css" title="app.css" />
+      <div class="docs-prose">
+        <h3>Fuentes</h3>
+        <p>
+          <code>/css/fonts</code> es un <code>@import</code> de Google Fonts, que el navegador descubre tarde. La forma recomendada son dos <code>preconnect</code> y un <code>link</code> en el <code>&lt;head&gt;</code>; la URL también se exporta como <code>FONTS_URL</code>.
+        </p>
+      </div>
+      <CodeBlock client:visible code={fontsHeadCode} language="html" title="index.html" />
+      <div class="docs-prose">
+        <h3>Iconos</h3>
+        <p>
+          <code>MkIcon</code> solo dibuja los pocos iconos de trazo que usan los propios componentes (cerrar, check, alerta, enviar…). <code>Nav</code>, <code>.mk-button</code>, <code>.mk-chip</code> y el resto de controles esperan <strong>Material Symbols Rounded</strong> por ligadura, <code>&lt;span class="mk-icon"&gt;home&lt;/span&gt;</code>, con la fuente del <code>link</code> de arriba. Sin la fuente se ve el nombre del icono como texto. Si prefieres otro juego de iconos, pasa un <code>&lt;svg&gt;</code> y ajusta su tamaño con <code>--mk-nav-icon-size</code>.
+        </p>
+        <h3>Paletas como datos</h3>
+        <p>
+          <code>THEMES</code> trae id, nombre y color semilla. <code>palettes</code> trae los 37 roles de cada tema en claro y oscuro, para shells nativos, canvas, gráficos o tus propios tokens.
+        </p>
+      </div>
+      <CodeBlock client:visible code={fontsUrlCode} language="ts" title="paletas.ts" />
+      <div class="docs-prose">
+        <h3>SVG y tokens</h3>
+        <p>
+          Los atributos de presentación de SVG no resuelven <code>var()</code>: <code>fill="var(--mk-accent)"</code> no pinta nada. Usa <code>style</code>, una clase o <code>currentColor</code>.
+        </p>
+      </div>
+      <CodeBlock client:visible code={svgFillCode} language="tsx" title="Icono.tsx" />
+    </section>
+
     <section class="doc-section" id="puntos-de-entrada" aria-labelledby="entrypoints-title">
       <h2 class="doc-section__title" id="entrypoints-title">Puntos de entrada del paquete</h2>
       <div class="docs-table">
@@ -358,7 +421,7 @@ const layeredResetCode = `/* Si tu proyecto tiene resets globales, ponlos en una
             </tr>
             <tr>
               <td><code>@yewdiel21/motion-kit/css</code></td>
-              <td>Hojas de estilo completas e individuales (<code>/css/tokens</code>, <code>/css/components/*</code>, <code>/css/themes/*</code>, <code>/css/fonts</code>) y las mismas dentro de <code>@layer motion-kit</code> en <code>/css/layered</code> y <code>/css/layered/*</code>.</td>
+              <td>Hojas de estilo completas e individuales (<code>/css/tokens</code>, <code>/css/components/*</code>, <code>/css/recipes/*</code>, <code>/css/themes/*</code>, <code>/css/fonts</code>) y las mismas dentro de <code>@layer motion-kit</code> en <code>/css/layered</code> y <code>/css/layered/*</code>.</td>
             </tr>
           </tbody>
         </table>

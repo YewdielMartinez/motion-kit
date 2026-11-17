@@ -8,11 +8,13 @@ import { toTime } from '../../core/relative-time';
 import { foldText, markText } from '../../core/mark';
 import { cloneFilter, describeFilter, emptyFilter, hasConditions, matchesFilter, type FilterField, type FilterGroup } from '../../core/filter';
 import { flowInMenu } from '../../motion/entrances';
-import { press, rollDigits } from '../../motion/micro';
+import { blurIn, press, rollDigits } from '../../motion/micro';
 import { createDialog } from '../dialog/engine';
 import { createMenu } from '../menu/engine';
 import { createEmptyState } from '../empty-state/engine';
 import { createFilterBuilder } from '../filter-builder/engine';
+import { createSwipeActions, type SwipeActionsInstance } from '../swipe-actions/engine';
+import { createSortable, type SortableInstance } from '../../recipes/sortable/create-sortable';
 
 /*
  * Data table: rows and columns with sorting, a search, filters, selection,
@@ -56,8 +58,12 @@ export interface DataColumn<T extends DataRow = DataRow> {
   width?: string;
   /** The cell's text (default: numbers and dates in the page's language, Sí/No, the choice's label). */
   format?: (value: unknown, row: T) => string;
-  /** Draw the cell yourself (vanilla). */
-  render?: (value: unknown, row: T, cell: HTMLTableCellElement) => void;
+  /**
+   * Draw the cell yourself (vanilla). Write into `cell`, or return what to show: an element (appended), a function
+   * (called when the cell is drawn again, its row is removed or the table is destroyed: the place to destroy a kit
+   * component you created inside it), or `{ element?, destroy? }`.
+   */
+  render?: (value: unknown, row: T, cell: HTMLTableCellElement) => void | Node | (() => void) | { element?: Node; destroy?: () => void };
   /** The value to sort, filter and search by (default row[key]). */
   value?: (row: T) => unknown;
 }
@@ -66,6 +72,30 @@ export interface DataAction {
   id: string;
   label: string;
   danger?: boolean;
+}
+
+/** An action of a row that can also be swiped: in the stacked (reflowed) layout it sits behind the card. */
+export interface RowAction {
+  id: string;
+  label: string;
+  /** SVG or text drawn in the round button behind the row (default: the first letter of the label). */
+  icon?: string;
+  tone?: 'danger' | 'accent';
+  /** The table removes the row (after it folds away) and then reports the action. */
+  remove?: boolean;
+}
+
+/** 'auto' stacks the rows when the table's own box is narrower than `reflowAt`; 'always' and 'never' force it. */
+export type DataTableReflow = 'auto' | 'always' | 'never';
+
+export interface DataTableReorder<T extends DataRow = DataRow> {
+  id: RowId;
+  /** Positions in the whole list. */
+  fromIndex: number;
+  toIndex: number;
+  /** The new order of every id. */
+  ids: RowId[];
+  rows: T[];
 }
 
 /**
@@ -149,6 +179,14 @@ export interface DataTableLabels {
   removedMany?: string;
   columnShown?: string;
   columnHidden?: string;
+  /** Reordering: the handle column's hidden header, a row's handle, and why it is off. */
+  reorder?: string;
+  reorderRow?: string;
+  reorderOff?: string;
+  reorderLifted?: string;
+  reorderMoved?: string;
+  reorderDropped?: string;
+  reorderCancelled?: string;
 }
 
 const DEFAULT_LABELS: Required<DataTableLabels> = {
@@ -201,6 +239,13 @@ const DEFAULT_LABELS: Required<DataTableLabels> = {
   removedMany: '{count} filas eliminadas',
   columnShown: 'Columna {label} visible',
   columnHidden: 'Columna {label} oculta',
+  reorder: 'Reordenar',
+  reorderRow: 'Mover {name}',
+  reorderOff: 'Quita el orden, la búsqueda y los filtros para reordenar',
+  reorderLifted: 'Fila levantada, posición {position} de {total}. Flechas para mover, Espacio para soltar, Escape para cancelar.',
+  reorderMoved: 'Posición {position} de {total}.',
+  reorderDropped: 'Fila soltada en la posición {position} de {total}.',
+  reorderCancelled: 'Movimiento cancelado.',
 };
 
 export type DataTableDensity = 'compact' | 'regular' | 'spacious';
@@ -248,6 +293,15 @@ export interface DataTableOptions<T extends DataRow = DataRow> {
   dividers?: boolean;
   /** Texts for another language or another voice (see DataTableLabels). */
   labels?: DataTableLabels;
+  /** Rows stack into cards when the table's own box is narrow (default 'auto'). */
+  reflow?: DataTableReflow;
+  /** Width in px under which 'auto' stacks the rows (default: the --mk-dt-reflow-at variable, else 640). */
+  reflowAt?: number;
+  /** Row actions that also swipe (stacked layout) and join the row menu (wide layout). */
+  rowActions?: RowAction[];
+  /** A handle column to drag the rows (and Space + arrows on the handle). Off while a sort, search or filter is on. */
+  reorderable?: boolean;
+  onReorder?: (detail: DataTableReorder<T>) => void;
   onSortChange?: (sort: DataSort | null) => void;
   onSelectionChange?: (ids: RowId[], rows: T[]) => void;
   onAction?: (action: string, row: T) => void;
@@ -276,6 +330,10 @@ export interface DataTableInstance<T extends DataRow = DataRow> extends Instance
   setDividers(dividers: boolean): void;
   /** Change the fixed texts in place (the rows, the foot and the panels are drawn again). */
   setLabels(labels: DataTableLabels): void;
+  setReflow(reflow: DataTableReflow): void;
+  setReflowAt(width: number | null): void;
+  /** True while the rows are stacked into cards. */
+  readonly reflowed: boolean;
   rowOf(id: RowId): HTMLTableRowElement | null;
   cellOf(id: RowId, key: string): HTMLTableCellElement | null;
   /** Draw the rows again (after changing them in place). */
@@ -307,6 +365,7 @@ const ICONS = {
   arrow: SVG('<path d="M12 19V5M6 11l6-6 6 6"/>', 12),
   chevron: SVG('<path d="M7 10l5 5 5-5"/>', 14),
   check: SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16),
+  grip: SVG('<circle cx="9" cy="6" r="1.3" fill="currentColor"/><circle cx="15" cy="6" r="1.3" fill="currentColor"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/><circle cx="9" cy="18" r="1.3" fill="currentColor"/><circle cx="15" cy="18" r="1.3" fill="currentColor"/>', 16),
 };
 const CHECK =
   '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path data-mk-dt-tick d="M5.5 12l4 4L18.5 7.5" pathLength="1"/><path data-mk-dt-dash d="M6.5 12h11"/></svg>';
@@ -315,7 +374,7 @@ let sequence = 0;
 export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement | null, options: DataTableOptions<T> = {}): DataTableInstance<T> {
   if (!root) {
     return inert({
-      setRows() {}, updateRow() {}, removeRows() {}, setLoading() {}, sortBy() {}, setPage() {}, setPageSize() {}, setQuery() {}, setFilter() {}, setColumnVisible() {}, select() {}, setDensity() {}, setStriped() {}, setDividers() {}, setLabels() {},
+      setRows() {}, updateRow() {}, removeRows() {}, setLoading() {}, sortBy() {}, setPage() {}, setPageSize() {}, setQuery() {}, setFilter() {}, setColumnVisible() {}, select() {}, setDensity() {}, setStriped() {}, setDividers() {}, setLabels() {}, setReflow() {}, setReflowAt() {}, reflowed: false,
       rowOf: () => null, cellOf: () => null, refresh() {}, idOf: () => '',
       rows: [], results: [], page: 0, pageCount: 0, selection: [], sort: null, query: '', filter: emptyFilter(), columns: [], body: null as unknown as HTMLTableSectionElement,
     });
@@ -339,6 +398,26 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   let loading = Boolean(options.loading);
   let labels = mergeLabels(options.labels);
   const t = (key: keyof DataTableLabels, values?: Record<string, string | number>) => fill(labels[key], values);
+  // Row actions, the stacked layout and the handle column.
+  const rowActions: RowAction[] = (fromJson(options.rowActions) ?? []).filter((action) => action && typeof action.id === 'string');
+  const menuActions = [...(fromJson(options.actions) ?? []), ...rowActions.map((action) => ({ id: action.id, label: action.label, danger: action.tone === 'danger', swipe: true }))] as Array<DataAction & { swipe?: boolean }>;
+  let reflowMode: DataTableReflow = options.reflow === 'always' || options.reflow === 'never' ? options.reflow : 'auto';
+  let reflowAt: number | null = Number.isFinite(options.reflowAt) ? Number(options.reflowAt) : null;
+  let reflowed = false;
+  const swiping = () => reflowed && rowActions.length > 0;
+  const hasMenu = () => menuActions.some((action) => !(action.swipe && swiping()));
+  const cssLength = (name: string) => {
+    const raw = getComputedStyle(root).getPropertyValue(name).trim();
+    const size = parseFloat(raw);
+    if (!Number.isFinite(size)) return null;
+    return /r?em$/.test(raw) ? size * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) : size;
+  };
+  const wantReflow = () => {
+    if (reflowMode !== 'auto') return reflowMode === 'always';
+    const width = root.clientWidth;
+    return width > 0 && width < (reflowAt ?? cssLength('--mk-dt-reflow-at') ?? cssLength('--mk-table-reflow-at') ?? 640);
+  };
+  reflowed = wantReflow();
   const effects = new Set<gsap.core.Animation>();
   const keep = (animation: gsap.core.Animation | null) => {
     if (!animation) return;
@@ -601,6 +680,12 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
   const buildHead = () => {
     headRow.replaceChildren();
     headCheck = null;
+    if (options.reorderable) {
+      const th = el('th', 'data-mk-dt-reorder');
+      th.scope = 'col';
+      th.append(Object.assign(el('span', undefined, t('reorder')), { className: 'mk-sr-only' }));
+      headRow.append(th);
+    }
     if (options.selectable) {
       const th = el('th', 'data-mk-dt-select');
       th.scope = 'col';
@@ -624,11 +709,16 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
       } else th.textContent = column.label;
       headRow.append(th);
     }
-    if (options.actions?.length) {
+    if (hasMenu()) {
       const th = el('th', 'data-mk-dt-actions');
       th.scope = 'col';
       th.append(Object.assign(el('span', undefined, t('actions')), { className: 'mk-sr-only' }));
       headRow.append(th);
+    }
+    // Stacked rows are blocks: the table's meaning goes back through roles.
+    if (reflowed) {
+      for (const th of headRow.children) th.setAttribute('role', 'columnheader');
+      headRow.setAttribute('role', 'row');
     }
     paintHead();
   };
@@ -643,10 +733,35 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
 
   // ── The rows ─────────────────────────────────────────────────────────────
   const rowOf = (id: RowId) => [...body.rows].find((tr) => tr.dataset.id === String(id)) ?? null;
+  // What a cell renderer gave back to clean up (a kit component created in the cell): run when the cell is drawn
+  // again, its row goes away or the table is destroyed.
+  const cleanups = new Map<Element, () => void>();
+  const releaseCell = (cell: Element) => {
+    const run = cleanups.get(cell);
+    if (!run) return;
+    cleanups.delete(cell);
+    try {
+      run();
+    } catch {
+      // A failing cleanup must not stop the others.
+    }
+  };
+  const releaseAll = () => {
+    for (const cell of [...cleanups.keys()]) releaseCell(cell);
+  };
+  scope.add(releaseAll);
   const fillCell = (cell: HTMLTableCellElement, row: T, column: DataColumn<T>) => {
+    releaseCell(cell);
     cell.replaceChildren();
-    if (column.render) column.render(valueOf(row, column), row, cell);
-    else if (column.type === 'boolean') {
+    if (column.render) {
+      const made = column.render(valueOf(row, column), row, cell);
+      if (made instanceof Node) cell.append(made);
+      else if (typeof made === 'function') cleanups.set(cell, made);
+      else if (made && typeof made === 'object') {
+        if (made.element) cell.append(made.element);
+        if (typeof made.destroy === 'function') cleanups.set(cell, () => made.destroy!());
+      }
+    } else if (column.type === 'boolean') {
       const pill = el('span', 'data-mk-dt-bool', textOf(row, column));
       pill.dataset.value = String(Boolean(valueOf(row, column)));
       cell.append(pill);
@@ -661,21 +776,36 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     tr.toggleAttribute('data-selected', chosen);
     const first = visibleColumns()[0];
     const name = first ? textOf(row, first) : t('rowFallback', { n: index + 1 });
+    // Everything that moves together when the row is swiped.
+    const cells: HTMLElement[] = [];
+    if (options.reorderable) {
+      const td = el('td', 'data-mk-dt-reorder');
+      const handle = el('button', 'data-mk-sort-handle');
+      handle.type = 'button';
+      handle.innerHTML = ICONS.grip;
+      handle.setAttribute('aria-label', t('reorderRow', { name }));
+      td.append(handle);
+      cells.push(td);
+      tr.setAttribute('data-mk-item', '');
+      tr.dataset.mkId = String(id);
+    }
     if (options.selectable) {
       const td = el('td', 'data-mk-dt-select');
       const { box } = checkbox(t('selectRow', { name }));
       paintCheck(box, chosen ? 'true' : 'false', false);
       td.append(box);
-      tr.append(td);
+      cells.push(td);
     }
-    for (const column of visibleColumns()) {
+    visibleColumns().forEach((column, position) => {
       const td = el('td');
       td.dataset.key = column.key;
+      td.dataset.label = column.label;
+      if (position === 0) td.setAttribute('data-mk-dt-primary', '');
       td.dataset.align = column.align ?? (column.type === 'number' ? 'end' : 'start');
       fillCell(td, row, column);
-      tr.append(td);
-    }
-    if (options.actions?.length) {
+      cells.push(td);
+    });
+    if (hasMenu()) {
       const td = el('td', 'data-mk-dt-actions');
       const button = el('button', 'data-mk-dt-row-menu');
       button.type = 'button';
@@ -683,13 +813,40 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
       button.setAttribute('aria-label', t('rowActions', { name }));
       button.setAttribute('aria-haspopup', 'menu');
       td.append(button);
-      tr.append(td);
+      cells.push(td);
+    }
+    if (swiping()) {
+      // The kit's swipe-actions: the actions sit behind a face that slides aside.
+      tr.setAttribute('data-mk-swipe-row', '');
+      const behind = el('td', 'data-mk-dt-swipe');
+      behind.dataset.mkSwipeActions = 'right';
+      behind.setAttribute('aria-label', t('rowActions', { name }));
+      for (const action of rowActions) {
+        const button = el('button');
+        button.type = 'button';
+        button.dataset.mkSwipeAction = action.id;
+        if (action.remove) button.setAttribute('data-mk-swipe-remove', '');
+        if (action.tone) button.dataset.mkTone = action.tone;
+        button.setAttribute('aria-label', action.label);
+        if (action.icon) button.innerHTML = action.icon;
+        else button.append(el('span', undefined, action.label.slice(0, 1).toUpperCase()));
+        behind.append(button);
+      }
+      const face = el('div');
+      face.dataset.mkSwipeContent = '';
+      face.setAttribute('role', 'presentation');
+      face.append(...cells);
+      tr.append(behind, face);
+    } else tr.append(...cells);
+    if (reflowed) {
+      tr.setAttribute('role', 'row');
+      for (const td of tr.querySelectorAll('td')) td.setAttribute('role', 'cell');
     }
     return tr;
   };
   const bones = () => {
     const count = pageSize || 6;
-    const width = visibleColumns().length + (options.selectable ? 1 : 0) + (options.actions?.length ? 1 : 0);
+    const width = visibleColumns().length + (options.selectable ? 1 : 0) + (options.reorderable ? 1 : 0) + (hasMenu() ? 1 : 0);
     return Array.from({ length: Math.min(count, 12) }, (_, r) => {
       const tr = el('tr', 'data-mk-dt-loading');
       for (let c = 0; c < width; c++) {
@@ -796,7 +953,10 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     const before = motion === 'reflow' && !reduced() ? [...body.rows].filter((tr) => !tr.hasAttribute('data-mk-dt-loading')) : [];
     const state = before.length && before.length <= 80 ? Flip.getState(before) : null;
     const wasLoading = body.querySelector('[data-mk-dt-loading]') !== null;
+    releaseAll();
     body.replaceChildren(...(loading ? bones() : shown.map(rowElement)));
+    syncSwipe();
+    syncReorder();
     table.setAttribute('aria-busy', String(loading));
     paintEmpty(all.length);
     paintFoot(all.length);
@@ -1043,16 +1203,142 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     sizeMenu.open(sizeButton);
   });
 
+  // ── Row actions that swipe, the handle column and the stacked layout ────────
+  /** An action of a row, from the menu or from a swipe: both report the same way. */
+  const runRowAction = (action: string, row: T) => {
+    options.onAction?.(action, row);
+    root.dispatchEvent(new CustomEvent('mk:action', { bubbles: true, detail: { action, row } }));
+    if (rowActions.find((each) => each.id === action)?.remove) removeRows([idOf(row)]);
+  };
+  let swipe: SwipeActionsInstance | null = null;
+  const syncSwipe = () => {
+    swipe?.destroy();
+    swipe = null;
+    if (!swiping() || loading) return;
+    swipe = createSwipeActions(body, {
+      onAction: (action, rowElement) => {
+        const row = shown.find((each) => String(idOf(each)) === rowElement.dataset.id);
+        if (row) runRowAction(action, row);
+      },
+    });
+  };
+  scope.add(() => swipe?.destroy());
+  // The swipe engine's own events stay on the rows: the table's mk:action carries data rows.
+  scope.on(body, 'mk:action', (event) => event.stopPropagation());
+  scope.on(body, 'mk:open', (event) => event.stopPropagation());
+
+  let sorter: SortableInstance | null = null;
+  let reordered: T[] | null = null;
+  const reorderBlocked = () => loading || Boolean(sort) || Boolean(query.trim()) || hasConditions(filter, fields());
+  const syncReorder = () => {
+    sorter?.destroy();
+    sorter = null;
+    if (!options.reorderable) return;
+    const blocked = reorderBlocked();
+    scope.attr(root, 'data-mk-dt-reorder', blocked ? 'off' : 'on');
+    for (const handle of body.querySelectorAll<HTMLElement>('[data-mk-sort-handle]')) {
+      handle.toggleAttribute('aria-disabled', blocked);
+      if (blocked) handle.setAttribute('aria-disabled', 'true');
+      handle.title = blocked ? t('reorderOff') : '';
+      if (!blocked) handle.removeAttribute('title');
+    }
+    if (blocked || loading) return;
+    sorter = createSortable(body, {
+      handle: true,
+      mutate: true,
+      axis: 'y',
+      labels: {
+        lifted: (position, total) => t('reorderLifted', { position, total }),
+        moved: (position, total) => t('reorderMoved', { position, total }),
+        dropped: (position, total) => t('reorderDropped', { position, total }),
+        cancelled: t('reorderCancelled'),
+      },
+      onReorder: (detail) => {
+        // The engine moved the row in the DOM: the data follows (a page's rows are consecutive while nothing is sorted or filtered).
+        shown = [...body.rows].map((tr) => shown.find((each) => String(idOf(each)) === tr.dataset.id)).filter((each): each is T => Boolean(each));
+        const start = page * (pageSize || rows.length);
+        rows = [...rows.slice(0, start), ...shown, ...rows.slice(start + shown.length)];
+        const moved = shown[detail.toIndex];
+        const payload: DataTableReorder<T> = { id: moved ? idOf(moved) : detail.id, fromIndex: start + detail.fromIndex, toIndex: start + detail.toIndex, ids: rows.map(idOf), rows: [...rows] };
+        reordered = payload.rows;
+        options.onReorder?.(payload);
+        root.dispatchEvent(new CustomEvent('mk:reorder', { bubbles: true, detail: payload }));
+      },
+    });
+  };
+  scope.add(() => sorter?.destroy());
+  // The sortable engine's own event stays on the tbody (the table's mk:reorder has the whole list).
+  scope.on(body, 'mk:reorder', (event) => event.stopPropagation());
+  // A dragged row is a copy floating outside the table's columns: give its cells their widths first.
+  scope.on(body, 'pointerdown', (event) => {
+    const handle = (event.target as Element | null)?.closest('[data-mk-sort-handle]');
+    const tr = handle?.closest('tr');
+    if (!tr) return;
+    // A press on the handle is the sortable's: the swipe must not take the same drag (it ignores a row that is not one, for this event).
+    if (tr.hasAttribute('data-mk-swipe-row')) {
+      tr.removeAttribute('data-mk-swipe-row');
+      scope.timeout(() => tr.isConnected && tr.setAttribute('data-mk-swipe-row', ''), 0);
+    }
+    const cells = [...tr.children].filter((child): child is HTMLElement => child instanceof HTMLElement);
+    for (const cell of cells) cell.style.width = `${cell.offsetWidth}px`;
+    scope.timeout(() => {
+      for (const cell of cells) {
+        cell.style.removeProperty('width');
+        if (cell.getAttribute('style') === '') cell.removeAttribute('style');
+      }
+    }, 1500);
+  });
+
+  /** The table's box decides: stacked into cards when it is narrower than the breakpoint. */
+  const syncReflow = (animate: boolean) => {
+    const want = wantReflow();
+    if (want === reflowed) return;
+    const motion = animate && !reduced();
+    const fromHeight = motion ? root.offsetHeight : 0;
+    reflowed = want;
+    applyReflow();
+    syncMenu();
+    buildHead();
+    render();
+    if (!motion) return;
+    keep(blurIn([...body.rows].slice(0, 24), { from: 'rise', stagger: 0.03 }));
+    const toHeight = root.offsetHeight;
+    if (fromHeight && Math.abs(toHeight - fromHeight) > 1) keep(gsap.fromTo(root, { height: fromHeight, overflow: 'hidden' }, { height: toHeight, duration: TIMING.layoutTravel, ease: EASE.layoutReflow, clearProps: 'height,overflow' }));
+  };
+  const applyReflow = () => {
+    scope.attr(root, 'data-mk-reflow', reflowed ? '' : null);
+    for (const [part, role] of [[table, 'table'], [head, 'rowgroup'], [body, 'rowgroup']] as const) scope.attr(part, 'role', reflowed ? role : null);
+  };
+  let lastWidth = root.clientWidth;
+  scope.observe(
+    new ResizeObserver(() => {
+      if (root.clientWidth === lastWidth) return;
+      lastWidth = root.clientWidth;
+      syncReflow(true);
+    }),
+  ).observe(root);
+
   let rowMenu: ReturnType<typeof createMenu> | null = null;
   let menuRow: T | null = null;
-  if (options.actions?.length) {
+  const swipeItems: HTMLElement[] = [];
+  /** In the stacked layout the swipe actions leave the row menu (they sit behind the card). */
+  const syncMenu = () => {
+    const dialog = root.querySelector<HTMLElement>('[data-mk-dt-panel="menu"]');
+    if (!dialog) return;
+    for (const item of swipeItems) {
+      if (swiping()) item.remove();
+      else dialog.append(item);
+    }
+  };
+  if (menuActions.length) {
     const dialog = panelDialog('menu', t('rowMenu'));
     dialog.className = 'mk-dialog mk-menu mk-dt-panel mk-dt-menu';
-    for (const action of options.actions) {
+    for (const action of menuActions) {
       const item = el('button', 'data-mk-item', action.label);
       item.type = 'button';
       item.dataset.mkValue = action.id;
       if (action.danger) item.dataset.danger = '';
+      if (action.swipe) swipeItems.push(item);
       dialog.append(item);
     }
     rowMenu = createMenu(dialog, {
@@ -1063,8 +1349,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
       onSelect: (value) => {
         const row = menuRow;
         if (!row) return;
-        options.onAction?.(value, row);
-        root.dispatchEvent(new CustomEvent('mk:action', { bubbles: true, detail: { action: value, row } }));
+        runRowAction(value, row);
       },
     });
     // The menu's own events stay inside: listeners on the table hear the table's.
@@ -1216,12 +1501,34 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     render();
   };
 
+  /** Rows slide out and the rest close the gap. */
+  function removeRows(ids: RowId[]) {
+    const gone = new Set(ids);
+    const leaving = [...body.rows].filter((tr) => [...gone].some((id) => String(id) === tr.dataset.id));
+    const apply = () => {
+      rows = rows.filter((row) => !gone.has(idOf(row)));
+      const had = selection.size;
+      selection = new Set([...selection].filter((id) => !gone.has(id)));
+      render('reflow');
+      if (had !== selection.size) notifySelection();
+      status.textContent = t(ids.length === 1 ? 'removedOne' : 'removedMany', { count: ids.length });
+    };
+    if (!leaving.length || reduced()) return apply();
+    keep(gsap.to(leaving, { opacity: 0, x: -24, duration: 0.22, ease: 'power2.in', onComplete: apply }));
+  }
+
+  applyReflow();
+  syncMenu();
   buildHead();
   filtersChanged(false);
 
   return {
     setRows(next) {
       if (scope.disposed) return;
+      // An app that stores the order a reorder just reported hands back the very same rows: nothing to draw.
+      const echo = reordered;
+      reordered = null;
+      if (echo && !loading && next.length === echo.length && next.every((row, index) => row === echo[index]) && rows.every((row, index) => row === echo[index])) return;
       rows = [...next];
       const ids = new Set(rows.map(idOf));
       const kept = [...selection].filter((id) => ids.has(id));
@@ -1237,20 +1544,7 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
       rows[index] = { ...rows[index]!, ...patch };
       render();
     },
-    removeRows(ids) {
-      const gone = new Set(ids);
-      const leaving = [...body.rows].filter((tr) => [...gone].some((id) => String(id) === tr.dataset.id));
-      const apply = () => {
-        rows = rows.filter((row) => !gone.has(idOf(row)));
-        const had = selection.size;
-        selection = new Set([...selection].filter((id) => !gone.has(id)));
-        render('reflow');
-        if (had !== selection.size) notifySelection();
-        status.textContent = t(ids.length === 1 ? 'removedOne' : 'removedMany', { count: ids.length });
-      };
-      if (!leaving.length || reduced()) return apply();
-      keep(gsap.to(leaving, { opacity: 0, x: -24, duration: 0.22, ease: 'power2.in', onComplete: apply }));
-    },
+    removeRows,
     setLoading(next) {
       if (loading === next) return;
       loading = next;
@@ -1276,6 +1570,17 @@ export function createDataTable<T extends DataRow = DataRow>(root: HTMLElement |
     setDensity,
     setStriped,
     setDividers,
+    setReflow(next) {
+      reflowMode = next === 'always' || next === 'never' ? next : 'auto';
+      syncReflow(true);
+    },
+    setReflowAt(width) {
+      reflowAt = width !== null && Number.isFinite(width) ? width : null;
+      syncReflow(true);
+    },
+    get reflowed() {
+      return reflowed;
+    },
     setLabels(next) {
       if (scope.disposed) return;
       labels = mergeLabels(next);

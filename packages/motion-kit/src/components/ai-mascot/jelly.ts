@@ -257,9 +257,9 @@ const markup = (id: string) => `
       <defs>
         <path id="${id}-base" data-mk-part="base"></path>
         <clipPath id="${id}-clip"><path data-mk-part="contour"></path></clipPath>
-        <linearGradient id="${id}-fill" data-mk-part="fill" gradientUnits="userSpaceOnUse" x1="22" y1="30" x2="98" y2="104">
+        <linearGradient id="${id}-fill" data-mk-part="fill" gradientUnits="userSpaceOnUse" x1="16" y1="28" x2="92" y2="106">
           <stop offset="0" style="stop-color:var(--mk-ai-mascot-c1)"></stop>
-          <stop offset="0.52" style="stop-color:var(--mk-ai-mascot-c2)"></stop>
+          <stop offset="0.6" style="stop-color:var(--mk-ai-mascot-c2)"></stop>
           <stop offset="1" style="stop-color:var(--mk-ai-mascot-c3)"></stop>
         </linearGradient>
         ${[1, 2, 3]
@@ -281,7 +281,7 @@ const markup = (id: string) => `
         <radialGradient id="${id}-blush"><stop offset="0" style="stop-color:var(--mk-ai-mascot-cheek)" stop-opacity="0.85"></stop><stop offset="1" style="stop-color:var(--mk-ai-mascot-cheek)" stop-opacity="0"></stop></radialGradient>
         <radialGradient id="${id}-depth" gradientUnits="userSpaceOnUse" cx="52" cy="50" r="62">
           <stop offset="0.5" style="stop-color:var(--mk-ai-mascot-depth)" stop-opacity="0"></stop>
-          <stop offset="1" style="stop-color:var(--mk-ai-mascot-depth)" stop-opacity="0.7"></stop>
+          <stop offset="1" style="stop-color:var(--mk-ai-mascot-depth)" stop-opacity="0.58"></stop>
         </radialGradient>
         <radialGradient id="${id}-under"><stop offset="0" style="stop-color:var(--mk-ai-mascot-lit)" stop-opacity="0.85"></stop><stop offset="1" style="stop-color:var(--mk-ai-mascot-lit)" stop-opacity="0"></stop></radialGradient>
         ${[1, 2, 3]

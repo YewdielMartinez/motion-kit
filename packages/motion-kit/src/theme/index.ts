@@ -13,3 +13,5 @@ export {
 } from './theme';
 export { THEMES, ROLES, DEFAULT_THEME, type ThemeId, type ThemePreset, type Role } from './presets';
 export { themeCss, type Palette, type ThemePalettes } from './css-format';
+export { palettes, type PaletteId } from './palettes';
+export { FONTS_URL } from './fonts';

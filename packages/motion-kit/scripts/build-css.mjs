@@ -6,6 +6,7 @@
 //   dist/css/controls.css           every control
 //   dist/css/effects.css            every effect (utilities, frost, float, grain, success)
 //   dist/css/components/<name>.css  one component
+//   dist/css/recipes/<name>.css     one recipe (slot-text, marquee, tabs…): a recipe with a stylesheet needs it
 //   dist/css/layered.css and dist/css/layered/**  the same sheets inside `@layer motion-kit`, so any
 //                                   unlayered rule of the app (a class, a Tailwind utility) wins
 //                                   without !important. Not the default: an app's own resets
@@ -49,10 +50,12 @@ out('css/tokens.css', concat(registry.css.filter((file) => !file.endsWith('state
 out('css/controls.css', concat(byKind('controls').flatMap(([, entry]) => cssOf(entry))));
 out('css/effects.css', concat(byKind('effects').flatMap(([, entry]) => cssOf(entry))));
 for (const [name, entry] of byKind('component')) out(`css/components/${name}.css`, concat(cssOf(entry)));
+const recipeSheets = byKind('recipe').filter(([, entry]) => cssOf(entry).length > 0);
+for (const [name, entry] of recipeSheets) out(`css/recipes/${name}.css`, concat(cssOf(entry)));
 
 const themes = readdirSync(join(src, 'css', 'themes')).filter((file) => file.endsWith('.css')).sort();
 for (const file of themes) out(`css/themes/${file}`, readFileSync(join(src, 'css', 'themes', file), 'utf8'));
 out('css/themes.css', concat(themes.map((file) => `css/themes/${file}`)));
 write('css/fonts.css', readFileSync(join(src, 'css', 'fonts.css'), 'utf8'));
 
-console.log(`dist/index.css ← ${index.length} files; ${themes.length} themes; ${byKind('component').length} component stylesheets; layered copies in dist/css/layered`);
+console.log(`dist/index.css ← ${index.length} files; ${themes.length} themes; ${byKind('component').length} component and ${recipeSheets.length} recipe stylesheets; layered copies in dist/css/layered`);

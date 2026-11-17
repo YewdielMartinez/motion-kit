@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { TagInput } from '@yewdiel21/motion-kit/react';
+import { useCustomize } from '../../lib/use-customize';
 import '../_shared/ui-demo.css';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Demo() {
+  const c = useCustomize();
   const [emails, setEmails] = useState<string[]>(['ana@estudio.mx']);
   return (
     <div className="ui-demo">
@@ -14,6 +16,13 @@ export default function Demo() {
           <p className="ui-meta">Escribe correos; los que no lo son se rechazan con un aviso.</p>
         </div>
         <TagInput
+          data-customize-target=""
+          size={(c.size as 'sm' | 'md' | 'lg' | undefined) ?? 'md'}
+          variant={(c.variant as 'filled' | 'outlined' | undefined) ?? 'filled'}
+          max={c.max as number | undefined}
+          restrict={c.restrict === true}
+          allowDuplicates={c.allowDuplicates === true}
+          disabled={c.disabled === true}
           label="Correos"
           placeholder="nombre@empresa.com"
           value={emails}

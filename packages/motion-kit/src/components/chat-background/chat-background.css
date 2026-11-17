@@ -109,7 +109,7 @@ mk-chat-background[data-live] {
   top: var(--mk-chat-top, 20%);
   left: -25%;
   width: 150%;
-  height: var(--mk-chat-band, 52%);
+  height: var(--mk-chat-band, 42%);
   background: radial-gradient(ellipse closest-side at 50% 50%, var(--mk-chat-c) 0%, var(--mk-chat-c) var(--mk-chat-hold), transparent 100%);
   translate: calc(var(--mk-chat-lx, 0) * var(--mk-chat-lean, 28px) * var(--mk-chat-d, 1)) calc(var(--mk-chat-ly, 0) * var(--mk-chat-lean, 28px) * var(--mk-chat-d, 1));
   scale: calc(var(--mk-chat-scale) * var(--mk-chat-s, 1)) calc((var(--mk-chat-scale) + var(--mk-chat-energy, 0) * 0.2) * var(--mk-chat-s, 1));
@@ -118,7 +118,7 @@ mk-chat-background[data-live] {
 
 /* Mesh: large fields anchored around the surface that float in place. */
 .mk-chat-background__stage[data-mk-variant='mesh'] > .mk-chat-background__layer {
-  --mk-chat-o: 1.3;
+  --mk-chat-o: 1.05;
   top: var(--mk-chat-y, 50%);
   left: var(--mk-chat-x, 50%);
   width: calc(var(--mk-chat-blob-diameter, 800px) * 0.9);

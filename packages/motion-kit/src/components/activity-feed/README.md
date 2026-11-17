@@ -31,6 +31,14 @@ const feed = useRef<ActivityFeedHandle>(null);
 feed.current?.prepend([nueva]);
 ```
 
+En React `items` es reactivo: cuando la lista cambia, el feed anima solo lo nuevo (por `id`) sin recrear el motor. Lo añadido antes de las entradas actuales entra arriba (tras la píldora si quien lee bajó), lo añadido después entra al final, y cualquier otro cambio (editar, quitar, reordenar) se repinta en su sitio. Una lista nueva con el mismo contenido no hace nada.
+
+```tsx
+const [items, setItems] = useState(inicial);
+useEffect(() => socket.on('actividad', (nueva) => setItems((lista) => [nueva, ...lista])), []);
+<ActivityFeed items={items} />
+```
+
 ## Opciones
 
 | Opción | Atributo | Por defecto | Qué hace |

@@ -170,7 +170,8 @@ Hooks create the engine after mount and destroy it on unmount. Import themes sep
 | `/theme` | Theme runtime and head script |
 | `/theme/generate` | Optional Material 3 palette generator |
 | `/gl` | Particle hero, liquid blend, matcap, shader grain and blur |
-| `/css`, `/css/themes`, `/css/fonts` | Styles, theme palettes and font imports |
+| `/css`, `/css/themes`, `/css/fonts` | Styles, theme palettes and font imports (the `.css` extension is accepted too: `/css/fonts.css`) |
+| `/css/components/<name>`, `/css/recipes/<name>` | One stylesheet per component or per recipe with CSS (`slot-text`, `marquee`, `tabs`…) |
 | `/css/layered`, `/css/layered/*` | The same styles inside `@layer motion-kit` (see below) |
 
 ## Overriding styles
@@ -194,6 +195,41 @@ With Tailwind v4, declare the order first so the kit sits above the reset and be
 ```
 
 Global resets win too (`button { padding: 0 }` would strip the kit's buttons), so move them to a layer declared before `motion-kit`. That is why `/css` stays unlayered and remains the default.
+
+## Importing by piece
+
+`/css` is one file with everything. To load less, import the tokens, one theme and only what you use:
+
+```css
+@import '@yewdiel21/motion-kit/css/tokens';
+@import '@yewdiel21/motion-kit/css/themes/oled';
+@import '@yewdiel21/motion-kit/css/components/nav';
+@import '@yewdiel21/motion-kit/css/recipes/slot-text'; /* a recipe with CSS needs its own sheet */
+```
+
+A recipe or component without its sheet renders unstyled (`SlotText` shows doubled letters). Layered twins exist for every sheet: `/css/layered/components/<name>`, `/css/layered/recipes/<name>`.
+
+### Fonts
+
+`/css/fonts` is a CSS `@import` of Google Fonts, which the browser finds late. For a faster first paint put this in the document head instead (and skip `/css/fonts`); the URL is exported as `FONTS_URL` from `/theme`:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Geist+Mono:wght@100..900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=swap">
+```
+
+### Icons
+
+`MkIcon` / `iconSvg` only draw the handful of stroke icons the components use themselves (close, check, alert, info, send, mic, sparkle, grip…). `Nav`, `.mk-button`, `.mk-chip` and the other controls expect **Material Symbols Rounded** by ligature: `<span class="mk-icon">home</span>`, and the font comes from the `<link>` above (or `/css/fonts`). Without the font the icon name shows as text. Any other icon set works if you pass an `<svg>` instead: size it with `--mk-nav-icon-size`.
+
+### Theme palettes as data
+
+`THEMES` lists id, name and seed. `palettes` (from `/theme`) holds every theme's 37 colour roles: `palettes.purple.dark['primary']`, `palettes['modern-1'].light.surface`. Use them for native shells, canvas, charts or design tokens.
+
+### SVG and tokens
+
+`fill="var(--mk-accent)"` does not work: presentation attributes do not resolve `var()`. Use a style: `<path style={{ fill: 'var(--mk-accent)' }} />`, a class (`fill: var(--mk-accent)` in CSS) or `fill="currentColor"` with `color: var(--mk-accent)`.
 
 WebGL is optional. Keep accessible text and images in HTML; effects provide a fallback when graphics support is unavailable. Motion recipes respect reduced-motion preferences and return an idempotent `destroy()`.
 

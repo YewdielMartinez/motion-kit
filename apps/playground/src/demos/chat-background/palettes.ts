@@ -32,3 +32,16 @@ export const PRESET_OPTIONS = [
   { value: 'paper', label: 'Papel' },
   { value: 'studio', label: 'Estudio' },
 ];
+
+/** What each preset sets (variant, layers, speed), only so the demo's controls can show it; the engine owns the real values. */
+export const PRESET_LOOK: Record<string, { variant: string; blobs: number; speed: number }> = {
+  none: { variant: 'blobs', blobs: 2, speed: 1 },
+  calm: { variant: 'blobs', blobs: 3, speed: 0.55 },
+  vivid: { variant: 'blobs', blobs: 4, speed: 1.6 },
+  night: { variant: 'aurora', blobs: 3, speed: 0.7 },
+  paper: { variant: 'dots', blobs: 2, speed: 0.6 },
+  studio: { variant: 'grid', blobs: 2, speed: 0.5 },
+};
+
+/** Layers each variant starts with when nothing says otherwise. */
+export const VARIANT_COUNT: Record<string, number> = { blobs: 2, aurora: 3, mesh: 4, dots: 2, grid: 2, plain: 1 };

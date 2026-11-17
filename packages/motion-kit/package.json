@@ -64,6 +64,10 @@
       "types": "./css.d.ts",
       "default": "./dist/css/*.css"
     },
+    "./css/*.css": {
+      "types": "./css.d.ts",
+      "default": "./dist/css/*.css"
+    },
     "./package.json": "./package.json"
   },
   "files": [

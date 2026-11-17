@@ -18,15 +18,15 @@ export type DataTableHandle<T extends DataRow = DataRow> = Pick<
  */
 function DataTableInner<T extends DataRow>(
   {
-    columns, rows, rowKey, caption, pageSize, pageSizes, selectable, search, filters, filter, columnsMenu, actions, bulkActions, sort, loading, emptyTitle, emptyDescription, locale, density, striped, dividers, labels,
-    onSortChange, onSelectionChange, onAction, onBulkAction, onPageChange, onFilterChange, onRender, className, ...props
+    columns, rows, rowKey, caption, pageSize, pageSizes, selectable, search, filters, filter, columnsMenu, actions, bulkActions, sort, loading, emptyTitle, emptyDescription, locale, density, striped, dividers, labels, reflow, reflowAt, rowActions, reorderable,
+    onSortChange, onSelectionChange, onAction, onBulkAction, onPageChange, onFilterChange, onRender, onReorder, className, ...props
   }: DataTableProps<T>,
   handle: Ref<DataTableHandle<T>>,
 ) {
   const ref = useRef<HTMLDivElement>(null);
   const instance = useRef<DataTableInstance<T> | null>(null);
   const shown = useRef(rows);
-  const callbacks = useLatest({ onSortChange, onSelectionChange, onAction, onBulkAction, onPageChange, onFilterChange, onRender });
+  const callbacks = useLatest({ onSortChange, onSelectionChange, onAction, onBulkAction, onPageChange, onFilterChange, onRender, onReorder });
   useImperativeHandle(
     handle,
     () => ({
@@ -46,7 +46,7 @@ function DataTableInner<T extends DataRow>(
   const columnsKey = JSON.stringify((columns ?? []).map(({ key, label, type, hidden, sortable, filterable, align, width, options: choices }) => [key, label, type, hidden, sortable, filterable, align, width, choices]));
   // Looks and texts update in place: the table keeps its sort, page and selection.
   const labelsKey = JSON.stringify(labels ?? {});
-  const setupKey = JSON.stringify([columnsKey, rowKey, caption, pageSize, pageSizes, selectable, search, filters, columnsMenu, actions, bulkActions, emptyTitle, emptyDescription, locale]);
+  const setupKey = JSON.stringify([columnsKey, rowKey, caption, pageSize, pageSizes, selectable, search, filters, columnsMenu, actions, bulkActions, emptyTitle, emptyDescription, locale, rowActions, reorderable]);
   useIsomorphicLayoutEffect(() => {
     const created = createDataTable<T>(ref.current, {
       columns,
@@ -68,6 +68,10 @@ function DataTableInner<T extends DataRow>(
       emptyDescription,
       locale,
       density,
+      reflow,
+      reflowAt,
+      rowActions,
+      reorderable,
       striped,
       dividers,
       labels,
@@ -78,6 +82,7 @@ function DataTableInner<T extends DataRow>(
       onPageChange: (page) => callbacks.current.onPageChange?.(page),
       onFilterChange: (next, query) => callbacks.current.onFilterChange?.(next, query),
       onRender: (body) => callbacks.current.onRender?.(body),
+      onReorder: (detail) => callbacks.current.onReorder?.(detail),
     });
     instance.current = created;
     return () => {
@@ -97,6 +102,12 @@ function DataTableInner<T extends DataRow>(
   useIsomorphicLayoutEffect(() => {
     instance.current?.setDensity(density ?? 'regular');
   }, [density]);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setReflow(reflow ?? 'auto');
+  }, [reflow]);
+  useIsomorphicLayoutEffect(() => {
+    instance.current?.setReflowAt(reflowAt ?? null);
+  }, [reflowAt]);
   useIsomorphicLayoutEffect(() => {
     instance.current?.setStriped(Boolean(striped));
   }, [striped]);

@@ -4,16 +4,30 @@ import '../_shared/ui-demo.css';
 <div class="ui-demo" data-dt-demo>
   <div>
     <h3 style="margin: 0 0 .25rem">Pedidos</h3>
-    <p class="ui-meta">Ordena con los encabezados, busca, filtra, elige filas para ver la barra de acciones y usa el menú ⋯ de cada fila.</p>
+    <p class="ui-meta">Ordena con los encabezados, busca, filtra, elige filas para ver la barra de acciones y usa el menú ⋯ de cada fila. En el ejemplo combinado, desliza una tarjeta o arrastra el asa para reordenar.</p>
   </div>
-  <div class="mk-data-table" data-host data-customize-target></div>
+  <div class="ui-row" role="group" aria-label="Ejemplo">
+    <button type="button" class="ui-pill" aria-pressed="true" data-mode="orders">Pedidos</button>
+    <button type="button" class="ui-pill" aria-pressed="false" data-mode="tasks">Combinada</button>
+  </div>
+  <div class="ui-row" role="group" aria-label="Ancho de la tabla">
+    <span class="ui-meta">Ancho</span>
+    <button type="button" class="ui-pill" aria-pressed="true" data-width="100%">Completo</button>
+    <button type="button" class="ui-pill" aria-pressed="false" data-width="480px">Tablet · 480</button>
+    <button type="button" class="ui-pill" aria-pressed="false" data-width="340px">Móvil · 340</button>
+  </div>
+  <div class="dt-box" data-box>
+    <div class="mk-data-table" data-host data-customize-target></div>
+    <div class="mk-data-table" data-host-tasks data-customize-target hidden></div>
+  </div>
   <p class="ui-out" aria-live="polite" data-dt-out></p>
 </div>
 
 <script>
-  import { createDataTable, type DataColumn } from '@yewdiel21/motion-kit';
+  import { createDataTable, createStarRating, press, type DataColumn, type DataTableInstance } from '@yewdiel21/motion-kit';
 
   type Order = { id: number; cliente: string; ciudad: string; monto: number; fecha: string; pagado: boolean; estado: string };
+  type Task = { id: string; titulo: string; responsable: string; prioridad: number; vence: string };
   const NAMES = ['Ana Gómez', 'Luis Peña', 'Sofía Ruiz', 'Tomás Ibáñez', 'Elena Castro', 'Diego Mora', 'María Ibarra', 'Jorge Salas'];
   const CITIES = ['Monterrey', 'Guadalajara', 'CDMX', 'Puebla', 'Mérida', 'Querétaro'];
   const STATES = [
@@ -55,14 +69,45 @@ import '../_shared/ui-demo.css';
     },
   ];
 
+  const tasks: Task[] = [
+    { id: 't1', titulo: 'Revisar la propuesta', responsable: 'Ana Gómez', prioridad: 3, vence: '2026-11-20' },
+    { id: 't2', titulo: 'Subir los iconos nuevos', responsable: 'Luis Peña', prioridad: 1, vence: '2026-11-22' },
+    { id: 't3', titulo: 'Probar el pago en móvil', responsable: 'Sofía Ruiz', prioridad: 2, vence: '2026-11-24' },
+    { id: 't4', titulo: 'Escribir las notas de versión', responsable: 'Elena Castro', prioridad: 2, vence: '2026-11-27' },
+    { id: 't5', titulo: 'Migrar el calendario', responsable: 'Diego Mora', prioridad: 3, vence: '2026-12-02' },
+  ];
+  // A kit component inside a cell: the stars are the kit's rating, created in the cell and destroyed with its row.
+  const taskColumns: DataColumn<Task>[] = [
+    { key: 'titulo', label: 'Tarea' },
+    { key: 'responsable', label: 'Responsable' },
+    {
+      key: 'prioridad',
+      label: 'Prioridad',
+      sortable: false,
+      render: (value, row, cell) => {
+        const host = document.createElement('div');
+        host.className = 'mk-star-rating';
+        cell.append(host);
+        const stars = createStarRating(host, { max: 3, value: Number(value), name: `prioridad-${row.id}`, label: `Prioridad de ${row.titulo}`, labels: ['Baja', 'Media', 'Alta'] });
+        return () => stars.destroy();
+      },
+    },
+    { key: 'vence', label: 'Vence', type: 'date' },
+  ];
+  const icon = (path: string) => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+
   const root = document.querySelector<HTMLElement>('[data-dt-demo]')!;
   const out = root.querySelector<HTMLElement>('[data-dt-out]')!;
   const host = root.querySelector<HTMLElement>('[data-host]')!;
+  const tasksHost = root.querySelector<HTMLElement>('[data-host-tasks]')!;
+  const box = root.querySelector<HTMLElement>('[data-box]')!;
+
   const table = createDataTable<Order>(host, {
     columns,
     rows,
     caption: 'Pedidos',
     selectable: true,
+    reflowAt: 520,
     sort: { key: 'fecha', direction: 'desc' },
     actions: [
       { id: 'ver', label: 'Ver pedido' },
@@ -83,18 +128,87 @@ import '../_shared/ui-demo.css';
     },
   });
 
-  // The Personalizar panel writes density, striped and dividers as attributes of the host: they reach the table live.
-  const follow = () => {
-    const density = host.getAttribute('density');
-    table.setDensity(density === 'compact' || density === 'spacious' ? density : 'regular');
-    table.setStriped(host.hasAttribute('striped') && host.getAttribute('striped') !== 'false');
-    table.setDividers(host.getAttribute('dividers') !== 'false');
+  // The second example, made when it is first shown: row actions that swipe, a handle to reorder, a kit component in a cell.
+  let combined: DataTableInstance<Task> | null = null;
+  const makeCombined = () =>
+    createDataTable<Task>(tasksHost, {
+      columns: taskColumns,
+      rows: tasks,
+      caption: 'Tareas',
+      pageSize: 0,
+      search: false,
+      filters: false,
+      columnsMenu: false,
+      selectable: true,
+      reorderable: true,
+      reflowAt: 520,
+      rowActions: [
+        { id: 'archivar', label: 'Archivar', icon: icon('M4 7h16v4H4zM6 11v8h12v-8M10 15h4'), tone: 'accent', remove: true },
+        { id: 'eliminar', label: 'Eliminar', icon: icon('M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12'), tone: 'danger', remove: true },
+      ],
+      emptyTitle: 'Sin tareas',
+      emptyDescription: 'Recarga la página para volver a empezar.',
+      onReorder: ({ id, toIndex, rows: next }) => {
+        out.textContent = `«${next[toIndex]?.titulo ?? id}» ahora es la tarea ${toIndex + 1}.`;
+      },
+      onAction: (action, task) => {
+        out.textContent = `${action === 'archivar' ? 'Archivada' : 'Eliminada'}: «${task.titulo}».`;
+      },
+    });
+
+  // The Personalizar panel writes density, striped, dividers, reflow and reflow-at as attributes of the hosts: they reach the tables live.
+  type Look = Pick<DataTableInstance, 'setDensity' | 'setStriped' | 'setDividers' | 'setReflow' | 'setReflowAt'>;
+  const follow = (element: HTMLElement, instance: () => Look | null) => {
+    const apply = () => {
+      const target = instance();
+      if (!target) return;
+      const density = element.getAttribute('density');
+      target.setDensity(density === 'compact' || density === 'spacious' ? density : 'regular');
+      target.setStriped(element.hasAttribute('striped') && element.getAttribute('striped') !== 'false');
+      target.setDividers(element.getAttribute('dividers') !== 'false');
+      const reflow = element.getAttribute('reflow');
+      target.setReflow(reflow === 'always' || reflow === 'never' ? reflow : 'auto');
+      const at = Number(element.getAttribute('reflow-at'));
+      target.setReflowAt(element.hasAttribute('reflow-at') && Number.isFinite(at) ? at : 520);
+    };
+    new MutationObserver(apply).observe(element, { attributes: true, attributeFilter: ['density', 'striped', 'dividers', 'reflow', 'reflow-at'] });
+    apply();
   };
-  new MutationObserver(follow).observe(host, { attributes: true, attributeFilter: ['density', 'striped', 'dividers'] });
-  follow();
+  follow(host, () => table);
+
+  const pills = (selector: string, on: (button: HTMLButtonElement) => void) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>(selector)];
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        press(button);
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+        on(button);
+      });
+    }
+  };
+  pills('[data-mode]', (button) => {
+    const tasksOn = button.dataset.mode === 'tasks';
+    host.hidden = tasksOn;
+    tasksHost.hidden = !tasksOn;
+    if (tasksOn && !combined) {
+      combined = makeCombined();
+      follow(tasksHost, () => combined);
+    }
+    out.textContent = '';
+  });
+  pills('[data-width]', (button) => {
+    box.style.width = button.dataset.width!;
+  });
 </script>
 
 <style is:global>
+  .dt-box [hidden] {
+    display: none;
+  }
+  .dt-box {
+    max-width: 100%;
+    transition: width 0.5s cubic-bezier(0.38, 0.49, 0, 1.5);
+  }
   .demo-state {
     display: inline-block;
     padding: 0.125rem 0.5rem;

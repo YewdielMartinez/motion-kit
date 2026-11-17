@@ -1,12 +1,17 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type HTMLAttributes } from 'react';
 import { useIsomorphicLayoutEffect } from './use-recipe';
 import { createSlotText, type SlotTextInstance, type SlotTextOptions } from '../recipes/slot-text/create-slot-text';
 
-export interface SlotTextProps extends Omit<SlotTextOptions, 'text' | 'accessibleCopy'> {
+export interface SlotTextProps extends Omit<SlotTextOptions, 'text' | 'accessibleCopy'>, Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'dangerouslySetInnerHTML'> {
   text: string;
-  className?: string;
+  /**
+   * What screen readers read. Default `true`: a visually hidden copy of `text`. A string reads that
+   * instead (a longer or localized sentence); `false` adds no copy, for when you label the element
+   * yourself (`aria-label` with a `role`, or text next to it).
+   */
+  accessibleCopy?: boolean | string;
 }
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -16,7 +21,7 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.char
  * renders the text itself; React never reconciles the letters (they belong to
  * the recipe), and screen readers read the plain copy.
  */
-export function SlotText({ text, className, direction, duration, stagger, exitOffset, colorFade, maxTilt }: SlotTextProps) {
+export function SlotText({ text, accessibleCopy = true, direction, duration, stagger, exitOffset, colorFade, maxTilt, ...props }: SlotTextProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const instance = useRef<SlotTextInstance | null>(null);
   const [initial] = useState(text);
@@ -36,8 +41,8 @@ export function SlotText({ text, className, direction, duration, stagger, exitOf
     instance.current?.set(text);
   }, [text]);
   return (
-    <span className={className}>
-      <span className="mk-sr-only">{text}</span>
+    <span {...props}>
+      {accessibleCopy === false ? null : <span className="mk-sr-only">{typeof accessibleCopy === 'string' ? accessibleCopy : text}</span>}
       <span ref={ref} aria-hidden="true" dangerouslySetInnerHTML={html} />
     </span>
   );

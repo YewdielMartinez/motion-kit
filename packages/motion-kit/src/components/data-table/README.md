@@ -71,12 +71,53 @@ Unas `rows` nuevas entran en su sitio y se conservan el orden, los filtros y la 
 | `striped` | `striped` | `false` | Una de cada dos filas sobre una banda suave (el hover y la fila elegida se pintan encima). |
 | `dividers` | `dividers="false"` | `true` | Las líneas entre filas; apagadas, siguen en su sitio pero transparentes (nada se mueve). |
 | `labels` | `labels` (JSON) | español | Todos los textos fijos (ver abajo). Cambia en vivo, sin perder orden, página ni selección. |
+| `reflow` | `reflow` | `'auto'` | `'auto'` apila cada fila en una tarjeta cuando la caja de la tabla es estrecha; `'always'` y `'never'` lo fuerzan. Cambia en vivo. |
+| `reflowAt` | `reflow-at` | `640` | Ancho en px bajo el que `auto` apila las filas. Sin la opción se lee la variable `--mk-dt-reflow-at` (también `--mk-table-reflow-at`; px o rem). |
+| `rowActions` | `row-actions` (JSON) | — | Acciones de fila que se deslizan: `{ id, label, icon?, tone?: 'danger' \| 'accent', remove? }[]`. |
+| `reorderable` | `reorderable` | `false` | Columna con un asa para reordenar filas. |
+| `onReorder({ id, fromIndex, toIndex, ids, rows })` | evento `mk:reorder` | — | Cuando una fila cambia de sitio. |
 | `onSortChange`, `onSelectionChange(ids, filas)`, `onAction(accion, fila)`, `onBulkAction(accion, filas)`, `onPageChange(pagina)`, `onFilterChange(filtro, busqueda)` | — | — | Cada cambio. |
 | `onRender(tbody)` | — | — | Después de dibujar las filas (lo usa `editable-table`). |
 
 ## API y eventos
 
-`setDensity`, `setStriped`, `setDividers`, `setLabels(textos)`, `setRows`, `updateRow(id, cambios)`, `removeRows(ids)`, `setLoading`, `sortBy(clave | null, direccion)`, `setPage`, `setPageSize`, `setQuery`, `setFilter`, `setColumnVisible(clave, visible)`, `select(ids)`, `rowOf(id)`, `cellOf(id, clave)`, `refresh()`, `idOf(fila)`, y `rows`, `results`, `page`, `pageCount`, `selection`, `sort`, `query`, `filter`, `columns`, `body`, `destroy()`. Eventos `mk:sort`, `mk:select`, `mk:action`, `mk:bulk-action`, `mk:page` y `mk:filter`.
+`setDensity`, `setStriped`, `setDividers`, `setLabels(textos)`, `setReflow(modo)`, `setReflowAt(px | null)`, `reflowed`, `setRows`, `updateRow(id, cambios)`, `removeRows(ids)`, `setLoading`, `sortBy(clave | null, direccion)`, `setPage`, `setPageSize`, `setQuery`, `setFilter`, `setColumnVisible(clave, visible)`, `select(ids)`, `rowOf(id)`, `cellOf(id, clave)`, `refresh()`, `idOf(fila)`, y `rows`, `results`, `page`, `pageCount`, `selection`, `sort`, `query`, `filter`, `columns`, `body`, `destroy()`. Eventos `mk:sort`, `mk:select`, `mk:action`, `mk:bulk-action`, `mk:page` y `mk:filter`.
+
+## Tarjetas en cajas estrechas (`reflow`)
+
+La tabla mide **su propia caja** (un `ResizeObserver` sobre el contenedor, no la ventana), así que también se apila dentro de una tarjeta o un panel estrecho. Bajo `reflowAt` (640 px por defecto, o `--mk-dt-reflow-at`) cada fila pasa a ser una tarjeta sobre una superficie tonal: el primer campo es el título, los demás llevan su encabezado (`data-label`) a la izquierda y su valor a la derecha, la casilla y el asa quedan en la esquina, y el encabezado se vuelve una fila de píldoras para ordenar (con la casilla de «seleccionar la página»). La selección, el orden, la búsqueda, el teclado y el menú ⋯ siguen igual; como las celdas dejan de ser de tabla, se añaden los roles `table`, `rowgroup`, `row`, `columnheader` y `cell` para que la semántica no se pierda. Al cambiar de diseño las tarjetas entran con un blur desde arriba y la altura viaja con el resorte de layout; con movimiento reducido el cambio es inmediato. El diseño ancho es exactamente el de siempre.
+
+## Combinar con otros componentes
+
+**Acciones que se deslizan (`rowActions`)**, con `swipe-actions` del kit: apilada, cada tarjeta se desliza para mostrar botones redondos detrás (un deslizamiento largo ejecuta la última; con `remove` la tarjeta se pliega y la tabla quita la fila). En el diseño ancho esas mismas acciones entran en el menú ⋯ de la fila. Informan igual que `actions`: `onAction(id, fila)` y el evento `mk:action`.
+
+```ts
+createDataTable(host, {
+  columns, rows, reorderable: true,
+  rowActions: [
+    { id: 'archivar', label: 'Archivar', tone: 'accent', remove: true },
+    { id: 'eliminar', label: 'Eliminar', tone: 'danger', remove: true },
+  ],
+  onAction: (accion, fila) => guardar(accion, fila),
+  onReorder: ({ id, toIndex, ids }) => guardarOrden(ids),
+});
+```
+
+**Reordenar (`reorderable`)**, con `sortable` del kit: una columna con un asa (⋮⋮) a la izquierda; se arrastra la fila (copia flotante con resorte) o, con el teclado, Espacio sobre el asa y flechas, Espacio para soltar y Escape para cancelar, con anuncios (`reorder*` en `labels`). `onReorder` y `mk:reorder` dan `{ id, fromIndex, toIndex, ids, rows }` con las posiciones en la lista entera (en la página 2 cuentan las filas de la página 1); con el teclado cada flecha es un movimiento. Mientras haya un **orden por columna, una búsqueda o un filtro** el orden mostrado no es el de los datos: las asas se atenúan (`aria-disabled`, con el motivo en su `title`) y vuelven al quitarlos. Si tu estado guarda las filas que dio `onReorder`, devolverlas con `setRows` (o `rows` en React) no vuelve a dibujar nada. Las asas no chocan con la selección ni con el deslizamiento (un arrastre desde el asa no desliza la tarjeta).
+
+**Cualquier componente en una celda**: `render(valor, fila, celda)` puede escribir en la celda o **devolver** un elemento (se añade), una función de limpieza o `{ element, destroy }`. La limpieza se ejecuta cuando la celda se dibuja otra vez (ordenar, filtrar y cambiar de página dibujan las filas de nuevo), cuando la fila se quita o cuando la tabla se destruye: ahí se destruye el componente que creaste.
+
+```ts
+{
+  key: 'prioridad', label: 'Prioridad',
+  render: (valor, fila, celda) => {
+    const host = Object.assign(document.createElement('div'), { className: 'mk-star-rating' });
+    celda.append(host);
+    const estrellas = createStarRating(host, { max: 3, value: Number(valor), label: `Prioridad de ${fila.titulo}` });
+    return () => estrellas.destroy();
+  },
+}
+```
 
 ## Textos (`labels`)
 
@@ -86,7 +127,7 @@ Todo texto fijo sale de `labels` (con los valores en español por defecto), para
 <mk-data-table labels='{"filters":"Filters","columns":"Columns","rows":"Rows","range":"{from}–{to} of {total}","yes":"Yes","no":"No"}' ...></mk-data-table>
 ```
 
-`search` (nombre accesible del campo), `searchPlaceholder`, `filters`, `columns`, `columnsTitle`, `clearFilters`, `table`, `scrollable` (`{caption}`), `rows`, `rowsPerPage`, `rowsPerPageValue` (`{size}`), `pages`, `previousPage`, `nextPage`, `bulkActions`, `clearSelection`, `selectPage`, `selectRow` (`{name}`), `rowFallback` (`{n}`), `actions`, `rowActions` (`{name}`), `rowMenu`, `yes`, `no`, `noResults`, `noResultsHint`, `clearAll`, `noData`, `noDataHint`, `range` (`{from}`, `{to}`, `{total}`), `zeroResults`, `pageOf` (`{page}`, `{pages}`), `selectedOne`, `selectedMany`, `selectAll` (`{total}`) y los anuncios `selectionOne`, `selectionMany` (`{count}`), `selectionNone`, `sorted` (`{column}`, `{direction}`), `ascending`, `descending`, `unsorted`, `pageStatus`, `resultOne`, `resultMany`, `removedOne`, `removedMany`, `columnShown`, `columnHidden` (`{label}`). Los textos de dentro del panel de filtros son de `filter-builder`. Las opciones `search` (texto), `caption`, `emptyTitle` y `emptyDescription` mandan sobre su etiqueta.
+`search` (nombre accesible del campo), `searchPlaceholder`, `filters`, `columns`, `columnsTitle`, `clearFilters`, `table`, `scrollable` (`{caption}`), `rows`, `rowsPerPage`, `rowsPerPageValue` (`{size}`), `pages`, `previousPage`, `nextPage`, `bulkActions`, `clearSelection`, `selectPage`, `selectRow` (`{name}`), `rowFallback` (`{n}`), `actions`, `rowActions` (`{name}`), `rowMenu`, `yes`, `no`, `noResults`, `noResultsHint`, `clearAll`, `noData`, `noDataHint`, `range` (`{from}`, `{to}`, `{total}`), `zeroResults`, `pageOf` (`{page}`, `{pages}`), `selectedOne`, `selectedMany`, `selectAll` (`{total}`) los de reordenar (`reorder`, `reorderRow` con `{name}`, `reorderOff`, `reorderLifted`, `reorderMoved`, `reorderDropped` con `{position}` y `{total}`, `reorderCancelled`) y los anuncios `selectionOne`, `selectionMany` (`{count}`), `selectionNone`, `sorted` (`{column}`, `{direction}`), `ascending`, `descending`, `unsorted`, `pageStatus`, `resultOne`, `resultMany`, `removedOne`, `removedMany`, `columnShown`, `columnHidden` (`{label}`). Los textos de dentro del panel de filtros son de `filter-builder`. Las opciones `search` (texto), `caption`, `emptyTitle` y `emptyDescription` mandan sobre su etiqueta.
 
 ## Personalización
 
@@ -114,6 +155,10 @@ Cada variable se escribe en la tabla, en un contenedor o en `:root`; si no exist
 | `--mk-dt-foot-size` / `--mk-dt-foot-color` | `0.8125rem` / `var(--mk-muted)` | El pie (rango y paginador). |
 | `--mk-dt-panel-radius` / `--mk-dt-panel-bg` | `20px` / `var(--mk-surface-1)` | Paneles y menús (columnas, filtros, filas, acciones). |
 | `--mk-dt-transition` | `0.15s` | Duración de los cambios de color al pasar el puntero. |
+| `--mk-dt-reflow-at` | `640px` | Ancho de la caja de la tabla bajo el que `reflow="auto"` apila las filas (px o rem; la lee el motor, no es un fallback de CSS). |
+| `--mk-dt-card-gap` / `--mk-dt-card-padding` / `--mk-dt-card-radius` | `0.5rem` / `0.75rem 1rem` / `16px` | Las tarjetas del diseño apilado. |
+| `--mk-dt-card-bg` / `--mk-dt-card-hover-bg` | `var(--mk-surface-2)` / un 4 % de texto encima | Fondo de cada tarjeta. |
+| `--mk-dt-swipe-bg` | `var(--mk-surface-4)` | Lo que se ve detrás de una tarjeta deslizada. |
 
 ## Accesibilidad
 

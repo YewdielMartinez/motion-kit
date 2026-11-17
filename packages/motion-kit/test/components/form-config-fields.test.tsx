@@ -83,7 +83,7 @@ describe('multi-select configuration', () => {
     field.setLabels({ remove: 'Quita ya {label}' });
     expect(root.querySelector('[data-mk-chip-remove]')!.getAttribute('aria-label')).toBe('Quita ya Luis');
     fireEvent.input(input, { target: { value: 'zzz' } });
-    expect(root.ownerDocument.querySelector('[data-mk-listbox-empty]')).toBeNull();
+    expect(root.querySelector('[data-mk-listbox-empty]')!.textContent).toBe('Sin coincidencias');
     field.setLabels({ noResults: 'Nadie' });
     fireEvent.input(input, { target: { value: 'zzzz' } });
     expect(root.querySelector('[data-mk-listbox-empty]')!.textContent).toBe('Nadie');

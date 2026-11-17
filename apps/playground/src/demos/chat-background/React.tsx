@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Chat, ChatBackground, RangeSlider, Select } from '@yewdiel21/motion-kit/react';
 import type { ChatBackgroundPreset, ChatBackgroundVariant } from '@yewdiel21/motion-kit';
 import { useCustomize } from '../../lib/use-customize';
-import { PALETTES, PALETTE_OPTIONS, PRESET_OPTIONS, VARIANT_OPTIONS } from './palettes';
+import { PALETTES, PALETTE_OPTIONS, PRESET_LOOK, PRESET_OPTIONS, VARIANT_COUNT, VARIANT_OPTIONS } from './palettes';
 import './demo.css';
 
 interface Line {
@@ -12,16 +12,16 @@ interface Line {
 }
 
 const ANSWERS = ['Así queda. Prueba otra variante o mueve la velocidad.', 'Anotado. El fondo no frena el chat: sigue fluido.', 'Cambia la paleta y mira cómo se funde sin saltos.'];
-const COUNT: Record<string, number> = { blobs: 2, aurora: 3, mesh: 4, dots: 2, grid: 2, plain: 1 };
 
 export default function Demo() {
   const c = useCustomize();
-  const [variant, setVariant] = useState('blobs');
+  // null = not chosen: the preset (or the default) decides, and the control shows what it decided.
+  const [variant, setVariant] = useState<string | null>(null);
   const [preset, setPreset] = useState('none');
   const [palette, setPalette] = useState('tema');
   const [blobs, setBlobs] = useState<number | null>(null);
-  const [speed, setSpeed] = useState(1);
-  const [blur, setBlur] = useState(1);
+  const [speed, setSpeed] = useState<number | null>(null);
+  const [blur, setBlur] = useState<number | null>(null);
   const [grain, setGrain] = useState(true);
   const [interactive, setInteractive] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -32,8 +32,16 @@ export default function Demo() {
   const [pending, setPending] = useState(false);
   const [turn, setTurn] = useState(0);
 
-  const shownVariant = (c.variant as string | undefined) ?? variant;
   const shownPreset = (c.preset as string | undefined) ?? preset;
+  const look = PRESET_LOOK[shownPreset] ?? PRESET_LOOK.none!;
+  const shownVariant = (c.variant as string | undefined) ?? variant ?? look.variant;
+  const pickPreset = (value: string) => {
+    setPreset(value);
+    setVariant(null);
+    setBlobs(null);
+    setSpeed(null);
+    setBlur(null);
+  };
   const send = (text: string) => {
     setLines((list) => [...list, { id: list.length + 10, role: 'user', text }]);
     setPending(true);
@@ -49,14 +57,14 @@ export default function Demo() {
       <div className="cbg-stage" data-customize-target="">
         <Chat.Root onSend={send}>
           <ChatBackground
-            variant={shownVariant as ChatBackgroundVariant}
+            variant={((c.variant as string | undefined) ?? variant ?? undefined) as ChatBackgroundVariant | undefined}
             preset={shownPreset === 'none' ? undefined : (shownPreset as ChatBackgroundPreset)}
             colors={colorsText ?? PALETTES[palette]}
             blobs={(c.blobs as number | undefined) ?? blobs ?? undefined}
             size={c.size as number | undefined}
-            blur={(c.blur as number | undefined) ?? blur}
+            blur={(c.blur as number | undefined) ?? blur ?? undefined}
             intensity={c.intensity as number | undefined}
-            speed={(c.speed as number | undefined) ?? speed}
+            speed={(c.speed as number | undefined) ?? speed ?? undefined}
             grain={(c.grain as boolean | undefined) ?? grain}
             grainStrength={c.grainStrength as number | undefined}
             interactive={(c.interactive as boolean | undefined) ?? interactive}
@@ -76,11 +84,11 @@ export default function Demo() {
       <div className="cbg-controls">
         <label className="cbg-field">
           Variante
-          <Select size="sm" label="Variante" options={VARIANT_OPTIONS} value={variant} onChange={setVariant} />
+          <Select size="sm" label="Variante" options={VARIANT_OPTIONS} value={shownVariant} onChange={setVariant} />
         </label>
         <label className="cbg-field">
           Preset
-          <Select size="sm" label="Preset" options={PRESET_OPTIONS} value={preset} onChange={setPreset} />
+          <Select size="sm" label="Preset" options={PRESET_OPTIONS} value={preset} onChange={pickPreset} />
         </label>
         <label className="cbg-field">
           Paleta
@@ -88,15 +96,15 @@ export default function Demo() {
         </label>
         <div className="cbg-field">
           Capas
-          <RangeSlider min={2} max={5} step={1} label="Capas" value={blobs ?? COUNT[shownVariant] ?? 2} onInput={(v) => setBlobs(Number(v))} />
+          <RangeSlider min={2} max={5} step={1} label="Capas" value={blobs ?? (variant === null && shownPreset !== 'none' ? look.blobs : (VARIANT_COUNT[shownVariant] ?? 2))} onInput={(v) => setBlobs(Number(v))} />
         </div>
         <div className="cbg-field">
           Velocidad
-          <RangeSlider min={0} max={3} step={0.1} label="Velocidad" value={speed} onInput={(v) => setSpeed(Number(v))} formatValue={(n) => `${n.toFixed(1)}×`} />
+          <RangeSlider min={0} max={3} step={0.1} label="Velocidad" value={speed ?? look.speed} onInput={(v) => setSpeed(Number(v))} formatValue={(n) => `${n.toFixed(1)}×`} />
         </div>
         <div className="cbg-field">
           Suavidad
-          <RangeSlider min={0} max={1} step={0.05} label="Suavidad" value={blur} onInput={(v) => setBlur(Number(v))} formatValue={(n) => n.toFixed(2)} />
+          <RangeSlider min={0} max={1} step={0.05} label="Suavidad" value={blur ?? 1} onInput={(v) => setBlur(Number(v))} formatValue={(n) => n.toFixed(2)} />
         </div>
         <div className="cbg-switches">
           <label className="cbg-switch">

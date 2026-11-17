@@ -18,6 +18,11 @@
 .mk-segmented > :is(button, a, [data-mk-tab]) {
   position: relative;
   z-index: 1;
+  /* Flex, so an icon and its label share one centre line. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   flex: none;
   height: 40px;
   padding: 0 16px;
@@ -32,6 +37,11 @@
   text-decoration: none;
   cursor: pointer;
   transition: color 0.25s ease;
+}
+
+.mk-segmented > :is(button, a, [data-mk-tab]) > .mk-icon {
+  display: block;
+  flex: none;
 }
 
 .mk-segmented > [aria-selected='true'] {

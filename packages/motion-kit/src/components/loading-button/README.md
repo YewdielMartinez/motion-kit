@@ -24,6 +24,8 @@ El atributo `state` (`idle`, `loading`, `success`, `error`) lo controla desde fu
 </LoadingButton>
 ```
 
+`ref` llega al `<button>` (también callback ref).
+
 Con `action`, la promesa decide el resultado (se resuelve → éxito; se rechaza → error). Sin ella, `state` lo controla.
 
 ## Opciones
