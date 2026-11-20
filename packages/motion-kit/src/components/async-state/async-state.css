@@ -1,0 +1,58 @@
+/* async-state — one wrapper for loading, error, empty and content. Panels are its direct children
+   ([data-mk-panel]); only the current one shows. During a change the old panel leaves the flow
+   ([data-mk-leaving]) and fades out over the new one while the engine glides the wrapper's height.
+   Every part reads a --mk-async-state-* variable with today's value as its fallback. */
+.mk-async-state,
+mk-async-state {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  min-height: var(--mk-async-state-min-height, 0);
+  padding: var(--mk-async-state-padding, 0);
+  border-radius: var(--mk-async-state-radius, 0);
+  background: var(--mk-async-state-bg, transparent);
+  box-shadow: var(--mk-async-state-shadow, inset 0 0 0 1px var(--mk-async-state-border, transparent));
+  color: var(--mk-async-state-color, inherit);
+}
+
+:is(.mk-async-state, mk-async-state)[data-variant='card'] {
+  padding: var(--mk-async-state-padding, 1.25rem);
+  border-radius: var(--mk-async-state-radius, var(--mk-radius-lg, 24px));
+  background: var(--mk-async-state-bg, var(--mk-surface-1));
+  box-shadow: var(--mk-async-state-shadow, inset 0 0 0 1px var(--mk-async-state-border, var(--mk-outline-soft)));
+}
+
+:is(.mk-async-state, mk-async-state) > [data-mk-panel][hidden] {
+  display: none !important;
+}
+
+/* The height glides, so what the new content overflows while it does must not show. */
+:is(.mk-async-state, mk-async-state)[data-mk-moving] {
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}
+
+:is(.mk-async-state, mk-async-state) > [data-mk-panel][data-mk-leaving] {
+  position: absolute;
+  inset-block-start: var(--mk-async-state-padding, 0);
+  inset-inline: var(--mk-async-state-padding, 0);
+  pointer-events: none;
+}
+
+:is(.mk-async-state, mk-async-state)[data-variant='card'] > [data-mk-panel][data-mk-leaving] {
+  inset-block-start: var(--mk-async-state-padding, 1.25rem);
+  inset-inline: var(--mk-async-state-padding, 1.25rem);
+}
+
+/* The built-in panels sit centred in the wrapper's width and fill what the author gave it. */
+:is(.mk-async-state, mk-async-state) > [data-mk-built] {
+  min-width: 0;
+}
+
+/* Before the engine runs (server render, element not upgraded), the state that was asked for decides what shows. */
+:is(.mk-async-state, mk-async-state):not([data-mk-ready]):is([data-mk-ssr-state='loading'], [state='loading']) > [data-mk-panel]:not([data-mk-panel='loading']),
+:is(.mk-async-state, mk-async-state):not([data-mk-ready]):is([data-mk-ssr-state='error'], [state='error']) > [data-mk-panel]:not([data-mk-panel='error']),
+:is(.mk-async-state, mk-async-state):not([data-mk-ready]):is([data-mk-ssr-state='empty'], [state='empty']) > [data-mk-panel]:not([data-mk-panel='empty']),
+:is(.mk-async-state, mk-async-state):not([data-mk-ready]):is([data-mk-ssr-state='ready'], :not([state], [data-mk-ssr-state])) > [data-mk-panel]:not([data-mk-panel='ready']) {
+  display: none;
+}

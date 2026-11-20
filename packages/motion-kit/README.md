@@ -4,6 +4,25 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.20.2
+
+Two components, each with a vanilla engine, a custom element and a React wrapper, plus composable tables, shared text that travels by word or letter, configuration for many components and integration fixes:
+
+- **`save-status`:** an autosave indicator (unsaved changes, saving with a pulse, saved with a rolling relative time, error with retry). `track(promise)` and a debounced `schedule(fn)` drive it.
+- **`async-state`:** one wrapper for loading, error with retry, empty and content, with a blur cross-fade and a gliding height; `run(promise)` picks the state.
+- **`dialog`:** text marked `data-mk-shared` now travels into the dialog split by words or letters, or cross-fades into its larger version (`data-mk-shared-split`, `data-mk-shared-fade`, option `sharedSplit`).
+- **`data-table`:** stacks into cards when it does not fit (`reflow`, `reflowAt`), swipe actions per row (`rowActions`), reorderable rows with a handle (`reorderable`, `onReorder`), and cells that render other kit components.
+- **More options:** `add-to-cart` `variant="dot"`; `ai-mascot` jelly character with six palettes; `chat-background` aurora, mesh, dots, grid and plain variants with presets; size, variant, labels and `--mk-*` variables for `select`, `multi-select`, `tag-input`, `dialog`, `drawer`, `menu` and `data-table`.
+- **Integration fixes:** recipe stylesheets in `dist/css/recipes/*` (and layered), `css/*.css` exports, theme `palettes` and `FONTS_URL` from `/theme`, `LoadingButton` forwards its ref, controlled `ActivityFeed` items, `SlotText` HTML and aria props, `nav` rail icon and spacing, centred `nav` dock, aligned `.mk-segmented`, and the React entry now tree-shakes per component.
+- **Behaviour change:** `branch-nav` fills its container by default; use `width: 'fit-content'` and `maxWidth: 240` for the previous width.
+
+```tsx
+import { AsyncState, SaveStatus } from '@yewdiel21/motion-kit/react';
+
+<SaveStatus ref={status} />                 // status.current?.schedule(() => save(text))
+<AsyncState ref={list}>{rows}</AsyncState>  // list.current?.run(fetchRows())
+```
+
 ## New in 0.20.1
 
 Three components, each with a vanilla engine, a custom element and a React wrapper, and a new mode for `fuse-button`:

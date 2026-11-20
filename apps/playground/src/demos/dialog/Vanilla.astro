@@ -1,3 +1,17 @@
+---
+import './demo.css';
+const contacts = [
+  { id: 'sara', initials: 'SN', name: 'Sara Núñez', role: 'Cardiología', next: 'Mar 10:30', room: 'Consulta 4' },
+  { id: 'mateo', initials: 'MR', name: 'Mateo Rivas', role: 'Pediatría', next: 'Jue 16:00', room: 'Consulta 2' },
+  { id: 'lucia', initials: 'LO', name: 'Lucía Ortega', role: 'Medicina familiar', next: 'Vie 09:15', room: 'Consulta 1' },
+];
+const modes = [
+  { value: 'words', label: 'Palabras' },
+  { value: 'chars', label: 'Letras' },
+  { value: 'fade', label: 'Fundido' },
+  { value: 'none', label: 'Bloque' },
+];
+---
 <div class="demo-stack">
   <div class="row">
     <button type="button" class="mk-button mk-button--primary" data-mk-open="demo-crear"><span class="mk-icon">add</span>Crear proyecto</button>
@@ -11,6 +25,23 @@
   <button type="button" class="task-row" data-mk-open="demo-tarea">
     <span class="mk-checkbox-dot"></span><span data-mk-shared="demo-tarea-titulo">Diseñar el diálogo</span>
   </button>
+  <div class="contact-demo" data-contacts>
+    <div class="contact-demo__head">
+      <span class="contact-demo__label">Fichas: el nombre y el cargo viajan al diálogo</span>
+      <mk-radio-group class="mk-radio-group" data-contact-mode name="contacto-viaje" label="Viaje del texto" items={JSON.stringify(modes)} value="words"></mk-radio-group>
+    </div>
+    <div class="contact-list">
+      {contacts.map((c) => (
+        <button type="button" class="contact-card" data-mk-open="demo-contacto" data-contact={c.id} data-initials={c.initials} data-name={c.name} data-role={c.role} data-next={c.next} data-room={c.room}>
+          <span class="contact-avatar" data-contact-avatar data-mk-shared="contacto-avatar" data-mk-shared-fade>{c.initials}</span>
+          <span class="contact-card__text">
+            <span class="contact-card__name" data-contact-text data-mk-shared="contacto-nombre">{c.name}</span>
+            <span class="contact-card__role" data-contact-text data-mk-shared="contacto-rol">{c.role}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
   <p class="out">Arrastra un diálogo hacia abajo para cerrarlo; el flotante se mueve por su asa.</p>
 </div>
 
@@ -50,7 +81,29 @@
   <p class="muted">El título viajó desde la fila de la tarea (data-mk-shared) y vuelve al cerrar.</p>
 </mk-dialog>
 
-<mk-dialog id="demo-nada" heading="Sin origen" size="sm">
+<mk-dialog id="demo-contacto" size="sm">
+  <header data-mk-part="header">
+    <div class="contact-head">
+      <span class="contact-avatar contact-avatar--lg" data-contact-avatar data-mk-shared="contacto-avatar" data-mk-shared-fade>SN</span>
+      <div>
+        <h2 data-mk-part="title" data-mk-shared="contacto-nombre" data-contact-title>Sara Núñez</h2>
+        <p data-mk-part="description" data-mk-shared="contacto-rol" data-contact-role>Cardiología</p>
+      </div>
+    </div>
+    <div data-mk-part="actions"><button type="button" data-mk-part="close"><span class="mk-icon">close</span></button></div>
+  </header>
+  <div data-mk-part="body">
+    <dl class="contact-notes">
+      <div><dt>Próxima cita</dt><dd data-contact-next>Mar 10:30</dd></div>
+      <div><dt>Lugar</dt><dd data-contact-room>Consulta 4</dd></div>
+    </dl>
+  </div>
+  <div data-mk-part="footer">
+    <button type="button" class="mk-button mk-button--text" data-mk-close>Cerrar ficha</button>
+  </div>
+</mk-dialog>
+
+<mk-dialog id="demo-nada"heading="Sin origen" size="sm">
   <p class="muted">Sin botón del que salir: escala .92 → 1 en 0.35 s.</p>
 </mk-dialog>
 
@@ -67,4 +120,39 @@
   document.getElementById('demo-sin-origen')!.addEventListener('click', () => {
     (document.getElementById('demo-nada') as HTMLElement & { open(origin?: HTMLElement | null): void }).open(null);
   });
+
+  // Contact cards: the dialog takes the card's data before it opens (this listener runs before the kit's, which is on the document).
+  const contacts = document.querySelector<HTMLElement>('[data-contacts]')!;
+  const sheet = document.getElementById('demo-contacto')!;
+  for (const card of contacts.querySelectorAll<HTMLElement>('.contact-card')) {
+    card.addEventListener('click', () => {
+      const set = (selector: string, text: string | undefined) => {
+        const element = sheet.querySelector(selector);
+        if (element && text !== undefined) element.textContent = text;
+      };
+      set('[data-contact-avatar]', card.dataset.initials);
+      set('[data-contact-title]', card.dataset.name);
+      set('[data-contact-role]', card.dataset.role);
+      set('[data-contact-next]', card.dataset.next);
+      set('[data-contact-room]', card.dataset.room);
+    });
+  }
+  // The mode is the piece's own attribute: data-mk-shared-split="words|chars", data-mk-shared-fade, or nothing (one block).
+  const mode = contacts.querySelector<HTMLElement & { value: string }>('[data-contact-mode]')!;
+  const apply = () => {
+    const value = mode.value || 'words';
+    for (const element of contacts.querySelectorAll<HTMLElement>('[data-contact-text]')) {
+      element.removeAttribute('data-mk-shared-split');
+      element.removeAttribute('data-mk-shared-fade');
+      if (value === 'fade') element.setAttribute('data-mk-shared-fade', '');
+      else if (value !== 'none') element.setAttribute('data-mk-shared-split', value);
+    }
+    // The avatar is a shape, not text: it cross-fades in every mode but the plain block.
+    for (const avatar of contacts.querySelectorAll<HTMLElement>('[data-contact-avatar]')) {
+      if (value === 'none') avatar.removeAttribute('data-mk-shared');
+      else avatar.setAttribute('data-mk-shared', 'contacto-avatar');
+    }
+  };
+  mode.addEventListener('mk:change', apply);
+  apply();
 </script>

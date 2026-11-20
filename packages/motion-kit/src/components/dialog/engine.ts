@@ -15,7 +15,7 @@ import {
   savedFloat,
   unplaceWindow,
 } from '../../motion/floating';
-import { isMorphing, morphCloseWithGhost, morphOpen, releaseShared, showOrigin, stopMorph } from '../../motion/morph';
+import { isMorphing, morphCloseWithGhost, morphOpen, releaseShared, showOrigin, stopMorph, type SharedSplit } from '../../motion/morph';
 import { pushUnderlay, releaseUnderlay, sheetClose, sheetOpen, slideClose, slideOpen } from '../../motion/sheet';
 import { closeModal, fadeBackdrop, openModal } from '../../motion/surface';
 import { createScrollArea, type ScrollAreaInstance } from '../scroll-area/engine';
@@ -70,6 +70,14 @@ export interface DialogOptions {
   labels?: DialogLabels;
   /** Grow the content with the surface (default). Menus turn it off and cascade their items instead. */
   animateContent?: boolean;
+  /**
+   * How `data-mk-shared` pieces travel into the dialog when a piece does not say (`data-mk-shared-split`, `data-mk-shared-fade`):
+   * 'none' (default) the whole text flies as one block; 'words' / 'chars' every piece flies to its place; 'auto' words for long
+   * text, characters up to 24; 'fade' the two representations cross-fade. Also `--mk-dialog-shared-split` on the dialog or an ancestor.
+   */
+  sharedSplit?: SharedSplit;
+  /** Seconds between split pieces (default .02 per word, .008 per character); also `--mk-dialog-shared-stagger` (`20ms`). */
+  sharedStagger?: number;
   onOpen?: () => void;
   /** After it closed, whatever closed it. */
   onClose?: () => void;
@@ -434,7 +442,14 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     if (backdrop && modal) void fadeBackdrop(dialog, 'in');
     if (sheet) sheetOpen(dialog);
     else if (drawer) slideOpen(dialog);
-    else morphOpen(dialog, opener, { hideOrigin: takeFocus, liquid, content: options.animateContent === false ? ':scope > :not(*)' : undefined });
+    else {
+      morphOpen(dialog, opener, {
+        hideOrigin: takeFocus,
+        liquid,
+        content: options.animateContent === false ? ':scope > :not(*)' : undefined,
+        shared: { split: options.sharedSplit, stagger: options.sharedStagger },
+      });
+    }
     startSession();
     attachScroll();
     // Forms start at their first field (after showModal: a closed dialog cannot take focus).
@@ -451,7 +466,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     // The copy is measured first: the session cleanup clears an anchored place.
     if (sheet) sheetClose(dialog, { inPlace });
     else if (drawer) slideClose(dialog);
-    else morphCloseWithGhost(dialog, opener, { inPlace, liquid });
+    else morphCloseWithGhost(dialog, opener, { inPlace, liquid, shared: { split: options.sharedSplit, stagger: options.sharedStagger } });
     endSession();
     if (floating) settleFloating();
     hideSurface();
@@ -549,6 +564,8 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
       }
       destroyed = true;
       endSession();
+      // Pieces still travelling back to the opener (a close under way) stop and the opener's text shows.
+      releaseShared(opener);
       gsap.killTweensOf(dialog);
       clearStyles([dialog], [...MORPH_STYLES, 'height']);
       scope.dispose();

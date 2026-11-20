@@ -1,1 +1,2 @@
-/* Stands in for the kit stylesheet in production builds: see scripts/kit-css.mjs. */
+/* Stands in for the kit stylesheet in production builds (scripts/kit-css.mjs puts the real sheets where this one is linked). */
+.mk-kit-css-slot{--mk-kit-css-slot:1}

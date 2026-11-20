@@ -1469,6 +1469,23 @@
       "element": "components/ambient-bar/element.ts",
       "react": "components/ambient-bar/react.tsx",
       "since": "0.20.1"
+    },
+    "save-status": {
+      "kind": "component",
+      "description": "Indicador de autoguardado: sin guardar, guardando (el icono pulsa), guardado con el tiempo transcurrido y error con reintento; cambia el texto con un fundido con blur y trae track() y un schedule() con debounce.",
+      "files": ["components/save-status/engine.ts", "components/save-status/save-status.css", "components/save-status/README.md"],
+      "element": "components/save-status/element.ts",
+      "react": "components/save-status/react.tsx",
+      "since": "0.20.2"
+    },
+    "async-state": {
+      "kind": "component",
+      "description": "Envoltorio de estado asíncrono: cargando (esqueleto), error con reintento, vacío y contenido, con un fundido con blur de 300 ms y la altura que se desliza sin saltos; run(promesa) lo recorre solo.",
+      "files": ["components/async-state/engine.ts", "components/async-state/async-state.css", "components/async-state/README.md"],
+      "element": "components/async-state/element.ts",
+      "react": "components/async-state/react.tsx",
+      "requires": ["skeleton", "empty-state"],
+      "since": "0.20.2"
     }
   }
 }

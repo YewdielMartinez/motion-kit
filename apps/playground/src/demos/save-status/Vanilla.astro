@@ -1,0 +1,52 @@
+---
+import './demo.css';
+---
+<div class="ss-demo" data-ss-demo>
+  <article class="ss-card">
+    <header class="ss-head">
+      <div>
+        <h3>Acta de la reunión</h3>
+        <p>Se guarda sola, un momento después de que dejes de escribir.</p>
+      </div>
+      <mk-save-status class="mk-save-status" data-customize-target></mk-save-status>
+    </header>
+    <label class="mk-field ss-note">
+      <span class="mk-field__label">Notas</span>
+      <textarea data-note>Reunión del lunes: revisar el presupuesto y fijar la fecha de entrega.</textarea>
+    </label>
+    <div class="ss-actions">
+      <label class="ss-toggle">
+        <input type="checkbox" role="switch" class="mk-switch" data-fail /> Simular error de red
+      </label>
+      <button type="button" class="mk-button mk-button--tonal" data-flush>Guardar ahora</button>
+    </div>
+    <p class="ss-saves" data-saves>Aún no se ha guardado nada.</p>
+  </article>
+</div>
+
+<script>
+  import { press } from '@yewdiel21/motion-kit';
+  import type { MkSaveStatusElement } from '@yewdiel21/motion-kit/elements';
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-ss-demo]')) {
+    const status = demo.querySelector<MkSaveStatusElement>('mk-save-status')!;
+    const note = demo.querySelector<HTMLTextAreaElement>('[data-note]')!;
+    const fail = demo.querySelector<HTMLInputElement>('[data-fail]')!;
+    const out = demo.querySelector<HTMLElement>('[data-saves]')!;
+    let saves = 0;
+    // What schedule() runs: a fake request (1,1 s) that fails while «Simular error de red» is on.
+    const save = () =>
+      new Promise<void>((resolve, reject) =>
+        setTimeout(() => {
+          if (fail.checked) return reject(new Error('Sin conexión'));
+          out.textContent = `Guardados en el servidor: ${++saves}`;
+          resolve();
+        }, 1100),
+      );
+    note.addEventListener('input', () => status.schedule(save));
+    demo.querySelector<HTMLElement>('[data-flush]')!.addEventListener('click', (event) => {
+      press(event.currentTarget as HTMLElement);
+      void status.flush();
+    });
+  }
+</script>

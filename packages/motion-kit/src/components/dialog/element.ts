@@ -1,6 +1,7 @@
 import { MkElement, defineElement, type OptionType } from '../../elements/base';
 import type { Instance } from '../../core/types';
 import { iconSvg } from '../icons';
+import type { SharedSplit } from '../../motion/morph';
 import { createDialog, fillDialogLabels, type DialogInstance, type DialogLabels, type DialogOptions, type DialogPlacement, type DialogVariant } from './engine';
 
 /** Labels from the `labels` JSON attribute, with `close-label` as the close text when the JSON has none. */
@@ -12,7 +13,9 @@ function labelsOf(options: Record<string, unknown>): Required<DialogLabels> {
 /**
  * <mk-dialog id="crear" heading="Crear proyecto" [description] [shared="id"] [variant="liquid"]
  *   [placement="anchor|side"] [size="sm|lg|xl"] [float="key"] [no-backdrop] [persistent] [no-drag]
- *   [labels='{"close":"Close","float":"Float","dock":"Dock"}'] [close-label] [dividers]>…</mk-dialog>
+ *   [labels='{"close":"Close","float":"Float","dock":"Dock"}'] [close-label] [dividers]
+ *   [shared-split="words|chars|auto|fade"] [shared-stagger="0.02"] [shared-fade]>…</mk-dialog>
+ * `shared-split` / `shared-stagger` are the defaults for every data-mk-shared piece; `shared-fade` makes the heading's piece cross-fade.
  * `size`, `dividers`, `labels` and `close-label` change in place (an open dialog stays open); the other attributes rebuild it.
  * Any [data-mk-open="crear"] opens it from that button. On connect its children
  * move into a <dialog class="mk-dialog"> (with `heading`, a header with title and
@@ -33,6 +36,9 @@ export class MkDialogElement extends MkElement<Instance> {
     labels: 'json',
     dividers: 'boolean',
     shared: 'string',
+    sharedFade: 'boolean',
+    sharedSplit: 'string',
+    sharedStagger: 'number',
   };
 
   dialog: DialogInstance | null = null;
@@ -82,7 +88,10 @@ export class MkDialogElement extends MkElement<Instance> {
       const title = document.createElement('h2');
       title.dataset.mkPart = 'title';
       title.textContent = options.heading as string;
-      if (options.shared) title.dataset.mkShared = options.shared as string;
+      if (options.shared) {
+        title.dataset.mkShared = options.shared as string;
+        if (options.sharedFade) title.dataset.mkSharedFade = '';
+      }
       text.append(title);
       if (options.description) {
         const description = document.createElement('p');
@@ -132,6 +141,8 @@ export class MkDialogElement extends MkElement<Instance> {
       float: (options.float as string) || false,
       triggers: this.id || false,
       labels,
+      sharedSplit: (options.sharedSplit as SharedSplit | undefined) || undefined,
+      sharedStagger: typeof options.sharedStagger === 'number' ? options.sharedStagger : undefined,
     }, options);
     this.dialog = engine;
     return {

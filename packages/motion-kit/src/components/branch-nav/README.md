@@ -99,7 +99,7 @@ Renderiza un `<nav>`. Las props visuales y los tiempos se actualizan sin reconst
 | `label` | `label` | `'Navegación'` | Nombre accesible. |
 | `emptyText` | `empty-text` | `'Sin secciones'` | Texto sin secciones. |
 
-Los nombres que no caben se cortan con `…` y la fila recibe `title` con el nombre entero (se recalcula al cambiar el tamaño). Para recuperar el ancho de antes de la 0.21, usa `width: 'fit-content'` y `maxWidth: 240`.
+Los nombres que no caben se cortan con `…` y la fila recibe `title` con el nombre entero (se recalcula al cambiar el tamaño). Para recuperar el ancho de antes de la 0.20.2, usa `width: 'fit-content'` y `maxWidth: 240`.
 
 `icon` admite un nombre de Material Symbols (necesita `css/fonts.css`) o un `<svg>` en línea.
 

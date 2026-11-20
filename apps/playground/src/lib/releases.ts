@@ -1,6 +1,6 @@
 import { recipes } from './recipes.ts';
 
-export const CURRENT_VERSION = '0.20.1';
+export const CURRENT_VERSION = '0.20.2';
 /** The minor line whose additions carry the "Nuevo" badge. */
 export const NEW_SINCE = CURRENT_VERSION.replace(/\.\d+$/, '.0');
 /** True for anything added in the current minor line (0.20.0, 0.20.1…). */
@@ -30,6 +30,33 @@ const bySince = (version: string) =>
     .sort((a, b) => a.localeCompare(b));
 
 export const releases: ReleaseInfo[] = [
+  {
+    version: '0.20.2',
+    date: '20 nov 2026',
+    isoDate: '2026-11-20',
+    tag: 'patch',
+    title: 'Autoguardado, estados asíncronos, texto que viaja y tablas que se combinan',
+    summary: 'Dos componentes nuevos, texto que viaja por palabras o letras al abrir un diálogo, data-table con reflow, deslizar y reordenar, muchos componentes configurables con variables CSS y correcciones de integración.',
+    highlights: [
+      'save-status es un indicador de autoguardado: cambios sin guardar, guardando con pulso, guardado con hora relativa que rueda y error con reintento; trae track() y schedule() para autoguardar.',
+      'async-state une cargando, error con reintento, vacío y contenido con un fundido con blur y un alto que se desliza; run(promise) decide el estado solo.',
+      'dialog: el texto con data-mk-shared viaja al diálogo partido en palabras o letras, o se funde con su versión grande (data-mk-shared-split, data-mk-shared-fade, sharedSplit).',
+      'data-table pasa a tarjetas cuando no cabe (reflow, reflowAt), suma acciones por deslizamiento (rowActions) y filas reordenables con asa (reorderable, onReorder), y acepta celdas con otros componentes del kit.',
+      'add-to-cart suma la variante dot (un punto, liso o con la imagen, vuela al carrito); ai-mascot estrena el personaje gelatina con seis paletas; chat-background trae variantes aurora, malla, puntos, cuadrícula y liso con presets.',
+      'Configurables con tamaño, variante, textos y variables --mk-*: select, multi-select, tag-input, dialog, drawer, menu, data-table y más, con panel Personalizar en cada demo.',
+      'Integración: CSS de recipes en dist/css/recipes, exports con extensión .css, paletas de temas como datos (palettes), FONTS_URL, LoadingButton con ref, ActivityFeed controlado, SlotText con props HTML y el paquete React ahora se recorta por componente (tree-shaking).',
+    ],
+    added: bySince('0.20.2'),
+    updated: ['activity-feed', 'add-to-cart', 'ai-mascot', 'branch-nav', 'chat-background', 'command-search', 'data-table', 'dialog', 'drawer', 'like-button', 'loading-button', 'menu', 'multi-select', 'nav', 'popover', 'radio-group', 'select', 'slot-text', 'stepper', 'tag-input'],
+    code: {
+      lang: 'tsx',
+      title: 'save-status.tsx',
+      snippet: `import { AsyncState, SaveStatus } from '@yewdiel21/motion-kit/react';
+
+<SaveStatus ref={status} />          // status.current.schedule(() => save(text))
+<AsyncState ref={list}>{rows}</AsyncState> // list.current.run(fetchRows())`,
+    },
+  },
   {
     version: '0.20.1',
     date: '6 nov 2026',

@@ -3,7 +3,7 @@
 El diálogo sobre `<dialog>` nativo (foco atrapado, Escape, capa superior). El botón que lo abre se convierte en el diálogo y al cerrar vuelve a él.
 
 - **Abrir desde el botón (morph):** la superficie viaja recortada desde el rect del botón en 0.7 s con la curva signature y toma su color en 0.3 s; el contenido crece como grupo desde la caja del botón con blur 8 → 0. El botón se oculta en 80 ms mientras está "dentro".
-- **Elementos compartidos:** `data-mk-shared="titulo"` en una pieza del botón y otra del diálogo: el texto vuela de una a otra (0.7 s al abrir, 0.5 s al cerrar).
+- **Elementos compartidos:** `data-mk-shared="titulo"` en una pieza del botón y otra del diálogo: el texto vuela de una a otra (0.7 s al abrir, 0.5 s al cerrar). Ver [Texto que viaja](#texto-que-viaja) para dividirlo por palabras o letras o mezclar dos representaciones.
 - **Sin botón en pantalla:** escala .92 → 1 en 0.35 s (`power2.out`).
 - **Cerrar:** el diálogo se cierra al instante (el foco vuelve y la página responde) mientras una copia inerte se pliega al botón: forma 0.5 s, contenido con blur → 32 px (`.37,.35,0,1`) y fundido (`.56,.27,0,1`), velo `power3.in`; el botón reaparece 0.3 s tras 0.2 s. Sin botón: escala .9 + blur 32.
 - **Líquido** (`variant="liquid"`): dos blobs bajo filtro goo; posición con resorte 144/14 y patada de 2400 px/s, tamaño 0.3 s `cubic(.8,.3,.5,.8)`, radio 0.7 s, contenido `scale 2 → 1` y blur 8 → 0, color 0.4 s tras 0.15 s. Cierre con resorte 130/18.
@@ -72,6 +72,9 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 | `triggers` | (el `id`) | `true` | `[data-mk-open="<id>"]` lo abre |
 | `modal` | — | `true` | Modal o no |
 | `labels` | `labels` (JSON) y `close-label` | `{ close: 'Cerrar', float: 'Ventana flotante', dock: 'Volver a su sitio' }` | Textos accesibles. En React van en `Dialog.Root`; cambiarlos actualiza en vivo (`setLabels()`) sin reconstruir ni cerrar el diálogo, y `Dialog.Close` los usa |
+| `sharedSplit` | `shared-split` | `'none'` | Cómo viajan las piezas `data-mk-shared` que no dicen otra cosa: `'none'` bloque, `'words'`, `'chars'`, `'auto'` o `'fade'` (ver [Texto que viaja](#texto-que-viaja)). En React, en `Dialog.Root`; en `<mk-dialog>` reconstruye el diálogo |
+| `sharedStagger` | `shared-stagger` | 0.02 (palabras) · 0.008 (letras) | Segundos entre piezas al dividir |
+| — | `shared-fade` | `false` | En `<mk-dialog heading shared>`: el título hace fundido en lugar de viajar |
 | `size` | `size` | `md` (400 px) | `sm` 360, `lg` 640, `xl` 960. En React, prop de `Dialog.Content`; cambia en vivo |
 | `dividers` | `dividers` | `false` | Línea fina bajo la cabecera y sobre el pie. En React, prop de `Dialog.Content`; cambia en vivo |
 
@@ -93,6 +96,57 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 ```
 
 Ancho hasta `--mk-sheet-max-width` (720px), alto hasta `100dvh − 24px`, radio solo arriba; en el móvil ocupa todo el ancho. Se cierra con Escape, con el fondo, arrastrando hacia abajo o con `[data-mk-close]`. Con movimiento reducido aparece y desaparece sin animar y la página de detrás no cambia. Funciones sueltas: `sheetOpen`, `sheetClose`, `pushUnderlay`, `releaseUnderlay`.
+
+## Texto que viaja
+
+Una pieza del botón (o de la ficha, la fila…) y otra del diálogo con la misma clave `data-mk-shared` se encuentran al abrir y vuelven al cerrar. Viajan como copias inertes (`aria-hidden`, `inert`) en la capa superior; el texto real del diálogo es el que leen los lectores de pantalla y aparece donde aterrizan las copias. Nada de la página se mueve: las piezas se miden con rangos sobre el texto real, sin tocar el DOM.
+
+| Atributo (en la pieza del origen o del diálogo) | Qué hace |
+|---|---|
+| (ninguno) | El texto entero vuela como un bloque (0.7 s al abrir, 0.5 s al cerrar) |
+| `data-mk-shared-split="words"` | Cada palabra vuela de su sitio a su sitio, con 20 ms entre palabras |
+| `data-mk-shared-split="chars"` | Cada letra, con 8 ms entre letras |
+| `data-mk-shared-split="auto"` | Letras hasta 24 caracteres, palabras si es más largo |
+| `data-mk-shared-fade` | Mezcla las dos representaciones mientras la caja se transforma: una copia del origen crece o encoge hacia el diálogo y se desvanece, y una copia del destino llega desde el origen y aparece. Para iconos, avatares o textos distintos (un nombre corto y el título completo). Gana sobre `split` |
+
+- Cada pieza usa su propia caja, tamaño, grosor y color de destino, aunque el texto cambie de tamaño o de renglones; los grosores y colores se interpolan.
+- Si el texto no coincide palabra a palabra (otro número de palabras o letras, otras palabras), la pieza hace el fundido en lugar de romperse.
+- La separación entre piezas se acorta si hace falta para que todo termine en la misma duración que el diálogo.
+- Se puede interrumpir: cerrar a mitad de camino recoge las copias donde están y las devuelve al origen (y al revés). Cerrar sin animación, `destroy()` o un cierre nativo las eliminan y el texto del origen vuelve a verse.
+- Con movimiento reducido no hay viaje ni copias: solo las piezas que piden `split` o `fade` aparecen con un fundido de 0.2 s en el diálogo; las demás no cambian.
+- El valor por defecto del diálogo (para las piezas que no dicen nada) viene de la opción `sharedSplit` o de `--mk-dialog-shared-split` (`none | words | chars | auto | fade`) puesta en el diálogo o en un ancestro; `sharedStagger` o `--mk-dialog-shared-stagger` (`20ms`, `0.02s`) cambia la separación. La opción tiene prioridad sobre la variable, y el atributo de la pieza sobre las dos.
+- Funciones sueltas: `shareInto`, `shareBack`, `releaseShared` (con `SharedOptions`).
+
+```html
+<button class="contact-card" data-mk-open="ficha">
+  <span class="avatar" data-mk-shared="avatar" data-mk-shared-fade>AM</span>
+  <span data-mk-shared="nombre" data-mk-shared-split="words">Ana Martín</span>
+  <span data-mk-shared="cargo" data-mk-shared-split="chars">Cardiología</span>
+</button>
+
+<mk-dialog id="ficha" shared-split="words">
+  <header data-mk-part="header">
+    <span class="avatar avatar--lg" data-mk-shared="avatar" data-mk-shared-fade>AM</span>
+    <div>
+      <h2 data-mk-part="title" data-mk-shared="nombre">Ana Martín</h2>
+      <p data-mk-part="description" data-mk-shared="cargo">Cardiología</p>
+    </div>
+    <div data-mk-part="actions"><button data-mk-part="close"></button></div>
+  </header>
+  <div data-mk-part="body">…</div>
+</mk-dialog>
+```
+
+```tsx
+<Dialog.Root sharedSplit="words">
+  <Dialog.Trigger><span data-mk-shared="nombre">Ana Martín</span></Dialog.Trigger>
+  <Dialog.Content>
+    <Dialog.Header><Dialog.Title data-mk-shared="nombre">Ana Martín</Dialog.Title></Dialog.Header>
+  </Dialog.Content>
+</Dialog.Root>
+```
+
+Límites: la pieza debe ser un único nodo de texto (si lleva un icono dentro, usa `data-mk-shared-fade`); los campos de formulario (`input`, `textarea`) viajan siempre como bloque; solo las variantes que crecen del botón (`morph`) llevan piezas compartidas.
 
 ## Controles y eventos
 

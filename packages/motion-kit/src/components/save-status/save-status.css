@@ -1,0 +1,213 @@
+/* save-status — the autosave indicator: a cloud icon and a line of text on a tonal pill (or bare, `plain`).
+   The state is data-mk-state (idle, dirty, saving, saved, error); the icon's glyph and colour follow it.
+   Every part reads a --mk-save-status-* variable with today's value as its fallback, so the variable works
+   set on the component, on an ancestor or on :root. */
+.mk-save-status,
+mk-save-status {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--mk-save-status-height, 2rem);
+  padding-inline: var(--mk-save-status-padding-x, 0.625rem);
+  border-radius: var(--mk-save-status-radius, 999px);
+  background: var(--mk-save-status-bg, var(--mk-surface-3));
+  box-shadow: var(--mk-save-status-shadow, inset 0 0 0 1px var(--mk-save-status-border, transparent));
+  color: var(--mk-save-status-color, var(--mk-text));
+  font-size: var(--mk-save-status-font-size, 0.8125rem);
+  font-weight: var(--mk-save-status-font-weight, 500);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--mk-save-status-duration, 0.3s) ease,
+    color var(--mk-save-status-duration, 0.3s) ease;
+}
+
+:is(.mk-save-status, mk-save-status)[data-size='sm'] {
+  height: var(--mk-save-status-height, 1.625rem);
+  padding-inline: var(--mk-save-status-padding-x, 0.5rem);
+  font-size: var(--mk-save-status-font-size, 0.75rem);
+}
+
+:is(.mk-save-status, mk-save-status)[data-size='lg'] {
+  height: var(--mk-save-status-height, 2.5rem);
+  padding-inline: var(--mk-save-status-padding-x, 0.875rem);
+  font-size: var(--mk-save-status-font-size, 0.9375rem);
+}
+
+/* Plain: no surface, just the icon and the words. */
+:is(.mk-save-status, mk-save-status)[data-variant='plain'] {
+  padding-inline: var(--mk-save-status-padding-x, 0.25rem);
+  background: var(--mk-save-status-bg, transparent);
+}
+
+/* A failed save tints the pill. */
+:is(.mk-save-status, mk-save-status)[data-mk-state='error'] {
+  background: var(--mk-save-status-error-bg, color-mix(in srgb, var(--mk-error) 12%, var(--mk-save-status-bg, var(--mk-surface-3))));
+}
+
+:is(.mk-save-status, mk-save-status)[data-variant='plain'][data-mk-state='error'] {
+  background: var(--mk-save-status-error-bg, transparent);
+}
+
+:is(.mk-save-status, mk-save-status) [hidden] {
+  display: none !important;
+}
+
+/* The icon: a cloud whose glyph (dot, arrow, check, mark) fades and scales in with the state. */
+:is(.mk-save-status, mk-save-status) [data-mk-save-icon] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  font-size: var(--mk-save-status-icon-size, 1.125rem);
+  line-height: 0;
+  color: var(--mk-save-status-idle-color, var(--mk-muted));
+  transition: color var(--mk-save-status-duration, 0.3s) ease;
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-icon] svg {
+  display: block;
+  overflow: visible;
+}
+
+:is(.mk-save-status, mk-save-status)[data-mk-state='dirty'] [data-mk-save-icon] {
+  color: var(--mk-save-status-dirty-color, var(--mk-text));
+}
+
+:is(.mk-save-status, mk-save-status)[data-mk-state='saving'] [data-mk-save-icon] {
+  color: var(--mk-save-status-saving-color, var(--mk-accent));
+}
+
+:is(.mk-save-status, mk-save-status)[data-mk-state='saved'] [data-mk-save-icon] {
+  color: var(--mk-save-status-saved-color, #1f9d5b);
+}
+
+:is(.mk-save-status, mk-save-status)[data-mk-state='error'] [data-mk-save-icon] {
+  color: var(--mk-save-status-error-color, var(--mk-error));
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-glyph] {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: view-box;
+  transform-origin: 12px 14.3px;
+  transition:
+    opacity var(--mk-save-status-duration, 0.3s) ease,
+    transform var(--mk-save-status-duration, 0.3s) var(--mk-ease-pop, cubic-bezier(0.1, 0.8, 0, 1.1));
+}
+
+:is(.mk-save-status, mk-save-status)[data-mk-state='dirty'] [data-mk-glyph='dirty'],
+:is(.mk-save-status, mk-save-status)[data-mk-state='saving'] [data-mk-glyph='saving'],
+:is(.mk-save-status, mk-save-status)[data-mk-state='saved'] [data-mk-glyph='saved'],
+:is(.mk-save-status, mk-save-status)[data-mk-state='error'] [data-mk-glyph='error'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* The body (label, time, retry) glides between widths; the engine tweens its width and lays the old line
+   over the new one while it fades out (the ghost). */
+:is(.mk-save-status, mk-save-status) :is([data-mk-save-body], [data-mk-save-ghost]) {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--mk-save-status-gap, 0.5rem);
+  padding-inline-start: var(--mk-save-status-gap, 0.5rem);
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-body] {
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-body][data-mk-empty] {
+  padding-inline-start: 0;
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-ghost] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: max-content;
+  pointer-events: none;
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-time] {
+  display: inline-flex;
+  color: var(--mk-save-status-time-color, var(--mk-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-time]::before {
+  margin-inline-end: var(--mk-save-status-gap, 0.5rem);
+  content: '·';
+  opacity: 0.7;
+}
+
+:is(.mk-save-status, mk-save-status)[data-mk-state='error'] [data-mk-save-label] {
+  color: var(--mk-save-status-error-color, var(--mk-error));
+}
+
+/* Retry: a small pill, tall enough to press, that sits inside the status. */
+:is(.mk-save-status, mk-save-status) [data-mk-save-retry] {
+  position: relative;
+  flex: none;
+  height: calc(var(--mk-save-status-height, 2rem) - 0.5rem);
+  margin: 0;
+  margin-inline-end: -0.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--mk-save-status-radius, 999px);
+  background: var(--mk-save-status-retry-bg, var(--mk-error));
+  color: var(--mk-save-status-retry-color, var(--mk-on-error));
+  font: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.mk-save-status, mk-save-status)[data-size='sm'] [data-mk-save-retry] {
+  height: calc(var(--mk-save-status-height, 1.625rem) - 0.375rem);
+  padding: 0 0.625rem;
+}
+
+:is(.mk-save-status, mk-save-status)[data-size='lg'] [data-mk-save-retry] {
+  height: calc(var(--mk-save-status-height, 2.5rem) - 0.625rem);
+  padding: 0 1rem;
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-retry]::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
+}
+
+@media (hover: hover) {
+  :is(.mk-save-status, mk-save-status) [data-mk-save-retry]:hover::before {
+    opacity: 0.12;
+  }
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-retry]:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+:is(.mk-save-status, mk-save-status) [data-mk-save-retry]:focus-visible::before,
+:is(.mk-save-status, mk-save-status) [data-mk-save-retry]:active::before {
+  opacity: 0.18;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mk-save-status, mk-save-status),
+  :is(.mk-save-status, mk-save-status) [data-mk-save-icon],
+  :is(.mk-save-status, mk-save-status) [data-mk-glyph] {
+    transition: none;
+  }
+}

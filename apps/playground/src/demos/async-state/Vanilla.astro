@@ -1,0 +1,72 @@
+---
+import './demo.css';
+import { TASKS } from './data';
+---
+<div class="ad-demo" data-ad-demo>
+  <article class="ad-card">
+    <header class="ad-head">
+      <div>
+        <h3>Tareas del equipo</h3>
+        <p data-status>Estado: Listo</p>
+      </div>
+      <div class="ad-bar">
+        <button type="button" class="mk-button mk-button--primary" data-load="ok">Cargar</button>
+        <button type="button" class="mk-button mk-button--tonal" data-load="error">Error</button>
+        <button type="button" class="mk-button mk-button--tonal" data-load="empty">Vacío</button>
+      </div>
+    </header>
+    <mk-async-state
+      class="mk-async-state"
+      data-customize-target
+      labels='{"loading":"Cargando tareas…","errorTitle":"No pudimos cargar las tareas","errorDescription":"Revisa tu conexión e inténtalo otra vez.","retry":"Reintentar"}'
+    >
+      <div slot="loading" class="ad-skeleton">
+        {[0, 1, 2, 3].map(() => <mk-skeleton class="mk-skeleton" shape="avatar" label="Cargando tarea"></mk-skeleton>)}
+      </div>
+      <ul class="ad-list" slot="ready" data-list>
+        {TASKS.map((task) => (
+          <li class="ad-task">
+            <span class="ad-task__avatar" aria-hidden="true">{task.initials}</span>
+            <span class="ad-task__text"><strong>{task.title}</strong><span>{task.owner}</span></span>
+            <span class="ad-task__tag">{task.tag}</span>
+          </li>
+        ))}
+      </ul>
+    </mk-async-state>
+  </article>
+</div>
+
+<script>
+  import { press } from '@yewdiel21/motion-kit';
+  import type { MkAsyncStateElement } from '@yewdiel21/motion-kit/elements';
+  import { STATUS_TEXT, emptyDetail, fakeLoad, type LoadMode, type Task } from './data';
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-ad-demo]')) {
+    const box = demo.querySelector<MkAsyncStateElement>('mk-async-state')!;
+    const list = demo.querySelector<HTMLElement>('[data-list]')!;
+    const status = demo.querySelector<HTMLElement>('[data-status]')!;
+    const row = (task: Task) =>
+      `<li class="ad-task"><span class="ad-task__avatar" aria-hidden="true">${task.initials}</span><span class="ad-task__text"><strong>${task.title}</strong><span>${task.owner}</span></span><span class="ad-task__tag">${task.tag}</span></li>`;
+    const load = (mode: LoadMode) => {
+      let attempt = 0;
+      // The function is what «Reintentar» runs again.
+      void box.run(() => fakeLoad(mode, ++attempt), {
+        render: (tasks) => (list.innerHTML = tasks.map(row).join('')),
+        isEmpty: (tasks) => tasks.length === 0,
+        emptyDetail,
+      });
+    };
+    for (const button of demo.querySelectorAll<HTMLButtonElement>('[data-load]')) {
+      button.addEventListener('click', () => {
+        press(button);
+        load(button.dataset.load as LoadMode);
+      });
+    }
+    box.addEventListener('mk:state-change', (event) => {
+      status.textContent = `Estado: ${STATUS_TEXT[(event as CustomEvent<{ state: keyof typeof STATUS_TEXT }>).detail.state]}`;
+    });
+    box.addEventListener('mk:action', (event) => {
+      if ((event as CustomEvent<{ id: string }>).detail.id === 'reload') load('ok');
+    });
+  }
+</script>

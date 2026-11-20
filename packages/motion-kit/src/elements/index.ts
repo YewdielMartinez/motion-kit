@@ -114,6 +114,8 @@ import { MkVoiceAuraElement } from '../components/voice-aura/element';
 import { MkAiMascotElement } from '../components/ai-mascot/element';
 import { MkLensPickerElement } from '../components/lens-picker/element';
 import { MkAmbientBarElement } from '../components/ambient-bar/element';
+import { MkSaveStatusElement } from '../components/save-status/element';
+import { MkAsyncStateElement } from '../components/async-state/element';
 // new-component:imports (scripts/new-component.mjs inserts above this line)
 
 export { MkElement, SafeHTMLElement, defineElement, type OptionType } from './base';
@@ -233,6 +235,8 @@ export { MkVoiceAuraElement } from '../components/voice-aura/element';
 export { MkAiMascotElement, defineAiMascot } from '../components/ai-mascot/element';
 export { MkLensPickerElement, defineLensPicker } from '../components/lens-picker/element';
 export { MkAmbientBarElement, defineAmbientBar } from '../components/ambient-bar/element';
+export { MkSaveStatusElement, defineSaveStatus } from '../components/save-status/element';
+export { MkAsyncStateElement, defineAsyncState } from '../components/async-state/element';
 // new-component:exports
 
 /** Tag name → element class, for every component. */
@@ -352,6 +356,8 @@ export const ELEMENTS = {
   'mk-ai-mascot': MkAiMascotElement,
   'mk-lens-picker': MkLensPickerElement,
   'mk-ambient-bar': MkAmbientBarElement,
+  'mk-save-status': MkSaveStatusElement,
+  'mk-async-state': MkAsyncStateElement,
   // new-component:entries
 } as const;
 

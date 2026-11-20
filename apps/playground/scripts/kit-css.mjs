@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fontUrls } from './icon-names.mjs';
 
 const kitRoot = fileURLToPath(new URL('../../../packages/motion-kit/', import.meta.url));
 const emptySheet = fileURLToPath(new URL('../src/styles/empty.css', import.meta.url));
@@ -35,7 +36,7 @@ export function loadKit() {
   const kinds = ['recipe', 'controls', 'effects', 'component'];
   const entries = Object.entries(registry.entries);
   const claimed = new Map(); // css file -> owner name
-  const base = []; // always-on css files
+  const base = []; // css files on every page, ahead of the rest
   for (const file of registry.css) {
     claimed.set(file, '*');
     base.push(file);
@@ -47,9 +48,9 @@ export function loadKit() {
       const css = entry.files.filter((file) => file.endsWith('.css'));
       const own = css.filter((file) => !claimed.has(file));
       const wanted = css.filter((file) => claimed.has(file) && claimed.get(file) !== '*' && claimed.get(file) !== name);
-      for (const file of own) claimed.set(file, kind === 'controls' || kind === 'effects' ? '*' : name);
-      if (kind === 'controls' || kind === 'effects') base.push(...own);
-      else groups.push({ name, kind, files: own, shares: wanted.map((file) => claimed.get(file)), requires: entry.requires ?? [] });
+      for (const file of own) claimed.set(file, name);
+      // Controls and effects are on every page but stay in the kit's order (recipes, controls, effects, components).
+      groups.push({ name, kind, files: own, always: kind === 'controls' || kind === 'effects', shares: wanted.map((file) => claimed.get(file)), requires: entry.requires ?? [] });
     }
   }
   // Selector names of each group, minus the names that many groups use (those say nothing about the page).
@@ -82,7 +83,8 @@ export function loadKit() {
     group.fallback = few.length ? new RegExp(String.raw`(?<![A-Za-z0-9_]|--)(?:${few.join('|')})(?![A-Za-z0-9]|-[A-Za-z0-9])`) : null;
   }
   const baseCss = base.map(read).join('\n');
-  const fontsImport = readFileSync(join(kitRoot, 'src/css/fonts.css'), 'utf8').match(/@import url\(['"]([^'"]+)['"]\)/)?.[1];
+  const fontsUrl = readFileSync(join(kitRoot, 'src/css/fonts.css'), 'utf8').match(/@import url\(['"]([^'"]+)['"]\)/)?.[1];
+  const fontsImport = fontsUrl ? fontUrls(fontsUrl) : [];
   return { groups, baseCss, fontsImport };
 }
 
@@ -117,17 +119,52 @@ export function kitCss() {
           },
         });
       },
-      'astro:build:done': ({ dir }) => {
+      'astro:build:done': async ({ dir }) => {
         if (process.env.MK_KIT_FROM_DIST) return;
         outDir = fileURLToPath(dir);
-        run(outDir);
+        return run(outDir);
       },
     },
   };
 }
 
-function run(outDir) {
+/**
+ * Google Fonts CSS, fetched now and inlined in the head, plus a preload of the faces every page paints with
+ * (DM Sans latin, the icon font). Linking it instead costs a render-blocking request to googleapis before the
+ * page even learns which font files to fetch. If the fetch fails the plain `<link>` is used.
+ */
+async function fontsHead(urls) {
+  const links = urls.map((url) => `<link rel="stylesheet" href="${url.replace(/&/g, '&amp;')}">`).join('');
+  try {
+    let css = '';
+    for (const url of urls) {
+      const response = await fetch(url, {
+        headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' },
+        signal: AbortSignal.timeout(20000),
+      });
+      const part = (await response.text()).trim();
+      if (!response.ok || !part.includes('@font-face') || part.includes('<') || !part.includes('url(https://fonts.gstatic.com/')) return links;
+      css += `${part}\n`;
+    }
+    const preloads = [];
+    for (const face of css.matchAll(/@font-face\s*\{[^}]*\}/g)) {
+      const family = face[0].match(/font-family:\s*'([^']+)'/)?.[1];
+      const style = face[0].match(/font-style:\s*(\w+)/)?.[1];
+      const src = face[0].match(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/)?.[1];
+      const latin = !face[0].includes('unicode-range') || face[0].includes('U+0000-00FF');
+      if (src && latin && style !== 'italic' && (family === 'DM Sans' || family === 'Material Symbols Rounded')) {
+        preloads.push(`<link rel="preload" as="font" type="font/woff2" href="${src.replace(/&/g, '&amp;')}" crossorigin>`);
+      }
+    }
+    return `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>${preloads.join('')}<style data-mk-fonts>${css.replace(/\s*\n\s*/g, ' ')}</style>`;
+  } catch {
+    return links;
+  }
+}
+
+async function run(outDir) {
   const kit = loadKit();
+  const fontsHtml = kit.fontsImport.length ? await fontsHead(kit.fontsImport) : '';
   const astroDir = join(outDir, '_astro');
   const cache = new Map();
   const text = (file) => {
@@ -198,7 +235,7 @@ function run(outDir) {
       }
     }
     report[rel] = why;
-    const chosen = kit.groups.filter((group) => picked.has(group.name));
+    const chosen = kit.groups.filter((group) => group.always || picked.has(group.name));
     const setCss = chosen.map((group) => group.css).join('\n');
     const setName = `mk-set.${createHash('sha1').update(setCss).digest('hex').slice(0, 8)}.css`;
     if (!sets.has(setName)) {
@@ -207,14 +244,34 @@ function run(outDir) {
     }
 
     const links = [
-      kit.fontsImport ? `<link rel="stylesheet" href="${kit.fontsImport}">` : '',
+      fontsHtml,
       `<link rel="stylesheet" href="/_astro/${baseName}">`,
       chosen.length ? `<link rel="stylesheet" href="/_astro/${setName}">` : '',
     ].join('');
-    const at = html.search(/<link rel="stylesheet"|<style[ >]/);
-    const head = html.indexOf('</head>');
-    const index = at >= 0 && at < head ? at : head;
-    html = html.slice(0, index) + links + html.slice(index);
+    // Where the kit sheet used to be linked (the placeholder rule of src/styles/empty.css), so the cascade order
+    // against the page's own sheets stays what it was. Fallback: before every other stylesheet.
+    const MARK = /\.mk-kit-css-slot\{[^}]*\}/;
+    let index = -1;
+    const inline = html.match(/<style[^>]*>([^<]*mk-kit-css-slot[^<]*)<\/style>/);
+    if (inline) {
+      const rest = inline[1].replace(MARK, '').trim();
+      html = html.replace(inline[0], rest ? `${links}<style>${rest}</style>` : links);
+      index = -2;
+    } else {
+      for (const m of html.matchAll(/<link rel="stylesheet" href="\/_astro\/([^"]+\.css)">/g)) {
+        if (!text(join(astroDir, m[1])).includes('mk-kit-css-slot')) continue;
+        const rest = text(join(astroDir, m[1])).replace(MARK, '').trim();
+        html = html.replace(m[0], rest ? `${links}${m[0]}` : links);
+        index = -2;
+        break;
+      }
+    }
+    if (index === -1) {
+      const at = html.search(/<link rel="stylesheet"|<style[ >]/);
+      const head = html.indexOf('</head>');
+      index = at >= 0 && at < head ? at : head;
+      html = html.slice(0, index) + links + html.slice(index);
+    }
     // Two imports of the same sheet (`css/themes` from the layout and from a demo) are emitted under two names.
     const linked = new Set();
     html = html.replace(/<link rel="stylesheet" href="\/_astro\/([^"]+\.css)">/g, (whole, name) => {

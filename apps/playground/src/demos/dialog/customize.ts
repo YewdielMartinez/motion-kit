@@ -21,6 +21,8 @@ const spec: CustomizeSpec = {
     { name: 'dividerColor', type: 'string', default: '#242424', description: 'Color de las líneas de dividers (por defecto --mk-outline-soft).', control: { kind: 'color' }, css: '--mk-dialog-divider' },
     { name: 'open', type: 'boolean', default: null, description: 'Abierto (controlado). Con onOpenChange; sin él, el diálogo guarda su estado (defaultOpen).' },
     { name: 'labels', type: '{ close?: string; float?: string; dock?: string }', default: null, description: 'Textos accesibles del botón de cerrar y del asa flotante; cambian en vivo sin reconstruir el diálogo.' },
+    { name: 'sharedSplit', type: '"none" | "words" | "chars" | "auto" | "fade"', default: 'none', description: 'Cómo viajan al diálogo las piezas data-mk-shared que no dicen otra cosa: bloque, palabra a palabra, letra a letra, automático o fundido (Dialog.Root; atributo shared-split en mk-dialog; variable --mk-dialog-shared-split). Pruébalo en las fichas de contacto.' },
+    { name: 'sharedStagger', type: 'number', default: null, description: 'Segundos entre piezas al dividir: 0.02 por palabra y 0.008 por letra si se omite (Dialog.Root; --mk-dialog-shared-stagger con unidad, 20ms).' },
     { name: 'onOpenChange', type: '(open: boolean) => void', default: null, description: 'Al abrirse o cerrarse.' },
   ],
 };

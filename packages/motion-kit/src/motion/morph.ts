@@ -3,7 +3,10 @@ import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
 import { MORPH_STYLES, clearStyles } from '../core/styles';
 import { liquidClose, liquidOpen } from './liquid';
+import { LOOK, releaseShared, shareBack, shareEpoch, shareInto, sharedDefaults, type SharedOptions } from './shared';
 import { backdropVeil, ghostOf, transparentColor } from './surface';
+
+export { releaseShared, shareBack, shareInto, type SharedOptions, type SharedSplit } from './shared';
 
 /*
  * Container transform: a surface
@@ -12,13 +15,12 @@ import { backdropVeil, ghostOf, transparentColor } from './surface';
  * opener's size and corners, moved onto the opener, and widens to its own box
  * while the opener's colour fades into its own. A dialog's content travels as
  * one group, scaled from the opener's box to its own while it sharpens and
- * fades in. `data-mk-shared="id"` pieces (a title) fly between opener and surface.
+ * fades in. `data-mk-shared="id"` pieces (a title) fly between opener and
+ * surface, whole or split by word or character (see ./shared).
  */
 
 const FACE = 'mk-morph-face';
 const HIDDEN_ORIGIN = 'data-mk-morph-origin';
-const SHARED = 'data-mk-shared';
-const SHARED_HIDDEN = 'data-mk-shared-hidden';
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
 
@@ -70,27 +72,6 @@ function shapeOf(surface: HTMLElement, origin: HTMLElement | null): Shape | null
     height,
   };
 }
-
-/** Properties that make a copy look like the opener wherever it is placed. */
-const LOOK = [
-  'display',
-  'alignItems',
-  'justifyContent',
-  'gap',
-  'padding',
-  'borderRadius',
-  'borderWidth',
-  'borderStyle',
-  'borderColor',
-  'backgroundColor',
-  'color',
-  'fontFamily',
-  'fontSize',
-  'fontWeight',
-  'lineHeight',
-  'letterSpacing',
-  'whiteSpace',
-] as const;
 
 /**
  * A layer over the surface that looks like the opener: its colour fills the
@@ -186,108 +167,6 @@ function groupOf(surface: HTMLElement, parts: HTMLElement[], shape: Shape) {
   };
 }
 
-const escape = (value: string) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(value) : value.replace(/"/g, '\\"'));
-
-function sharedPairs(origin: HTMLElement, surface: HTMLElement) {
-  return [origin, ...origin.querySelectorAll<HTMLElement>(`[${SHARED}]`)]
-    .filter((source) => source.hasAttribute(SHARED))
-    .map((source) => ({
-      source,
-      target: surface.querySelector<HTMLElement>(`[${SHARED}="${escape(source.getAttribute(SHARED) ?? '')}"]`),
-    }))
-    .filter((pair): pair is { source: HTMLElement; target: HTMLElement } => pair.target !== null);
-}
-
-/** Where an element's text sits: its box without padding and border. */
-function textBox(element: HTMLElement) {
-  const box = element.getBoundingClientRect();
-  const style = getComputedStyle(element);
-  const px = (value: string) => parseFloat(value) || 0;
-  const left = box.left + px(style.borderLeftWidth) + px(style.paddingLeft);
-  const top = box.top + px(style.borderTopWidth) + px(style.paddingTop);
-  const bottom = box.bottom - px(style.borderBottomWidth) - px(style.paddingBottom);
-  return { left, top, height: Math.max(0, bottom - top), style };
-}
-
-const textOf = (element: HTMLElement) =>
-  element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
-    ? element.value || element.placeholder
-    : (element.firstChild?.textContent ?? element.textContent ?? '');
-
-/** Fly a copy of `from`'s text onto `to` (place, size, colour) in the top layer. Resolves when it lands. */
-function flyText(from: HTMLElement, to: HTMLElement, text: string, duration: number) {
-  return new Promise<void>((resolve) => {
-    const start = textBox(from);
-    const end = textBox(to);
-    const fromSize = parseFloat(start.style.fontSize) || 16;
-    const toSize = parseFloat(end.style.fontSize) || fromSize;
-    const scale = toSize / fromSize;
-    const ghost = document.createElement('div');
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.setAttribute('popover', 'manual');
-    ghost.textContent = text;
-    Object.assign(ghost.style, {
-      position: 'fixed',
-      inset: 'auto',
-      left: `${start.left}px`,
-      top: `${start.top}px`,
-      margin: '0',
-      padding: '0',
-      border: '0',
-      background: 'transparent',
-      overflow: 'visible',
-      whiteSpace: 'nowrap',
-      pointerEvents: 'none',
-      fontFamily: start.style.fontFamily,
-      fontSize: start.style.fontSize,
-      fontWeight: start.style.fontWeight,
-      lineHeight: `${start.height || fromSize * 1.2}px`,
-      letterSpacing: start.style.letterSpacing,
-      color: start.style.color,
-      transformOrigin: '0 0',
-    });
-    document.body.append(ghost);
-    if (typeof ghost.showPopover === 'function') ghost.showPopover();
-    const height = (start.height || fromSize * 1.2) * scale;
-    gsap.to(ghost, {
-      x: end.left - start.left,
-      y: end.top + end.height / 2 - height / 2 - start.top,
-      scale,
-      color: end.style.color,
-      duration,
-      ease: EASE.signature,
-      onComplete: () => {
-        ghost.remove();
-        resolve();
-      },
-    });
-  });
-}
-
-/** Show the opener's shared pieces again (a surface closed without its animation). */
-export function releaseShared(origin: HTMLElement | null | undefined) {
-  if (!origin) return;
-  for (const element of [origin, ...origin.querySelectorAll(`[${SHARED_HIDDEN}]`)]) element.removeAttribute(SHARED_HIDDEN);
-}
-
-/** The opener's pieces travel into the surface; they stay hidden at home until it closes. */
-export function shareInto(origin: HTMLElement, surface: HTMLElement, duration: number = TIMING.dialog.open) {
-  for (const { source, target } of sharedPairs(origin, surface)) {
-    const text = textOf(source);
-    source.setAttribute(SHARED_HIDDEN, '');
-    gsap.set(target, { opacity: 0 });
-    void flyText(source, target, text, duration).then(() => gsap.set(target, { clearProps: 'opacity' }));
-  }
-}
-
-/** The surface's pieces travel back home and show there again. */
-export function shareBack(surface: HTMLElement, origin: HTMLElement, duration: number = TIMING.dialog.close) {
-  for (const { source, target } of sharedPairs(origin, surface)) {
-    gsap.set(target, { opacity: 0 });
-    void flyText(target, source, textOf(source), duration).then(() => source.removeAttribute(SHARED_HIDDEN));
-  }
-}
-
 export interface MorphOpenOptions {
   duration?: number;
   /** Keep a compact opener hidden while the surface is open; call showOrigin when it closes. */
@@ -297,6 +176,8 @@ export interface MorphOpenOptions {
   /** Delay between content parts: an option list cascades instead of growing as one. */
   stagger?: number;
   liquid?: boolean;
+  /** Defaults for `data-mk-shared` pieces: how they travel (whole, split by word or character, cross-fade) and the stagger between pieces. */
+  shared?: SharedOptions;
 }
 
 const partsOf = (surface: HTMLElement, content: string | undefined) =>
@@ -312,9 +193,13 @@ const partsOf = (surface: HTMLElement, content: string | undefined) =>
  */
 export function morphOpen(surface: HTMLElement, origin: HTMLElement | null, options: MorphOpenOptions = {}) {
   registerMotion();
-  const { duration = TIMING.dialog.open, hideOrigin = false, content, stagger = 0, liquid = false } = options;
+  const { duration = TIMING.dialog.open, hideOrigin = false, content, stagger = 0, liquid = false, shared } = options;
   stop(surface);
-  if (reduced()) return null;
+  if (reduced()) {
+    // No travel: only pieces that ask to travel fade in.
+    if (origin && !stagger && !liquid) shareInto(origin, surface, duration, shared);
+    return null;
+  }
   const parts = partsOf(surface, content);
   if (liquid && !stagger && origin && shapeOf(surface, origin)) {
     if (hideOrigin && compact(origin)) origin.setAttribute(HIDDEN_ORIGIN, '');
@@ -352,7 +237,7 @@ export function morphOpen(surface: HTMLElement, origin: HTMLElement | null, opti
     return rise;
   }
   const list = Boolean(stagger);
-  if (!list) shareInto(origin, surface, duration);
+  if (!list) shareInto(origin, surface, duration, shared);
   const { face, copy } = faceOf(surface, origin, shape, list);
   const group = list ? null : groupOf(surface, parts, shape);
   if (hideOrigin && compact(origin)) origin.setAttribute(HIDDEN_ORIGIN, '');
@@ -391,6 +276,8 @@ export interface MorphCloseOptions {
   duration?: number;
   content?: string;
   liquid?: boolean;
+  /** Defaults for `data-mk-shared` pieces (see MorphOpenOptions). */
+  shared?: SharedOptions;
 }
 
 /**
@@ -399,7 +286,7 @@ export interface MorphCloseOptions {
  */
 export function morphClose(surface: HTMLElement, origin: HTMLElement | null, onComplete: () => void, options: MorphCloseOptions = {}) {
   registerMotion();
-  const { duration = TIMING.dialog.close, content, liquid = false } = options;
+  const { duration = TIMING.dialog.close, content, liquid = false, shared } = options;
   stop(surface);
   if (reduced()) {
     onComplete();
@@ -434,7 +321,7 @@ export function morphClose(surface: HTMLElement, origin: HTMLElement | null, onC
     // The shape folds back into the opener and takes its colour (0.5 s); the
     // content heads for the opener on a 2 s path while it fades and blurs away
     // within the 0.5 s, and the surface fades out (power3.in).
-    shareBack(surface, origin, duration);
+    shareBack(surface, origin, duration, shared);
     const group = groupOf(surface, parts, shape);
     const signature = gsap.parseEase(EASE.signature);
     const toward = (progress: number) => signature(progress * (duration / TIMING.dialog.contentReturn));
@@ -506,9 +393,12 @@ export function morphClose(surface: HTMLElement, origin: HTMLElement | null, onC
 export function morphCloseWithGhost(
   surface: HTMLElement,
   origin: HTMLElement | null,
-  { inPlace = false, liquid = false }: { inPlace?: boolean; liquid?: boolean } = {},
+  { inPlace = false, liquid = false, shared }: { inPlace?: boolean; liquid?: boolean; shared?: SharedOptions } = {},
 ) {
   registerMotion();
+  // Read before the copy exists: variables set on the dialog's ancestors do not reach a copy in <body>.
+  const defaults = sharedDefaults(surface, shared);
+  const epoch = shareEpoch(origin);
   const dragged = inPlace
     ? {
         x: Number(gsap.getProperty(surface, 'x')) || 0,
@@ -534,10 +424,11 @@ export function morphCloseWithGhost(
     dragged ? null : origin,
     () => {
       showOrigin(origin);
-      releaseShared(origin);
+      // Opened again while this copy was still folding: its pieces are in flight or landed, not ours to release.
+      if (shareEpoch(origin) === epoch) releaseShared(origin);
       ghost.remove();
       veil.remove();
     },
-    { liquid },
+    { liquid, shared: defaults },
   );
 }

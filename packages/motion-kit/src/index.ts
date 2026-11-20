@@ -106,6 +106,8 @@ export {
   stopMorph,
   type MorphOpenOptions,
   type MorphCloseOptions,
+  type SharedOptions,
+  type SharedSplit,
 } from './motion/morph';
 export { liquidOpen, liquidClose } from './motion/liquid';
 export { sheetOpen, sheetClose, pushUnderlay, releaseUnderlay } from './motion/sheet';
@@ -342,4 +344,12 @@ export {
   type AiMascotOptions, type AiMascotInstance, type AiMascotState, type AiMascotLabels, type AiMascotCharacter, type AiMascotPalette,
 } from './components/ai-mascot/engine';
 export { createLensPicker, focusAt, type LensPickerOptions, type LensPickerInstance, type LensPickerOption, type LensPickerSide, type LensPickerUpdate } from './components/lens-picker/engine';
+export {
+  createSaveStatus,
+  type SaveStatusOptions, type SaveStatusInstance, type SaveStatusLabels, type SaveStatusDetail, type SaveState, type SaveStatusSize, type SaveStatusVariant,
+} from './components/save-status/engine';
+export {
+  createAsyncState,
+  type AsyncStateOptions, type AsyncStateInstance, type AsyncStateLabels, type AsyncStateDetail, type AsyncStateName, type AsyncStateVariant, type AsyncRunOptions, type AsyncRunResult,
+} from './components/async-state/engine';
 export { createAmbientBar, type AmbientBarOptions, type AmbientBarInstance, type AmbientBarItem, type AmbientBarChangeDetail, type AmbientBarBadge, type AmbientBarSource, type AmbientBarScroller } from './components/ambient-bar/engine';

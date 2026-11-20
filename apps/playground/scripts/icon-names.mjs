@@ -36,8 +36,15 @@ export function usedIconNames() {
   return [...found].sort();
 }
 
-/** The kit's font URL with the Material Symbols request narrowed to `icon_names`. */
-export function subsetFontsUrl(url) {
-  if (process.env.MK_FULL_ICON_FONT || !url.includes('Material+Symbols+Rounded')) return url;
-  return `${url}&icon_names=${usedIconNames().join(',')}`;
+/**
+ * The kit's font URL split in two requests: the text families exactly as the kit asks for them, and the icon
+ * font narrowed to `icon_names`. (One request holding both makes Google serve the text fonts from a different
+ * pipeline, without the optical-size axis: DM Sans then measures about 1 % narrower.)
+ */
+export function fontUrls(url) {
+  const icons = url.match(/&?family=Material\+Symbols\+Rounded:[^&]*/)?.[0];
+  if (!icons || process.env.MK_FULL_ICON_FONT) return [url];
+  const text = url.replace(icons, '');
+  const iconFamily = icons.replace(/^&/, '');
+  return [text, `https://fonts.googleapis.com/css2?${iconFamily}&icon_names=${usedIconNames().join(',')}&display=block`];
 }

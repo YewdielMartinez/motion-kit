@@ -1,0 +1,47 @@
+/* Dialog demo: contact cards whose text travels into the dialog (data-mk-shared). */
+.contact-demo { display: grid; gap: 10px; width: 100%; }
+.contact-demo__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.contact-demo__label { color: var(--mk-muted); font-size: 0.8125rem; }
+.contact-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 8px; }
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px 10px 10px;
+  border: 0;
+  border-radius: var(--mk-radius-lg);
+  background: var(--mk-surface-3);
+  color: var(--mk-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.contact-card:hover { background: var(--mk-surface-4); }
+.contact-card:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 2px; }
+.contact-card__text { display: grid; min-width: 0; line-height: 1.25; }
+.contact-card__name { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.contact-card__role { overflow: hidden; color: var(--mk-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+.contact-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mk-text) 12%, transparent);
+  color: var(--mk-text);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.contact-avatar--lg { width: 56px; height: 56px; font-size: 20px; }
+
+.contact-head { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.contact-notes { display: grid; gap: 10px; margin: 0; }
+.contact-notes div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--mk-outline-soft); font-size: 14px; }
+.contact-notes dt { color: var(--mk-muted); }
+.contact-notes dd { margin: 0; text-align: right; }

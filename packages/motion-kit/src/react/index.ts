@@ -207,3 +207,5 @@ export { VoiceAura, type VoiceAuraProps } from '../components/voice-aura/react';
 export { AiMascot, type AiMascotProps } from '../components/ai-mascot/react';
 export { LensPicker, type LensPickerProps } from '../components/lens-picker/react';
 export { AmbientBar, type AmbientBarProps, type AmbientBarReactItem } from '../components/ambient-bar/react';
+export { SaveStatus, type SaveStatusProps, type SaveStatusHandle } from '../components/save-status/react';
+export { AsyncState, type AsyncStateProps, type AsyncStateHandle } from '../components/async-state/react';
