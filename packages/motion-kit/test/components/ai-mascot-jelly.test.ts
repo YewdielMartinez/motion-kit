@@ -223,11 +223,17 @@ describe('ai-mascot: jelly', () => {
       const { root, instance } = jelly({ state: 'thinking', follow: false, blink: false, speed });
       run(60);
       const at = () => parts(root, 'volume').map((v) => Number(v.getAttribute('cx')));
-      const a = at();
-      run(30);
-      const b = at();
+      // Path length frame by frame: the flow starts at a random phase, so one net displacement can cancel out.
+      let path = 0;
+      let last = at();
+      for (let i = 0; i < 120; i++) {
+        run();
+        const next = at();
+        path += next.reduce((sum, value, k) => sum + Math.abs(value - last[k]!), 0);
+        last = next;
+      }
       instance.destroy();
-      return b.reduce((sum, value, i) => sum + Math.abs(value - a[i]!), 0);
+      return path;
     };
     expect(travel(3)).toBeGreaterThan(travel(1) * 1.5);
   });
