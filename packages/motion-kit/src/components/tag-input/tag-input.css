@@ -33,7 +33,8 @@ mk-tag-input {
   box-shadow: 0 0 0 2px var(--mk-tag-input-error, var(--mk-error, #c62828));
 }
 
-[data-mk-tag-input] {
+[data-mk-tag-input],
+[data-mk-tag-input]:focus-visible {
   flex: 1;
   min-width: 8ch;
   height: 1.75rem;

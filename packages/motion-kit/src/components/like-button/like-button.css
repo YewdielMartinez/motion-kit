@@ -40,6 +40,12 @@ mk-like-button {
   outline-offset: 3px;
 }
 
+[data-mk-like] [data-mk-like-heart] {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
 [data-mk-like] [data-mk-like-icon] {
   width: 1.5rem;
   height: 1.5rem;

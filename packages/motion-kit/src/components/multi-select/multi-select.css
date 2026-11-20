@@ -30,7 +30,8 @@ mk-multi-select {
   box-shadow: 0 0 0 3px var(--mk-multi-select-ring, color-mix(in srgb, var(--mk-accent) 35%, transparent));
 }
 
-[data-mk-ms-input] {
+[data-mk-ms-input],
+[data-mk-ms-input]:focus-visible {
   flex: 1;
   min-width: 6ch;
   height: 1.75rem;

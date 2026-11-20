@@ -52,7 +52,8 @@ mk-data-table {
   flex: none;
 }
 
-[data-mk-dt-search] input {
+[data-mk-dt-search] input,
+[data-mk-dt-search] input:focus-visible {
   flex: 1;
   min-width: 0;
   height: 100%;

@@ -8,7 +8,7 @@
 
 .cbg-stage {
   position: relative;
-  height: 12rem;
+  height: 18rem;
   overflow: hidden;
   border-radius: 24px;
   background: var(--mk-bg);
@@ -77,6 +77,6 @@
 
 @container (max-width: 26rem) {
   .cbg-stage {
-    height: 15rem;
+    height: 20rem;
   }
 }

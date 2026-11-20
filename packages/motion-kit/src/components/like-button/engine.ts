@@ -34,6 +34,9 @@ export interface LikeButtonInstance extends Instance {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
+// The heart's centre in viewBox units (x middle, 55 % down its box): the fill grows from and shrinks into it. It
+// sits in the from-vars, since an SVG child defaults to its top-left corner and the first frame is set before the to-vars.
+const HEART_ORIGIN = '12 14.1';
 const HEART = 'M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z';
 
 export function createLikeButton(root: HTMLElement | null, options: LikeButtonOptions = {}): LikeButtonInstance {
@@ -58,15 +61,19 @@ export function createLikeButton(root: HTMLElement | null, options: LikeButtonOp
   fill.setAttribute('d', HEART);
   fill.dataset.mkPart = 'fill';
   icon.append(outline, fill);
+  // The heart's own box: the burst (ring and particles) starts from it, not from the middle of the pill.
+  const heart = document.createElement('span');
+  heart.dataset.mkLikeHeart = '';
+  heart.append(icon);
   const name = document.createElement('span');
   name.className = 'mk-sr-only';
   name.textContent = options.label ?? 'Me gusta';
   const counter = document.createElement('span');
   counter.dataset.mkLikeCount = '';
   counter.hidden = Boolean(options.hideCount);
-  button.prepend(icon);
+  button.prepend(heart);
   button.append(name, counter);
-  made.push(icon, name, counter);
+  made.push(heart, name, counter);
 
   scope.attr(button, 'type', button.getAttribute('type') ?? 'button');
   scope.attr(button, 'data-mk-like', '');
@@ -106,15 +113,15 @@ export function createLikeButton(root: HTMLElement | null, options: LikeButtonOp
         gsap
           .timeline()
           .to(icon, { scale: 0.7, duration: 0.12, ease: 'power2.in' })
-          .fromTo(fill, { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.3, ease: EASE.pop, transformOrigin: '50% 55%', clearProps: 'transform,opacity' }, '<0.05')
+          .fromTo(fill, { scale: 0, opacity: 1, svgOrigin: HEART_ORIGIN }, { scale: 1, opacity: 1, duration: 0.3, ease: EASE.pop, clearProps: 'transform,opacity' }, '<0.05')
           .to(icon, { scale: 1, duration: 0.9, ease: ELASTIC, clearProps: 'scale,transform' }, '<'),
       );
-      keep(burst(button, { count: 7, distance: 30, colors: ['var(--mk-like-color)', 'var(--mk-like-color-2)'] }));
+      keep(burst(heart, { count: 7, distance: 30, colors: ['var(--mk-like-color)', 'var(--mk-like-color-2)'] }));
     } else {
       keep(
         gsap
           .timeline()
-          .fromTo(fill, { opacity: 1 }, { opacity: 1, scale: 0, duration: 0.25, ease: 'power2.in', transformOrigin: '50% 55%', clearProps: 'transform,opacity' })
+          .fromTo(fill, { opacity: 1, svgOrigin: HEART_ORIGIN }, { opacity: 1, scale: 0, duration: 0.25, ease: 'power2.in', clearProps: 'transform,opacity' })
           .fromTo(icon, { scale: 0.85 }, { scale: 1, duration: 0.5, ease: EASE.click, clearProps: 'scale,transform' }, 0),
       );
     }
