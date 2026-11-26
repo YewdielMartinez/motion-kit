@@ -47,7 +47,7 @@ export { ThemePicker, type ThemePickerProps } from '../components/theme-picker/r
 export { SlotText, type SlotTextProps } from './slot-text';
 export { AnimatedNumber, type AnimatedNumberProps } from './animated-number';
 export { FlipGroup, type FlipGroupProps } from './flip-group';
-export { Dialog, useDialog, MkIcon, type DialogContentProps, type SurfaceRootProps } from '../components/dialog/react';
+export { Dialog, useDialog, MkIcon, type DialogContentProps, type SurfaceRootProps, type SurfaceAnchor } from '../components/dialog/react';
 export { Menu, type MenuRootProps } from '../components/menu/react';
 export {
   Toaster,

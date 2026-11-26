@@ -121,6 +121,10 @@ En el riel el botón `--first` muestra su icono (o avatar); el dock se centra so
 
 El resto de colores sale de los roles Material (`surface-container-*`, `primary-container`, `tertiary-container`…).
 
+## Orden en el marcado
+
+`<nav>` puede ir antes o después de `<main class="mk-shell__view">`: en escritorio el nav se coloca primero (y el dock abajo) y en el teléfono la barra va siempre abajo. En pills las acciones van al final del nav, en el flujo, y la lista se centra en el espacio que queda. El dock se centra con márgenes automáticos aunque el shell no sea una columna flex.
+
 ## Accesibilidad
 
 Un `<nav>` con `aria-label` ("Principal" por defecto); la página actual lleva `aria-current="page"`. Cuando un estilo esconde el texto (dock, tasks, móvil) solo lo oculta a la vista: el botón conserva su nombre para lectores de pantalla. Foco visible en cada botón. Con movimiento reducido no hay transiciones ni revelado.

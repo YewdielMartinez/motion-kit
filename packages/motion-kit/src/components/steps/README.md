@@ -59,9 +59,13 @@ const [saving, setSaving] = useState(false);
 
 `createSteps(root, { index, duration, animateFirst, target, onChange })` → `{ next(), prev(), goTo(i), busy(on), index, count, steps, destroy }`. `next`, `prev` y `goTo` devuelven una promesa que se cumple al terminar; si se piden varios cambios seguidos, termina en el último. Evento `mk:step` (`detail`: `index`, `previous`, `step`).
 
+## Alineación
+
+Por defecto los pasos van centrados en una columna de hasta 600 px (el onboarding a pantalla completa). Para un formulario dentro de una página, `align="start"` los pega arriba a la izquierda: atributo en `<mk-steps>`, `data-mk-align="start"` con la clase `.mk-steps`, prop `align="start"` en React.
+
 ## Variables CSS
 
-`--mk-chat-background-opacity` (0.2 dentro de `.mk-steps`).
+`--mk-chat-background-opacity` (0.2 dentro de `.mk-steps`), `--mk-steps-align` (`align-items` de la columna y de cada paso; `center`), `--mk-steps-justify` (`justify-content`; `space-around`) y `--mk-steps-width` (ancho máximo de la columna; `600px`).
 
 ## Accesibilidad
 

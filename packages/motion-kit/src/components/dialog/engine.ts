@@ -5,6 +5,7 @@ import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Cleanup, type Instance } from '../../core/types';
 import { MORPH_STYLES, clearStyles } from '../../core/styles';
 import { anchorSurface, clearAnchor, type AnchorPlacement } from '../../motion/anchor';
+import { recentOpener, rememberOpener, watchPresses } from '../../core/last-press';
 import { attachDragDismiss } from '../../motion/drag-dismiss';
 import {
   attachFloating,
@@ -84,7 +85,7 @@ export interface DialogOptions {
 }
 
 export interface DialogInstance extends Instance {
-  /** `origin`: the control it grows from; omitted, the focused control; null, none (scale-in). */
+  /** `origin`: the control it grows from; omitted, the control pressed in the last second (else the focused one); null, none (scale-in). */
   open(origin?: HTMLElement | null): void;
   close(): void;
   toggle(origin?: HTMLElement | null): void;
@@ -120,6 +121,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     return inert({ open() {}, close() {}, toggle() {}, float() {}, dock() {}, isOpen: false, isFloating: false, element: null as unknown as HTMLElement });
   }
   registerMotion();
+  watchPresses();
   const {
     variant = 'morph',
     placement = 'center',
@@ -433,8 +435,11 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
   const open = (origin?: HTMLElement | null) => {
     if (destroyed || isOpen) return;
     const active = document.activeElement;
-    // undefined: the focused control (usually the one clicked); null: no opener at all.
-    opener = origin !== undefined ? origin : active instanceof HTMLElement && active !== document.body && !dialog.contains(active) ? active : null;
+    // undefined: the control pressed just now (a tap does not focus a button on iOS), else the focused one;
+    // null: no opener at all.
+    const focused = active instanceof HTMLElement && active !== document.body && !dialog.contains(active) ? active : null;
+    opener = origin !== undefined ? origin : (recentOpener(dialog) ?? focused);
+    rememberOpener(dialog, opener);
     closing = false;
     isOpen = true;
     showSurface();

@@ -1,6 +1,6 @@
 import { recipes } from './recipes.ts';
 
-export const CURRENT_VERSION = '0.20.2';
+export const CURRENT_VERSION = '0.20.3';
 /** The minor line whose additions carry the "Nuevo" badge. */
 export const NEW_SINCE = CURRENT_VERSION.replace(/\.\d+$/, '.0');
 /** True for anything added in the current minor line (0.20.0, 0.20.1…). */
@@ -30,6 +30,34 @@ const bySince = (version: string) =>
     .sort((a, b) => a.localeCompare(b));
 
 export const releases: ReleaseInfo[] = [
+  {
+    version: '0.20.3',
+    date: '26 nov 2026',
+    isoDate: '2026-11-26',
+    tag: 'patch',
+    title: 'Cargas más ligeras, tests sin parches y menús que se anclan solos',
+    summary: 'El paquete se reparte por rutas en la app, funciona en jsdom sin parchear matchMedia, y menú, diálogo, nav, steps y theme-picker corrigen lo que apareció al integrarlos en una app real.',
+    highlights: [
+      'Un archivo por módulo en dist: los motores ya no comparten un chunk de 1.2 MB, así que cada componente va en la ruta que lo usa (en una app de prueba con dos rutas, la carga inicial bajó de 508 kB a 199 kB). Los imports y los tipos no cambian.',
+      'registerMotion() ya no falla en jsdom: si falta window.matchMedia, instala uno que no coincide con nada, y los tests de la app no necesitan parche.',
+      'Menús y diálogos abiertos por código crecen desde el control pulsado justo antes (también en iOS, donde el toque no da el foco) o desde el que abrió el menú anterior; Menu.Root y Dialog.Root aceptan anchor. Un panel sin opciones enfoca el control elegido y en el teléfono el menú puede ocupar el ancho de la pantalla.',
+      'nav: en el teléfono la barra va abajo aunque <nav> esté antes de <main>; pills deja sus acciones en el flujo; el dock se centra con márgenes automáticos; el espacio del rail resiste los resets de la app.',
+      'steps: align="start" y las variables --mk-steps-align, -justify y -width para pasos dentro de una página.',
+      'theme-picker: animateIn, apagado por defecto dentro de un <dialog>, para que el menú no repita la entrada de las bolas en cada apertura.',
+      'like-button: el corazón se llena desde el centro y la explosión sale de él; tag-input, multi-select y la búsqueda de data-table ya no muestran el contorno cuadrado de foco de la página.',
+    ],
+    added: bySince('0.20.3'),
+    updated: ['chat-background', 'data-table', 'dialog', 'like-button', 'menu', 'multi-select', 'nav', 'steps', 'tag-input', 'theme-picker'],
+    code: {
+      lang: 'tsx',
+      title: 'options-menu.tsx',
+      snippet: `const options = useRef<HTMLButtonElement>(null);
+
+<Menu.Root open={open} onOpenChange={setOpen} anchor={options} closeOnSelect={false}>
+  <Menu.Content aria-label="Apariencia"><ThemePicker /></Menu.Content>
+</Menu.Root>`,
+    },
+  },
   {
     version: '0.20.2',
     date: '20 nov 2026',

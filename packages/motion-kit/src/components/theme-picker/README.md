@@ -44,6 +44,7 @@ Con tus propias bolas (no genera ninguna):
 | `themes` | `themes="a,b"` | los 10 visibles | Ids y orden de las bolas |
 | `showHidden` | `show-hidden` | `false` | Incluye los 9 temas que oculta |
 | `labels.group` | `aria-label` | `'Tema'` | Nombre accesible del grupo |
+| `animateIn` | `animate-in` | `true`; `false` dentro de un `<dialog>` | Entrada escalonada de las bolas al crearse. Dentro de un menú o diálogo la entrada es la del propio panel, así que no se repite en cada apertura |
 | `onChange` | evento `mk:theme` en `document` | — | Tema elegido |
 
 ## Variables CSS

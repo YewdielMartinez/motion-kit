@@ -144,3 +144,22 @@ describe('React <Steps>', () => {
     expect(chatBackgroundOf(background)!.energy).toBeCloseTo(1.6);
   });
 });
+
+describe('Steps align', () => {
+  afterEach(() => cleanup());
+
+  test('centred by default; align="start" marks the root for the top-left layout', () => {
+    const view = (align?: 'center' | 'start') => (
+      <Steps align={align}>
+        <Steps.Step>
+          <h2>Uno</h2>
+        </Steps.Step>
+      </Steps>
+    );
+    const { container, rerender } = render(view());
+    const root = container.querySelector('.mk-steps')!;
+    expect(root.hasAttribute('data-mk-align')).toBe(false);
+    rerender(view('start'));
+    expect(root.getAttribute('data-mk-align')).toBe('start');
+  });
+});

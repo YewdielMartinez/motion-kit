@@ -6,7 +6,7 @@ import { createThemePicker, type ThemePickerInstance } from './engine';
  * Emits `mk:theme` on document when a theme is chosen (from setTheme).
  */
 export class MkThemePickerElement extends MkElement<ThemePickerInstance> {
-  static options: Record<string, OptionType> = { showHidden: 'boolean', themes: 'list' };
+  static options: Record<string, OptionType> = { showHidden: 'boolean', themes: 'list', animateIn: 'boolean' };
 
   protected create(options: Record<string, unknown>) {
     return createThemePicker(this, options);

@@ -12,6 +12,7 @@ import {
   type HTMLAttributes,
   type MutableRefObject,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { useIsomorphicLayoutEffect, useLatest } from '../../react/use-recipe';
 import { MkIcon } from '../icon';
@@ -26,6 +27,8 @@ export interface SurfaceContextValue<I> {
   setOpen: (open: boolean) => void;
   /** The control the next open grows from (set by the Trigger). */
   origin: MutableRefObject<HTMLElement | null>;
+  /** The Root's `anchor`, read when it opens without a Trigger. */
+  anchor: MutableRefObject<SurfaceAnchor | undefined>;
   instance: MutableRefObject<I | null>;
   options: SurfaceOptions;
   /** Texts of the close button and the float handle (changed in place, never rebuilds the engine). */
@@ -35,7 +38,18 @@ export interface SurfaceContextValue<I> {
 /** The close label of the surrounding Root (Dialog or Drawer), for `<Close>`. */
 export const SurfaceLabelsContext = createContext<DialogLabels | undefined>(undefined);
 
-export interface SurfaceRootProps extends SurfaceOptions {
+/** A control given by ref or as the element itself. */
+export type SurfaceAnchor = RefObject<HTMLElement | null> | HTMLElement | null;
+
+const anchorOf = (anchor: SurfaceAnchor | undefined): HTMLElement | null =>
+  !anchor ? null : anchor instanceof HTMLElement ? anchor : anchor.current;
+
+export interface SurfaceRootProps extends Omit<SurfaceOptions, 'anchor'> {
+  /**
+   * The control it grows from and is placed against when it opens without a Trigger (`open` set by code): a ref or
+   * the element. Without it, the control pressed just before (or the focused one) is used.
+   */
+  anchor?: SurfaceAnchor;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -43,7 +57,8 @@ export interface SurfaceRootProps extends SurfaceOptions {
 }
 
 /** Open state (controlled or not) shared by a surface's parts. Used by Dialog and Menu. */
-export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpenChange, children: _children, labels, ...options }: SurfaceRootProps): SurfaceContextValue<I> {
+export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpenChange, children: _children, labels, anchor: anchorProp, ...options }: SurfaceRootProps): SurfaceContextValue<I> {
+  const anchor = useLatest<SurfaceAnchor | undefined>(anchorProp);
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = controlled ?? uncontrolled;
   const current = useLatest(open);
@@ -67,7 +82,7 @@ export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpe
   const labelsKey = JSON.stringify(labels ?? null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableLabels = useMemo(() => labels, [labelsKey]);
-  return useMemo(() => ({ open, setOpen, origin, instance, options: stable, labels: stableLabels }), [open, setOpen, stable, stableLabels]);
+  return useMemo(() => ({ open, setOpen, origin, anchor, instance, options: stable, labels: stableLabels }), [open, setOpen, anchor, stable, stableLabels]);
 }
 
 const DialogContext = createContext<SurfaceContextValue<DialogInstance> | null>(null);
@@ -131,7 +146,7 @@ export function useSurfaceEngine<I extends DialogInstance>(
     if (!dialog) return;
     const created = create(dialog, { ...context.options, labels: context.labels, triggers: false, onClose: () => setOpen.current(false) });
     context.instance.current = created;
-    if (context.open) created.open(context.origin.current ?? undefined);
+    if (context.open) created.open(context.origin.current ?? anchorOf(context.anchor.current) ?? undefined);
     return () => {
       created.destroy();
       context.instance.current = null;
@@ -147,7 +162,7 @@ export function useSurfaceEngine<I extends DialogInstance>(
     const instance = context.instance.current;
     if (!instance) return;
     if (context.open && !instance.isOpen) {
-      instance.open(context.origin.current ?? undefined);
+      instance.open(context.origin.current ?? anchorOf(context.anchor.current) ?? undefined);
       context.origin.current = null;
     } else if (!context.open && instance.isOpen) instance.close();
   }, [context.open]);

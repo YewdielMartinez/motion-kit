@@ -102,6 +102,14 @@ mk-menu:not(:defined) {
   display: none;
 }
 
+/* Phones: up to the screen less 16 px a side (320 px left a panel of swatches or settings needlessly narrow);
+   a menu of short options stays as wide as its content. */
+@media (max-width: 679.98px) {
+  .mk-menu {
+    max-width: var(--mk-menu-max-width, calc(100vw - 32px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mk-menu [data-mk-item] {
     transition: none;

@@ -1,7 +1,8 @@
+import { useRef } from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { mount } from '../helpers';
 import { media } from '../setup';
 import { defineElements } from '../../src/elements';
@@ -288,5 +289,31 @@ describe('menu configuration', () => {
     ]) expect(sheet, text).toContain(text);
     expect(sheet).not.toMatch(/^\s+--mk-menu-(bg|radius|item-radius):/m);
     expect(sheet).toContain("[data-mk-density='compact']");
+  });
+});
+
+describe('Menu.Root anchor (opened by code, no Trigger)', () => {
+  test('grows from the anchor ref', () => {
+    media.reduced = true;
+    let origin: unknown;
+    function App({ open }: { open: boolean }) {
+      const button = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button ref={button} id="options">Opciones</button>
+          <Menu.Root open={open} anchor={button} closeOnSelect={false}>
+            <Menu.Content aria-label="Apariencia">
+              <Menu.Item value="a">A</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        </>
+      );
+    }
+    const { container, rerender } = render(<App open={false} />);
+    container.querySelector('dialog')!.addEventListener('mk:open', (event) => (origin = (event as CustomEvent).detail.origin));
+    act(() => rerender(<App open />));
+    expect(origin).toBe(container.querySelector('#options'));
+    cleanup();
+    media.reduced = false;
   });
 });

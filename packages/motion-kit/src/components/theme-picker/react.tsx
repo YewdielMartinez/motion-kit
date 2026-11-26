@@ -12,7 +12,7 @@ export interface ThemePickerProps extends ThemePickerOptions {
 }
 
 /** theme picker. Wrap the app in <ThemeProvider> to read the choice. */
-export function ThemePicker({ className, style, unstyled, themes, showHidden, labels, onChange }: ThemePickerProps) {
+export function ThemePicker({ className, style, unstyled, themes, showHidden, labels, animateIn, onChange }: ThemePickerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const change = useLatest(onChange);
   const themeKey = themes?.join(',');
@@ -21,9 +21,11 @@ export function ThemePicker({ className, style, unstyled, themes, showHidden, la
       themes: themeKey ? themeKey.split(',') : undefined,
       showHidden,
       labels,
+      animateIn,
       onChange: (id) => change.current?.(id),
     });
     return () => picker.destroy();
+    // animateIn only matters when it is created: a change does not rebuild it (that would replay the entrance).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [themeKey, showHidden, labels?.group]);
   const classes = [unstyled ? null : 'mk-theme-picker', className].filter(Boolean).join(' ');

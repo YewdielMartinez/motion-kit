@@ -36,6 +36,20 @@ export interface MenuInstance extends DialogInstance {
 }
 
 const ITEM = '[data-mk-item]';
+const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+const CHOSEN = ':is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], input:checked)';
+
+/**
+ * Where the focus starts in a panel without options (swatches, radios, a segmented control): the chosen control,
+ * else the first one that takes the focus. A roving group keeps only its chosen radio in the tab order, so that is
+ * the one to land on.
+ */
+function firstControl(dialog: HTMLElement): HTMLElement | null {
+  const controls = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE + ', [role="radio"], [role="option"]')].filter(
+    (control) => !control.closest('[hidden], [inert]') && control.getAttribute('aria-disabled') !== 'true' && !control.matches('[data-mk-part="close"]'),
+  );
+  return controls.find((control) => control.matches(CHOSEN)) ?? controls.find((control) => control.matches(FOCUSABLE)) ?? null;
+}
 
 export function createMenu(dialog: HTMLElement | null, options: MenuOptions = {}): MenuInstance {
   if (!dialog) {
@@ -91,7 +105,7 @@ export function createMenu(dialog: HTMLElement | null, options: MenuOptions = {}
           .fromTo(dialog, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: TIMING.ticketMenu.open, ease: 'expo.out' })
           .fromTo(list, { yPercent: TIMING.ticketMenu.from }, { yPercent: 0, duration: TIMING.ticketMenu.content, stagger: TIMING.ticketMenu.stagger, ease: 'expo.out' }, 0);
       } else flowInMenu(list);
-      list[0]?.focus({ preventScroll: true });
+      (list[0] ?? firstControl(dialog))?.focus({ preventScroll: true });
       options.onOpen?.();
     },
   });

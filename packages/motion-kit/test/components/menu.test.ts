@@ -152,3 +152,68 @@ describe('menu placement', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('menu opened by code', () => {
+  const press = (element: Element) => element.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  const originOf = (dialog: HTMLElement) => {
+    let origin: unknown;
+    dialog.addEventListener('mk:open', (event) => (origin = (event as CustomEvent).detail.origin));
+    return () => origin;
+  };
+
+  test('grows from the control just pressed, also when the tap did not focus it (iOS)', () => {
+    media.reduced = true;
+    const host = mount(`<input id="field"><button id="options">Opciones</button>${markup.replace(/<button id="opener"[^>]*>⋮<\/button>/, '')}`);
+    const dialog = host.querySelector<HTMLElement>('dialog')!;
+    const origin = originOf(dialog);
+    const menu = createMenu(dialog, { triggers: false });
+    host.querySelector<HTMLElement>('#field')!.focus();
+    press(host.querySelector('#options')!);
+    menu.open();
+    expect(origin()).toBe(host.querySelector('#options'));
+    menu.destroy();
+  });
+
+  test('a panel opened from an option of a closed menu grows from that menu’s opener', () => {
+    media.reduced = true;
+    const host = mount(`<button id="options">Opciones</button>
+      <dialog class="mk-dialog mk-menu" id="first"><button data-mk-item data-mk-value="look">Apariencia</button></dialog>
+      <dialog class="mk-dialog mk-menu" id="second"><div><button class="mk-swatch" aria-pressed="false">A</button><button class="mk-swatch" aria-pressed="true">B</button></div></dialog>`);
+    const options = host.querySelector<HTMLElement>('#options')!;
+    const first = createMenu(host.querySelector<HTMLElement>('#first'), { triggers: false });
+    const secondDialog = host.querySelector<HTMLElement>('#second')!;
+    const origin = originOf(secondDialog);
+    const second = createMenu(secondDialog, { triggers: false });
+    press(options);
+    first.open();
+    const look = first.items[0]!;
+    press(look);
+    look.click();
+    expect(first.isOpen).toBe(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+    second.open();
+    expect(origin()).toBe(options);
+    // No options in it: the focus starts on the chosen swatch.
+    expect(document.activeElement).toBe(secondDialog.querySelector('[aria-pressed="true"]'));
+    first.destroy();
+    second.destroy();
+  });
+
+  test('a press older than a second is not used', () => {
+    media.reduced = true;
+    vi.useFakeTimers({ toFake: ['performance'] });
+    try {
+      const host = mount(`<button id="old">Viejo</button>${markup.replace(/<button id="opener"[^>]*>⋮<\/button>/, '')}`);
+      const dialog = host.querySelector<HTMLElement>('dialog')!;
+      const origin = originOf(dialog);
+      const menu = createMenu(dialog, { triggers: false });
+      press(host.querySelector('#old')!);
+      vi.advanceTimersByTime(1500);
+      menu.open();
+      expect(origin()).toBe(null);
+      menu.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

@@ -18,6 +18,11 @@ export interface ThemePickerOptions {
   themes?: string[];
   showHidden?: boolean;
   labels?: { group?: string };
+  /**
+   * The balls pop in when it is created (default), except inside a <dialog> (a menu or dialog panel), where the
+   * surface growing is the entrance and the panel would replay the balls on every open.
+   */
+  animateIn?: boolean;
   onChange?: (id: string) => void;
 }
 
@@ -76,7 +81,8 @@ export function createThemePicker(root: HTMLElement | null, options: ThemePicker
   });
   scope.on(document, THEME_EVENT, sync);
   sync();
-  if (entrances()) ctx.add(() => flowInPalette(swatches));
+  const animateIn = options.animateIn ?? !root.closest('dialog');
+  if (animateIn && entrances()) ctx.add(() => flowInPalette(swatches));
   root.dataset.mkReady = '';
 
   return {

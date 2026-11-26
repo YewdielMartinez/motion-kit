@@ -4,6 +4,25 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.20.3
+
+Smaller first loads, components that work out of the box in an app's tests, and fixes from integrating the kit in a real app:
+
+- **One file per module in `dist`:** the engines no longer share one 1.2 MB chunk, so an app's bundler puts each component in the route that uses it (in a two-route test app the first load went from 508 kB to 199 kB, mostly React DOM). Imports and types are unchanged.
+- **No `matchMedia` patch for tests:** `registerMotion()` no longer throws in jsdom (ScrollTrigger needed `window.matchMedia`); where it is missing, a query that matches nothing is installed.
+- **Menus and dialogs opened by code:** they grow from the control pressed just before (also on iOS, where a tap does not focus it), or from the opener of the menu that control was in; `Menu.Root` and `Dialog.Root` take `anchor` (a ref or an element). A menu panel without items focuses its chosen control (swatch, radio), and phones allow menus up to the screen width.
+- **`nav`:** the phone bar stays at the bottom whatever the markup order; pills keep their actions in the flow; the dock centres with auto margins; the rail's top spacing survives app resets.
+- **`steps`:** `align="start"` and `--mk-steps-align` / `-justify` / `-width` for steps inside a page instead of the centred onboarding.
+- **`theme-picker`:** `animateIn` (off inside a `<dialog>` by default), so a menu does not replay the balls on every open.
+- **Fixes:** the `like-button` heart fills from its centre and its burst starts at the heart; `tag-input`, `multi-select` and `data-table` search inputs no longer draw the page's square focus outline.
+
+```tsx
+const options = useRef<HTMLButtonElement>(null);
+<Menu.Root open={open} onOpenChange={setOpen} anchor={options} closeOnSelect={false}>
+  <Menu.Content aria-label="Apariencia"><ThemePicker /></Menu.Content>
+</Menu.Root>
+```
+
 ## New in 0.20.2
 
 Two components, each with a vanilla engine, a custom element and a React wrapper, plus composable tables, shared text that travels by word or letter, configuration for many components and integration fixes:

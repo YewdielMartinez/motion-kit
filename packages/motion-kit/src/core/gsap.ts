@@ -66,6 +66,17 @@ const CURVES: Record<keyof typeof EASE, string> = {
 
 let registered = false;
 
+const noMatch = ((query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener() {},
+  removeListener() {},
+  addEventListener() {},
+  removeEventListener() {},
+  dispatchEvent: () => false,
+})) as typeof window.matchMedia;
+
 /** Register plugins and eases once. Safe to call from every recipe and during SSR (no-op). */
 export function registerMotion() {
   if (typeof window === 'undefined') return;
@@ -73,6 +84,10 @@ export function registerMotion() {
   document.documentElement.classList.add('mk-ready');
   if (registered) return;
   registered = true;
+  // ScrollTrigger's registration calls gsap.matchMedia(), which throws where window.matchMedia is missing
+  // (jsdom, so every app's component tests). Every browser has it; elsewhere a query that matches nothing
+  // keeps the kit working (no reduced motion, no media-specific branches) without a test-setup patch.
+  if (typeof window.matchMedia !== 'function') window.matchMedia = noMatch;
   gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip);
   for (const key of Object.keys(EASE) as Array<keyof typeof EASE>) CustomEase.create(EASE[key], CURVES[key]);
 }

@@ -50,6 +50,19 @@ Sobre tu propio `<dialog class="mk-dialog mk-menu">`: `createMenu(dialog, opcion
 | `label` | `label` | — | Nombre accesible del menú; cambia en vivo |
 | `labels`, `triggers`, `onOpen`, `onClose` | | | Como en `dialog` |
 
+### Abrir sin Trigger
+
+Con `open` controlado por código (otro menú que abre un segundo panel, un atajo), el menú crece desde el control que se pulsó justo antes (menos de 1 s), aunque el toque no le diera el foco (Safari en iOS); si ese control estaba dentro de un panel que ya se cerró, desde el control que abrió ese panel; si no, desde el que tiene el foco. Para fijarlo, pasa `anchor` (una ref o el elemento) a `Menu.Root`:
+
+```tsx
+const options = useRef<HTMLButtonElement>(null);
+<Menu.Root open={open} onOpenChange={setOpen} anchor={options} closeOnSelect={false}>
+  <Menu.Content aria-label="Apariencia"><ThemePicker /></Menu.Content>
+</Menu.Root>
+```
+
+Un panel sin `Menu.Item` (bolas de color, radios, un control segmentado) recibe el foco en el control elegido (`aria-pressed`, `aria-checked`, `aria-selected` o `:checked`) o, si no hay, en el primero que acepta foco. En el teléfono el menú puede ocupar hasta el ancho de la pantalla menos 16 px por lado (`--mk-menu-max-width`); en escritorio sigue en 320 px.
+
 ## Partes
 
 `[data-mk-item]` (opción), `[data-mk-separator]` (línea), `[data-mk-label]` (título de grupo).

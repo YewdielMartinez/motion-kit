@@ -1,11 +1,13 @@
-/* steps — onboarding: one step at a time, centred in a column up to 600 px wide. */
+/* steps — onboarding: one step at a time, centred in a column up to 600 px wide. `align="start"` (data-mk-align on
+   the class) pins the steps to the top-left instead, for a form inside a page; or set --mk-steps-align / -justify /
+   -width yourself (the flex values of the column and of each step, and the column's max width). */
 .mk-steps,
 mk-steps {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
+  align-items: var(--mk-steps-align, center);
+  justify-content: var(--mk-steps-justify, space-around);
   min-height: 0;
   color: var(--md-sys-color-on-background);
   font-family: var(--mk-font);
@@ -23,15 +25,20 @@ mk-steps {
   flex-direction: column;
   flex-grow: 1;
   width: 100%;
-  max-width: 600px;
+  max-width: var(--mk-steps-width, 600px);
 }
 
 [data-mk-step] {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  align-items: center;
-  justify-content: space-around;
+  align-items: var(--mk-steps-align, center);
+  justify-content: var(--mk-steps-justify, space-around);
+}
+
+:is(.mk-steps, mk-steps):is([align='start'], [data-mk-align='start']) {
+  --mk-steps-align: flex-start;
+  --mk-steps-justify: flex-start;
 }
 
 /* A step's own display never brings a hidden step back. */

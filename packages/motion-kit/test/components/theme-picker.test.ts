@@ -71,3 +71,20 @@ describe('<mk-theme-picker>', () => {
     expect(element.children).toHaveLength(0);
   });
 });
+
+describe('theme-picker entrance', () => {
+  test('the balls pop in on their own, not inside a menu or dialog panel; animateIn decides either way', async () => {
+    const { gsap } = await import('../../src');
+    const host = mount('<div id="free"></div><dialog><div id="inside"></div></dialog>');
+    const animated = (root: HTMLElement) => gsap.getTweensOf(root.querySelectorAll('[data-mk-swatch]')).length > 0;
+    const free = createThemePicker(host.querySelector<HTMLElement>('#free'));
+    const inside = createThemePicker(host.querySelector<HTMLElement>('#inside'));
+    expect(animated(host.querySelector<HTMLElement>('#free')!)).toBe(true);
+    expect(animated(host.querySelector<HTMLElement>('#inside')!)).toBe(false);
+    free.destroy();
+    inside.destroy();
+    const forced = createThemePicker(host.querySelector<HTMLElement>('#inside'), { animateIn: true });
+    expect(animated(host.querySelector<HTMLElement>('#inside')!)).toBe(true);
+    forced.destroy();
+  });
+});

@@ -27,10 +27,12 @@ export interface StepsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChan
   /** A step is working: the chat background inside speeds up. */
   busy?: boolean;
   duration?: number;
+  /** 'center' (default): the onboarding column, centred. 'start': steps pinned to the top-left. */
+  align?: 'center' | 'start';
   children?: ReactNode;
 }
 
-function Root({ index = 0, onChange, busy = false, duration, className, children, ...props }: StepsProps) {
+function Root({ index = 0, onChange, busy = false, duration, align, className, children, ...props }: StepsProps) {
   const ref = useRef<HTMLDivElement>(null);
   const instance = useRef<StepsInstance | null>(null);
   const initial = useRef(index);
@@ -57,7 +59,7 @@ function Root({ index = 0, onChange, busy = false, duration, className, children
   );
   return (
     <StepsContext.Provider value={{ initial: initial.current }}>
-      <div ref={ref} className={['mk-steps', className].filter(Boolean).join(' ')} {...props}>
+      <div ref={ref} className={['mk-steps', className].filter(Boolean).join(' ')} data-mk-align={align === 'start' ? 'start' : undefined} {...props}>
         {numbered}
       </div>
     </StepsContext.Provider>

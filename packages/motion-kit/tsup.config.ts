@@ -13,22 +13,30 @@ const pureAnnotations: Plugin = {
   },
 };
 
+// The public entry points (the `exports` of package.json); only these get type declarations.
+const publicEntries = {
+  index: 'src/index.ts',
+  'auto/index': 'src/auto/index.ts',
+  'react/index': 'src/react/index.ts',
+  'elements/index': 'src/elements/index.ts',
+  'theme/index': 'src/theme/index.ts',
+  'theme/generate': 'src/theme/generate.ts',
+  'gl/index': 'src/gl/index.ts',
+};
+
 // One build with shared chunks, so every entry (`motion-kit`, `/react`, `/elements`,
 // `/theme`…) shares a single copy of the core (one ticker, one pointer listener,
 // one registration, one theme state).
+//
+// Every source module is an entry too. esbuild groups code by the set of entries that reach it, so with only the
+// public entries all the engines landed in one shared chunk (~1.2 MB): an app's bundler cannot split one file
+// between routes, so whatever any page used ended up in the first load. With one entry per module each engine is
+// its own small file, the app's bundler puts each where it is used, and there is still one copy of every module.
 export default defineConfig({
-  entry: {
-    index: 'src/index.ts',
-    'auto/index': 'src/auto/index.ts',
-    'react/index': 'src/react/index.ts',
-    'elements/index': 'src/elements/index.ts',
-    'theme/index': 'src/theme/index.ts',
-    'theme/generate': 'src/theme/generate.ts',
-    'gl/index': 'src/gl/index.ts',
-  },
+  entry: ['src/**/*.ts', 'src/**/*.tsx'],
   format: ['esm'],
   target: 'es2022',
-  dts: true,
+  dts: { entry: publicEntries },
   sourcemap: false,
   splitting: true,
   clean: true,

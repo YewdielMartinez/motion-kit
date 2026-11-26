@@ -148,6 +148,10 @@ Una pieza del botón (o de la ficha, la fila…) y otra del diálogo con la mism
 
 Límites: la pieza debe ser un único nodo de texto (si lleva un icono dentro, usa `data-mk-shared-fade`); los campos de formulario (`input`, `textarea`) viajan siempre como bloque; solo las variantes que crecen del botón (`morph`) llevan piezas compartidas.
 
+## Abrir por código
+
+`open()` sin argumento crece desde el control pulsado en el último segundo (aunque el toque no le diera el foco, como en iOS), o desde el que tiene el foco; `open(elemento)` lo fija y `open(null)` aparece sin origen. En React, `Dialog.Root` y `Menu.Root` aceptan `anchor` (ref o elemento) para cuando `open` cambia sin Trigger.
+
 ## Controles y eventos
 
 `open(origen?)`, `close()`, `toggle(origen?)`, `float()`, `dock()`, `isOpen`, `isFloating`, `destroy()`.
