@@ -11,7 +11,8 @@ export interface CatalogueParts {
   dialog: (element: HTMLDialogElement) => Part & Pick<DialogInstance, 'open' | 'close'>;
   palette: (host: HTMLElement, items: CommandItem[], onSelect: (id: string) => void) => Part & { open(origin?: HTMLElement | null): void };
   tabs: (list: HTMLElement, onSelect: (index: number) => void) => Part & { select(index: number): void };
-  skeleton: (box: HTMLElement) => Part & { setLoading(loading: boolean): void };
+  /** `loaded`: its poster is already on screen (the first row paints it from the HTML), so it starts revealed. */
+  skeleton: (box: HTMLElement, loaded?: boolean) => Part & { setLoading(loading: boolean): void };
   empty: (host: HTMLElement, onReset: () => void) => Part;
   more: (wrap: HTMLElement) => Part & { run(action: () => unknown): Promise<boolean> };
   reveal: (cards: HTMLElement[]) => void;
@@ -33,7 +34,7 @@ const PARTS: CatalogueParts = {
     onSelect: item => onSelect(item.id),
   }),
   tabs: (list, onSelect) => createTabs(list, { onSelect: index => onSelect(index) }),
-  skeleton: box => createSkeleton(box, { shape: 'image', animation: 'shimmer', label: 'Cargando vista previa' }),
+  skeleton: (box, loaded = false) => createSkeleton(box, { shape: 'image', animation: 'shimmer', label: 'Cargando vista previa', loading: !loaded }),
   empty: (host, onReset) => createEmptyState(host, {
     illustration: 'search', title: 'Sin resultados', description: 'Prueba con otro nombre o cambia de categoría.',
     actions: [{ id: 'reset', label: 'Limpiar búsqueda' }],
@@ -63,7 +64,9 @@ interface CardState {
  */
 export function initCatalogue(root: HTMLElement, options: CatalogueOptions = {}): () => void {
   const parts = { ...PARTS, ...options };
-  const { hoverDelay = 220, leaveDelay = 350, maxLoading = 3 } = options;
+  // One live frame loading at a time: each is a whole page on this page's main thread (12 at once cost ~0.5 s of
+  // blocking on a mid phone). Cards without a poster are only new components waiting for `pnpm posters --missing`.
+  const { hoverDelay = 220, leaveDelay = 350, maxLoading = 1 } = options;
   const document = root.ownerDocument;
   const view = document.defaultView! as Window & typeof globalThis;
   const query = <T extends Element>(selector: string): T => {
@@ -104,7 +107,7 @@ export function initCatalogue(root: HTMLElement, options: CatalogueOptions = {})
   }));
   const stateOf = (card: HTMLElement) => states.get(card)!;
   const skeletonOf = (state: CardState) => {
-    if (!state.skeleton && state.skeletonBox) state.skeleton = parts.skeleton(state.skeletonBox);
+    if (!state.skeleton && state.skeletonBox) state.skeleton = parts.skeleton(state.skeletonBox, !!state.poster?.complete && state.poster.naturalWidth > 0);
     return state.skeleton;
   };
 
@@ -190,7 +193,8 @@ export function initCatalogue(root: HTMLElement, options: CatalogueOptions = {})
       image.addEventListener('load', loaded, { once: true, signal: abort.signal });
       image.addEventListener('error', failed, { once: true, signal: abort.signal });
       if (!image.getAttribute('src')) image.src = image.dataset.src!;
-      else if (image.complete && image.naturalWidth) loaded();
+      // The first row's posters start loading from the HTML (src set there): already done, or already failed.
+      else if (image.complete) (image.naturalWidth ? loaded : failed)();
     });
     posterReady.set(card, ready);
     return ready;

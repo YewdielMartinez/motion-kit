@@ -79,7 +79,7 @@ const toc = [
             hidden={index >= 12}
           >
             <div class="preview" data-preview>
-              <div class="mk-skeleton preview-skeleton" data-preview-skeleton data-mk-ssr-loading>
+              <div class="mk-skeleton preview-skeleton" data-preview-skeleton data-mk-ssr-loading={entry.poster && index < 6 ? undefined : ''}>
                 <div data-mk-skeleton-placeholder>
                   <span data-mk-bone="block"></span>
                 </div>
@@ -89,6 +89,8 @@ const toc = [
                       class="preview-poster"
                       data-poster
                       data-src={`/previews/${entry.name}.webp`}
+                      src={index < 6 ? `/previews/${entry.name}.webp` : undefined}
+                      fetchpriority={index < 3 ? 'high' : undefined}
                       alt=""
                       width="960"
                       height="690"

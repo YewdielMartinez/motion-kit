@@ -11,13 +11,10 @@ import {
   press,
   registerMotion,
   slideIndicator,
-  type CommandItem,
 } from '@yewdiel21/motion-kit';
 import { autoInit } from '@yewdiel21/motion-kit/auto';
 import { defineElements } from '@yewdiel21/motion-kit/elements';
 import { getTheme, initTheme, setMode, type ThemeMode } from '@yewdiel21/motion-kit/theme';
-import { catalogueEntries, categories } from '../lib/catalogue';
-import { PORTFOLIO_URL, releases } from '../lib/releases';
 import { createDotGrid } from './dot-grid';
 
 export type DocFramework = 'vanilla' | 'react';
@@ -114,7 +111,8 @@ export function initDocsShell(): () => void {
   // The switch starts on the saved mode (the head script already applied it).
   const modeInput = document.querySelector<HTMLInputElement>('input[data-mode-toggle]');
   if (modeInput) modeInput.checked = document.documentElement.dataset.mkMode !== 'light';
-  defineElements(['mk-select', 'mk-wheel-picker', 'mk-theme-picker']);
+  defineElements(['mk-select']);
+  if (document.querySelector('mk-wheel-picker, mk-theme-picker')) void import('./shell-pickers').then(({ definePickers }) => definePickers());
   initTheme({ default: 'oled', mode: 'dark' });
 
   const abort = new AbortController();
@@ -389,48 +387,46 @@ export function initDocsShell(): () => void {
         listen,
       );
     } else {
-      const catLabels = new Map(categories.map(cat => [cat.id, cat.label]));
-      const items: CommandItem[] = [
-        { id: 'page:home', label: 'Inicio · Presentación', group: 'Documentación', href: '/', keywords: ['home', 'landing', 'inicio'] },
-        { id: 'page:all', label: `Todos los componentes (${catalogueEntries.length})`, group: 'Documentación', href: '/components/', keywords: ['catalogo', 'componentes'] },
-        { id: 'page:guide', label: 'Guía Vanilla y React', group: 'Documentación', href: '/getting-started/', keywords: ['instalacion', 'cli', 'astro', 'nextjs'] },
-        { id: 'page:design', label: 'Línea de diseño', group: 'Documentación', href: '/design/', keywords: ['tokens', 'oled', 'material', 'curvas'] },
-        { id: 'page:releases', label: 'Versiones y Changelog', group: 'Documentación', href: '/releases/', keywords: ['version', 'notas', 'cambios'] },
-        { id: 'page:portfolio', label: 'Portfolio de Yewdiel Medina ↗', group: 'Enlaces', href: PORTFOLIO_URL, keywords: ['autor', 'portfolio'] },
-        ...catalogueEntries.map(entry => ({
-          id: entry.name,
-          label: entry.name,
-          group: catLabels.get(entry.category) ?? 'Componentes',
-          href: `/${entry.name}/`,
-          keywords: [entry.description, entry.since],
-        })),
-        ...releases.slice(0, 6).map(rel => ({
-          id: `rel:${rel.version}`,
-          label: `v${rel.version} — ${rel.title}`,
-          group: 'Versiones',
-          href: `/releases/#v-${rel.version.replace(/\./g, '-')}`,
-          keywords: [rel.summary],
-        })),
-      ];
-      const palette = createCommandSearch(paletteHost, {
-        items,
-        shortcut: true,
-        label: 'Buscar en Motion Kit',
-        placeholder: 'Buscar componente, guía o versión…',
-        emptyLabel: 'Sin resultados',
-        onSelect: item => {
-          if (item.href) location.href = item.href;
-        },
-      });
-      disposables.push(palette);
+      // The palette and its data (the whole catalogue and changelog) load when first needed: on the first click
+      // or Ctrl+K, or once the page is idle. Until then this small listener stands in for its shortcut.
+      let palette: ReturnType<typeof createCommandSearch> | null = null;
+      let loading: Promise<ReturnType<typeof createCommandSearch> | null> | null = null;
+      const ensurePalette = () =>
+        (loading ??= import('./palette-items').then(({ paletteItems }) => {
+          if (abort.signal.aborted) return null;
+          palette = createCommandSearch(paletteHost, {
+            items: paletteItems(),
+            shortcut: true,
+            label: 'Buscar en Motion Kit',
+            placeholder: 'Buscar componente, guía o versión…',
+            emptyLabel: 'Sin resultados',
+            onSelect: item => {
+              if (item.href) location.href = item.href;
+            },
+          });
+          disposables.push(palette);
+          return palette;
+        }));
       searchTrigger.addEventListener(
         'click',
         event => {
           event.preventDefault();
-          palette.open(searchTrigger);
+          void ensurePalette().then(ready => ready?.open(searchTrigger));
         },
         listen,
       );
+      document.addEventListener(
+        'keydown',
+        event => {
+          if (palette || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+          event.preventDefault();
+          void ensurePalette().then(ready => ready?.open());
+        },
+        listen,
+      );
+      const idle = (window as Window & { requestIdleCallback?: (fn: () => void, options?: { timeout: number }) => number }).requestIdleCallback;
+      if (idle) idle(() => void ensurePalette(), { timeout: 6000 });
+      else setTimeout(() => void ensurePalette(), 3000);
     }
   }
 
