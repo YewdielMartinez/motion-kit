@@ -167,3 +167,39 @@ describe('dialog sheet', () => {
     again.destroy();
   });
 });
+
+describe('dialog reopened before the native close event', () => {
+  // Browsers queue the `close` event of dialog.close() as a task; the jsdom shim fires it at once. A reopen in
+  // between used to read that late event as someone else closing it: isOpen false with the <dialog> still open.
+  const queueCloseEvent = (dialog: HTMLDialogElement) => {
+    dialog.close = function (this: HTMLDialogElement) {
+      if (!this.hasAttribute('open')) return;
+      this.removeAttribute('open');
+      delete this.dataset.modal;
+      setTimeout(() => this.dispatchEvent(new Event('close')), 0);
+    };
+  };
+
+  test('close() then open() in the same task stays open', async () => {
+    media.reduced = true;
+    const host = mount('<button id="go">Abrir</button><dialog class="mk-dialog"><p>Hola</p></dialog>');
+    const dialog = host.querySelector('dialog')!;
+    queueCloseEvent(dialog);
+    const onClose = vi.fn();
+    const surface = createDialog(dialog, { triggers: false, onClose });
+    surface.open();
+    surface.close();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    surface.open();
+    await new Promise((done) => setTimeout(done, 10));
+    expect(surface.isOpen).toBe(true);
+    expect(dialog.hasAttribute('open')).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // A close from outside (form method="dialog", dialog.close()) is still noticed.
+    dialog.close();
+    await new Promise((done) => setTimeout(done, 10));
+    expect(surface.isOpen).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    surface.destroy();
+  });
+});

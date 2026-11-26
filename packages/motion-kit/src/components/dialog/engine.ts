@@ -316,7 +316,9 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
       dialog.removeAttribute('popover');
       return;
     }
-    if (dialog.hasAttribute('open')) closeModal(dialog as HTMLDialogElement);
+    // Counted as ours: the native `close` event comes later (a queued task), and if the dialog has been opened again
+    // by then it must not read as someone else closing it.
+    closeNatively();
   };
 
   const startSession = () => {
