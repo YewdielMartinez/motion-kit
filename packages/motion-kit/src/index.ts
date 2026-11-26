@@ -106,6 +106,7 @@ export {
   stopMorph,
   type MorphOpenOptions,
   type MorphCloseOptions,
+  type CloseContent,
   type SharedOptions,
   type SharedSplit,
 } from './motion/morph';

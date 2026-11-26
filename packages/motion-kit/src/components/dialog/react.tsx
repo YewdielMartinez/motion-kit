@@ -29,6 +29,8 @@ export interface SurfaceContextValue<I> {
   origin: MutableRefObject<HTMLElement | null>;
   /** The Root's `anchor`, read when it opens without a Trigger. */
   anchor: MutableRefObject<SurfaceAnchor | undefined>;
+  /** The Root's `onAfterClose`, read when the close animation ends (a new function never rebuilds the engine). */
+  afterClose: MutableRefObject<(() => void) | undefined>;
   instance: MutableRefObject<I | null>;
   options: SurfaceOptions;
   /** Texts of the close button and the float handle (changed in place, never rebuilds the engine). */
@@ -57,8 +59,9 @@ export interface SurfaceRootProps extends Omit<SurfaceOptions, 'anchor'> {
 }
 
 /** Open state (controlled or not) shared by a surface's parts. Used by Dialog and Menu. */
-export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpenChange, children: _children, labels, anchor: anchorProp, ...options }: SurfaceRootProps): SurfaceContextValue<I> {
+export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpenChange, children: _children, labels, anchor: anchorProp, onAfterClose, ...options }: SurfaceRootProps): SurfaceContextValue<I> {
   const anchor = useLatest<SurfaceAnchor | undefined>(anchorProp);
+  const afterClose = useLatest(onAfterClose);
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = controlled ?? uncontrolled;
   const current = useLatest(open);
@@ -82,7 +85,7 @@ export function useSurfaceRoot<I>({ open: controlled, defaultOpen = false, onOpe
   const labelsKey = JSON.stringify(labels ?? null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableLabels = useMemo(() => labels, [labelsKey]);
-  return useMemo(() => ({ open, setOpen, origin, anchor, instance, options: stable, labels: stableLabels }), [open, setOpen, anchor, stable, stableLabels]);
+  return useMemo(() => ({ open, setOpen, origin, anchor, afterClose, instance, options: stable, labels: stableLabels }), [open, setOpen, anchor, afterClose, stable, stableLabels]);
 }
 
 const DialogContext = createContext<SurfaceContextValue<DialogInstance> | null>(null);
@@ -144,7 +147,7 @@ export function useSurfaceEngine<I extends DialogInstance>(
   useIsomorphicLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const created = create(dialog, { ...context.options, labels: context.labels, triggers: false, onClose: () => setOpen.current(false) });
+    const created = create(dialog, { ...context.options, labels: context.labels, triggers: false, onClose: () => setOpen.current(false), onAfterClose: () => context.afterClose.current?.() });
     context.instance.current = created;
     if (context.open) created.open(context.origin.current ?? anchorOf(context.anchor.current) ?? undefined);
     return () => {

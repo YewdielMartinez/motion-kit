@@ -1,6 +1,6 @@
 import { recipes } from './recipes.ts';
 
-export const CURRENT_VERSION = '0.20.3';
+export const CURRENT_VERSION = '0.20.4';
 /** The minor line whose additions carry the "Nuevo" badge. */
 export const NEW_SINCE = CURRENT_VERSION.replace(/\.\d+$/, '.0');
 /** True for anything added in the current minor line (0.20.0, 0.20.1…). */
@@ -30,6 +30,30 @@ const bySince = (version: string) =>
     .sort((a, b) => a.localeCompare(b));
 
 export const releases: ReleaseInfo[] = [
+  {
+    version: '0.20.4',
+    date: '26 nov 2026',
+    isoDate: '2026-11-26',
+    tag: 'patch',
+    title: 'Cierres sin copia y paneles grandes más ligeros',
+    summary: 'Diálogos, menús y drawers se cierran animando el propio elemento, sin clonar el panel; aviso al terminar la animación y paneles laterales sin los efectos más caros por defecto.',
+    highlights: [
+      'El <dialog> se pliega él mismo, en la capa superior e ignorando la entrada, y se cierra de verdad al terminar, como el ModalHost de Melonmind. Sin copia del panel ni recorrido de hojas de estilo: en un panel de 600 filas con la CPU 4× más lenta, el clic de cerrar bloquea 40–100 ms en lugar de 537–641 ms, y la animación se ve. Si se vuelve a abrir a mitad del cierre, el cierre se detiene donde está.',
+      'onAfterClose y el evento mk:after-close avisan cuando termina la animación de cierre (onClose y mk:closed siguen llegando al momento). En Dialog.Root, Menu.Root y Drawer.Root usan siempre la función más reciente.',
+      'closeContent (blur, fade o none) y shared deciden qué hace el contenido al cerrar y si viaja el texto data-mk-shared; animateContent false ya no desenfoca el contenido al cerrar.',
+      'placement side y los drawers vienen sin blur del fondo, sin blur del contenido y sin texto que viaja.',
+      'Correcciones: destroy() ya no llama a onClose (en StrictMode el diálogo se cerraba solo); un diálogo reabierto antes del evento close nativo ya no queda como cerrado; backdropVeil trata blur(0px) como ninguno; abrir y cerrar ya no hacen que GSAP recalcule dos veces todo el panel para medirlo.',
+    ],
+    added: bySince('0.20.4'),
+    updated: ['dialog', 'drawer', 'menu'],
+    code: {
+      lang: 'tsx',
+      title: 'expediente-drawer.tsx',
+      snippet: `<Dialog.Root open={open} onOpenChange={setOpen} placement="side" onAfterClose={() => setPatient(null)}>
+  <Dialog.Content>{/* expediente */}</Dialog.Content>
+</Dialog.Root>`,
+    },
+  },
   {
     version: '0.20.3',
     date: '26 nov 2026',

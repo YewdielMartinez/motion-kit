@@ -29,6 +29,8 @@ export interface SharedOptions {
   split?: SharedSplit;
   /** Seconds between pieces (default .02 per word, .008 per character). */
   stagger?: number;
+  /** true: no piece travels (they stay in place on both sides); the cheapest open and close for large surfaces. */
+  off?: boolean;
 }
 
 const MODES: readonly string[] = ['none', 'words', 'chars', 'auto', 'fade'];
@@ -541,10 +543,12 @@ export const shareEpoch = (origin: HTMLElement | null | undefined) => (origin ? 
 /** The opener's pieces travel into the surface; they stay hidden at home until it closes. */
 export function shareInto(origin: HTMLElement, surface: HTMLElement, duration: number = TIMING.dialog.open, options?: SharedOptions) {
   epochs.set(origin, shareEpoch(origin) + 1);
+  if (options?.off) return;
   begin(origin, surface, 'in', duration, options);
 }
 
 /** The surface's pieces travel back home and show there again. */
 export function shareBack(surface: HTMLElement, origin: HTMLElement, duration: number = TIMING.dialog.close, options?: SharedOptions) {
+  if (options?.off) return;
   begin(origin, surface, 'out', duration, options);
 }

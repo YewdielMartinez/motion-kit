@@ -45,6 +45,14 @@
   backdrop-filter: none;
 }
 
+/* Side panels and drawers: no backdrop blur by default (a blur under a tall panel is repainted every frame it moves). */
+.mk-dialog:is([data-mk-placement='side'], [data-mk-variant='drawer'])::backdrop {
+  backdrop-filter: blur(var(--mk-dialog-backdrop-blur, 0px));
+}
+
+/* A dialog closing on the element itself carries [data-mk-closing] while it folds away (the engine ignores input then).
+   No rule here on purpose: an inherited property switched on a large panel restyles every node of it. */
+
 /* Parts */
 .mk-dialog [data-mk-part='header'] {
   display: flex;

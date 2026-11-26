@@ -3,7 +3,7 @@ import { reduced } from '../../core/reduced';
 import { createScope } from '../../core/scope';
 import { TIMING } from '../../core/timing';
 import { inert, warnOnce, type Cleanup, type Instance } from '../../core/types';
-import { MORPH_STYLES, clearStyles } from '../../core/styles';
+import { MORPH_STYLES, clearStyles, primeTransform } from '../../core/styles';
 import { anchorSurface, clearAnchor, type AnchorPlacement } from '../../motion/anchor';
 import { recentOpener, rememberOpener, watchPresses } from '../../core/last-press';
 import { attachDragDismiss } from '../../motion/drag-dismiss';
@@ -16,7 +16,8 @@ import {
   savedFloat,
   unplaceWindow,
 } from '../../motion/floating';
-import { isMorphing, morphCloseWithGhost, morphOpen, releaseShared, showOrigin, stopMorph, type SharedSplit } from '../../motion/morph';
+import { isMorphing, morphClose, morphCloseWithGhost, morphOpen, releaseShared, showOrigin, stopMorph, type CloseContent, type SharedSplit } from '../../motion/morph';
+import { shareEpoch } from '../../motion/shared';
 import { pushUnderlay, releaseUnderlay, sheetClose, sheetOpen, slideClose, slideOpen } from '../../motion/sheet';
 import { closeModal, fadeBackdrop, openModal } from '../../motion/surface';
 import { createScrollArea, type ScrollAreaInstance } from '../scroll-area/engine';
@@ -79,9 +80,18 @@ export interface DialogOptions {
   sharedSplit?: SharedSplit;
   /** Seconds between split pieces (default .02 per word, .008 per character); also `--mk-dialog-shared-stagger` (`20ms`). */
   sharedStagger?: number;
+  /** `data-mk-shared` pieces travel between opener and dialog (default; off for placement 'side' and drawers). */
+  shared?: boolean;
+  /**
+   * What the content does while it folds back: 'blur' (fades, rounds and blurs 32 px; the default), 'fade' (only fades;
+   * the default for placement 'side' and drawers) or 'none' (follows the shape; the default with animateContent false).
+   */
+  closeContent?: CloseContent;
   onOpen?: () => void;
-  /** After it closed, whatever closed it. */
+  /** As soon as it closes, whatever closed it: the focus is back and the page takes input; the close animation may still run. */
   onClose?: () => void;
+  /** When the close animation has finished (at once without one). Also the `mk:after-close` event. Not after destroy(). */
+  onAfterClose?: () => void;
 }
 
 export interface DialogInstance extends Instance {
@@ -137,6 +147,10 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
   const liquid = variant === 'liquid';
   const sheet = variant === 'sheet';
   const drawer = variant === 'drawer';
+  // Large side panels skip the dearest effects by default: the content's 32 px blur and the travelling text.
+  const panel = drawer || placement === 'side';
+  const closeContent: CloseContent = options.closeContent ?? (options.animateContent === false ? 'none' : panel ? 'fade' : 'blur');
+  const sharedOptions = { split: options.sharedSplit, stagger: options.sharedStagger, off: options.shared === undefined ? panel : !options.shared };
   const scope = createScope();
   /** Effects that live while it is open. */
   let session: Cleanup[] = [];
@@ -228,7 +242,8 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     showOrigin(opener);
     releaseShared(opener);
     emit('mk:closed');
-    options.onClose?.();
+    // destroy() is not a close: a React StrictMode remount would read it as one and close the dialog it rebuilds.
+    if (!tearingDown) options.onClose?.();
   };
 
   const lift = () => {
@@ -436,6 +451,8 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
 
   const open = (origin?: HTMLElement | null) => {
     if (destroyed || isOpen) return;
+    // Opened again while the last close still plays on the element: that close stops where it is.
+    abortHeld();
     const active = document.activeElement;
     // undefined: the control pressed just now (a tap does not focus a button on iOS), else the focused one;
     // null: no opener at all.
@@ -454,7 +471,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
         hideOrigin: takeFocus,
         liquid,
         content: options.animateContent === false ? ':scope > :not(*)' : undefined,
-        shared: { split: options.sharedSplit, stagger: options.sharedStagger },
+        shared: sharedOptions,
       });
     }
     startSession();
@@ -465,23 +482,137 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     options.onOpen?.();
   };
 
-  /** Animated close: the dialog closes at once while an inert copy folds into the opener. */
+  const afterClose = () => {
+    emit('mk:after-close');
+    options.onAfterClose?.();
+  };
+  const closeSeconds = () => (sheet ? TIMING.sheet.close : drawer ? TIMING.sheet.close * 0.8 : TIMING.dialog.close);
+
+  /**
+   * A close playing on the element itself, as Melonmind's ModalHost does: the <dialog> stays where it is (modal, in the
+   * top layer) but inert while it folds away, closes for real when the animation ends, and the focus returns then.
+   * No copy and no change of layer: nothing is cloned, no style sheet is read and the panel is not laid out again,
+   * which a large panel paid for on every close. Its own ::backdrop fades meanwhile.
+   */
+  let held: { stop(reopen: boolean): void } | null = null;
+  /** reopen: it opens again at once (the element stays open); otherwise it closes now (destroy). */
+  const abortHeld = (reopen = true) => {
+    const current = held;
+    held = null;
+    current?.stop(reopen);
+  };
+  const holdAndAnimate = (inPlace: boolean): boolean => {
+    if (reduced() || floating || shownAsPopover || !dialog.hasAttribute('open')) return false;
+    const from = opener;
+    const epoch = shareEpoch(from);
+    // The session ends now (the page scrolls again, an underlay comes back). Its cleanup also clears an anchored
+    // place, which the element keeps until it has gone: the style it ends with is put back afterwards.
+    const during = dialog.getAttribute('style');
+    endSession();
+    const after = dialog.getAttribute('style');
+    if (during === null) dialog.removeAttribute('style');
+    else dialog.setAttribute('style', during);
+    // Nothing inside answers while it folds away. A guard, not `inert` or `pointer-events`: those are inherited, and
+    // switching one restyles every node of the panel (two full recalcs of a 3000-node panel, measured, per close).
+    const guard = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const GUARDED = ['pointerdown', 'pointerup', 'click', 'dblclick', 'keydown', 'keyup', 'input', 'beforeinput', 'wheel', 'touchstart'] as const;
+    for (const type of GUARDED) dialog.addEventListener(type, guard, { capture: true, passive: false });
+    if (dialog.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    dialog.setAttribute('data-mk-closing', '');
+    let fade: Animation | null = null;
+    if (backdrop && modal && typeof dialog.animate === 'function') {
+      try {
+        // power3.in, as the close always faded its backdrop.
+        fade = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: closeSeconds() * 1000,
+          easing: 'cubic-bezier(.55,.055,.675,.19)',
+          fill: 'forwards',
+          pseudoElement: '::backdrop',
+        });
+      } catch {
+        fade = null;
+      }
+    }
+    let tween: gsap.core.Animation | null = null;
+    const release = (reopen: boolean) => {
+      fade?.cancel();
+      for (const type of GUARDED) dialog.removeEventListener(type, guard, { capture: true });
+      dialog.removeAttribute('data-mk-closing');
+      // Every write first and the native close last, with no read in between: one style pass over the panel, not two.
+      if (!reopen) {
+        if (after === null) dialog.removeAttribute('style');
+        else dialog.setAttribute('style', after);
+      }
+      clearStyles([dialog], MORPH_STYLES);
+      if (!reopen) closeNatively();
+      showOrigin(from);
+      // Opened again from the same control meanwhile: its pieces belong to that open, not ours to release.
+      if (shareEpoch(from) === epoch) releaseShared(from);
+      if (!reopen && takeFocus && from?.isConnected) {
+        const active = document.activeElement;
+        if (!active || active === document.body || dialog.contains(active)) from.focus();
+      }
+    };
+    const hold = {
+      stop(reopen: boolean) {
+        stopMorph(dialog);
+        tween?.kill();
+        gsap.killTweensOf(dialog);
+        release(reopen);
+      },
+    };
+    const done = () => {
+      if (held !== hold) return;
+      held = null;
+      release(false);
+      afterClose();
+    };
+    held = hold;
+    if (sheet || drawer) primeTransform(dialog);
+    if (sheet) tween = gsap.to(dialog, { yPercent: 100, duration: TIMING.sheet.close, ease: EASE.sheet, onComplete: done });
+    else if (drawer) {
+      const side = dialog.dataset.mkDrawer === 'left' ? -1 : 1;
+      tween = gsap.to(dialog, { xPercent: 104 * side, duration: TIMING.sheet.close * 0.8, ease: 'power3.in', onComplete: done });
+    } else {
+      showOrigin(from, { fade: true });
+      morphClose(dialog, inPlace ? null : from, done, { liquid, shared: sharedOptions, closeContent });
+    }
+    return true;
+  };
+
+  /**
+   * Animated close. isOpen, mk:closed and onClose come at once; the element folds into the opener, then closes and
+   * gives the focus back (mk:after-close, onAfterClose).
+   */
   const close = (inPlace = false) => {
     if (destroyed || !isOpen || closing) return;
     if (!emit('mk:close', true, { inPlace })) return;
     closing = true;
-    // The copy is measured first: the session cleanup clears an anchored place.
-    if (sheet) sheetClose(dialog, { inPlace });
-    else if (drawer) slideClose(dialog);
-    else morphCloseWithGhost(dialog, opener, { inPlace, liquid, shared: { split: options.sharedSplit, stagger: options.sharedStagger } });
-    endSession();
-    if (floating) settleFloating();
-    hideSurface();
+    const playing = holdAndAnimate(inPlace);
+    if (!playing) {
+      // A floating window or reduced motion: an inert copy plays the close (none with reduced motion), as before.
+      if (sheet) sheetClose(dialog, { inPlace });
+      else if (drawer) slideClose(dialog);
+      else morphCloseWithGhost(dialog, opener, { inPlace, liquid, shared: sharedOptions });
+      endSession();
+      if (floating) settleFloating();
+      hideSurface();
+    }
     isOpen = false;
     closing = false;
-    if (takeFocus && opener?.isConnected) opener.focus();
+    if (!playing && takeFocus && opener?.isConnected) opener.focus();
     emit('mk:closed');
     options.onClose?.();
+    if (!playing) {
+      if (reduced()) afterClose();
+      else
+        gsap.delayedCall(closeSeconds(), () => {
+          if (!destroyed && !isOpen) afterClose();
+        });
+    }
   };
 
   scope.on(dialog, 'cancel', (event) => {
@@ -563,6 +694,7 @@ export function createDialog(dialog: HTMLElement | null, options: DialogOptions 
     destroy() {
       if (destroyed) return;
       tearingDown = true;
+      abortHeld(false);
       if (isOpen) {
         settleFloating();
         closing = true;

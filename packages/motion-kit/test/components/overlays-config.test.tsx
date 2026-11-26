@@ -317,3 +317,25 @@ describe('Menu.Root anchor (opened by code, no Trigger)', () => {
     media.reduced = false;
   });
 });
+
+describe('Dialog.Root onAfterClose', () => {
+  test('runs when the close has finished, with the latest function', () => {
+    media.reduced = true;
+    const first = vi.fn();
+    const latest = vi.fn();
+    const view = (open: boolean, onAfterClose: () => void) => (
+      <Dialog.Root open={open} onAfterClose={onAfterClose}>
+        <Dialog.Content>
+          <p>Hola</p>
+        </Dialog.Content>
+      </Dialog.Root>
+    );
+    const { rerender } = render(view(true, first));
+    rerender(view(true, latest));
+    act(() => rerender(view(false, latest)));
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledTimes(1);
+    cleanup();
+    media.reduced = false;
+  });
+});

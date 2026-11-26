@@ -1,7 +1,7 @@
 import { gsap, EASE, registerMotion } from '../core/gsap';
 import { reduced } from '../core/reduced';
 import { TIMING } from '../core/timing';
-import { MORPH_STYLES, clearStyles } from '../core/styles';
+import { MORPH_STYLES, clearStyles, primeTransform } from '../core/styles';
 import { liquidClose, liquidOpen } from './liquid';
 import { LOOK, releaseShared, shareBack, shareEpoch, shareInto, sharedDefaults, type SharedOptions } from './shared';
 import { backdropVeil, ghostOf, transparentColor } from './surface';
@@ -200,6 +200,7 @@ export function morphOpen(surface: HTMLElement, origin: HTMLElement | null, opti
     if (origin && !stagger && !liquid) shareInto(origin, surface, duration, shared);
     return null;
   }
+  primeTransform(surface);
   const parts = partsOf(surface, content);
   if (liquid && !stagger && origin && shapeOf(surface, origin)) {
     if (hideOrigin && compact(origin)) origin.setAttribute(HIDDEN_ORIGIN, '');
@@ -272,9 +273,14 @@ export function morphOpen(surface: HTMLElement, origin: HTMLElement | null, opti
   return timeline;
 }
 
+/** What the content does while a surface folds back: blur (default: fades, rounds and blurs 32 px), fade (only fades), none (follows the shape). */
+export type CloseContent = 'blur' | 'fade' | 'none';
+
 export interface MorphCloseOptions {
   duration?: number;
   content?: string;
+  /** See CloseContent. 'blur' is the dearest on a large surface (a 32 px filter over every frame). */
+  closeContent?: CloseContent;
   liquid?: boolean;
   /** Defaults for `data-mk-shared` pieces (see MorphOpenOptions). */
   shared?: SharedOptions;
@@ -286,12 +292,13 @@ export interface MorphCloseOptions {
  */
 export function morphClose(surface: HTMLElement, origin: HTMLElement | null, onComplete: () => void, options: MorphCloseOptions = {}) {
   registerMotion();
-  const { duration = TIMING.dialog.close, content, liquid = false, shared } = options;
+  const { duration = TIMING.dialog.close, content, liquid = false, shared, closeContent = 'blur' } = options;
   stop(surface);
   if (reduced()) {
     onComplete();
     return null;
   }
+  primeTransform(surface);
   const parts = partsOf(surface, content);
   const shape = shapeOf(surface, origin);
   if (!shape || !origin) {
@@ -306,7 +313,7 @@ export function morphClose(surface: HTMLElement, origin: HTMLElement | null, onC
       })
       .to(surface, { scale: 0.9, duration, ease: EASE.signature }, 0)
       .to(surface, { opacity: 0, duration, ease: EASE.fadeAway }, 0);
-    if (parts.length) fade.to(parts, { filter: 'blur(32px)', duration, ease: EASE.blurAway }, 0);
+    if (parts.length && closeContent === 'blur') fade.to(parts, { filter: 'blur(32px)', duration, ease: EASE.blurAway }, 0);
     running.set(surface, fade);
     return fade;
   }
@@ -348,11 +355,13 @@ export function morphClose(surface: HTMLElement, origin: HTMLElement | null, onC
       .to(face, { opacity: 1, duration, ease: EASE.signature }, 0)
       .to(surface, { opacity: 0, duration, ease: 'power3.in' }, 0);
     if (parts.length) {
-      timeline
-        .to(parts, { ...group, duration, ease: toward }, 0)
-        // Rounds the content toward a 400 px radius while it fades and blurs.
-        .to(parts, { opacity: 0, borderRadius: '400px', duration, ease: EASE.fadeAway }, 0)
-        .to(parts, { filter: 'blur(32px)', duration, ease: EASE.blurAway }, 0);
+      timeline.to(parts, { ...group, duration, ease: toward }, 0);
+      // blur: rounds the content toward a 400 px radius while it fades and blurs; fade: only fades.
+      if (closeContent === 'blur') {
+        timeline
+          .to(parts, { opacity: 0, borderRadius: '400px', duration, ease: EASE.fadeAway }, 0)
+          .to(parts, { filter: 'blur(32px)', duration, ease: EASE.blurAway }, 0);
+      } else if (closeContent === 'fade') timeline.to(parts, { opacity: 0, duration, ease: EASE.fadeAway }, 0);
     }
     running.set(surface, timeline);
     return timeline;

@@ -14,7 +14,7 @@
   -webkit-backdrop-filter: blur(var(--mk-menu-blur, 24px)) saturate(1.6);
 }
 
-.mk-menu[open] {
+.mk-menu:is([open], :popover-open) {
   gap: 2px;
 }
 

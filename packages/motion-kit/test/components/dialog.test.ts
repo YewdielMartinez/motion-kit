@@ -203,3 +203,133 @@ describe('dialog reopened before the native close event', () => {
     surface.destroy();
   });
 });
+
+describe('dialog close on the element itself (no copy)', () => {
+  const finish = () => {
+    for (const animation of gsap.globalTimeline.getChildren(true, true, true)) animation.progress(1);
+  };
+  const setup = (options: Parameters<typeof createDialog>[1] = {}, attrs = '') => {
+    media.reduced = false;
+    const host = mount(`<button id="go">Abrir</button><dialog class="mk-dialog" ${attrs}><h2 data-mk-part="title" data-mk-shared="t">Hola</h2><p>Texto</p></dialog>`);
+    const dialog = host.querySelector('dialog')!;
+    const go = host.querySelector<HTMLElement>('#go')!;
+    // jsdom lays nothing out: give the surface the box a browser would.
+    dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 300);
+    const surface = createDialog(dialog, { triggers: false, ...options });
+    return { host, dialog, go, surface };
+  };
+
+  test('no copy: the real dialog stays open and inert until its animation ends, then closes, gives the focus back and fires mk:after-close', () => {
+    const onClose = vi.fn();
+    const onAfterClose = vi.fn();
+    const { dialog, go, surface } = setup({ onClose, onAfterClose });
+    const after = vi.fn();
+    dialog.addEventListener('mk:after-close', after);
+    surface.open(go);
+    finish();
+    surface.close();
+    expect(document.querySelector('[data-mk-ghost]')).toBeNull();
+    expect(surface.isOpen).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog.hasAttribute('open')).toBe(true);
+    expect(dialog.hasAttribute('popover')).toBe(false);
+    expect(dialog.hasAttribute('data-mk-closing')).toBe(true);
+    // Nothing inside answers while it folds away.
+    const clicked = vi.fn();
+    dialog.querySelector('p')!.addEventListener('click', clicked);
+    dialog.querySelector('p')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(clicked).not.toHaveBeenCalled();
+    expect(onAfterClose).not.toHaveBeenCalled();
+    finish();
+    expect(dialog.hasAttribute('open')).toBe(false);
+    expect(dialog.hasAttribute('data-mk-closing')).toBe(false);
+    expect(document.activeElement).toBe(go);
+    expect(onAfterClose).toHaveBeenCalledTimes(1);
+    expect(after).toHaveBeenCalledTimes(1);
+    surface.destroy();
+  });
+
+  test('opened again mid-close: the close stops, no after-close, and it is a normal open dialog', () => {
+    const onAfterClose = vi.fn();
+    const { dialog, go, surface } = setup({ onAfterClose });
+    surface.open(go);
+    finish();
+    surface.close();
+    surface.open(go);
+    expect(surface.isOpen).toBe(true);
+    expect(dialog.hasAttribute('open')).toBe(true);
+    expect(dialog.hasAttribute('popover')).toBe(false);
+    expect(dialog.hasAttribute('data-mk-closing')).toBe(false);
+    finish();
+    expect(onAfterClose).not.toHaveBeenCalled();
+    expect(dialog.hasAttribute('open')).toBe(true);
+    surface.destroy();
+  });
+
+  test('destroyed mid-close: the dialog closes at once and no after-close comes', () => {
+    const onAfterClose = vi.fn();
+    const { dialog, go, surface } = setup({ onAfterClose });
+    surface.open(go);
+    finish();
+    surface.close();
+    surface.destroy();
+    expect(dialog.hasAttribute('open')).toBe(false);
+    expect(dialog.hasAttribute('data-mk-closing')).toBe(false);
+    finish();
+    expect(onAfterClose).not.toHaveBeenCalled();
+  });
+
+  test('destroy() is not a close: no onClose (React StrictMode remounts), no after-close', () => {
+    const onClose = vi.fn();
+    const onAfterClose = vi.fn();
+    const { go, surface } = setup({ onClose, onAfterClose });
+    surface.open(go);
+    surface.destroy();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onAfterClose).not.toHaveBeenCalled();
+  });
+
+  test('reduced motion: after-close comes at once', () => {
+    const onAfterClose = vi.fn();
+    const { go, surface } = setup({ onAfterClose });
+    media.reduced = true;
+    surface.open(go);
+    surface.close();
+    expect(onAfterClose).toHaveBeenCalledTimes(1);
+    surface.destroy();
+  });
+
+  test('closeContent: blur by default, fade for side panels, none with animateContent false', () => {
+    const blurOf = (options: Parameters<typeof createDialog>[1]) => {
+      const { dialog, go, surface } = setup(options);
+      surface.open(go);
+      finish();
+      surface.close();
+      gsap.globalTimeline.getChildren(true, true, true).forEach((animation) => animation.progress(0.9));
+      const filter = (dialog.querySelector('p') as HTMLElement).style.filter;
+      finish();
+      surface.destroy();
+      document.body.innerHTML = '';
+      return filter;
+    };
+    expect(blurOf({})).toContain('blur');
+    expect(blurOf({ placement: 'side' })).toBe('');
+    expect(blurOf({ animateContent: false })).toBe('');
+    expect(blurOf({ placement: 'side', closeContent: 'blur' })).toContain('blur');
+  });
+});
+
+describe('backdropVeil', () => {
+  test('a zero blur is no blur', async () => {
+    const { backdropVeil } = await import('../../src');
+    const dialog = mount('<dialog class="mk-dialog"></dialog>').querySelector('dialog')!;
+    const original = window.getComputedStyle;
+    window.getComputedStyle = ((element: Element, pseudo?: string | null) =>
+      pseudo === '::backdrop' ? ({ background: 'rgb(0 0 0 / 0.3)', backgroundColor: '', backdropFilter: 'blur(0px)' } as CSSStyleDeclaration) : original(element, pseudo)) as typeof window.getComputedStyle;
+    try {
+      expect(backdropVeil(dialog).style.backdropFilter).toBe('none');
+    } finally {
+      window.getComputedStyle = original;
+    }
+  });
+});

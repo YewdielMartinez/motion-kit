@@ -75,10 +75,17 @@ Las opciones van en `Dialog.Root` (`variant`, `placement`, `float`…). Controla
 | `sharedSplit` | `shared-split` | `'none'` | Cómo viajan las piezas `data-mk-shared` que no dicen otra cosa: `'none'` bloque, `'words'`, `'chars'`, `'auto'` o `'fade'` (ver [Texto que viaja](#texto-que-viaja)). En React, en `Dialog.Root`; en `<mk-dialog>` reconstruye el diálogo |
 | `sharedStagger` | `shared-stagger` | 0.02 (palabras) · 0.008 (letras) | Segundos entre piezas al dividir |
 | — | `shared-fade` | `false` | En `<mk-dialog heading shared>`: el título hace fundido en lugar de viajar |
+| `shared` | — | `true`; `false` con `placement: 'side'` y en drawers | Que las piezas `data-mk-shared` viajen entre el origen y el diálogo |
+| `closeContent` | — | `'blur'`; `'fade'` con `placement: 'side'` y en drawers; `'none'` con `animateContent: false` | Qué hace el contenido al cerrar: `'blur'` se desvanece, se redondea y se desenfoca 32 px (lo más caro en un panel grande); `'fade'` solo se desvanece; `'none'` sigue a la forma |
+| `onAfterClose` | evento `mk:after-close` | — | Cuando termina la animación de cierre (al momento con movimiento reducido). En React, prop de `Dialog.Root` / `Menu.Root` / `Drawer.Root`; siempre usa la función más reciente. No se emite tras `destroy()` |
 | `size` | `size` | `md` (400 px) | `sm` 360, `lg` 640, `xl` 960. En React, prop de `Dialog.Content`; cambia en vivo |
 | `dividers` | `dividers` | `false` | Línea fina bajo la cabecera y sobre el pie. En React, prop de `Dialog.Content`; cambia en vivo |
 
-`placement: 'side'` conserva 8 px de margen en escritorio y ocupa toda la pantalla por debajo de 680 px. La copia inerte del cierre conserva la colocación, el lado del drawer y la variante para mantener el tamaño y los radios durante la salida.
+`placement: 'side'` conserva 8 px de margen en escritorio y ocupa toda la pantalla por debajo de 680 px. Los paneles laterales y los drawers vienen sin lo más caro para superficies grandes: sin blur del fondo (`--mk-dialog-backdrop-blur` lo devuelve), sin blur del contenido al cerrar y sin texto que viaja; cada cosa se puede activar con su opción.
+
+### Cierre
+
+El cierre se anima sobre el propio `<dialog>`, como el ModalHost de Melonmind: sigue en la capa superior mientras se pliega (sin copia, sin cambio de capa y sin volver a maquetar el contenido), ignora clics y teclas, su `::backdrop` se desvanece y al terminar se cierra de verdad y devuelve el foco. `isOpen`, `mk:closed` y `onClose` llegan al momento; `onAfterClose` / `mk:after-close`, al acabar. Si se vuelve a abrir a mitad del cierre, el cierre se detiene donde está. Una ventana flotante usa la copia inerte de antes. `destroy()` no es un cierre: no llama a `onClose` (en StrictMode React monta dos veces y el diálogo se cerraba solo). Las duraciones están en `TIMING` (`import { TIMING } from '@yewdiel21/motion-kit'`: `TIMING.dialog.close`, `TIMING.sheet.close`).
 
 ## Sheet
 

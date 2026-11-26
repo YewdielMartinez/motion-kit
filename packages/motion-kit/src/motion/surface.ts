@@ -57,6 +57,8 @@ export function fadeBackdrop(dialog: HTMLElement, direction: 'in' | 'out'): Prom
 /** A fixed copy of a modal's backdrop (tint and blur), for a closing ghost to fade with. Not appended. */
 export function backdropVeil(surface: HTMLElement): HTMLElement {
   const backdrop = getComputedStyle(surface, '::backdrop');
+  // A zero blur is no blur: a backdrop-filter of blur(0px) still costs a filtered layer every frame.
+  const filter = !backdrop.backdropFilter || /^blur\(0(px)?\)$/.test(backdrop.backdropFilter.trim()) ? 'none' : backdrop.backdropFilter;
   const veil = document.createElement('div');
   veil.setAttribute('aria-hidden', 'true');
   veil.dataset.mkVeil = '';
@@ -65,7 +67,7 @@ export function backdropVeil(surface: HTMLElement): HTMLElement {
     inset: '0',
     zIndex: '2147483645',
     background: backdrop.background || backdrop.backgroundColor,
-    backdropFilter: backdrop.backdropFilter,
+    backdropFilter: filter,
     pointerEvents: 'none',
   });
   return veil;
@@ -75,6 +77,20 @@ export function backdropVeil(surface: HTMLElement): HTMLElement {
  * The custom properties (`--mk-*`) an app set on the surface or on an ancestor below <body> (inline or in a rule
  * that matches one of them). The copy of a closing surface lives in <body>, so it would lose them.
  */
+const variableCache = new WeakMap<HTMLElement, { sheets: number; key: string; names: string[] }>();
+
+/** variablesAbove, kept per surface until the page's style sheets or the surface's class chain change. */
+function cachedVariablesAbove(surface: HTMLElement): string[] {
+  let key = '';
+  for (let element: Element | null = surface; element && element !== document.body; element = element.parentElement) key += `${element.className}|`;
+  const sheets = document.styleSheets.length;
+  const cached = variableCache.get(surface);
+  if (cached && cached.sheets === sheets && cached.key === key) return cached.names;
+  const names = variablesAbove(surface);
+  variableCache.set(surface, { sheets, key, names });
+  return names;
+}
+
 function variablesAbove(surface: HTMLElement): string[] {
   const chain: Element[] = [];
   for (let element: Element | null = surface; element && element !== document.body && element !== document.documentElement; element = element.parentElement) chain.push(element);
@@ -119,7 +135,7 @@ export function ghostOf(surface: HTMLElement): HTMLElement | null {
   const style = getComputedStyle(surface);
   const ghost = document.createElement('div');
   ghost.className = surface.className;
-  for (const name of variablesAbove(surface)) {
+  for (const name of cachedVariablesAbove(surface)) {
     const value = style.getPropertyValue(name);
     if (value) ghost.style.setProperty(name, value);
   }

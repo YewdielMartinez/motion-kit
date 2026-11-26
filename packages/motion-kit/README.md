@@ -4,6 +4,22 @@ Motion toolkit for vanilla JavaScript, Astro and React/Next.js. GSAP recipes, ac
 
 [Live playground](https://motion-kit-playground.vercel.app) — vanilla and React examples for every component.
 
+## New in 0.20.4
+
+Dialogs, menus and drawers close faster and lighter on large panels, plus the fixes that showed up integrating them in a real app:
+
+- **Close without a copy:** the `<dialog>` folds away itself, still in the top layer and ignoring input, and closes for real when its animation ends, as Melonmind's ModalHost does. No clone of the panel and no walk over every style sheet: in a 600-row panel with a 4× slower CPU, the click to close blocks 40–100 ms instead of 537–641 ms, and the animation is actually seen. Opening it again mid-close stops the close where it is.
+- **`onAfterClose` and `mk:after-close`:** when the close animation has finished (`onClose` and `mk:closed` still come at once). On `Dialog.Root`, `Menu.Root` and `Drawer.Root`, always the latest function.
+- **`closeContent: 'blur' | 'fade' | 'none'`** and **`shared`**: what the content does while it closes and whether `data-mk-shared` text travels. `animateContent: false` now also means no content effect on close.
+- **Side panels and drawers** (`placement: 'side'`, `variant: 'drawer'`) skip the dearest effects by default: no backdrop blur, no 32 px content blur, no travelling text.
+- **Fixes:** `destroy()` no longer calls `onClose` (a React StrictMode remount closed the dialog it rebuilt); a dialog reopened before the native `close` event arrived no longer reads as closed (`isOpen` false with the `<dialog>` open); `backdropVeil()` treats `blur(0px)` as no blur; open and close no longer make GSAP restyle a fixed surface's whole subtree twice to measure it.
+
+```tsx
+<Dialog.Root open={open} onOpenChange={setOpen} placement="side" onAfterClose={() => setPatient(null)}>
+  <Dialog.Content>{/* expediente */}</Dialog.Content>
+</Dialog.Root>
+```
+
 ## New in 0.20.3
 
 Smaller first loads, components that work out of the box in an app's tests, and fixes from integrating the kit in a real app:

@@ -1,7 +1,7 @@
 import { gsap, EASE, registerMotion } from '../core/gsap';
 import { motionSpring } from '../core/physics-spring';
 import { reduced } from '../core/reduced';
-import { clearStyles } from '../core/styles';
+import { clearStyles, primeTransform } from '../core/styles';
 import { TIMING } from '../core/timing';
 import { backdropVeil, ghostOf } from './surface';
 
@@ -17,6 +17,7 @@ const UNDERLAY_STYLES = ['transform', 'translate', 'rotate', 'scale', 'transform
 export function sheetOpen(surface: HTMLElement) {
   if (reduced()) return null;
   registerMotion();
+  primeTransform(surface);
   return gsap.fromTo(surface, { yPercent: 100 }, { yPercent: 0, duration: TIMING.sheet.open, ease: EASE.sheet, clearProps: 'transform' });
 }
 
@@ -27,6 +28,7 @@ const slideFrom = (surface: HTMLElement) => (surface.dataset.mkDrawer === 'left'
 export function slideOpen(surface: HTMLElement) {
   if (reduced()) return null;
   registerMotion();
+  primeTransform(surface);
   return gsap.fromTo(surface, { xPercent: 104 * slideFrom(surface) }, { xPercent: 0, duration: TIMING.sheet.open, ease: EASE.sheet, clearProps: 'transform' });
 }
 
